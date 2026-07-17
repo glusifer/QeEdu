@@ -19,4 +19,8 @@ class PacksDao extends DatabaseAccessor<QeDatabase> with _$PacksDaoMixin {
   Future<void> updatePack(Pack pack) {
     return update(packs).replace(pack);
   }
+
+  Future<int> deletePack(int id) {
+    return (delete(packs)..where((t) => t.id.equals(id))).go();
+  }
 }
