@@ -19,12 +19,14 @@ class SessionState {
   final List<Question> queue;
   final int currentIndex;
   final DateTime? questionStartTime;
+  final bool? isCurrentlyCorrect;
 
   const SessionState({
     required this.status,
     required this.queue,
     this.currentIndex = 0,
     this.questionStartTime,
+    this.isCurrentlyCorrect,
   });
 
   SessionState copyWith({
@@ -32,12 +34,14 @@ class SessionState {
     List<Question>? queue,
     int? currentIndex,
     DateTime? questionStartTime,
+    bool? isCurrentlyCorrect,
   }) {
     return SessionState(
       status: status ?? this.status,
       queue: queue ?? this.queue,
       currentIndex: currentIndex ?? this.currentIndex,
       questionStartTime: questionStartTime ?? this.questionStartTime,
+      isCurrentlyCorrect: isCurrentlyCorrect ?? this.isCurrentlyCorrect,
     );
   }
 
@@ -77,14 +81,15 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     }
   }
 
-  void reveal() {
+  void reveal(bool isCorrect) {
     if (state.status == SessionStatus.answering) {
-      state = state.copyWith(status: SessionStatus.revealed);
+      state = state.copyWith(status: SessionStatus.revealed, isCurrentlyCorrect: isCorrect);
     }
   }
 
-  Future<void> answer(bool isCorrect) async {
-    if (state.status != SessionStatus.revealed && state.status != SessionStatus.answering) return;
+  Future<void> answer() async {
+    if (state.status != SessionStatus.revealed) return;
+    final isCorrect = state.isCurrentlyCorrect ?? false;
 
     final q = state.currentQuestion;
     if (q == null) return;

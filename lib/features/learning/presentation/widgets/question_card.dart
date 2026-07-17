@@ -1,0 +1,143 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'qe_option_tile.dart';
+
+class QuestionCard extends StatefulWidget {
+  final Question question;
+  final bool isRevealed;
+  final void Function(bool isCorrect) onReveal;
+  final VoidCallback onNext;
+
+  const QuestionCard({
+    super.key,
+    required this.question,
+    required this.isRevealed,
+    required this.onReveal,
+    required this.onNext,
+  });
+
+  @override
+  State<QuestionCard> createState() => _QuestionCardState();
+}
+
+class _QuestionCardState extends State<QuestionCard> {
+  final Set<int> _selectedIndices = {};
+  late List<String> _options;
+  late List<int> _correctIndices;
+
+  @override
+  void initState() {
+    super.initState();
+    _parseJson();
+  }
+
+  @override
+  void didUpdateWidget(covariant QuestionCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.question.id != widget.question.id) {
+      _selectedIndices.clear();
+      _parseJson();
+    }
+  }
+
+  void _parseJson() {
+    try {
+      final List<dynamic> opts = jsonDecode(widget.question.optionsJson);
+      _options = opts.cast<String>();
+
+      final List<dynamic> cor = jsonDecode(widget.question.correctJson);
+      if (cor.isNotEmpty && cor.first is int) {
+        _correctIndices = cor.cast<int>();
+      } else {
+        _correctIndices = [];
+      }
+    } catch (e) {
+      _options = ['Error parsing options'];
+      _correctIndices = [];
+    }
+  }
+
+  void _handleOptionTap(int index) {
+    if (widget.question.qtype == 'single' || widget.question.qtype == 'truefalse') {
+      setState(() {
+        _selectedIndices.clear();
+        _selectedIndices.add(index);
+      });
+      // Auto-reveal for single answers
+      _reveal();
+    } else {
+      setState(() {
+        if (_selectedIndices.contains(index)) {
+          _selectedIndices.remove(index);
+        } else {
+          _selectedIndices.add(index);
+        }
+      });
+    }
+  }
+
+  void _reveal() {
+    if (_selectedIndices.isEmpty) return;
+    
+    bool isCorrect = false;
+    if (widget.question.qtype == 'multi') {
+      isCorrect = _selectedIndices.length == _correctIndices.length &&
+                  _selectedIndices.containsAll(_correctIndices);
+    } else {
+      isCorrect = _correctIndices.isNotEmpty && _correctIndices.contains(_selectedIndices.first);
+    }
+    widget.onReveal(isCorrect);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isMulti = widget.question.qtype == 'multi';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SelectableText(
+          widget.question.stem,
+          style: theme.textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 24),
+        ...List.generate(_options.length, (index) {
+          return QeOptionTile(
+            text: _options[index],
+            isSelected: _selectedIndices.contains(index),
+            isRevealed: widget.isRevealed,
+            isCorrect: _correctIndices.contains(index),
+            onTap: () => _handleOptionTap(index),
+          );
+        }),
+        if (isMulti && !widget.isRevealed)
+          Padding(
+            padding: const EdgeInsets.only(top: 16.0),
+            child: FilledButton(
+              onPressed: _selectedIndices.isEmpty ? null : _reveal,
+              child: const Text('Confirm'),
+            ),
+          ),
+        if (widget.isRevealed) ...[
+          const SizedBox(height: 16),
+          QePanel(
+            title: 'Explanation',
+            child: Text(
+              widget.question.explanation.isNotEmpty
+                  ? widget.question.explanation
+                  : 'No explanation provided.',
+            ),
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: widget.onNext,
+            child: const Text('Next'),
+          ),
+        ]
+      ],
+    );
+  }
+}
