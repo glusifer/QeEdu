@@ -1,0 +1,230 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/services/file_picker_service.dart';
+import 'package:qe_edu/features/import/data/import_repository.dart';
+import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
+import 'package:qe_edu/features/import/domain/parsed_pack.dart';
+import 'dart:isolate';
+
+enum ImportStep { pick, parse, validationReport, write, complete }
+
+class ImportState {
+  final ImportStep step;
+  final String? filePath;
+  final ParsedPack? parsedPack;
+  final double writeProgress;
+  final String? errorMsg;
+
+  const ImportState({
+    this.step = ImportStep.pick,
+    this.filePath,
+    this.parsedPack,
+    this.writeProgress = 0.0,
+    this.errorMsg,
+  });
+
+  ImportState copyWith({
+    ImportStep? step,
+    String? filePath,
+    ParsedPack? parsedPack,
+    double? writeProgress,
+    String? errorMsg,
+  }) {
+    return ImportState(
+      step: step ?? this.step,
+      filePath: filePath ?? this.filePath,
+      parsedPack: parsedPack ?? this.parsedPack,
+      writeProgress: writeProgress ?? this.writeProgress,
+      errorMsg: errorMsg, // Intentionally nullable to clear errors
+    );
+  }
+}
+
+class ImportNotifier extends StateNotifier<ImportState> {
+  final Ref ref;
+
+  ImportNotifier(this.ref) : super(const ImportState());
+
+  Future<void> pickAndParse() async {
+    state = state.copyWith(errorMsg: null);
+    final picker = ref.read(filePickerProvider);
+    final path = await picker.pickCsvFile();
+    if (path == null) return;
+
+    state = state.copyWith(step: ImportStep.parse, filePath: path);
+    
+    try {
+      final content = await picker.readFileAsString(path);
+      
+      // Run parser in an isolate
+      final parsed = await Isolate.run(() async {
+        final parser = PackCsvParser();
+        return await parser.parseString(content);
+      });
+
+      state = state.copyWith(step: ImportStep.validationReport, parsedPack: parsed);
+    } catch (e) {
+      state = state.copyWith(step: ImportStep.pick, errorMsg: 'Failed to read file: $e');
+    }
+  }
+
+  void reset() {
+    state = const ImportState();
+  }
+
+  Future<void> writeToDb() async {
+    final pack = state.parsedPack;
+    if (pack == null || pack.hasErrors) return;
+
+    state = state.copyWith(step: ImportStep.write, writeProgress: 0.0);
+    
+    try {
+      final repo = ref.read(importRepositoryProvider);
+      await repo.writeNewPack(pack, onProgress: (processed, total) {
+        state = state.copyWith(writeProgress: processed / total);
+      });
+      state = state.copyWith(step: ImportStep.complete, writeProgress: 1.0);
+    } catch (e) {
+      state = state.copyWith(step: ImportStep.validationReport, errorMsg: 'Import failed: $e');
+    }
+  }
+}
+
+final importProvider = StateNotifierProvider.autoDispose<ImportNotifier, ImportState>((ref) {
+  return ImportNotifier(ref);
+});
+
+class ImportWizardScreen extends ConsumerWidget {
+  const ImportWizardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(importProvider);
+    final notifier = ref.read(importProvider.notifier);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Import Content')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: _buildBody(context, state, notifier),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, ImportState state, ImportNotifier notifier) {
+    if (state.errorMsg != null) {
+      // Show snackbar or banner? For now just render inline
+      return Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            color: Colors.red.withOpacity(0.1),
+            child: Text(state.errorMsg!, style: const TextStyle(color: Colors.red)),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: notifier.reset,
+            child: const Text('Start Over'),
+          ),
+        ],
+      );
+    }
+
+    switch (state.step) {
+      case ImportStep.pick:
+        return Center(
+          child: ElevatedButton.icon(
+            icon: const Icon(Icons.file_upload),
+            label: const Text('Pick QE-CSV File'),
+            onPressed: notifier.pickAndParse,
+          ),
+        );
+
+      case ImportStep.parse:
+        return const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('Parsing and Validating...'),
+            ],
+          ),
+        );
+
+      case ImportStep.validationReport:
+        final pack = state.parsedPack!;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Validation Report', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            Text('Found ${pack.questions.length} questions.'),
+            if (pack.findings.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: pack.findings.length,
+                  itemBuilder: (context, index) {
+                    final f = pack.findings[index];
+                    return ListTile(
+                      leading: Icon(
+                        f.isError ? Icons.error : Icons.warning,
+                        color: f.isError ? Colors.red : Colors.orange,
+                      ),
+                      title: Text(f.toString()),
+                    );
+                  },
+                ),
+              ),
+            ] else
+              const Expanded(child: Center(child: Text('Perfect! No errors or warnings.'))),
+            
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                OutlinedButton(onPressed: notifier.reset, child: const Text('Cancel')),
+                ElevatedButton(
+                  onPressed: pack.hasErrors ? null : notifier.writeToDb,
+                  child: const Text('Import'),
+                ),
+              ],
+            )
+          ],
+        );
+
+      case ImportStep.write:
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Writing to Database...'),
+              const SizedBox(height: 16),
+              LinearProgressIndicator(value: state.writeProgress),
+            ],
+          ),
+        );
+
+      case ImportStep.complete:
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.check_circle, color: Colors.green, size: 64),
+              const SizedBox(height: 16),
+              Text('Import Successful!', style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: () => context.go('/library'),
+                child: const Text('Go to Library'),
+              ),
+            ],
+          ),
+        );
+    }
+  }
+}

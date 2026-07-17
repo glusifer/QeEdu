@@ -3,7 +3,6 @@ import 'package:csv/csv.dart';
 import 'parsed_pack.dart';
 import 'pack_validator.dart';
 import 'validation_finding.dart';
-import 'content_hash.dart';
 
 class PackCsvParser {
   static const int _maxFileSize = 25 * 1024 * 1024; // 25 MB

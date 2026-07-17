@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/home/presentation/home_screen.dart';
-import '../../features/import/presentation/import_screen.dart';
+import '../../features/import/presentation/import_wizard_screen.dart';
 import '../../features/learning/presentation/session_screen.dart';
 import '../../features/learning/presentation/session_summary_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
@@ -32,7 +32,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (onboardingCompleted && isOnboarding) {
         return '/${QeRoutes.home}';
       }
-      
       return null;
     },
     routes: [
@@ -54,7 +53,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/${QeRoutes.import}',
         name: QeRoutes.import,
-        builder: (context, state) => const ImportScreen(),
+        builder: (context, state) => const ImportWizardScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

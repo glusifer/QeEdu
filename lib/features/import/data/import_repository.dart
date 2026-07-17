@@ -1,0 +1,101 @@
+import 'dart:convert';
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/features/import/domain/parsed_pack.dart';
+import 'package:qe_edu/features/import/domain/content_hash.dart';
+
+class ImportRepository {
+  final QeDatabase _db;
+
+  ImportRepository(this._db);
+
+  /// Writes a fully parsed pack to the database in a single transaction.
+  /// Progress callback is invoked between 500-question batches.
+  Future<void> writeNewPack(ParsedPack pack, {void Function(int processed, int total)? onProgress}) async {
+    final meta = pack.metadata;
+    if (meta == null) throw Exception('Cannot write pack without metadata');
+
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+
+    await _db.transaction(() async {
+      // 1. Upsert Pack
+      final packId = await _db.into(_db.packs).insert(
+        PacksCompanion.insert(
+          packUid: meta.packId,
+          title: meta.title,
+          certification: Value(meta.certification),
+          version: Value(meta.version),
+          schemaVersion: 1, // qe-csv/1
+          language: Value(meta.language),
+          author: Value(meta.author),
+          description: Value(meta.description),
+          questionCount: pack.questions.length,
+          importedAt: nowMs,
+          updatedAt: nowMs,
+        ),
+        mode: InsertMode.insertOrReplace,
+      );
+
+      // 2. Discover and Upsert Topics
+      final topicNames = pack.questions.map((q) => q.topic).toSet();
+      final topicIdMap = <String, int>{};
+      int sortOrder = 0;
+      for (final topicName in topicNames) {
+        final tid = await _db.into(_db.topics).insert(
+          TopicsCompanion.insert(
+            packId: packId,
+            name: topicName,
+            sortOrder: sortOrder++,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+        topicIdMap[topicName] = tid;
+      }
+
+      // 3. Batch insert questions
+      const int batchSize = 500;
+      int processed = 0;
+
+      while (processed < pack.questions.length) {
+        final end = (processed + batchSize > pack.questions.length) ? pack.questions.length : processed + batchSize;
+        final batch = pack.questions.sublist(processed, end);
+
+        final companions = batch.map((q) {
+          final tid = topicIdMap[q.topic]!;
+          final hash = ContentHash.generate(q);
+          
+          return QuestionsCompanion.insert(
+            packId: packId,
+            topicId: tid,
+            questionUid: q.id,
+            contentHash: hash,
+            qtype: q.type,
+            stem: q.question,
+            optionsJson: jsonEncode(q.options),
+            correctJson: jsonEncode(q.correctIndices),
+            explanation: Value(q.explanation),
+            reference: Value(q.reference),
+            subtopic: Value(q.subtopic),
+            difficulty: Value(q.difficulty),
+            tags: Value(q.tags.join(';')),
+            mediaJson: Value(q.mediaJson),
+          );
+        }).toList();
+
+        await _db.batch((b) {
+          b.insertAll(_db.questions, companions, mode: InsertMode.insertOrIgnore);
+        });
+
+        processed = end;
+        if (onProgress != null) {
+          onProgress(processed, pack.questions.length);
+        }
+      }
+    });
+  }
+}
+
+final importRepositoryProvider = Provider<ImportRepository>((ref) {
+  return ImportRepository(ref.watch(dbProvider));
+});
