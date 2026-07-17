@@ -10,6 +10,13 @@ class ImportRepository {
 
   ImportRepository(this._db);
 
+  /// Checks if a pack exists by uid, returning its version string if found, or null.
+  Future<int?> getExistingPackVersion(String packUid) async {
+    final query = _db.select(_db.packs)..where((t) => t.packUid.equals(packUid));
+    final existing = await query.getSingleOrNull();
+    return existing?.version;
+  }
+
   /// Writes a fully parsed pack to the database in a single transaction.
   /// Progress callback is invoked between 500-question batches.
   Future<void> writeNewPack(ParsedPack pack, {void Function(int processed, int total)? onProgress}) async {

@@ -21,7 +21,7 @@ class Packs extends Table {
 @DataClassName('Topic')
 class Topics extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get packId => integer().references(Packs, #id)();
+  IntColumn get packId => integer().references(Packs, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text()();
   IntColumn get sortOrder => integer()();
 
@@ -34,8 +34,8 @@ class Topics extends Table {
 @DataClassName('Question')
 class Questions extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get packId => integer().references(Packs, #id)();
-  IntColumn get topicId => integer().references(Topics, #id)();
+  IntColumn get packId => integer().references(Packs, #id, onDelete: KeyAction.cascade)();
+  IntColumn get topicId => integer().references(Topics, #id, onDelete: KeyAction.cascade)();
   TextColumn get questionUid => text()();
   TextColumn get contentHash => text()();
   TextColumn get qtype => text()();

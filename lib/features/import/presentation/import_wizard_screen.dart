@@ -7,7 +7,7 @@ import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 import 'dart:isolate';
 
-enum ImportStep { pick, parse, validationReport, write, complete }
+enum ImportStep { pick, parse, validationReport, conflict, write, complete }
 
 class ImportState {
   final ImportStep step;
@@ -15,6 +15,7 @@ class ImportState {
   final ParsedPack? parsedPack;
   final double writeProgress;
   final String? errorMsg;
+  final String? existingVersion;
 
   const ImportState({
     this.step = ImportStep.pick,
@@ -22,6 +23,7 @@ class ImportState {
     this.parsedPack,
     this.writeProgress = 0.0,
     this.errorMsg,
+    this.existingVersion,
   });
 
   ImportState copyWith({
@@ -30,13 +32,15 @@ class ImportState {
     ParsedPack? parsedPack,
     double? writeProgress,
     String? errorMsg,
+    String? existingVersion,
   }) {
     return ImportState(
       step: step ?? this.step,
       filePath: filePath ?? this.filePath,
       parsedPack: parsedPack ?? this.parsedPack,
       writeProgress: writeProgress ?? this.writeProgress,
-      errorMsg: errorMsg, // Intentionally nullable to clear errors
+      errorMsg: errorMsg,
+      existingVersion: existingVersion ?? this.existingVersion,
     );
   }
 }
@@ -63,10 +67,30 @@ class ImportNotifier extends StateNotifier<ImportState> {
         return await parser.parseString(content);
       });
 
-      state = state.copyWith(step: ImportStep.validationReport, parsedPack: parsed);
+      if (parsed.hasErrors || parsed.metadata == null) {
+        state = state.copyWith(step: ImportStep.validationReport, parsedPack: parsed);
+        return;
+      }
+
+      final repo = ref.read(importRepositoryProvider);
+      final existingVersion = await repo.getExistingPackVersion(parsed.metadata!.packId);
+
+      if (existingVersion != null) {
+        state = state.copyWith(
+          step: ImportStep.conflict,
+          parsedPack: parsed,
+          existingVersion: existingVersion.toString(),
+        );
+      } else {
+        state = state.copyWith(step: ImportStep.validationReport, parsedPack: parsed);
+      }
     } catch (e) {
       state = state.copyWith(step: ImportStep.pick, errorMsg: 'Failed to read file: $e');
     }
+  }
+
+  void proceedToValidation() {
+    state = state.copyWith(step: ImportStep.validationReport);
   }
 
   void reset() {
@@ -151,6 +175,36 @@ class ImportWizardScreen extends ConsumerWidget {
               CircularProgressIndicator(),
               SizedBox(height: 16),
               Text('Parsing and Validating...'),
+            ],
+          ),
+        );
+
+      case ImportStep.conflict:
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.warning_amber_rounded, size: 64, color: Colors.orange),
+              const SizedBox(height: 16),
+              Text('Pack Already Exists', style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 16),
+              Text('Existing Version: ${state.existingVersion}'),
+              Text('Import Version: ${state.parsedPack?.metadata?.version}'),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  OutlinedButton(
+                    onPressed: notifier.reset,
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: 16),
+                  ElevatedButton(
+                    onPressed: notifier.proceedToValidation,
+                    child: const Text('Overwrite'),
+                  ),
+                ],
+              ),
             ],
           ),
         );

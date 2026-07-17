@@ -831,7 +831,7 @@ class $TopicsTable extends Topics with TableInfo<$TopicsTable, Topic> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES packs (id)',
+      'REFERENCES packs (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
@@ -1129,7 +1129,7 @@ class $QuestionsTable extends Questions
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES packs (id)',
+      'REFERENCES packs (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _topicIdMeta = const VerificationMeta(
@@ -1143,7 +1143,7 @@ class $QuestionsTable extends Questions
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES topics (id)',
+      'REFERENCES topics (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _questionUidMeta = const VerificationMeta(
@@ -5573,6 +5573,30 @@ abstract class _$QeDatabase extends GeneratedDatabase {
     achievements,
     appMeta,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'packs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('topics', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'packs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('questions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'topics',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('questions', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$PacksTableCreateCompanionBuilder =
