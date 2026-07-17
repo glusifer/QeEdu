@@ -138,6 +138,38 @@ class StatsScreen extends ConsumerWidget {
               child: ForecastChart(data: state.forecastData),
             ),
             const SizedBox(height: 24),
+
+            // ── Deep Dives ──
+            QeSectionHeader(title: 'Deep Dives'),
+            const SizedBox(height: 8),
+            _DeepDiveTile(
+              title: 'Retention',
+              subtitle: 'Mature vs young retention rates',
+              icon: Icons.memory,
+              onTap: () => context.go('/stats/retention'),
+            ),
+            const SizedBox(height: 8),
+            _DeepDiveTile(
+              title: 'Topics',
+              subtitle: 'Accuracy breakdown by topic',
+              icon: Icons.subject,
+              onTap: () => context.go('/stats/topics'),
+            ),
+            const SizedBox(height: 8),
+            _DeepDiveTile(
+              title: 'Learning Velocity',
+              subtitle: 'New cards and mastery rate',
+              icon: Icons.speed,
+              onTap: () => context.go('/stats/velocity'),
+            ),
+            const SizedBox(height: 8),
+            _DeepDiveTile(
+              title: 'Heatmap',
+              subtitle: 'Activity over the last 26 weeks',
+              icon: Icons.calendar_month,
+              onTap: () => context.go('/stats/heatmap'),
+            ),
+            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -157,3 +189,45 @@ class StatsScreen extends ConsumerWidget {
     return '${hours}h ${remaining}m';
   }
 }
+
+class _DeepDiveTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _DeepDiveTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: QePanel(
+        child: Row(
+          children: [
+            Icon(icon, color: theme.colorScheme.primary),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleMedium),
+                  Text(subtitle, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

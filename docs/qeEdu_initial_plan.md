@@ -32,7 +32,7 @@ https://github.com/glusifer/QeEdu.git
 - [x] M16 — Streaks, daily goal & freezes (streak engine, freeze earn/consume, goal evaluation)
 
 ## Phase 6: Statistics & Achievements
-- [ ] M17 — Stats rollups & core dashboard (activity chart ST-8, forecast ST-9, metric tiles)
+- [x] M17 — Stats rollups & core dashboard (activity chart ST-8, forecast ST-9, metric tiles)
 - [ ] M18 — Stats detail screens (retention, topics, time/velocity, heatmap P2)
 - [ ] M19 — Achievements (17-achievement catalog, engine, gallery S-51, celebrations)
 

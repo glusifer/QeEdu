@@ -14,6 +14,10 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/stats/presentation/stats_screen.dart';
+import '../../features/stats/presentation/retention_screen.dart';
+import '../../features/stats/presentation/topics_screen.dart';
+import '../../features/stats/presentation/velocity_screen.dart';
+import '../../features/stats/presentation/heatmap_screen.dart';
 import '../settings/settings_providers.dart';
 import 'app_shell.dart';
 import 'routes.dart';
@@ -127,7 +131,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                 name: QeRoutes.stats,
                 builder: (context, state) => const StatsScreen(),
                 routes: [
-                  // Nested stats routes
+                  GoRoute(
+                    path: 'retention',
+                    builder: (context, state) => const RetentionScreen(),
+                  ),
+                  GoRoute(
+                    path: 'topics',
+                    builder: (context, state) => const TopicsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'velocity',
+                    builder: (context, state) => const VelocityScreen(),
+                  ),
+                  GoRoute(
+                    path: 'heatmap',
+                    builder: (context, state) => const HeatmapScreen(),
+                  ),
                 ],
               ),
             ],
