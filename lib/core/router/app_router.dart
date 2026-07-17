@@ -50,7 +50,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/${QeRoutes.sessionSummary}',
         name: QeRoutes.sessionSummary,
-        builder: (context, state) => const SessionSummaryScreen(),
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return SessionSummaryScreen(
+            totalQuestions: extra['totalQuestions'] as int? ?? 0,
+            correctAnswers: extra['correctAnswers'] as int? ?? 0,
+            baseSessionXp: extra['baseSessionXp'] as int? ?? 0,
+            queueExhausted: extra['queueExhausted'] as bool? ?? false,
+            dailyGoalCrossed: extra['dailyGoalCrossed'] as bool? ?? false,
+            currentStreak: extra['currentStreak'] as int? ?? 0,
+            previousXp: extra['previousXp'] as int? ?? 0,
+          );
+        },
       ),
       GoRoute(
         path: '/${QeRoutes.import}',
