@@ -7,9 +7,9 @@ https://github.com/glusifer/QeEdu.git
 ## Phase 1: Foundation
 - [x] M0 — Repository scaffold & CI (Flutter project, lints, CI/CD, LICENSE, folder skeleton)
 - [x] M1 — Design system core (QE tokens, themes dark/light, widget kit, dev gallery)
-- [ ] M2 — App shell & navigation (go_router tree, 4-tab shell, NavigationBar/Rail, redirects)
-- [ ] M3 — Settings service & Appearance (SharedPreferences facade, theme/reduce-motion controls)
-- [ ] M4 — Database layer Drift (full schema v1, all tables §11.4, DAOs, Clock abstraction)
+- [x] M2 — App shell & navigation (go_router tree, 4-tab shell, NavigationBar/Rail, redirects)
+- [x] M3 — Settings service & Appearance (SharedPreferences facade, theme/reduce-motion controls)
+- [x] M4 — Database layer Drift (full schema v1, all tables §11.4, DAOs, Clock abstraction)
 
 ## Phase 2: Content Pipeline
 - [ ] M5 — CSV parser & validator pure Dart (QE-CSV/1 parser, all E/W error codes, content hashing)
