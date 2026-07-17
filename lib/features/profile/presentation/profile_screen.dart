@@ -1,23 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:qe_edu/core/router/routes.dart';
+import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () => context.goNamed(QeRoutes.settings),
-          ),
-        ],
+    return const Scaffold(
+      appBar: QeAppBar(title: 'Profile'),
+      body: Center(
+        child: QeEmptyState(
+          title: 'Coming soon',
+          hint: 'This screen is under construction.',
+          icon: Icons.construction,
+        ),
       ),
-      body: const Center(child: Text('ProfileScreen Stub')),
     );
   }
 }

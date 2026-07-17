@@ -56,8 +56,8 @@ class AppShell extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // §8.12 breakpoints: compact < 600, medium 600-839, expanded >= 840
-        if (constraints.maxWidth < 600) {
+        // §8.12 breakpoints: compact < 840 (for shell), expanded >= 840
+        if (constraints.maxWidth < 840) {
           // Phone: Bottom Navigation Bar
           return Scaffold(
             body: navigationShell,
