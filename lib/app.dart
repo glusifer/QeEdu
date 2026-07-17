@@ -7,7 +7,7 @@ import 'package:qe_edu/core/theme/qe_theme.dart';
 
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
-import 'package:qe_edu/features/learning/domain/streak_engine.dart';
+import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
 
 /// The root widget of the qeEdu application.
 class QeApp extends ConsumerStatefulWidget {

@@ -2,11 +2,14 @@ import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 
+import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
+
 class StreakEngine {
   final QeDatabase db;
   final SrsConfig config;
+  final AchievementEngine? achievementEngine;
 
-  const StreakEngine({required this.db, required this.config});
+  const StreakEngine({required this.db, required this.config, this.achievementEngine});
 
   /// Evaluates and updates the daily goal after a review.
   /// Should be called inside the review write transaction if possible.
@@ -82,6 +85,16 @@ class StreakEngine {
           freezeCount++;
           await db.into(db.appMeta).insertOnConflictUpdate(AppMetaEntry(key: 'freeze_count', value: freezeCount.toString()));
         }
+      }
+
+      // Achievement evaluation
+      if (achievementEngine != null) {
+        final exp = db.dailyStats.dateKey.count();
+        final query = db.selectOnly(db.dailyStats)..addColumns([exp])..where(db.dailyStats.goalMet.equals(true));
+        final result = await query.getSingle();
+        final goalMetDays = result.read(exp) ?? 0;
+        
+        await achievementEngine!.evaluateStreak(currentStreak, goalMetDays);
       }
     }
   }

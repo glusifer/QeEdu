@@ -135,26 +135,37 @@ class HomeScreen extends ConsumerWidget {
               ],
               const SizedBox(height: 24),
               const ContinueList(),
-              
-              // Achievement teaser placeholder
+              // Achievement teaser
               const SizedBox(height: 24),
-              QePanel(
-                child: Row(
-                  children: [
-                    Icon(Icons.emoji_events, color: Colors.amber, size: 32),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Achievement Teaser', style: theme.textTheme.titleSmall),
-                          Text('Coming in Phase 6', style: theme.textTheme.bodySmall),
-                        ],
+              QeSectionHeader(
+                title: 'Achievements',
+                actionLabel: 'View all',
+                onAction: () => context.go('/achievements'),
+              ),
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () => context.go('/achievements'),
+                borderRadius: BorderRadius.circular(12),
+                child: QePanel(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.emoji_events, color: Colors.amber, size: 32),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Trophy Room', style: theme.textTheme.titleMedium),
+                            Text('See your learning milestones', style: theme.textTheme.bodySmall),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(height: 32),
             ],
           ),
         ),

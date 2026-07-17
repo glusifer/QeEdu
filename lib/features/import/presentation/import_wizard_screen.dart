@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/services/file_picker_service.dart';
+import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
@@ -108,6 +110,12 @@ class ImportNotifier extends StateNotifier<ImportState> {
       await repo.writeNewPack(pack, onProgress: (processed, total) {
         state = state.copyWith(writeProgress: processed / total);
       });
+      
+      final db = ref.read(dbProvider);
+      final activeCount = await db.select(db.packs).get().then((value) => value.where((p) => p.isActive).length);
+      final achEngine = ref.read(achievementEngineProvider);
+      await achEngine.evaluateImport(activeCount);
+      
       state = state.copyWith(step: ImportStep.complete, writeProgress: 1.0);
     } catch (e) {
       state = state.copyWith(step: ImportStep.validationReport, errorMsg: 'Import failed: $e');

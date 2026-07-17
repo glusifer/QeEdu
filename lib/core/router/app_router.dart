@@ -18,6 +18,7 @@ import '../../features/stats/presentation/retention_screen.dart';
 import '../../features/stats/presentation/topics_screen.dart';
 import '../../features/stats/presentation/velocity_screen.dart';
 import '../../features/stats/presentation/heatmap_screen.dart';
+import '../../features/gamification/presentation/achievements_screen.dart' as qe_achievements;
 import '../settings/settings_providers.dart';
 import 'app_shell.dart';
 import 'routes.dart';
@@ -66,16 +67,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/${QeRoutes.sessionSummary}',
         name: QeRoutes.sessionSummary,
         builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final extra = state.extra as Map<String, dynamic>;
           return SessionSummaryScreen(
-            totalQuestions: extra['totalQuestions'] as int? ?? 0,
-            correctAnswers: extra['correctAnswers'] as int? ?? 0,
-            baseSessionXp: extra['baseSessionXp'] as int? ?? 0,
-            queueExhausted: extra['queueExhausted'] as bool? ?? false,
-            dailyGoalCrossed: extra['dailyGoalCrossed'] as bool? ?? false,
-            currentStreak: extra['currentStreak'] as int? ?? 0,
-            previousXp: extra['previousXp'] as int? ?? 0,
+            totalQuestions: extra['totalQuestions'] as int,
+            correctAnswers: extra['correctAnswers'] as int,
+            baseSessionXp: extra['baseSessionXp'] as int,
+            queueExhausted: extra['queueExhausted'] as bool,
+            dailyGoalCrossed: extra['dailyGoalCrossed'] as bool,
+            currentStreak: extra['currentStreak'] as int,
+            previousXp: extra['previousXp'] as int,
           );
+        },
+      ),
+      GoRoute(
+        path: '/achievements',
+        builder: (context, state) {
+          return const qe_achievements.AchievementsScreen();
         },
       ),
       GoRoute(

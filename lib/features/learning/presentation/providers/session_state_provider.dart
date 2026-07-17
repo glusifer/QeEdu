@@ -6,8 +6,9 @@ import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
+import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
+import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
-import 'package:qe_edu/features/learning/domain/streak_engine.dart';
 
 enum SessionStatus {
   loading,
@@ -214,6 +215,20 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
           state: const Value('finished'),
           endedAt: Value(DateTime.now().millisecondsSinceEpoch),
         ));
+        
+        // Evaluate session finish achievements
+        final sessionDate = DateTime.fromMillisecondsSinceEpoch(state.sessionStartTime!.millisecondsSinceEpoch);
+        final isBefore0900 = sessionDate.hour < 9;
+        
+        // We need to count correct answers. We can query review_log for this session.
+        final logs = await (db.select(db.reviewLog)..where((t) => t.sessionId.equals(_sessionId!))).get();
+        final correctCount = logs.where((l) => l.wasCorrect).length;
+        
+        await ref.read(achievementEngineProvider).evaluateSessionFinish(
+          logs.length, 
+          correctCount, 
+          isBefore0900
+        );
       }
       state = state.copyWith(status: SessionStatus.finished, queue: updatedQueue, currentIndex: nextIndex);
     } else {
