@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:qe_edu/core/theme/qe_colors.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
 
 class QeOptionTile extends StatelessWidget {
   final String text;
@@ -20,7 +20,11 @@ class QeOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    // QeColors is a ThemeExtension: its values are already resolved for the
+    // active brightness, so no dark/light branching is needed here.
+    final success = context.qeColors.qeSuccess;
+    final error = theme.colorScheme.error;
+    final primary = theme.colorScheme.primary;
 
     Color backgroundColor = theme.colorScheme.surface;
     Color borderColor = theme.colorScheme.outlineVariant;
@@ -28,18 +32,18 @@ class QeOptionTile extends StatelessWidget {
 
     if (isRevealed) {
       if (isCorrect) {
-        backgroundColor = isDark ? QeColors.successDark.withValues(alpha: 0.1) : QeColors.successLight.withValues(alpha: 0.1);
-        borderColor = isDark ? QeColors.successDark : QeColors.successLight;
+        backgroundColor = success.withValues(alpha: 0.1);
+        borderColor = success;
       } else if (isSelected && !isCorrect) {
-        backgroundColor = isDark ? QeColors.errorDark.withValues(alpha: 0.1) : QeColors.errorLight.withValues(alpha: 0.1);
-        borderColor = isDark ? QeColors.errorDark : QeColors.errorLight;
+        backgroundColor = error.withValues(alpha: 0.1);
+        borderColor = error;
       } else {
         // Not selected and not correct -> dull
         textColor = theme.colorScheme.onSurface.withValues(alpha: 0.5);
       }
     } else if (isSelected) {
-      backgroundColor = isDark ? QeColors.primaryDark.withValues(alpha: 0.1) : QeColors.primaryLight.withValues(alpha: 0.1);
-      borderColor = isDark ? QeColors.primaryDark : QeColors.primaryLight;
+      backgroundColor = primary.withValues(alpha: 0.1);
+      borderColor = primary;
     }
 
     return Padding(
@@ -64,9 +68,9 @@ class QeOptionTile extends StatelessWidget {
                   ),
                 ),
                 if (isRevealed && isCorrect)
-                  Icon(Icons.check_circle, color: isDark ? QeColors.successDark : QeColors.successLight)
+                  Icon(Icons.check_circle, color: success)
                 else if (isRevealed && isSelected && !isCorrect)
-                  Icon(Icons.cancel, color: isDark ? QeColors.errorDark : QeColors.errorLight)
+                  Icon(Icons.cancel, color: error)
               ],
             ),
           ),

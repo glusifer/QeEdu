@@ -44,10 +44,10 @@ class _QuestionCardState extends State<QuestionCard> {
 
   void _parseJson() {
     try {
-      final List<dynamic> opts = jsonDecode(widget.question.optionsJson);
+      final opts = jsonDecode(widget.question.optionsJson) as List<dynamic>;
       _options = opts.cast<String>();
 
-      final List<dynamic> cor = jsonDecode(widget.question.correctJson);
+      final cor = jsonDecode(widget.question.correctJson) as List<dynamic>;
       if (cor.isNotEmpty && cor.first is int) {
         _correctIndices = cor.cast<int>();
       } else {
@@ -124,11 +124,20 @@ class _QuestionCardState extends State<QuestionCard> {
         if (widget.isRevealed) ...[
           const SizedBox(height: 16),
           QePanel(
-            title: 'Explanation',
-            child: Text(
-              widget.question.explanation.isNotEmpty
-                  ? widget.question.explanation
-                  : 'No explanation provided.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Explanation',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  widget.question.explanation.isNotEmpty
+                      ? widget.question.explanation
+                      : 'No explanation provided.',
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 24),

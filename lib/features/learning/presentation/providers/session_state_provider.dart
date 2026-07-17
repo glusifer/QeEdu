@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/learning/domain/grade.dart';
@@ -68,13 +69,24 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     _init();
   }
 
+  /// Id of the Sessions row backing this run; null only while loading or
+  /// when the queue was empty (no session row is created in that case).
+  int? _sessionId;
+
   Future<void> _init() async {
     final queue = await queueBuilder.buildDailyQueue(DateTime.now());
     if (queue.isEmpty) {
       state = state.copyWith(status: SessionStatus.finished, queue: queue);
     } else {
+      _sessionId = await db.into(db.sessions).insert(SessionsCompanion.insert(
+            startedAt: DateTime.now().millisecondsSinceEpoch,
+            mode: 'daily',
+            state: 'active',
+            queueJson: '[${queue.map((q) => q.id).join(',')}]',
+            plannedCount: Value(queue.length),
+          ));
       state = state.copyWith(
-        status: SessionStatus.answering, 
+        status: SessionStatus.answering,
         queue: queue,
         questionStartTime: DateTime.now(),
       );
@@ -143,12 +155,15 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
 
       await db.into(db.reviewLog).insert(ReviewLogCompanion.insert(
         questionId: q.id,
+        sessionId: _sessionId!,
         reviewedAt: now.millisecondsSinceEpoch,
+        wasCorrect: isCorrect,
         grade: grade.name,
         responseMs: responseMs,
         wasNew: oldSnapshot.srsState == SrsState.fresh,
-        stateBefore: oldSnapshot.srsState.name,
-        stateAfter: newSnapshot.srsState.name,
+        reviewKind: 'scheduled',
+        stateBefore: Value(oldSnapshot.srsState.name),
+        stateAfter: Value(newSnapshot.srsState.name),
       ));
     });
 
@@ -164,6 +179,13 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
 
     final nextIndex = state.currentIndex + 1;
     if (nextIndex >= updatedQueue.length) {
+      if (_sessionId != null) {
+        await (db.update(db.sessions)..where((t) => t.id.equals(_sessionId!)))
+            .write(SessionsCompanion(
+          state: const Value('finished'),
+          endedAt: Value(DateTime.now().millisecondsSinceEpoch),
+        ));
+      }
       state = state.copyWith(status: SessionStatus.finished, queue: updatedQueue, currentIndex: nextIndex);
     } else {
       state = state.copyWith(
