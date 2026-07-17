@@ -12,13 +12,13 @@ https://github.com/glusifer/QeEdu.git
 - [x] M4 — Database layer Drift (full schema v1, all tables §11.4, DAOs, Clock abstraction)
 
 ## Phase 2: Content Pipeline
-- [ ] M5 — CSV parser & validator pure Dart (QE-CSV/1 parser, all E/W error codes, content hashing)
-- [ ] M6 — Import wizard UI happy path (S-25 wizard, file picker, atomic write, isolate parse)
-- [ ] M7 — Import conflicts, updates & large files (re-import delta, update-keep-progress, 10k rows, cancel)
+- [x] M5 — CSV parser & validator pure Dart (QE-CSV/1 parser, all E/W error codes, content hashing)
+- [x] M6 — Import wizard UI happy path (S-25 wizard, file picker, atomic write, isolate parse)
+- [x] M7 — Import conflicts, updates & large files (re-import delta, update-keep-progress, 10k rows, cancel)
 
 ## Phase 3: Library & Browsing
-- [ ] M8 — Pack list & detail S-20 S-21 (pack cards, topic list, archive/delete/reset actions)
-- [ ] M9 — Question browser, preview, suspend (S-22 paged browser, B-01 filters, B-02 preview sheet)
+- [x] M8 — Pack list & detail S-20 S-21 (pack cards, topic list, archive/delete/reset actions)
+- [x] M9 — Question browser, preview, suspend (S-22 paged browser, B-01 filters, B-02 preview sheet)
 
 ## Phase 4: Learning Core
 - [ ] M10 — QE-SR v1 engine pure Dart (SRS scheduler, grade derivation, weak/mastery detection)

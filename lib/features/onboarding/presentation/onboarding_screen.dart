@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
-import 'package:go_router/go_router.dart';
-import 'package:qe_edu/core/router/routes.dart';
 
-class OnboardingScreen extends StatelessWidget {
+class OnboardingScreen extends ConsumerWidget {
   const OnboardingScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: const QeAppBar(title: 'Welcome'),
       body: Center(
@@ -23,8 +23,9 @@ class OnboardingScreen extends StatelessWidget {
             QePrimaryButton(
               label: 'Get Started',
               onPressed: () {
-                // In a real app this would set a flag in SharedPreferences
-                context.goNamed(QeRoutes.home);
+                // Persists the flag; the router watches onboardingProvider
+                // and its redirect then sends the user to /home.
+                ref.read(onboardingProvider.notifier).completeOnboarding();
               },
             ),
           ],
