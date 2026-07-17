@@ -21,10 +21,10 @@ https://github.com/glusifer/QeEdu.git
 - [x] M9 — Question browser, preview, suspend (S-22 paged browser, B-01 filters, B-02 preview sheet)
 
 ## Phase 4: Learning Core
-- [ ] M10 — QE-SR v1 engine pure Dart (SRS scheduler, grade derivation, weak/mastery detection)
-- [ ] M11 — Queue builder & session runtime (queue construction, session state machine, review write-path)
-- [ ] M12 — Session UI S-30 (question card, QeOptionTile, reveal, progress, close flow)
-- [ ] M13 — Session summary & XP (S-31 summary, XP engine, levels, level-up celebration)
+- [x] M10 — QE-SR v1 engine pure Dart (SRS scheduler, grade derivation, weak/mastery detection)
+- [x] M11 — Queue builder & session runtime (queue construction, session state machine, review write-path)
+- [x] M12 — Session UI S-30 (question card, QeOptionTile, reveal, progress, close flow)
+- [x] M13 — Session summary & XP (S-31 summary, XP engine, levels, level-up celebration)
 
 ## Phase 5: Daily Loop & Motivation
 - [ ] M14 — Home/Today dashboard S-10 (daily goal card, due tiles, weak card, CTA states)
