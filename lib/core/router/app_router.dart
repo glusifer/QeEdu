@@ -45,7 +45,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/${QeRoutes.session}',
         name: QeRoutes.session,
-        builder: (context, state) => const SessionScreen(),
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final args = SessionArgs(
+            mode: extra['mode'] as String? ?? 'daily',
+            limit: extra['limit'] as int?,
+            packId: extra['packId'] as int?,
+            topicId: extra['topicId'] as int?,
+            includeNew: extra['includeNew'] as bool? ?? false,
+          );
+          return SessionScreen(args: args);
+        },
       ),
       GoRoute(
         path: '/${QeRoutes.sessionSummary}',

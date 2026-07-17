@@ -124,4 +124,17 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
   }
+  Future<List<Question>> getCustomPracticeCards(int limit, {int? packId, int? topicId}) async {
+    final query = select(questions);
+    
+    if (packId != null) {
+      query.where((q) => q.packId.equals(packId));
+    }
+    if (topicId != null) {
+      query.where((q) => q.topicId.equals(topicId));
+    }
+    
+    query.limit(limit);
+    return await query.get();
+  }
 }

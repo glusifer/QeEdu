@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
+import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 
 class PackDetailScreen extends ConsumerWidget {
   final int packId;
@@ -50,6 +51,18 @@ class PackDetailScreen extends ConsumerWidget {
                 },
                 icon: const Icon(Icons.list),
                 label: Text('Browse ${pack.questionCount} Questions'),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (context) => SessionSetupSheet(mode: 'custom', packId: pack.id),
+                  );
+                },
+                icon: const Icon(Icons.settings),
+                label: const Text('Custom Practice'),
               ),
             ],
           ),

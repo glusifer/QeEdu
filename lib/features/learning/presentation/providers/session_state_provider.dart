@@ -58,6 +58,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   final SessionQueueBuilder queueBuilder;
   final QeSREngine engine;
   final GradeDeriver gradeDeriver;
+  final SessionArgs args;
 
   SessionStateNotifier({
     required this.db,
@@ -65,6 +66,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     required this.queueBuilder,
     required this.engine,
     required this.gradeDeriver,
+    required this.args,
   }) : super(const SessionState(status: SessionStatus.loading, queue: [])) {
     _init();
   }
@@ -74,13 +76,21 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   int? _sessionId;
 
   Future<void> _init() async {
-    final queue = await queueBuilder.buildDailyQueue(DateTime.now());
+    List<Question> queue = [];
+    if (args.mode == 'weak') {
+      queue = await queueBuilder.buildWeakQueue(args.limit ?? 20);
+    } else if (args.mode == 'custom') {
+      queue = await queueBuilder.buildCustomQueue(args.limit ?? 20, packId: args.packId, topicId: args.topicId);
+    } else {
+      queue = await queueBuilder.buildDailyQueue(DateTime.now());
+    }
+
     if (queue.isEmpty) {
       state = state.copyWith(status: SessionStatus.finished, queue: queue);
     } else {
       _sessionId = await db.into(db.sessions).insert(SessionsCompanion.insert(
             startedAt: DateTime.now().millisecondsSinceEpoch,
-            mode: 'daily',
+            mode: args.mode,
             state: 'active',
             queueJson: '[${queue.map((q) => q.id).join(',')}]',
             plannedCount: Value(queue.length),
@@ -198,7 +208,42 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   }
 }
 
-final sessionStateProvider = StateNotifierProvider<SessionStateNotifier, SessionState>((ref) {
+class SessionArgs {
+  final String mode;
+  final int? limit;
+  final int? packId;
+  final int? topicId;
+  final bool includeNew;
+
+  const SessionArgs({
+    this.mode = 'daily',
+    this.limit,
+    this.packId,
+    this.topicId,
+    this.includeNew = false,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SessionArgs &&
+          runtimeType == other.runtimeType &&
+          mode == other.mode &&
+          limit == other.limit &&
+          packId == other.packId &&
+          topicId == other.topicId &&
+          includeNew == other.includeNew;
+
+  @override
+  int get hashCode =>
+      mode.hashCode ^
+      limit.hashCode ^
+      packId.hashCode ^
+      topicId.hashCode ^
+      includeNew.hashCode;
+}
+
+final sessionStateProvider = StateNotifierProvider.autoDispose.family<SessionStateNotifier, SessionState, SessionArgs>((ref, args) {
   final db = ref.watch(dbProvider);
   const config = SrsConfig();
   final queueBuilder = SessionQueueBuilder(db: db, config: config);
@@ -211,5 +256,6 @@ final sessionStateProvider = StateNotifierProvider<SessionStateNotifier, Session
     queueBuilder: queueBuilder,
     engine: engine,
     gradeDeriver: gradeDeriver,
+    args: args,
   );
 });

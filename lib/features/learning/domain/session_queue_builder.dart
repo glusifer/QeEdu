@@ -60,6 +60,16 @@ class SessionQueueBuilder {
     return interleave(queue);
   }
 
+  Future<List<Question>> buildWeakQueue(int limit) async {
+    final queue = await db.learningDao.getWeakPracticeCards(limit, []);
+    return interleave(queue);
+  }
+
+  Future<List<Question>> buildCustomQueue(int limit, {int? packId, int? topicId}) async {
+    final queue = await db.learningDao.getCustomPracticeCards(limit, packId: packId, topicId: topicId);
+    return interleave(queue);
+  }
+
   static List<Question> interleave(List<Question> queue) {
     if (queue.isEmpty) return queue;
     

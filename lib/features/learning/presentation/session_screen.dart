@@ -4,12 +4,14 @@ import 'package:qe_edu/features/learning/presentation/providers/session_state_pr
 import 'package:qe_edu/features/learning/presentation/widgets/question_card.dart';
 
 class SessionScreen extends ConsumerWidget {
-  const SessionScreen({super.key});
+  final SessionArgs args;
+  
+  const SessionScreen({super.key, required this.args});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(sessionStateProvider);
-    final notifier = ref.read(sessionStateProvider.notifier);
+    final state = ref.watch(sessionStateProvider(args));
+    final notifier = ref.read(sessionStateProvider(args).notifier);
 
     if (state.status == SessionStatus.loading) {
       return const Scaffold(

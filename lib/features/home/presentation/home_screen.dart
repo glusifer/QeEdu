@@ -6,6 +6,7 @@ import 'package:qe_edu/features/home/presentation/providers/home_state_provider.
 import 'package:qe_edu/features/home/presentation/widgets/daily_goal_card.dart';
 import 'package:qe_edu/features/home/presentation/widgets/due_tiles.dart';
 import 'package:qe_edu/features/home/presentation/widgets/continue_list.dart';
+import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -72,8 +73,11 @@ class HomeScreen extends ConsumerWidget {
                 weakCount: homeState.weakCount,
                 onWeakTapped: () {
                   if (homeState.weakCount > 0) {
-                    // Navigate to weak practice
-                    // context.push('/session_setup_sheet', extra: {'mode': 'weak'});
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (context) => const SessionSetupSheet(mode: 'weak'),
+                    );
                   }
                 },
               ),
@@ -82,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
                 QePanel(
                   child: Row(
                     children: [
-                      Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 32),
+                      const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 32),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Text(
@@ -92,7 +96,11 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       TextButton(
                         onPressed: () {
-                          // Navigate to weak practice
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            builder: (context) => const SessionSetupSheet(mode: 'weak'),
+                          );
                         },
                         child: const Text('Practice weak'),
                       ),
