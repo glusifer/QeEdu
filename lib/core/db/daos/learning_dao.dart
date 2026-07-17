@@ -134,7 +134,66 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
       query.where((q) => q.topicId.equals(topicId));
     }
     
+  Future<List<Question>> getCustomPracticeCards(int limit, {int? packId, int? topicId}) async {
+    final query = select(questions);
+    
+    if (packId != null) {
+      query.where((q) => q.packId.equals(packId));
+    }
+    if (topicId != null) {
+      query.where((q) => q.topicId.equals(topicId));
+    }
+    
     query.limit(limit);
     return await query.get();
+  }
+
+  Future<int> getCustomPracticeCardsCount({int? packId, int? topicId}) async {
+    final query = select(questions);
+    
+    if (packId != null) {
+      query.where((q) => q.packId.equals(packId));
+    }
+    if (topicId != null) {
+      query.where((q) => q.topicId.equals(topicId));
+    }
+    
+    final countExp = questions.id.count();
+    query.addColumns([countExp]);
+    final result = await query.getSingle();
+    return result.read(countExp) ?? 0;
+  }
+
+  Future<void> recordAnswerStats({
+    required String dateKey,
+    required bool isCorrect,
+    required bool wasNew,
+    required int responseMs,
+    required int xpEarned,
+  }) async {
+    await transaction(() async {
+      final stat = await (select(dailyStats)..where((t) => t.dateKey.equals(dateKey))).getSingleOrNull();
+      
+      if (stat == null) {
+        await into(dailyStats).insert(DailyStatsCompanion.insert(
+          dateKey: dateKey,
+          reviewsDone: const Value(1),
+          correctDone: Value(isCorrect ? 1 : 0),
+          newSeen: Value(wasNew ? 1 : 0),
+          timeMs: Value(responseMs),
+          xpEarned: Value(xpEarned),
+        ));
+      } else {
+        await (update(dailyStats)..where((t) => t.dateKey.equals(dateKey))).write(
+          DailyStatsCompanion(
+            reviewsDone: Value(stat.reviewsDone + 1),
+            correctDone: Value(stat.correctDone + (isCorrect ? 1 : 0)),
+            newSeen: Value(stat.newSeen + (wasNew ? 1 : 0)),
+            timeMs: Value(stat.timeMs + responseMs),
+            xpEarned: Value(stat.xpEarned + xpEarned),
+          ),
+        );
+      }
+    });
   }
 }

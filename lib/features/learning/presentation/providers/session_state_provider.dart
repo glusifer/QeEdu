@@ -7,6 +7,7 @@ import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
+import 'package:qe_edu/features/learning/domain/streak_engine.dart';
 
 enum SessionStatus {
   loading,
@@ -58,6 +59,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   final SessionQueueBuilder queueBuilder;
   final QeSREngine engine;
   final GradeDeriver gradeDeriver;
+  final StreakEngine streakEngine;
   final SessionArgs args;
 
   SessionStateNotifier({
@@ -66,6 +68,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     required this.queueBuilder,
     required this.engine,
     required this.gradeDeriver,
+    required this.streakEngine,
     required this.args,
   }) : super(const SessionState(status: SessionStatus.loading, queue: [])) {
     _init();
@@ -163,6 +166,22 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         firstLearnedAt: oldStateRow?.firstLearnedAt ?? (oldSnapshot.srsState == SrsState.fresh ? now.millisecondsSinceEpoch : null),
       ));
 
+      final dateKey = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      int xp = isCorrect ? 10 : 2;
+      final wasNew = oldSnapshot.srsState == SrsState.fresh;
+      if (isCorrect && wasNew) xp += 2;
+      // Weak fix XP (+5) could be added here later
+
+      await db.learningDao.recordAnswerStats(
+        dateKey: dateKey,
+        isCorrect: isCorrect,
+        wasNew: wasNew,
+        responseMs: responseMs.clamp(0, 120000), // Cap at 120s
+        xpEarned: xp,
+      );
+
+      await streakEngine.evaluateGoalAfterReview(dateKey, now.millisecondsSinceEpoch);
+
       await db.into(db.reviewLog).insert(ReviewLogCompanion.insert(
         questionId: q.id,
         sessionId: _sessionId!,
@@ -249,6 +268,7 @@ final sessionStateProvider = StateNotifierProvider.autoDispose.family<SessionSta
   final queueBuilder = SessionQueueBuilder(db: db, config: config);
   final engine = QeSREngine(config: config);
   final gradeDeriver = GradeDeriver(config);
+  final streakEngine = StreakEngine(db: db, config: config);
 
   return SessionStateNotifier(
     db: db,
@@ -256,6 +276,7 @@ final sessionStateProvider = StateNotifierProvider.autoDispose.family<SessionSta
     queueBuilder: queueBuilder,
     engine: engine,
     gradeDeriver: gradeDeriver,
+    streakEngine: streakEngine,
     args: args,
   );
 });

@@ -60,6 +60,27 @@ class HomeScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (homeState.freezeConsumed) ...[
+                QePanel(
+                  color: theme.colorScheme.primaryContainer,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.ac_unit, color: Colors.blue, size: 32),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Streak Saved!', style: theme.textTheme.titleSmall),
+                            Text('A streak freeze was used yesterday.', style: theme.textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               DailyGoalCard(
                 reviewsDone: homeState.reviewsDoneToday,
                 dailyGoal: homeState.dailyGoal,

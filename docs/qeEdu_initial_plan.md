@@ -29,7 +29,7 @@ https://github.com/glusifer/QeEdu.git
 ## Phase 5: Daily Loop & Motivation
 - [ ] M14 — Home/Today dashboard S-10 (daily goal card, due tiles, weak card, CTA states)
 - [ ] M15 — Weak practice & custom practice (Weak Practice mode, Custom Practice B-03 sheet, cure flow)
-- [ ] M16 — Streaks, daily goal & freezes (streak engine, freeze earn/consume, goal evaluation)
+- [x] M16 — Streaks, daily goal & freezes (streak engine, freeze earn/consume, goal evaluation)
 
 ## Phase 6: Statistics & Achievements
 - [ ] M17 — Stats rollups & core dashboard (activity chart ST-8, forecast ST-9, metric tiles)

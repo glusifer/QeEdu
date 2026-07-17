@@ -12,6 +12,7 @@ class HomeState {
   final int dueNowCount;
   final int newAvailableCount;
   final int weakCount;
+  final bool freezeConsumed;
   final bool isLoading;
 
   const HomeState({
@@ -23,6 +24,7 @@ class HomeState {
     this.dueNowCount = 0,
     this.newAvailableCount = 0,
     this.weakCount = 0,
+    this.freezeConsumed = false,
     this.isLoading = true,
   });
 
@@ -35,6 +37,7 @@ class HomeState {
     int? dueNowCount,
     int? newAvailableCount,
     int? weakCount,
+    bool? freezeConsumed,
     bool? isLoading,
   }) {
     return HomeState(
@@ -46,6 +49,7 @@ class HomeState {
       dueNowCount: dueNowCount ?? this.dueNowCount,
       newAvailableCount: newAvailableCount ?? this.newAvailableCount,
       weakCount: weakCount ?? this.weakCount,
+      freezeConsumed: freezeConsumed ?? this.freezeConsumed,
       isLoading: isLoading ?? this.isLoading,
     );
   }
@@ -73,13 +77,19 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     final streakRow = await (db.select(db.appMeta)..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
     final streakCurrent = int.tryParse(streakRow?.value ?? '0') ?? 0;
 
-    final freezeRow = await (db.select(db.appMeta)..where((t) => t.key.equals('freezes_owned'))).getSingleOrNull();
+    final freezeRow = await (db.select(db.appMeta)..where((t) => t.key.equals('freeze_count'))).getSingleOrNull();
     final freezesOwned = int.tryParse(freezeRow?.value ?? '0') ?? 0;
 
     // Counts
     final dueCount = await db.learningDao.getDueCount(endOfTodayMs);
     final newCount = await db.learningDao.getNewCount();
     final weakCount = await db.learningDao.getWeakCount();
+
+    // Check yesterday's freeze consumed
+    final yesterday = now.subtract(const Duration(days: 1));
+    final yesterdayStr = DateFormat('yyyy-MM-dd').format(yesterday);
+    final yesterdayRow = await (db.select(db.dailyStats)..where((t) => t.dateKey.equals(yesterdayStr))).getSingleOrNull();
+    final freezeConsumed = yesterdayRow?.freezeConsumed ?? false;
 
     state = state.copyWith(
       streakCurrent: streakCurrent,
@@ -89,6 +99,7 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
       dueNowCount: dueCount,
       newAvailableCount: newCount,
       weakCount: weakCount,
+      freezeConsumed: freezeConsumed,
       isLoading: false,
     );
   }
