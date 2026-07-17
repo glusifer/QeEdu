@@ -1,0 +1,12 @@
+# schema: qe-csv/1
+# pack_id: cswip31-welding-inspection
+# title: CSWIP 3.1 Welding Inspection
+# version: 3
+# language: en
+# certification: CSWIP 3.1
+# author: QualityEdify Community
+# description: Question bank covering the CSWIP 3.1 syllabus.
+id,type,question,option_a,option_b,option_c,option_d,option_e,option_f,correct,explanation,topic,subtopic,difficulty,tags,reference,image,audio,video
+q0001,single,"What does WPS stand for?","Welding Procedure Specification","Weld Positioning System","Welding Process Sheet","Work Procedure Standard",,,A,"A WPS is the qualified written procedure…","Documentation","Procedures",2,"wps;documents","ISO 15609-1",,,
+q0002,multi,"Which are destructive tests?","Tensile","Radiography","Bend","Ultrasonic",,,A;C,"Tensile and Bend are destructive.","Testing","Destructive",3,"tests",,,,
+q0003,truefalse,"WPS is a document.",,,,,,,true,"Yes it is.",,,,,,,,

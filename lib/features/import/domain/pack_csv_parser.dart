@@ -1,0 +1,338 @@
+import 'dart:convert';
+import 'package:csv/csv.dart';
+import 'parsed_pack.dart';
+import 'pack_validator.dart';
+import 'validation_finding.dart';
+import 'content_hash.dart';
+
+class PackCsvParser {
+  static const int _maxFileSize = 25 * 1024 * 1024; // 25 MB
+  static const int _maxRows = 50000;
+  
+  final PackValidator _validator = PackValidator();
+  final List<ParsedQuestion> _questions = [];
+  ParsedMetadata? _metadata;
+  
+  Future<ParsedPack> parseString(String csvContent) async {
+    // Basic limit
+    if (utf8.encode(csvContent).length > _maxFileSize) {
+      _validator.addError(FindingCode.e021, custom: 'Exceeds 25 MB');
+      return _buildResult();
+    }
+    
+    // Check delimiter by looking at first non-# line
+    String delimiter = ',';
+    final lines = const LineSplitter().convert(csvContent);
+    String? headerLine;
+    for (final line in lines) {
+      if (!line.startsWith('#')) {
+        headerLine = line;
+        break;
+      }
+    }
+    
+    if (headerLine == null || headerLine.trim().isEmpty) {
+      _validator.addError(FindingCode.e008);
+      return _buildResult();
+    }
+    
+    if (headerLine.contains(';') && !headerLine.contains(',')) {
+      delimiter = ';';
+      _validator.addWarning(FindingCode.w001);
+    }
+    
+    // Replace \r\n with \n to simplify
+    final normalizedContent = csvContent.replaceAll('\r\n', '\n');
+    final List<List<dynamic>> rows = Csv(lineDelimiter: '\n', fieldDelimiter: ',').decode(normalizedContent);
+    // Re-run with correct delimiter
+    final finalRows = delimiter == ';' ? Csv(lineDelimiter: '\n', fieldDelimiter: ';').decode(normalizedContent) : rows;
+
+    if (finalRows.isEmpty) {
+      _validator.addError(FindingCode.e008);
+      return _buildResult();
+    }
+    
+    if (finalRows.length > _maxRows) {
+      _validator.addError(FindingCode.e021, custom: 'Exceeds 50k rows');
+      return _buildResult();
+    }
+
+    _processRows(finalRows);
+    
+    return _buildResult();
+  }
+  
+  void _processRows(List<List<dynamic>> rows) {
+    bool headerFound = false;
+    List<String> headers = [];
+    int physicalLine = 0;
+    
+    final Map<String, String> metaDict = {};
+    
+    for (int i = 0; i < rows.length; i++) {
+      final row = rows[i];
+      // Approximate physical line by counting newlines in previous rows if we wanted to be perfectly precise,
+      // but for simplicity, we map row index to line number. If fields have newlines, row index != line number.
+      // We will just use row index + 1 for now.
+      physicalLine = i + 1;
+      
+      if (!headerFound) {
+        if (row.length == 1 && row.first.toString().startsWith('#')) {
+          _parseMetaLine(row.first.toString(), metaDict, physicalLine);
+          continue;
+        }
+        
+        // This must be the header
+        headerFound = true;
+        headers = row.map((e) => e.toString().trim().toLowerCase()).toList();
+        
+        _validateMetadata(metaDict);
+        _validateHeaders(headers, physicalLine);
+        continue;
+      }
+      
+      // Data row
+      if (row.length == 1 && row.first.toString().startsWith('#')) {
+        _validator.addError(FindingCode.e003, row: physicalLine);
+        continue;
+      }
+      
+      _parseDataRow(row, headers, physicalLine);
+    }
+    
+    if (!headerFound) {
+      _validator.addError(FindingCode.e008);
+    }
+  }
+
+  void _parseMetaLine(String line, Map<String, String> metaDict, int rowNum) {
+    final match = RegExp(r'^#\s*([^:]+):\s*(.*)$').firstMatch(line);
+    if (match != null) {
+      final key = match.group(1)!.trim().toLowerCase();
+      final value = match.group(2)!.trim();
+      metaDict[key] = value;
+    }
+  }
+
+  void _validateMetadata(Map<String, String> metaDict) {
+    final schema = metaDict['schema'];
+    if (schema == null) {
+      _validator.addError(FindingCode.e001);
+    } else if (schema != 'qe-csv/1') {
+      _validator.addError(FindingCode.e002, value: schema);
+    }
+
+    final packId = metaDict['pack_id'];
+    if (packId == null || !RegExp(r'^[a-z0-9-]{3,64}$').hasMatch(packId)) {
+      _validator.addError(FindingCode.e004, value: packId);
+    }
+
+    final title = metaDict['title'];
+    if (title == null || title.isEmpty || title.length > 120) {
+      _validator.addError(FindingCode.e005, value: title);
+    }
+
+    final versionStr = metaDict['version'];
+    int version = 1;
+    if (versionStr == null || int.tryParse(versionStr) == null || int.parse(versionStr) <= 0) {
+      _validator.addError(FindingCode.e006, value: versionStr);
+    } else {
+      version = int.parse(versionStr);
+    }
+
+    final language = metaDict['language'];
+    if (language == null || !RegExp(r'^[a-z]{2,3}(-[A-Za-z0-9-]+)?$').hasMatch(language)) {
+      _validator.addError(FindingCode.e007, value: language);
+    }
+
+    // Warn unknown keys
+    const knownKeys = {'schema', 'pack_id', 'title', 'version', 'language', 'certification', 'author', 'description', 'license', 'source', 'created', 'updated'};
+    for (final key in metaDict.keys) {
+      if (!knownKeys.contains(key)) {
+        _validator.addWarning(FindingCode.w002, col: key);
+      }
+    }
+
+    if (!_validator.hasErrors) {
+      _metadata = ParsedMetadata(
+        packId: packId!,
+        title: title!,
+        version: version,
+        language: language!,
+        certification: metaDict['certification'] ?? '',
+        author: metaDict['author'] ?? '',
+        description: metaDict['description'] ?? '',
+      );
+    }
+  }
+
+  void _validateHeaders(List<String> headers, int rowNum) {
+    const required = {'id', 'type', 'question', 'option_a', 'option_b', 'correct'};
+    final missing = required.difference(headers.toSet());
+    for (final req in missing) {
+      _validator.addError(FindingCode.e010, custom: 'Missing: $req');
+    }
+    
+    const known = {'id', 'type', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'option_f', 'correct', 'explanation', 'topic', 'subtopic', 'difficulty', 'tags', 'reference', 'image', 'audio', 'video'};
+    for (final h in headers) {
+      if (h.isNotEmpty && !known.contains(h)) {
+        _validator.addWarning(FindingCode.w003, col: h);
+      }
+    }
+  }
+
+  final Set<String> _seenIds = {};
+
+  void _parseDataRow(List<dynamic> row, List<String> headers, int rowNum) {
+    if (row.length != headers.length) {
+      _validator.addError(FindingCode.e020, row: rowNum);
+      return;
+    }
+
+    final map = <String, String>{};
+    for (int i = 0; i < headers.length; i++) {
+      map[headers[i]] = row[i].toString().trim();
+    }
+
+    final id = map['id'] ?? '';
+    if (id.isEmpty || !RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(id)) {
+      _validator.addError(FindingCode.e012, row: rowNum, value: id);
+    } else if (_seenIds.contains(id)) {
+      _validator.addError(FindingCode.e011, row: rowNum, value: id);
+    }
+    _seenIds.add(id);
+
+    String type = (map['type'] ?? '').toLowerCase();
+    if (type.isEmpty) {
+      type = 'single';
+      _validator.addWarning(FindingCode.w101, row: rowNum);
+    } else if (!['single', 'multi', 'truefalse'].contains(type)) {
+      _validator.addWarning(FindingCode.w101, row: rowNum, value: type);
+      type = 'single';
+    }
+
+    final question = map['question'] ?? '';
+    if (question.isEmpty || question.length > 2000) {
+      _validator.addError(FindingCode.e013, row: rowNum);
+    }
+
+    final optionKeys = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'option_f'];
+    final options = <String>[];
+    bool gapFound = false;
+    for (int i = 0; i < optionKeys.length; i++) {
+      final opt = map[optionKeys[i]] ?? '';
+      if (opt.isNotEmpty) {
+        if (gapFound) {
+          _validator.addError(FindingCode.e014, row: rowNum);
+          break;
+        }
+        options.add(opt);
+      } else {
+        gapFound = true;
+      }
+    }
+
+    if (type == 'truefalse') {
+      if (options.isNotEmpty) {
+        _validator.addWarning(FindingCode.w104, row: rowNum);
+      }
+      options.clear();
+      options.addAll(['True', 'False']);
+    } else if (options.length < 2) {
+      _validator.addError(FindingCode.e015, row: rowNum);
+    }
+
+    final correctRaw = (map['correct'] ?? '').toLowerCase();
+    final correctIndices = <int>[];
+    if (type == 'truefalse') {
+      if (correctRaw == 'a' || correctRaw == 'true') correctIndices.add(0);
+      else if (correctRaw == 'b' || correctRaw == 'false') correctIndices.add(1);
+      else _validator.addError(FindingCode.e016, row: rowNum, value: correctRaw);
+    } else {
+      final parts = correctRaw.split(';').map((e) => e.trim()).where((e) => e.isNotEmpty);
+      for (final p in parts) {
+        if (p.length == 1) {
+          int index = p.codeUnitAt(0) - 'a'.codeUnitAt(0);
+          if (index >= 0 && index < options.length) {
+            correctIndices.add(index);
+          } else {
+            _validator.addError(FindingCode.e016, row: rowNum, value: p);
+          }
+        } else {
+          _validator.addError(FindingCode.e016, row: rowNum, value: p);
+        }
+      }
+    }
+
+    if (type == 'single' || type == 'truefalse') {
+      if (correctIndices.length != 1) {
+        _validator.addError(FindingCode.e017, row: rowNum);
+      }
+    } else if (type == 'multi') {
+      if (correctIndices.isEmpty || correctIndices.length == options.length) {
+        _validator.addError(FindingCode.e018, row: rowNum);
+      }
+    }
+
+    final explanation = map['explanation'] ?? '';
+    if (explanation.isEmpty) {
+      _validator.addWarning(FindingCode.w105, row: rowNum);
+    }
+
+    int difficulty = 3;
+    final diffStr = map['difficulty'] ?? '';
+    if (diffStr.isNotEmpty) {
+      final parsed = int.tryParse(diffStr);
+      if (parsed == null || parsed < 1 || parsed > 5) {
+        _validator.addWarning(FindingCode.w102, row: rowNum, value: diffStr);
+      } else {
+        difficulty = parsed;
+      }
+    }
+
+    final tagsStr = map['tags'] ?? '';
+    var tags = tagsStr.split(';').map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet().toList();
+    if (tags.length > 20) {
+      _validator.addWarning(FindingCode.w103, row: rowNum);
+      tags = tags.sublist(0, 20);
+    }
+
+    final image = map['image'] ?? '';
+    if (image.isNotEmpty) {
+      if (image.startsWith('http://') || image.startsWith('https://') || !image.contains(' ')) {
+        _validator.addWarning(FindingCode.w106, row: rowNum);
+      } else {
+        _validator.addError(FindingCode.e019, row: rowNum, value: image);
+      }
+    }
+    
+    if ((map['audio'] ?? '').isNotEmpty || (map['video'] ?? '').isNotEmpty) {
+      _validator.addWarning(FindingCode.w107, row: rowNum);
+    }
+
+    if (!_validator.hasErrors) {
+      _questions.add(ParsedQuestion(
+        id: id,
+        type: type,
+        question: question,
+        options: options,
+        correctIndices: correctIndices,
+        explanation: explanation,
+        topic: (map['topic'] ?? '').isEmpty ? 'General' : map['topic']!,
+        subtopic: map['subtopic'] ?? '',
+        difficulty: difficulty,
+        tags: tags,
+        reference: map['reference'] ?? '',
+        mediaJson: image.isNotEmpty ? '["$image"]' : '[]',
+      ));
+    }
+  }
+
+  ParsedPack _buildResult() {
+    return ParsedPack(
+      metadata: _metadata,
+      questions: _questions,
+      findings: _validator.findings,
+    );
+  }
+}
