@@ -5558,6 +5558,7 @@ abstract class _$QeDatabase extends GeneratedDatabase {
   late final PacksDao packsDao = PacksDao(this as QeDatabase);
   late final QuestionsDao questionsDao = QuestionsDao(this as QeDatabase);
   late final SessionsDao sessionsDao = SessionsDao(this as QeDatabase);
+  late final LearningDao learningDao = LearningDao(this as QeDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();

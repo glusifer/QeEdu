@@ -1,0 +1,94 @@
+import 'package:drift/drift.dart';
+import '../qe_database.dart';
+import '../tables.dart';
+
+part 'learning_dao.g.dart';
+
+@DriftAccessor(tables: [Questions, ReviewStates, Topics, Packs, Sessions, ReviewLog, DailyStats])
+class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
+  LearningDao(super.db);
+
+  // We need custom queries here for building the queue.
+
+  Future<List<Question>> getDueLearningCards(int nowMs, int limit) async {
+    final query = select(questions).join([
+      innerJoin(reviewStates, reviewStates.questionId.equalsExp(questions.id)),
+    ])
+      ..where(reviewStates.srsState.isIn(['learning', 'relearning']))
+      ..where(reviewStates.dueAt.isSmallerOrEqualValue(nowMs))
+      ..where(reviewStates.isSuspended.equals(false))
+      ..orderBy([OrderingTerm.asc(reviewStates.dueAt)])
+      ..limit(limit);
+
+    final results = await query.get();
+    return results.map((row) => row.readTable(questions)).toList();
+  }
+
+  Future<List<Question>> getDueReviewCards(int endOfTodayMs, int limit) async {
+    final query = select(questions).join([
+      innerJoin(reviewStates, reviewStates.questionId.equalsExp(questions.id)),
+    ])
+      ..where(reviewStates.srsState.equals('review'))
+      ..where(reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs))
+      ..where(reviewStates.isSuspended.equals(false))
+      // Drift can't easily order by custom 'overdue days' derived column in pure dart API simply, 
+      // but ordering by dueAt ASC naturally puts the most overdue items first!
+      ..orderBy([
+        OrderingTerm.desc(reviewStates.isWeak),
+        OrderingTerm.asc(reviewStates.dueAt),
+      ])
+      ..limit(limit);
+
+    final results = await query.get();
+    return results.map((row) => row.readTable(questions)).toList();
+  }
+
+  Future<List<Question>> getWeakPracticeCards(int limit, List<int> excludeIds) async {
+    final query = select(questions).join([
+      innerJoin(reviewStates, reviewStates.questionId.equalsExp(questions.id)),
+    ])
+      ..where(reviewStates.isWeak.equals(true))
+      ..where(reviewStates.isSuspended.equals(false));
+      
+    if (excludeIds.isNotEmpty) {
+      query.where(questions.id.isNotIn(excludeIds));
+    }
+    
+    query..orderBy([OrderingTerm.desc(reviewStates.lapses)])
+         ..limit(limit);
+
+    final results = await query.get();
+    return results.map((row) => row.readTable(questions)).toList();
+  }
+
+  Future<List<Question>> getNewCards(int limit) async {
+    // Need to order by pack importedAt ASC, topic sortOrder, question ID
+    final query = select(questions).join([
+      innerJoin(reviewStates, reviewStates.questionId.equalsExp(questions.id)),
+      innerJoin(topics, topics.id.equalsExp(questions.topicId)),
+      innerJoin(packs, packs.id.equalsExp(questions.packId)),
+    ])
+      ..where(reviewStates.srsState.equals('fresh'))
+      ..where(reviewStates.isSuspended.equals(false))
+      ..orderBy([
+        OrderingTerm.asc(packs.importedAt),
+        OrderingTerm.asc(topics.sortOrder),
+        OrderingTerm.asc(questions.id),
+      ])
+      ..limit(limit);
+
+    final results = await query.get();
+    return results.map((row) => row.readTable(questions)).toList();
+  }
+
+  Future<int> getNewSeenToday(int startOfTodayMs) async {
+    final countExp = reviewLog.id.count();
+    final query = selectOnly(reviewLog)
+      ..addColumns([countExp])
+      ..where(reviewLog.wasNew.equals(true))
+      ..where(reviewLog.reviewedAt.isBiggerOrEqualValue(startOfTodayMs));
+      
+    final result = await query.getSingle();
+    return result.read(countExp) ?? 0;
+  }
+}
