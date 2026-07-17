@@ -4,12 +4,34 @@ import '../tables.dart';
 
 part 'questions_dao.g.dart';
 
-@DriftAccessor(tables: [Questions, ReviewStates])
+class QuestionWithTopic {
+  final Question question;
+  final Topic topic;
+
+  QuestionWithTopic(this.question, this.topic);
+}
+
+@DriftAccessor(tables: [Questions, ReviewStates, Topics])
 class QuestionsDao extends DatabaseAccessor<QeDatabase> with _$QuestionsDaoMixin {
   QuestionsDao(super.db);
 
   Stream<List<Question>> watchQuestionsForPack(int packId) {
     return (select(questions)..where((t) => t.packId.equals(packId))).watch();
+  }
+
+  Stream<List<QuestionWithTopic>> watchQuestionsWithTopics(int packId) {
+    final query = select(questions).join([
+      innerJoin(topics, topics.id.equalsExp(questions.topicId)),
+    ])..where(questions.packId.equals(packId));
+
+    return query.watch().map((rows) {
+      return rows.map((row) {
+        return QuestionWithTopic(
+          row.readTable(questions),
+          row.readTable(topics),
+        );
+      }).toList();
+    });
   }
 
   Future<int> insertQuestion(QuestionsCompanion question) {

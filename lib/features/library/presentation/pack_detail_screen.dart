@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 
@@ -45,7 +46,7 @@ class PackDetailScreen extends ConsumerWidget {
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 onPressed: () {
-                  // TODO: Browse questions
+                  context.push('/${QeRoutes.library}/${pack.id}/questions');
                 },
                 icon: const Icon(Icons.list),
                 label: Text('Browse ${pack.questionCount} Questions'),

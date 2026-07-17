@@ -7,6 +7,7 @@ import '../../features/learning/presentation/session_screen.dart';
 import '../../features/learning/presentation/session_summary_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/library/presentation/pack_detail_screen.dart';
+import '../../features/library/presentation/question_browser_screen.dart';
 // Screens
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -83,6 +84,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                       final id = int.parse(state.pathParameters['id']!);
                       return PackDetailScreen(packId: id);
                     },
+                    routes: [
+                      GoRoute(
+                        path: 'questions',
+                        builder: (context, state) {
+                          final id = int.parse(state.pathParameters['id']!);
+                          return QuestionBrowserScreen(packId: id);
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
