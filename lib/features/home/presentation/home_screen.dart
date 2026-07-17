@@ -1,18 +1,129 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/home/presentation/providers/home_state_provider.dart';
+import 'package:qe_edu/features/home/presentation/widgets/daily_goal_card.dart';
+import 'package:qe_edu/features/home/presentation/widgets/due_tiles.dart';
+import 'package:qe_edu/features/home/presentation/widgets/continue_list.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      appBar: QeAppBar(title: 'Home'),
-      body: Center(
-        child: QeEmptyState(
-          title: 'Coming soon',
-          hint: 'This screen is under construction.',
-          icon: Icons.construction,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final homeState = ref.watch(homeStateProvider);
+    final theme = Theme.of(context);
+
+    // Greeting based on time
+    final hour = DateTime.now().hour;
+    String greeting = 'Good morning';
+    if (hour >= 12 && hour < 17) {
+      greeting = 'Good afternoon';
+    } else if (hour >= 17) {
+      greeting = 'Good evening';
+    }
+
+    if (homeState.isLoading) {
+      return const Scaffold(
+        appBar: QeAppBar(title: 'Home'),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return Scaffold(
+      appBar: QeAppBar(
+        title: greeting,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Chip(
+              avatar: Icon(
+                homeState.hasArmedFreeze ? Icons.ac_unit : Icons.local_fire_department,
+                color: homeState.streakCurrent > 0 || homeState.hasArmedFreeze ? Colors.orange : Colors.grey,
+                size: 18,
+              ),
+              label: Text(
+                '${homeState.streakCurrent}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              side: BorderSide.none,
+            ),
+          )
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DailyGoalCard(
+                reviewsDone: homeState.reviewsDoneToday,
+                dailyGoal: homeState.dailyGoal,
+                xpEarned: homeState.xpEarnedToday,
+                queueSize: homeState.dueNowCount + homeState.newAvailableCount,
+              ),
+              const SizedBox(height: 16),
+              DueTiles(
+                dueNow: homeState.dueNowCount,
+                newAvailable: homeState.newAvailableCount,
+                weakCount: homeState.weakCount,
+                onWeakTapped: () {
+                  if (homeState.weakCount > 0) {
+                    // Navigate to weak practice
+                    // context.push('/session_setup_sheet', extra: {'mode': 'weak'});
+                  }
+                },
+              ),
+              if (homeState.weakCount > 0) ...[
+                const SizedBox(height: 16),
+                QePanel(
+                  child: Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 32),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Text(
+                          '${homeState.weakCount} weak questions need attention',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          // Navigate to weak practice
+                        },
+                        child: const Text('Practice weak'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 24),
+              const ContinueList(),
+              
+              // Achievement teaser placeholder
+              const SizedBox(height: 24),
+              QePanel(
+                child: Row(
+                  children: [
+                    Icon(Icons.emoji_events, color: Colors.amber, size: 32),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Achievement Teaser', style: theme.textTheme.titleSmall),
+                          Text('Coming in Phase 6', style: theme.textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

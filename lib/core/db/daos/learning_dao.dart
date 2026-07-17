@@ -91,4 +91,37 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
   }
+  Future<int> getDueCount(int endOfTodayMs) async {
+    final countExp = reviewStates.questionId.count();
+    final query = selectOnly(reviewStates)..addColumns([countExp]);
+    query.where(
+        reviewStates.dueDate.isSmallerOrEqualValue(endOfTodayMs) & 
+        reviewStates.isSuspended.equals(false) & 
+        reviewStates.srsState.isIn(['learning', 'review'])
+    );
+    final result = await query.getSingle();
+    return result.read(countExp) ?? 0;
+  }
+
+  Future<int> getNewCount() async {
+    final countExp = reviewStates.questionId.count();
+    final query = selectOnly(reviewStates)..addColumns([countExp]);
+    query.where(
+        reviewStates.srsState.equals('fresh') & 
+        reviewStates.isSuspended.equals(false)
+    );
+    final result = await query.getSingle();
+    return result.read(countExp) ?? 0;
+  }
+
+  Future<int> getWeakCount() async {
+    final countExp = reviewStates.questionId.count();
+    final query = selectOnly(reviewStates)..addColumns([countExp]);
+    query.where(
+        reviewStates.isWeak.equals(true) & 
+        reviewStates.isSuspended.equals(false)
+    );
+    final result = await query.getSingle();
+    return result.read(countExp) ?? 0;
+  }
 }

@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:qe_edu/core/widgets/qe_widgets.dart';
+
+class DueTiles extends StatelessWidget {
+  final int dueNow;
+  final int newAvailable;
+  final int weakCount;
+  final VoidCallback onWeakTapped;
+
+  const DueTiles({
+    super.key,
+    required this.dueNow,
+    required this.newAvailable,
+    required this.weakCount,
+    required this.onWeakTapped,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildTile(context, 'Due now', dueNow.toString(), Icons.schedule),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _buildTile(context, 'New', newAvailable.toString(), Icons.fiber_new),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _buildTile(
+            context,
+            'Weak',
+            weakCount.toString(),
+            Icons.trending_down,
+            color: Colors.redAccent,
+            onTap: onWeakTapped,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTile(BuildContext context, String label, String value, IconData icon, {Color? color, VoidCallback? onTap}) {
+    final theme = Theme.of(context);
+    final cardColor = color ?? theme.colorScheme.primary;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: QePanel(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        child: Column(
+          children: [
+            Icon(icon, color: cardColor, size: 24),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: cardColor,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
