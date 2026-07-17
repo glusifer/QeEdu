@@ -1,0 +1,117 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/home/presentation/home_screen.dart';
+import '../../features/import/presentation/import_screen.dart';
+import '../../features/learning/presentation/session_screen.dart';
+import '../../features/learning/presentation/session_summary_screen.dart';
+import '../../features/library/presentation/library_screen.dart';
+// Screens
+import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/stats/presentation/stats_screen.dart';
+import '../settings/settings_providers.dart';
+import 'app_shell.dart';
+import 'routes.dart';
+
+/// The main router provider for the app.
+final routerProvider = Provider<GoRouter>((ref) {
+  final onboardingCompleted = ref.watch(onboardingProvider);
+
+  return GoRouter(
+    initialLocation: '/${QeRoutes.home}',
+    debugLogDiagnostics: true,
+    redirect: (context, state) {
+      final isOnboarding = state.matchedLocation == '/${QeRoutes.onboarding}';
+      
+      if (!onboardingCompleted && !isOnboarding) {
+        return '/${QeRoutes.onboarding}';
+      }
+      
+      if (onboardingCompleted && isOnboarding) {
+        return '/${QeRoutes.home}';
+      }
+      
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/${QeRoutes.onboarding}',
+        name: QeRoutes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/${QeRoutes.session}',
+        name: QeRoutes.session,
+        builder: (context, state) => const SessionScreen(),
+      ),
+      GoRoute(
+        path: '/${QeRoutes.sessionSummary}',
+        name: QeRoutes.sessionSummary,
+        builder: (context, state) => const SessionSummaryScreen(),
+      ),
+      GoRoute(
+        path: '/${QeRoutes.import}',
+        name: QeRoutes.import,
+        builder: (context, state) => const ImportScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AppShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/${QeRoutes.home}',
+                name: QeRoutes.home,
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/${QeRoutes.library}',
+                name: QeRoutes.library,
+                builder: (context, state) => const LibraryScreen(),
+                routes: [
+                  // Nested routes to be implemented later: packDetail, packBrowse, search
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/${QeRoutes.stats}',
+                name: QeRoutes.stats,
+                builder: (context, state) => const StatsScreen(),
+                routes: [
+                  // Nested stats routes
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/${QeRoutes.profile}',
+                name: QeRoutes.profile,
+                builder: (context, state) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: QeRoutes.settings,
+                    name: QeRoutes.settings,
+                    builder: (context, state) => const SettingsScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});

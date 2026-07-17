@@ -1,0 +1,145 @@
+import 'package:drift/drift.dart';
+
+@DataClassName('Pack')
+class Packs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get packUid => text().unique()();
+  TextColumn get title => text()();
+  TextColumn get certification => text().withDefault(const Constant(''))();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get schemaVersion => integer()();
+  TextColumn get language => text().withDefault(const Constant('en'))();
+  TextColumn get author => text().withDefault(const Constant(''))();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  TextColumn get sourceFile => text().withDefault(const Constant(''))();
+  IntColumn get questionCount => integer()();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  IntColumn get importedAt => integer()();
+  IntColumn get updatedAt => integer()();
+}
+
+@DataClassName('Topic')
+class Topics extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get packId => integer().references(Packs, #id)();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {packId, name}
+      ];
+}
+
+@DataClassName('Question')
+class Questions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get packId => integer().references(Packs, #id)();
+  IntColumn get topicId => integer().references(Topics, #id)();
+  TextColumn get questionUid => text()();
+  TextColumn get contentHash => text()();
+  TextColumn get qtype => text()();
+  TextColumn get stem => text()();
+  TextColumn get optionsJson => text()();
+  TextColumn get correctJson => text()();
+  TextColumn get explanation => text().withDefault(const Constant(''))();
+  TextColumn get reference => text().withDefault(const Constant(''))();
+  TextColumn get subtopic => text().withDefault(const Constant(''))();
+  IntColumn get difficulty => integer().withDefault(const Constant(3))();
+  TextColumn get tags => text().withDefault(const Constant(''))();
+  TextColumn get mediaJson => text().withDefault(const Constant('[]'))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+}
+
+@DataClassName('ReviewState')
+class ReviewStates extends Table {
+  IntColumn get questionId => integer().references(Questions, #id)();
+  TextColumn get srsState => text()();
+  IntColumn get learningStep => integer().withDefault(const Constant(0))();
+  RealColumn get ease => real().withDefault(const Constant(2.5))();
+  IntColumn get intervalDays => integer().withDefault(const Constant(0))();
+  IntColumn get dueAt => integer().nullable()();
+  IntColumn get repetitions => integer().withDefault(const Constant(0))();
+  IntColumn get lapses => integer().withDefault(const Constant(0))();
+  IntColumn get consecutiveCorrect => integer().withDefault(const Constant(0))();
+  BoolColumn get isWeak => boolean().withDefault(const Constant(false))();
+  IntColumn get weakSetAt => integer().nullable()();
+  BoolColumn get isSuspended => boolean().withDefault(const Constant(false))();
+  IntColumn get lastReviewedAt => integer().nullable()();
+  IntColumn get firstLearnedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {questionId};
+}
+
+@DataClassName('Session')
+class Sessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get startedAt => integer()();
+  IntColumn get endedAt => integer().nullable()();
+  TextColumn get mode => text()();
+  IntColumn get packId => integer().nullable()();
+  IntColumn get topicId => integer().nullable()();
+  IntColumn get plannedCount => integer().withDefault(const Constant(0))();
+  IntColumn get answeredCount => integer().withDefault(const Constant(0))();
+  IntColumn get correctCount => integer().withDefault(const Constant(0))();
+  IntColumn get xpEarned => integer().withDefault(const Constant(0))();
+  TextColumn get state => text()();
+  TextColumn get queueJson => text()();
+}
+
+@DataClassName('ReviewLogEntry')
+class ReviewLog extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get questionId => integer()();
+  IntColumn get sessionId => integer()();
+  IntColumn get reviewedAt => integer()();
+  BoolColumn get wasCorrect => boolean()();
+  TextColumn get grade => text()();
+  IntColumn get responseMs => integer()();
+  TextColumn get stateBefore => text().nullable()();
+  TextColumn get stateAfter => text().nullable()();
+  IntColumn get intervalBefore => integer().nullable()();
+  IntColumn get intervalAfter => integer().nullable()();
+  RealColumn get easeBefore => real().nullable()();
+  RealColumn get easeAfter => real().nullable()();
+  BoolColumn get wasNew => boolean()();
+  TextColumn get reviewKind => text()();
+}
+
+@DataClassName('DailyStat')
+class DailyStats extends Table {
+  TextColumn get dateKey => text()();
+  IntColumn get reviewsDone => integer().withDefault(const Constant(0))();
+  IntColumn get correctDone => integer().withDefault(const Constant(0))();
+  IntColumn get newSeen => integer().withDefault(const Constant(0))();
+  IntColumn get timeMs => integer().withDefault(const Constant(0))();
+  IntColumn get xpEarned => integer().withDefault(const Constant(0))();
+  BoolColumn get goalMet => boolean().withDefault(const Constant(false))();
+  IntColumn get goalValue => integer().nullable()();
+  IntColumn get streakAfter => integer().nullable()();
+  BoolColumn get freezeConsumed => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {dateKey};
+}
+
+@DataClassName('Achievement')
+class Achievements extends Table {
+  TextColumn get code => text()();
+  IntColumn get unlockedAt => integer().nullable()();
+  IntColumn get progress => integer().withDefault(const Constant(0))();
+  BoolColumn get seen => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {code};
+}
+
+@DataClassName('AppMetaEntry')
+class AppMeta extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}

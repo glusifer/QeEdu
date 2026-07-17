@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import '../theme/qe_theme.dart';
+
+class QeProgressRing extends StatelessWidget {
+  final double progress; // 0.0 to 1.0
+  final String valueText;
+
+  const QeProgressRing({
+    super.key,
+    required this.progress,
+    required this.valueText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          width: 64,
+          height: 64,
+          child: CircularProgressIndicator(
+            value: progress,
+            strokeWidth: 8,
+            backgroundColor: context.qeColors.qePanel,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+        Text(
+          valueText,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+      ],
+    );
+  }
+}

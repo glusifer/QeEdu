@@ -1,0 +1,58 @@
+plugins {
+    id("com.android.application")
+    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
+    id("dev.flutter.flutter-gradle-plugin")
+}
+
+android {
+    namespace = "com.qualityedify.qe_edu"
+
+    // Changed from flutter.compileSdkVersion because file_picker /
+    // flutter_plugin_android_lifecycle requires API level 36.
+    compileSdk = 36
+
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        // Enables Java 8+ standard-library API backports, such as java.time.
+        isCoreLibraryDesugaringEnabled = true
+
+        // Keep these aligned with the Kotlin JVM target below.
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        applicationId = "com.qualityedify.qe_edu"
+
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+
+        // Required only when the effective minSdk is 20 or lower.
+        multiDexEnabled = true
+    }
+
+    buildTypes {
+        release {
+            // Replace with a dedicated release signing configuration before publishing.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        // Must match compileOptions Java version.
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
