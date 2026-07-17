@@ -41,9 +41,8 @@ class DailyGoalCard extends StatelessWidget {
                 width: 80,
                 height: 80,
                 child: QeProgressRing(
-                  value: progress.clamp(0.0, 1.0),
-                  color: goalMet ? theme.colorScheme.primary : theme.colorScheme.secondary,
-                  strokeWidth: 8,
+                  progress: progress.clamp(0.0, 1.0),
+                  valueText: '$reviewsDone/$dailyGoal',
                 ),
               ),
               const SizedBox(width: 16),

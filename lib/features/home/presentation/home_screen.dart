@@ -61,8 +61,12 @@ class HomeScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (homeState.freezeConsumed) ...[
-                QePanel(
-                  color: theme.colorScheme.primaryContainer,
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   child: Row(
                     children: [
                       const Icon(Icons.ac_unit, color: Colors.blue, size: 32),

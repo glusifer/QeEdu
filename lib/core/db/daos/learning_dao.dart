@@ -91,11 +91,12 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
   }
+
   Future<int> getDueCount(int endOfTodayMs) async {
     final countExp = reviewStates.questionId.count();
     final query = selectOnly(reviewStates)..addColumns([countExp]);
     query.where(
-        reviewStates.dueDate.isSmallerOrEqualValue(endOfTodayMs) & 
+        reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs) & 
         reviewStates.isSuspended.equals(false) & 
         reviewStates.srsState.isIn(['learning', 'review'])
     );
@@ -124,16 +125,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
   }
-  Future<List<Question>> getCustomPracticeCards(int limit, {int? packId, int? topicId}) async {
-    final query = select(questions);
-    
-    if (packId != null) {
-      query.where((q) => q.packId.equals(packId));
-    }
-    if (topicId != null) {
-      query.where((q) => q.topicId.equals(topicId));
-    }
-    
+
   Future<List<Question>> getCustomPracticeCards(int limit, {int? packId, int? topicId}) async {
     final query = select(questions);
     
@@ -146,22 +138,6 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     
     query.limit(limit);
     return await query.get();
-  }
-
-  Future<int> getCustomPracticeCardsCount({int? packId, int? topicId}) async {
-    final query = select(questions);
-    
-    if (packId != null) {
-      query.where((q) => q.packId.equals(packId));
-    }
-    if (topicId != null) {
-      query.where((q) => q.topicId.equals(topicId));
-    }
-    
-    final countExp = questions.id.count();
-    query.addColumns([countExp]);
-    final result = await query.getSingle();
-    return result.read(countExp) ?? 0;
   }
 
   Future<void> recordAnswerStats({
