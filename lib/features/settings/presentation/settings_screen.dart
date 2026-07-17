@@ -39,17 +39,6 @@ class SettingsScreen extends ConsumerWidget {
               ref.read(reduceMotionProvider.notifier).updateReduceMotion(value);
             },
           ),
-          const QeDividerCategory(label: 'Learning'),
-          ListTile(
-            title: const Text('Daily Goal'),
-            subtitle: Text('${ref.watch(settingsServiceProvider).dailyGoal} questions'),
-            trailing: IconButton(
-              icon: const Icon(Icons.edit),
-              onPressed: () {
-                // To be implemented
-              },
-            ),
-          ),
         ],
       ),
     );
