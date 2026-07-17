@@ -39,6 +39,19 @@ class QeDatabase extends _$QeDatabase {
 
   @override
   int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onCreate: (m) async {
+        await m.createAll();
+      },
+      beforeOpen: (details) async {
+        await customStatement('PRAGMA foreign_keys = ON;');
+        await customStatement('PRAGMA journal_mode=WAL;');
+      },
+    );
+  }
 }
 
 final dbProvider = Provider<QeDatabase>((ref) {
