@@ -59,3 +59,59 @@ class OnboardingNotifier extends Notifier<bool> {
 }
 
 final onboardingProvider = NotifierProvider<OnboardingNotifier, bool>(OnboardingNotifier.new);
+
+class DailyGoalNotifier extends Notifier<int> {
+  @override
+  int build() => ref.watch(settingsServiceProvider).dailyGoal;
+
+  Future<void> updateGoal(int value) async {
+    await ref.read(settingsServiceProvider).setDailyGoal(value);
+    state = value;
+  }
+}
+
+final dailyGoalProvider = NotifierProvider<DailyGoalNotifier, int>(DailyGoalNotifier.new);
+
+class NotificationsEnabledNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsServiceProvider).notificationsEnabled;
+
+  Future<void> update(bool value) async {
+    await ref.read(settingsServiceProvider).setNotificationsEnabled(value);
+    state = value;
+  }
+}
+final notificationsEnabledProvider = NotifierProvider<NotificationsEnabledNotifier, bool>(NotificationsEnabledNotifier.new);
+
+class NotificationTimeNotifier extends Notifier<String> {
+  @override
+  String build() => ref.watch(settingsServiceProvider).notificationTime;
+
+  Future<void> updateTime(String value) async {
+    await ref.read(settingsServiceProvider).setNotificationTime(value);
+    state = value;
+  }
+}
+final notificationTimeProvider = NotifierProvider<NotificationTimeNotifier, String>(NotificationTimeNotifier.new);
+
+class StreakAtRiskEnabledNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsServiceProvider).streakAtRiskEnabled;
+
+  Future<void> update(bool value) async {
+    await ref.read(settingsServiceProvider).setStreakAtRiskEnabled(value);
+    state = value;
+  }
+}
+final streakAtRiskEnabledProvider = NotifierProvider<StreakAtRiskEnabledNotifier, bool>(StreakAtRiskEnabledNotifier.new);
+
+class WeeklySummaryEnabledNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsServiceProvider).weeklySummaryEnabled;
+
+  Future<void> update(bool value) async {
+    await ref.read(settingsServiceProvider).setWeeklySummaryEnabled(value);
+    state = value;
+  }
+}
+final weeklySummaryEnabledProvider = NotifierProvider<WeeklySummaryEnabledNotifier, bool>(WeeklySummaryEnabledNotifier.new);

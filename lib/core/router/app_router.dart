@@ -13,6 +13,7 @@ import '../../features/library/presentation/question_browser_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/about_screen.dart';
 import '../../features/stats/presentation/stats_screen.dart';
 import '../../features/stats/presentation/retention_screen.dart';
 import '../../features/stats/presentation/topics_screen.dart';
@@ -169,6 +170,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: QeRoutes.settings,
                     name: QeRoutes.settings,
                     builder: (context, state) => const SettingsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: QeRoutes.about,
+                        name: QeRoutes.about,
+                        builder: (context, state) => const AboutScreen(),
+                      ),
+                      // backup will be added here in M23
+                    ],
                   ),
                 ],
               ),
