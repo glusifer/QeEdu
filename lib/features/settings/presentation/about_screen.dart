@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 class AboutScreen extends StatefulWidget {

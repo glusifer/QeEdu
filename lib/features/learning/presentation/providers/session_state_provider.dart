@@ -5,9 +5,11 @@ import 'package:qe_edu/features/learning/domain/grade.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
-import 'package:qe_edu/features/learning/domain/srs_config.dart';
+import 'package:qe_edu/core/settings/settings_providers.dart';
+import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 
 enum SessionStatus {

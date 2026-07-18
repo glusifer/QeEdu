@@ -38,7 +38,7 @@ https://github.com/glusifer/QeEdu.git
 
 ## Phase 7: System Features
 - [x] M20 — Notification engine (N-1/2/3 local notifications, permission flows, deep links)
-- [ ] M21 — Profile & About (S-50 profile, S-70 About qc_tools parity, LicensePage)
+- [x] M21 — Profile & About (S-50 profile, S-70 About qc_tools parity, LicensePage)
 - [ ] M22 — Search FTS5 (FTS5 migration, ranked search, S-24 UI, highlights)
 - [ ] M23 — Backup/restore & pack export (.qebackup create/restore, CSV export, atomic safety)
 

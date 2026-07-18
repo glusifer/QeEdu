@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
-import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 
@@ -13,7 +13,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(statsDashboardProvider);
-    final level = ref.watch(levelProvider);
+    final level = (stats.lifetimeXp ~/ 100) + 1;
     final db = ref.watch(dbProvider);
 
     return Scaffold(
