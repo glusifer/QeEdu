@@ -61,6 +61,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   final QeSREngine engine;
   final GradeDeriver gradeDeriver;
   final StreakEngine streakEngine;
+  final AchievementEngine achievementEngine;
   final SessionArgs args;
 
   SessionStateNotifier({
@@ -70,6 +71,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     required this.engine,
     required this.gradeDeriver,
     required this.streakEngine,
+    required this.achievementEngine,
     required this.args,
   }) : super(const SessionState(status: SessionStatus.loading, queue: [])) {
     _init();
@@ -217,14 +219,15 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         ));
         
         // Evaluate session finish achievements
-        final sessionDate = DateTime.fromMillisecondsSinceEpoch(state.sessionStartTime!.millisecondsSinceEpoch);
+        final sessionRow = await (db.select(db.sessions)..where((t) => t.id.equals(_sessionId!))).getSingleOrNull();
+        final sessionDate = DateTime.fromMillisecondsSinceEpoch(sessionRow?.startedAt ?? DateTime.now().millisecondsSinceEpoch);
         final isBefore0900 = sessionDate.hour < 9;
         
         // We need to count correct answers. We can query review_log for this session.
         final logs = await (db.select(db.reviewLog)..where((t) => t.sessionId.equals(_sessionId!))).get();
         final correctCount = logs.where((l) => l.wasCorrect).length;
         
-        await ref.read(achievementEngineProvider).evaluateSessionFinish(
+        await achievementEngine.evaluateSessionFinish(
           logs.length, 
           correctCount, 
           isBefore0900
@@ -292,6 +295,7 @@ final sessionStateProvider = StateNotifierProvider.autoDispose.family<SessionSta
     engine: engine,
     gradeDeriver: gradeDeriver,
     streakEngine: streakEngine,
+    achievementEngine: ref.watch(achievementEngineProvider),
     args: args,
   );
 });

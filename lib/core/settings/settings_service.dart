@@ -46,4 +46,23 @@ class SettingsService {
   Future<void> setOnboardingCompleted(bool value) async {
     await _prefs.setBool(_kOnboardingCompleted, value);
   }
+
+  // --- Notifications ---
+  
+  static const String _kNotificationsEnabled = 'notifications_enabled';
+  static const String _kNotificationTime = 'notification_time';
+  static const String _kStreakAtRiskEnabled = 'streak_at_risk_enabled';
+  static const String _kWeeklySummaryEnabled = 'weekly_summary_enabled';
+
+  bool get notificationsEnabled => _prefs.getBool(_kNotificationsEnabled) ?? false;
+  Future<void> setNotificationsEnabled(bool value) async => await _prefs.setBool(_kNotificationsEnabled, value);
+
+  String get notificationTime => _prefs.getString(_kNotificationTime) ?? '19:00';
+  Future<void> setNotificationTime(String value) async => await _prefs.setString(_kNotificationTime, value);
+
+  bool get streakAtRiskEnabled => _prefs.getBool(_kStreakAtRiskEnabled) ?? notificationsEnabled;
+  Future<void> setStreakAtRiskEnabled(bool value) async => await _prefs.setBool(_kStreakAtRiskEnabled, value);
+
+  bool get weeklySummaryEnabled => _prefs.getBool(_kWeeklySummaryEnabled) ?? false;
+  Future<void> setWeeklySummaryEnabled(bool value) async => await _prefs.setBool(_kWeeklySummaryEnabled, value);
 }

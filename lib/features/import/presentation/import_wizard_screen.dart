@@ -112,7 +112,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
       });
       
       final db = ref.read(dbProvider);
-      final activeCount = await db.select(db.packs).get().then((value) => value.where((p) => p.isActive).length);
+      final activeCount = await db.select(db.packs).get().then((value) => value.where((p) => !p.isArchived).length);
       final achEngine = ref.read(achievementEngineProvider);
       await achEngine.evaluateImport(activeCount);
       
