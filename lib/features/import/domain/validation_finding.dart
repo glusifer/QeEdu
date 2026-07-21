@@ -37,7 +37,9 @@ enum FindingCode {
   w104(FindingSeverity.warning, 'W-104', 'Options ignored for truefalse'),
   w105(FindingSeverity.warning, 'W-105', 'Missing explanation'),
   w106(FindingSeverity.warning, 'W-106', 'Image deferred'),
-  w107(FindingSeverity.warning, 'W-107', 'Audio/Video deferred');
+  w107(FindingSeverity.warning, 'W-107', 'Audio/Video deferred'),
+  w210(FindingSeverity.warning, 'W-210', 'Conflicting chapter intro data on subsequent rows'),
+  w211(FindingSeverity.warning, 'W-211', 'overview metadata present in qe-csv/1 (ignored)');
 
   final FindingSeverity severity;
   final String code;

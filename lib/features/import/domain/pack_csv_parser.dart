@@ -10,7 +10,9 @@ class PackCsvParser {
   
   final PackValidator _validator = PackValidator();
   final List<ParsedQuestion> _questions = [];
+  final Map<String, ParsedChapterIntro> _chapterIntros = {};
   ParsedMetadata? _metadata;
+  String _schema = 'qe-csv/1';
   
   Future<ParsedPack> parseString(String csvContent) async {
     // Basic limit
@@ -117,8 +119,14 @@ class PackCsvParser {
     final schema = metaDict['schema'];
     if (schema == null) {
       _validator.addError(FindingCode.e001);
-    } else if (schema != 'qe-csv/1') {
+    } else if (schema != 'qe-csv/1' && schema != 'qe-csv/2') {
       _validator.addError(FindingCode.e002, value: schema);
+    } else {
+      _schema = schema;
+    }
+
+    if (_schema == 'qe-csv/1' && metaDict.containsKey('overview')) {
+      _validator.addWarning(FindingCode.w211);
     }
 
     final packId = metaDict['pack_id'];
@@ -145,7 +153,7 @@ class PackCsvParser {
     }
 
     // Warn unknown keys
-    const knownKeys = {'schema', 'pack_id', 'title', 'version', 'language', 'certification', 'author', 'description', 'license', 'source', 'created', 'updated'};
+    const knownKeys = {'schema', 'pack_id', 'title', 'version', 'language', 'certification', 'author', 'description', 'license', 'source', 'created', 'updated', 'overview'};
     for (final key in metaDict.keys) {
       if (!knownKeys.contains(key)) {
         _validator.addWarning(FindingCode.w002, col: key);
@@ -161,6 +169,7 @@ class PackCsvParser {
         certification: metaDict['certification'] ?? '',
         author: metaDict['author'] ?? '',
         description: metaDict['description'] ?? '',
+        overview: (_schema == 'qe-csv/2') ? (metaDict['overview'] ?? '') : '',
       );
     }
   }
@@ -172,7 +181,7 @@ class PackCsvParser {
       _validator.addError(FindingCode.e010, custom: 'Missing: $req');
     }
     
-    const known = {'id', 'type', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'option_f', 'correct', 'explanation', 'topic', 'subtopic', 'difficulty', 'tags', 'reference', 'image', 'audio', 'video'};
+    const known = {'id', 'type', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'option_f', 'correct', 'explanation', 'topic', 'subtopic', 'difficulty', 'tags', 'reference', 'image', 'audio', 'video', 'chapter_summary', 'chapter_key_points', 'chapter_why'};
     for (final h in headers) {
       if (h.isNotEmpty && !known.contains(h)) {
         _validator.addWarning(FindingCode.w003, col: h);
@@ -309,6 +318,33 @@ class PackCsvParser {
       _validator.addWarning(FindingCode.w107, row: rowNum);
     }
 
+    final topic = (map['topic'] ?? '').isEmpty ? 'General' : map['topic']!;
+    
+    if (_schema == 'qe-csv/2') {
+      final sum = map['chapter_summary'] ?? '';
+      final kp = map['chapter_key_points'] ?? '';
+      final why = map['chapter_why'] ?? '';
+      
+      if (sum.isNotEmpty || kp.isNotEmpty || why.isNotEmpty) {
+        if (_chapterIntros.containsKey(topic)) {
+          final existing = _chapterIntros[topic]!;
+          if (sum.isNotEmpty && existing.summary != sum ||
+              kp.isNotEmpty && existing.keyPoints != kp ||
+              why.isNotEmpty && existing.whyEssential != why) {
+            _validator.addWarning(FindingCode.w210, row: rowNum, value: topic);
+          }
+        } else {
+          _chapterIntros[topic] = ParsedChapterIntro(
+            summary: sum,
+            keyPoints: kp,
+            whyEssential: why,
+          );
+        }
+      } else if (!_chapterIntros.containsKey(topic)) {
+        _chapterIntros[topic] = const ParsedChapterIntro();
+      }
+    }
+
     if (!_validator.hasErrors) {
       _questions.add(ParsedQuestion(
         id: id,
@@ -317,7 +353,7 @@ class PackCsvParser {
         options: options,
         correctIndices: correctIndices,
         explanation: explanation,
-        topic: (map['topic'] ?? '').isEmpty ? 'General' : map['topic']!,
+        topic: topic,
         subtopic: map['subtopic'] ?? '',
         difficulty: difficulty,
         tags: tags,
@@ -331,6 +367,7 @@ class PackCsvParser {
     return ParsedPack(
       metadata: _metadata,
       questions: _questions,
+      chapterIntros: _chapterIntros,
       findings: _validator.findings,
     );
   }

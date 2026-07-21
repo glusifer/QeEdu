@@ -33,10 +33,11 @@ class ImportRepository {
           title: meta.title,
           certification: Value(meta.certification),
           version: Value(meta.version),
-          schemaVersion: 1, // qe-csv/1
+          schemaVersion: pack.chapterIntros.isNotEmpty || meta.overview.isNotEmpty ? 2 : 1, // qe-csv/2 or 1
           language: Value(meta.language),
           author: Value(meta.author),
           description: Value(meta.description),
+          overview: Value(meta.overview),
           questionCount: pack.questions.length,
           importedAt: nowMs,
           updatedAt: nowMs,
@@ -49,11 +50,15 @@ class ImportRepository {
       final topicIdMap = <String, int>{};
       int sortOrder = 0;
       for (final topicName in topicNames) {
+        final intro = pack.chapterIntros[topicName];
         final tid = await _db.into(_db.topics).insert(
           TopicsCompanion.insert(
             packId: packId,
             name: topicName,
             sortOrder: sortOrder++,
+            summary: intro != null ? Value(intro.summary) : const Value.absent(),
+            keyPoints: intro != null ? Value(intro.keyPoints) : const Value.absent(),
+            whyEssential: intro != null ? Value(intro.whyEssential) : const Value.absent(),
           ),
           mode: InsertMode.insertOrReplace,
         );

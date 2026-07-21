@@ -8,6 +8,7 @@ class ParsedMetadata {
   final String certification;
   final String author;
   final String description;
+  final String overview;
 
   const ParsedMetadata({
     required this.packId,
@@ -17,6 +18,19 @@ class ParsedMetadata {
     this.certification = '',
     this.author = '',
     this.description = '',
+    this.overview = '',
+  });
+}
+
+class ParsedChapterIntro {
+  final String summary;
+  final String keyPoints;
+  final String whyEssential;
+
+  const ParsedChapterIntro({
+    this.summary = '',
+    this.keyPoints = '',
+    this.whyEssential = '',
   });
 }
 
@@ -53,11 +67,13 @@ class ParsedQuestion {
 class ParsedPack {
   final ParsedMetadata? metadata;
   final List<ParsedQuestion> questions;
+  final Map<String, ParsedChapterIntro> chapterIntros;
   final List<ValidationFinding> findings;
 
   const ParsedPack({
     this.metadata,
     required this.questions,
+    this.chapterIntros = const {},
     required this.findings,
   });
 

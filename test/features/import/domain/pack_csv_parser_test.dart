@@ -64,6 +64,66 @@ q1,single,Q2,C,D,A
       expect(pack.findings.any((f) => f.code == FindingCode.e011), isTrue);
     });
 
+    test('qe-csv/2 parses overview and chapter metadata', () async {
+      const csv = '''# schema: qe-csv/2
+# pack_id: test
+# title: Test
+# version: 1
+# language: en
+# overview: This is a book overview
+id,type,question,option_a,option_b,correct,topic,chapter_summary,chapter_key_points,chapter_why
+q1,single,Q,A,B,A,Ch1,Summary 1,Point 1,Why 1
+q2,single,Q,A,B,A,Ch1,,,
+q3,single,Q,A,B,A,Ch2,Summary 2,Point 2,Why 2
+''';
+      final parser = PackCsvParser();
+      final pack = await parser.parseString(csv);
+      expect(pack.hasErrors, isFalse);
+      expect(pack.metadata!.overview, 'This is a book overview');
+      
+      expect(pack.chapterIntros.length, 2);
+      expect(pack.chapterIntros['Ch1']!.summary, 'Summary 1');
+      expect(pack.chapterIntros['Ch1']!.keyPoints, 'Point 1');
+      expect(pack.chapterIntros['Ch1']!.whyEssential, 'Why 1');
+      
+      expect(pack.chapterIntros['Ch2']!.summary, 'Summary 2');
+    });
+
+    test('W-210 conflicting chapter intro', () async {
+      const csv = '''# schema: qe-csv/2
+# pack_id: test
+# title: Test
+# version: 1
+# language: en
+id,type,question,option_a,option_b,correct,topic,chapter_summary,chapter_key_points,chapter_why
+q1,single,Q,A,B,A,Ch1,Summary 1,Point 1,Why 1
+q2,single,Q,A,B,A,Ch1,Summary Diff,,
+''';
+      final parser = PackCsvParser();
+      final pack = await parser.parseString(csv);
+      expect(pack.hasErrors, isFalse);
+      expect(pack.findings.any((f) => f.code == FindingCode.w210), isTrue);
+      // first wins
+      expect(pack.chapterIntros['Ch1']!.summary, 'Summary 1');
+    });
+
+    test('W-211 overview present in qe-csv/1', () async {
+      const csv = '''# schema: qe-csv/1
+# pack_id: test
+# title: Test
+# version: 1
+# language: en
+# overview: Will be ignored
+id,type,question,option_a,option_b,correct,topic
+q1,single,Q,A,B,A,Ch1
+''';
+      final parser = PackCsvParser();
+      final pack = await parser.parseString(csv);
+      expect(pack.hasErrors, isFalse);
+      expect(pack.findings.any((f) => f.code == FindingCode.w211), isTrue);
+      expect(pack.metadata!.overview, '');
+    });
+
     // We can add the 2k rows test in the same file to measure performance.
     test('2k-row fixture parses < 1 s', () async {
       final sb = StringBuffer('''# schema: qe-csv/1
