@@ -3,6 +3,7 @@ import 'package:qe_edu/core/theme/qe_theme.dart';
 
 class QeOptionTile extends StatelessWidget {
   final String text;
+  final String? label;
   final String? semanticLabel;
   final bool isSelected;
   final bool isRevealed;
@@ -12,6 +13,7 @@ class QeOptionTile extends StatelessWidget {
   const QeOptionTile({
     super.key,
     required this.text,
+    this.label,
     this.semanticLabel,
     required this.isSelected,
     required this.isRevealed,
@@ -67,6 +69,25 @@ class QeOptionTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
             child: Row(
               children: [
+                if (label != null) ...[
+                  Container(
+                    width: 28,
+                    height: 28,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: isSelected || (isRevealed && isCorrect)
+                          ? theme.colorScheme.surface
+                          : theme.colorScheme.surfaceContainerHighest,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: borderColor),
+                    ),
+                    child: Text(
+                      label!,
+                      style: theme.textTheme.titleSmall?.copyWith(color: textColor, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: Text(
                     text,

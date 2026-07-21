@@ -28,6 +28,7 @@ class _QuestionCardState extends State<QuestionCard> {
   final Set<int> _selectedIndices = {};
   late List<String> _options;
   late List<int> _correctIndices;
+  late List<int> _shuffledIndices;
   bool? _wasCorrect;
 
   @override
@@ -57,9 +58,13 @@ class _QuestionCardState extends State<QuestionCard> {
       } else {
         _correctIndices = [];
       }
+      
+      _shuffledIndices = List.generate(_options.length, (i) => i);
+      _shuffledIndices.shuffle();
     } catch (e) {
       _options = ['Error parsing options'];
       _correctIndices = [];
+      _shuffledIndices = [0];
     }
   }
 
@@ -113,13 +118,16 @@ class _QuestionCardState extends State<QuestionCard> {
           style: theme.textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
-        ...List.generate(_options.length, (index) {
+        ...List.generate(_options.length, (uiIndex) {
+          final realIndex = _shuffledIndices[uiIndex];
+          final letter = String.fromCharCode(65 + uiIndex); // 'A', 'B', 'C', etc.
           return QeOptionTile(
-            text: _options[index],
-            isSelected: _selectedIndices.contains(index),
+            text: _options[realIndex],
+            label: letter,
+            isSelected: _selectedIndices.contains(realIndex),
             isRevealed: widget.isRevealed,
-            isCorrect: _correctIndices.contains(index),
-            onTap: () => _handleOptionTap(index),
+            isCorrect: _correctIndices.contains(realIndex),
+            onTap: () => _handleOptionTap(realIndex),
           );
         }),
         if (isMulti && !widget.isRevealed)
