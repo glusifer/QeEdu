@@ -90,8 +90,8 @@ class PackCsvParser {
       physicalLine = i + 1;
       
       if (!headerFound) {
-        if (row.length == 1 && row.first.toString().startsWith('#')) {
-          _parseMetaLine(row.first.toString(), metaDict, physicalLine);
+        if (row.isNotEmpty && row.first.toString().startsWith('#')) {
+          _parseMetaLine(row.join(delimiter), metaDict, physicalLine);
           continue;
         }
         
