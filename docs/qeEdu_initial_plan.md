@@ -67,7 +67,7 @@ Goal: turn the library into a two-level **book → chapter** experience. A pack 
 - [x] M33 — Library pack list: name filter/search field + per-pack **Rename** action (D-12 dialog), writing `packs.title` (Appendix D.6). Reuses existing overflow menu.
 - [x] M34 — Pack detail redesign (S-21): book-overview header (title, cert, author, `overview`) + chapter-section list; each chapter row shows name, question count, mastery %, weak count → tap opens Chapter detail (Appendix D.7).
 - [x] M35 — Chapter detail screen (S-26, new): chapter intro card (summary / key points / why-essential / total questions), chapter statistics (accuracy, mastered, weak, due — stats scoped to `topicId`), and **Practice this chapter** CTA → topic-scoped custom session. Intro shown once then collapsible (`topics.intro_seen`) (Appendix D.7–D.8).
-- [ ] M36 — Chapter-scoped practice & stats wiring: reuse `buildCustomQueue(topicId:)` and a topic-scoped variant of the stats repository queries; no new engine (Appendix D.8).
+- [x] M36 — Chapter-scoped practice & stats wiring: reuse `buildCustomQueue(topicId:)` and a topic-scoped variant of the stats repository queries; no new engine (Appendix D.8).
 - [ ] M37 — "Generate a pack with AI" screen (S-27, new): renders the canonical Appendix D.9 prompt with a Copy button + step-by-step instructions (paste into any AI model, export CSV, import here). Static content; no network.
 - [ ] M38 — Wrong-answer explanation emphasis: ensure the explanation is shown prominently on an incorrect answer in the session reveal (already stored; §6.6). Small UI polish + widget test.
 
