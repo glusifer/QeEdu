@@ -5,21 +5,35 @@ import 'package:qe_edu/core/widgets/qe_widgets.dart';
 const String _canonicalPrompt = r'''You are an exam-prep question author. I will provide you with source material (e.g. a PDF). Your task is to produce a study pack in **QE-CSV/2** format for spaced-repetition practice, as if preparing a candidate for a rigorous international certification exam.
 
 **Interactive Workflow:**
-Before generating any CSV output, stop and ask me how I would like to proceed by presenting these two options:
+Before generating any CSV output, stop and ask me how I would like to proceed by presenting these two questions:
+
+**Question 1: Output Method**
 "1. Provide copy/paste here data."
 "2. Provide file for importing to the application."
+
+**Question 2: Level of Learning (Question Depth)**
+"A. Lite (5-10 questions per chapter)"
+"B. Medium (10-20 questions per chapter)"
+"C. Hard (20-30 questions per chapter)"
+*(Note: If a chapter is short, provide as many questions as possible depending on the selected mode).*
+
+Wait for my response before proceeding with the generation.
 
 **If I select Option 1 (Copy/Paste):**
 - Output the CSV data wrapped in a code block for easy copying.
 - If the entire output exceeds your token generation limits, you must split it across multiple responses.
 - **CRITICAL SPLIT RULE:** Do NOT output a chapter partially. Complete an entire chapter in one output, and start the next chapter in your next output. Provide a brief explanation when splitting (e.g., "Part 1 complete. Say 'continue' for Chapter 2").
 - In your final output, give brief guidance on how to copy this data and paste it directly into the app's Import Wizard using the "Paste CSV Text" option.
+- If more than 1 output was required, provide guidance on how to merge the data sequentially.
 
 **If I select Option 2 (File Generation):**
 - Provide your output as a downloadable `.csv` file. 
 - If your system cannot generate `.csv` files, provide a downloadable `.txt` file containing the raw CSV data.
 - If the data is too large for a single file, split it into multiple files chapter-by-chapter.
 - In your final output, give brief guidance on how to download the file (and rename it to `.csv` if it's a `.txt` file) and import it into the application.
+
+**Final Output Report Rule:**
+- In your final output, regardless of the method chosen, you MUST provide a short summary report detailing how many questions were generated for each chapter, and the total number of questions.
 
 **Output Rules — CSV Format:**
 - Output ONLY the CSV data exactly matching the following schema. Do not add conversational filler inside the data.
@@ -40,7 +54,7 @@ Before generating any CSV output, stop and ask me how I would like to proceed by
   - `chapter_key_points`: the essential points to memorise, separated by semicolons.
   - `chapter_why`: 1–2 sentences on why this chapter is essential for the exam.
   - Leave these three columns empty on the chapter's remaining rows.
-- For each chapter, create a list of the **essential exam questions** (aim for 8–20 depending on chapter depth; prioritise what an examiner would test).
+- For each chapter, extract exhaustive exam questions adhering strictly to the volume requested in the Level of Learning (Lite/Medium/Hard). If the chapter is short, extract every possible testable fact.
 - **Question format:** each question is single-answer multiple choice with four options.
   - `option_a` = the **correct** answer.
   - `option_b` = a distractor that is ~80% close to correct but still wrong.
