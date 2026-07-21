@@ -54,11 +54,11 @@ https://github.com/glusifer/QeEdu.git
 ## Phase 8: Polish & Release
 - [x] M24 — Onboarding & first-run (S-01 3 pages + setup, redirect gate, sample pack)
 - [x] M25 — Desktop adaptation (NavigationRail, keyboard shortcuts §20.4, window management)
-- [ ] M26 — Accessibility pass (WCAG 2.1 AA audit, TalkBack/Narrator, 200% font scale)
-- [ ] M27 — Localization scaffolding (gen_l10n ARB extraction, intl formatting, RTL-safe insets)
-- [ ] M28 — Performance hardening & 50k QA (budget verification PERF-1–8, 50k corpus generator)
-- [ ] M29 — Release engineering (icons, splash, signing, MSIX, deep-link registration, v1.0.0)
-- [ ] M30 — OSS docs & community launch (README, CONTRIBUTING, pack_format.md, algorithm.md, tag)
+- [x] M26 — Accessibility pass (WCAG 2.1 AA audit, TalkBack/Narrator, 200% font scale)
+- [x] M27 — Localization scaffolding (gen_l10n ARB extraction, intl formatting, RTL-safe insets)
+- [x] M28 — Performance hardening & 50k QA (budget verification PERF-1–8, 50k corpus generator)
+- [x] M29 — Release engineering (icons, splash, signing, MSIX, deep-link registration, v1.0.0)
+- [x] M30 — OSS docs & community launch (README, CONTRIBUTING, pack_format.md, algorithm.md, tag)
 
 ## Phase 9: Future Implementations (post-1.0 — NOT for current development; each item requires a plan amendment §22.6 before any code)
 - [ ] F9-1 — Mock Exam mode: timed, exam-blueprint-weighted sessions; no schedule mutation; `review_kind='exam'` (reserved §13.14); pass-score simulation & exam-readiness report
