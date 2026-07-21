@@ -6,37 +6,87 @@ import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/library/presentation/widgets/pack_card.dart';
 
-class LibraryScreen extends ConsumerWidget {
+class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final packsAsyncValue = ref.watch(packsStreamProvider);
 
     return Scaffold(
       appBar: const QeAppBar(title: 'Library'),
       body: packsAsyncValue.when(
         data: (packs) {
-          if (packs.isEmpty) {
-            return const Center(
-              child: QeEmptyState(
-                title: 'No Packs Installed',
-                hint: 'Tap the + button to import a CSV pack.',
-                icon: Icons.library_books,
-              ),
-            );
-          }
-          return ListView.builder(
-            itemCount: packs.length,
-            itemBuilder: (context, index) {
-              final pack = packs[index];
-              return PackCard(
-                pack: pack,
-                onTap: () {
-                  context.push('/${QeRoutes.library}/${pack.id}');
-                },
-              );
-            },
+          final filteredPacks = _searchQuery.isEmpty 
+              ? packs 
+              : packs.where((p) => p.title.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
+
+          return Column(
+            children: [
+              if (packs.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: const InputDecoration(
+                      labelText: 'Search Packs',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (val) {
+                      setState(() {
+                        _searchQuery = val.trim();
+                      });
+                    },
+                  ),
+                ),
+              if (packs.isEmpty)
+                const Expanded(
+                  child: Center(
+                    child: QeEmptyState(
+                      title: 'No Packs Installed',
+                      hint: 'Tap the + button to import a CSV pack.',
+                      icon: Icons.library_books,
+                    ),
+                  ),
+                )
+              else if (filteredPacks.isEmpty)
+                const Expanded(
+                  child: Center(
+                    child: Text('No packs match your search.'),
+                  ),
+                )
+              else
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: filteredPacks.length,
+                    itemBuilder: (context, index) {
+                      final pack = filteredPacks[index];
+                      return PackCard(
+                        pack: pack,
+                        onTap: () {
+                          context.push('/${QeRoutes.library}/${pack.id}');
+                        },
+                        onRename: () => _showRenameDialog(context, pack.id, pack.title),
+                      );
+                    },
+                  ),
+                ),
+            ],
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -49,5 +99,45 @@ class LibraryScreen extends ConsumerWidget {
         child: const Icon(Icons.file_upload),
       ),
     );
+  }
+
+  Future<void> _showRenameDialog(BuildContext context, int packId, String currentTitle) async {
+    final controller = TextEditingController(text: currentTitle);
+    
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rename Pack'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            labelText: 'Pack Title',
+            border: OutlineInputBorder(),
+          ),
+          maxLength: 120,
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, null),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final newTitle = controller.text.trim();
+              if (newTitle.isNotEmpty) {
+                Navigator.pop(ctx, newTitle);
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (result != null && result.isNotEmpty && context.mounted) {
+      await ref.read(libraryRepositoryProvider).renamePack(packId, result);
+    }
+    controller.dispose();
   }
 }

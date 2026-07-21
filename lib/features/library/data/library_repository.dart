@@ -33,4 +33,8 @@ class LibraryRepository {
   Stream<List<QuestionWithTopic>> watchQuestions(int packId) {
     return _db.questionsDao.watchQuestionsWithTopics(packId);
   }
+
+  Future<void> renamePack(int packId, String newTitle) async {
+    await _db.packsDao.renamePack(packId, newTitle);
+  }
 }
