@@ -16,6 +16,7 @@ class Packs extends Table {
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   IntColumn get importedAt => integer()();
   IntColumn get updatedAt => integer()();
+  TextColumn get overview => text().withDefault(const Constant(''))();
 }
 
 @DataClassName('Topic')
@@ -24,6 +25,10 @@ class Topics extends Table {
   IntColumn get packId => integer().references(Packs, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text()();
   IntColumn get sortOrder => integer()();
+  TextColumn get summary => text().withDefault(const Constant(''))();
+  TextColumn get keyPoints => text().withDefault(const Constant(''))();
+  TextColumn get whyEssential => text().withDefault(const Constant(''))();
+  BoolColumn get introSeen => boolean().withDefault(const Constant(false))();
 
   @override
   List<Set<Column>> get uniqueKeys => [

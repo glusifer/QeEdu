@@ -171,6 +171,18 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _overviewMeta = const VerificationMeta(
+    'overview',
+  );
+  @override
+  late final GeneratedColumn<String> overview = GeneratedColumn<String>(
+    'overview',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -187,6 +199,7 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
     isArchived,
     importedAt,
     updatedAt,
+    overview,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -305,6 +318,12 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('overview')) {
+      context.handle(
+        _overviewMeta,
+        overview.isAcceptableOrUnknown(data['overview']!, _overviewMeta),
+      );
+    }
     return context;
   }
 
@@ -370,6 +389,10 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
         DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
       )!,
+      overview: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}overview'],
+      )!,
     );
   }
 
@@ -394,6 +417,7 @@ class Pack extends DataClass implements Insertable<Pack> {
   final bool isArchived;
   final int importedAt;
   final int updatedAt;
+  final String overview;
   const Pack({
     required this.id,
     required this.packUid,
@@ -409,6 +433,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     required this.isArchived,
     required this.importedAt,
     required this.updatedAt,
+    required this.overview,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -427,6 +452,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     map['is_archived'] = Variable<bool>(isArchived);
     map['imported_at'] = Variable<int>(importedAt);
     map['updated_at'] = Variable<int>(updatedAt);
+    map['overview'] = Variable<String>(overview);
     return map;
   }
 
@@ -446,6 +472,7 @@ class Pack extends DataClass implements Insertable<Pack> {
       isArchived: Value(isArchived),
       importedAt: Value(importedAt),
       updatedAt: Value(updatedAt),
+      overview: Value(overview),
     );
   }
 
@@ -469,6 +496,7 @@ class Pack extends DataClass implements Insertable<Pack> {
       isArchived: serializer.fromJson<bool>(json['isArchived']),
       importedAt: serializer.fromJson<int>(json['importedAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      overview: serializer.fromJson<String>(json['overview']),
     );
   }
   @override
@@ -489,6 +517,7 @@ class Pack extends DataClass implements Insertable<Pack> {
       'isArchived': serializer.toJson<bool>(isArchived),
       'importedAt': serializer.toJson<int>(importedAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
+      'overview': serializer.toJson<String>(overview),
     };
   }
 
@@ -507,6 +536,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     bool? isArchived,
     int? importedAt,
     int? updatedAt,
+    String? overview,
   }) => Pack(
     id: id ?? this.id,
     packUid: packUid ?? this.packUid,
@@ -522,6 +552,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     isArchived: isArchived ?? this.isArchived,
     importedAt: importedAt ?? this.importedAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    overview: overview ?? this.overview,
   );
   Pack copyWithCompanion(PacksCompanion data) {
     return Pack(
@@ -553,6 +584,7 @@ class Pack extends DataClass implements Insertable<Pack> {
           ? data.importedAt.value
           : this.importedAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      overview: data.overview.present ? data.overview.value : this.overview,
     );
   }
 
@@ -572,7 +604,8 @@ class Pack extends DataClass implements Insertable<Pack> {
           ..write('questionCount: $questionCount, ')
           ..write('isArchived: $isArchived, ')
           ..write('importedAt: $importedAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('overview: $overview')
           ..write(')'))
         .toString();
   }
@@ -593,6 +626,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     isArchived,
     importedAt,
     updatedAt,
+    overview,
   );
   @override
   bool operator ==(Object other) =>
@@ -611,7 +645,8 @@ class Pack extends DataClass implements Insertable<Pack> {
           other.questionCount == this.questionCount &&
           other.isArchived == this.isArchived &&
           other.importedAt == this.importedAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.overview == this.overview);
 }
 
 class PacksCompanion extends UpdateCompanion<Pack> {
@@ -629,6 +664,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
   final Value<bool> isArchived;
   final Value<int> importedAt;
   final Value<int> updatedAt;
+  final Value<String> overview;
   const PacksCompanion({
     this.id = const Value.absent(),
     this.packUid = const Value.absent(),
@@ -644,6 +680,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     this.isArchived = const Value.absent(),
     this.importedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.overview = const Value.absent(),
   });
   PacksCompanion.insert({
     this.id = const Value.absent(),
@@ -660,6 +697,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     this.isArchived = const Value.absent(),
     required int importedAt,
     required int updatedAt,
+    this.overview = const Value.absent(),
   }) : packUid = Value(packUid),
        title = Value(title),
        schemaVersion = Value(schemaVersion),
@@ -681,6 +719,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     Expression<bool>? isArchived,
     Expression<int>? importedAt,
     Expression<int>? updatedAt,
+    Expression<String>? overview,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -697,6 +736,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
       if (isArchived != null) 'is_archived': isArchived,
       if (importedAt != null) 'imported_at': importedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (overview != null) 'overview': overview,
     });
   }
 
@@ -715,6 +755,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     Value<bool>? isArchived,
     Value<int>? importedAt,
     Value<int>? updatedAt,
+    Value<String>? overview,
   }) {
     return PacksCompanion(
       id: id ?? this.id,
@@ -731,6 +772,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
       isArchived: isArchived ?? this.isArchived,
       importedAt: importedAt ?? this.importedAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      overview: overview ?? this.overview,
     );
   }
 
@@ -779,6 +821,9 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(updatedAt.value);
     }
+    if (overview.present) {
+      map['overview'] = Variable<String>(overview.value);
+    }
     return map;
   }
 
@@ -798,7 +843,8 @@ class PacksCompanion extends UpdateCompanion<Pack> {
           ..write('questionCount: $questionCount, ')
           ..write('isArchived: $isArchived, ')
           ..write('importedAt: $importedAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('overview: $overview')
           ..write(')'))
         .toString();
   }
@@ -854,8 +900,68 @@ class $TopicsTable extends Topics with TableInfo<$TopicsTable, Topic> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _summaryMeta = const VerificationMeta(
+    'summary',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, packId, name, sortOrder];
+  late final GeneratedColumn<String> summary = GeneratedColumn<String>(
+    'summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _keyPointsMeta = const VerificationMeta(
+    'keyPoints',
+  );
+  @override
+  late final GeneratedColumn<String> keyPoints = GeneratedColumn<String>(
+    'key_points',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _whyEssentialMeta = const VerificationMeta(
+    'whyEssential',
+  );
+  @override
+  late final GeneratedColumn<String> whyEssential = GeneratedColumn<String>(
+    'why_essential',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _introSeenMeta = const VerificationMeta(
+    'introSeen',
+  );
+  @override
+  late final GeneratedColumn<bool> introSeen = GeneratedColumn<bool>(
+    'intro_seen',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("intro_seen" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    packId,
+    name,
+    sortOrder,
+    summary,
+    keyPoints,
+    whyEssential,
+    introSeen,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -895,6 +1001,33 @@ class $TopicsTable extends Topics with TableInfo<$TopicsTable, Topic> {
     } else if (isInserting) {
       context.missing(_sortOrderMeta);
     }
+    if (data.containsKey('summary')) {
+      context.handle(
+        _summaryMeta,
+        summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta),
+      );
+    }
+    if (data.containsKey('key_points')) {
+      context.handle(
+        _keyPointsMeta,
+        keyPoints.isAcceptableOrUnknown(data['key_points']!, _keyPointsMeta),
+      );
+    }
+    if (data.containsKey('why_essential')) {
+      context.handle(
+        _whyEssentialMeta,
+        whyEssential.isAcceptableOrUnknown(
+          data['why_essential']!,
+          _whyEssentialMeta,
+        ),
+      );
+    }
+    if (data.containsKey('intro_seen')) {
+      context.handle(
+        _introSeenMeta,
+        introSeen.isAcceptableOrUnknown(data['intro_seen']!, _introSeenMeta),
+      );
+    }
     return context;
   }
 
@@ -924,6 +1057,22 @@ class $TopicsTable extends Topics with TableInfo<$TopicsTable, Topic> {
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      summary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary'],
+      )!,
+      keyPoints: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key_points'],
+      )!,
+      whyEssential: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}why_essential'],
+      )!,
+      introSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}intro_seen'],
+      )!,
     );
   }
 
@@ -938,11 +1087,19 @@ class Topic extends DataClass implements Insertable<Topic> {
   final int packId;
   final String name;
   final int sortOrder;
+  final String summary;
+  final String keyPoints;
+  final String whyEssential;
+  final bool introSeen;
   const Topic({
     required this.id,
     required this.packId,
     required this.name,
     required this.sortOrder,
+    required this.summary,
+    required this.keyPoints,
+    required this.whyEssential,
+    required this.introSeen,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -951,6 +1108,10 @@ class Topic extends DataClass implements Insertable<Topic> {
     map['pack_id'] = Variable<int>(packId);
     map['name'] = Variable<String>(name);
     map['sort_order'] = Variable<int>(sortOrder);
+    map['summary'] = Variable<String>(summary);
+    map['key_points'] = Variable<String>(keyPoints);
+    map['why_essential'] = Variable<String>(whyEssential);
+    map['intro_seen'] = Variable<bool>(introSeen);
     return map;
   }
 
@@ -960,6 +1121,10 @@ class Topic extends DataClass implements Insertable<Topic> {
       packId: Value(packId),
       name: Value(name),
       sortOrder: Value(sortOrder),
+      summary: Value(summary),
+      keyPoints: Value(keyPoints),
+      whyEssential: Value(whyEssential),
+      introSeen: Value(introSeen),
     );
   }
 
@@ -973,6 +1138,10 @@ class Topic extends DataClass implements Insertable<Topic> {
       packId: serializer.fromJson<int>(json['packId']),
       name: serializer.fromJson<String>(json['name']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      summary: serializer.fromJson<String>(json['summary']),
+      keyPoints: serializer.fromJson<String>(json['keyPoints']),
+      whyEssential: serializer.fromJson<String>(json['whyEssential']),
+      introSeen: serializer.fromJson<bool>(json['introSeen']),
     );
   }
   @override
@@ -983,14 +1152,31 @@ class Topic extends DataClass implements Insertable<Topic> {
       'packId': serializer.toJson<int>(packId),
       'name': serializer.toJson<String>(name),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'summary': serializer.toJson<String>(summary),
+      'keyPoints': serializer.toJson<String>(keyPoints),
+      'whyEssential': serializer.toJson<String>(whyEssential),
+      'introSeen': serializer.toJson<bool>(introSeen),
     };
   }
 
-  Topic copyWith({int? id, int? packId, String? name, int? sortOrder}) => Topic(
+  Topic copyWith({
+    int? id,
+    int? packId,
+    String? name,
+    int? sortOrder,
+    String? summary,
+    String? keyPoints,
+    String? whyEssential,
+    bool? introSeen,
+  }) => Topic(
     id: id ?? this.id,
     packId: packId ?? this.packId,
     name: name ?? this.name,
     sortOrder: sortOrder ?? this.sortOrder,
+    summary: summary ?? this.summary,
+    keyPoints: keyPoints ?? this.keyPoints,
+    whyEssential: whyEssential ?? this.whyEssential,
+    introSeen: introSeen ?? this.introSeen,
   );
   Topic copyWithCompanion(TopicsCompanion data) {
     return Topic(
@@ -998,6 +1184,12 @@ class Topic extends DataClass implements Insertable<Topic> {
       packId: data.packId.present ? data.packId.value : this.packId,
       name: data.name.present ? data.name.value : this.name,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      summary: data.summary.present ? data.summary.value : this.summary,
+      keyPoints: data.keyPoints.present ? data.keyPoints.value : this.keyPoints,
+      whyEssential: data.whyEssential.present
+          ? data.whyEssential.value
+          : this.whyEssential,
+      introSeen: data.introSeen.present ? data.introSeen.value : this.introSeen,
     );
   }
 
@@ -1007,13 +1199,26 @@ class Topic extends DataClass implements Insertable<Topic> {
           ..write('id: $id, ')
           ..write('packId: $packId, ')
           ..write('name: $name, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('summary: $summary, ')
+          ..write('keyPoints: $keyPoints, ')
+          ..write('whyEssential: $whyEssential, ')
+          ..write('introSeen: $introSeen')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, packId, name, sortOrder);
+  int get hashCode => Object.hash(
+    id,
+    packId,
+    name,
+    sortOrder,
+    summary,
+    keyPoints,
+    whyEssential,
+    introSeen,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1021,7 +1226,11 @@ class Topic extends DataClass implements Insertable<Topic> {
           other.id == this.id &&
           other.packId == this.packId &&
           other.name == this.name &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.summary == this.summary &&
+          other.keyPoints == this.keyPoints &&
+          other.whyEssential == this.whyEssential &&
+          other.introSeen == this.introSeen);
 }
 
 class TopicsCompanion extends UpdateCompanion<Topic> {
@@ -1029,17 +1238,29 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
   final Value<int> packId;
   final Value<String> name;
   final Value<int> sortOrder;
+  final Value<String> summary;
+  final Value<String> keyPoints;
+  final Value<String> whyEssential;
+  final Value<bool> introSeen;
   const TopicsCompanion({
     this.id = const Value.absent(),
     this.packId = const Value.absent(),
     this.name = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.summary = const Value.absent(),
+    this.keyPoints = const Value.absent(),
+    this.whyEssential = const Value.absent(),
+    this.introSeen = const Value.absent(),
   });
   TopicsCompanion.insert({
     this.id = const Value.absent(),
     required int packId,
     required String name,
     required int sortOrder,
+    this.summary = const Value.absent(),
+    this.keyPoints = const Value.absent(),
+    this.whyEssential = const Value.absent(),
+    this.introSeen = const Value.absent(),
   }) : packId = Value(packId),
        name = Value(name),
        sortOrder = Value(sortOrder);
@@ -1048,12 +1269,20 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
     Expression<int>? packId,
     Expression<String>? name,
     Expression<int>? sortOrder,
+    Expression<String>? summary,
+    Expression<String>? keyPoints,
+    Expression<String>? whyEssential,
+    Expression<bool>? introSeen,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (packId != null) 'pack_id': packId,
       if (name != null) 'name': name,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (summary != null) 'summary': summary,
+      if (keyPoints != null) 'key_points': keyPoints,
+      if (whyEssential != null) 'why_essential': whyEssential,
+      if (introSeen != null) 'intro_seen': introSeen,
     });
   }
 
@@ -1062,12 +1291,20 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
     Value<int>? packId,
     Value<String>? name,
     Value<int>? sortOrder,
+    Value<String>? summary,
+    Value<String>? keyPoints,
+    Value<String>? whyEssential,
+    Value<bool>? introSeen,
   }) {
     return TopicsCompanion(
       id: id ?? this.id,
       packId: packId ?? this.packId,
       name: name ?? this.name,
       sortOrder: sortOrder ?? this.sortOrder,
+      summary: summary ?? this.summary,
+      keyPoints: keyPoints ?? this.keyPoints,
+      whyEssential: whyEssential ?? this.whyEssential,
+      introSeen: introSeen ?? this.introSeen,
     );
   }
 
@@ -1086,6 +1323,18 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (summary.present) {
+      map['summary'] = Variable<String>(summary.value);
+    }
+    if (keyPoints.present) {
+      map['key_points'] = Variable<String>(keyPoints.value);
+    }
+    if (whyEssential.present) {
+      map['why_essential'] = Variable<String>(whyEssential.value);
+    }
+    if (introSeen.present) {
+      map['intro_seen'] = Variable<bool>(introSeen.value);
+    }
     return map;
   }
 
@@ -1095,7 +1344,11 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
           ..write('id: $id, ')
           ..write('packId: $packId, ')
           ..write('name: $name, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('summary: $summary, ')
+          ..write('keyPoints: $keyPoints, ')
+          ..write('whyEssential: $whyEssential, ')
+          ..write('introSeen: $introSeen')
           ..write(')'))
         .toString();
   }
@@ -2018,7 +2271,7 @@ class $ReviewStatesTable extends ReviewStates
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES questions (id)',
+      'REFERENCES questions (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _srsStateMeta = const VerificationMeta(
@@ -5597,6 +5850,13 @@ abstract class _$QeDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('questions', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'questions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('review_states', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -5616,6 +5876,7 @@ typedef $$PacksTableCreateCompanionBuilder =
       Value<bool> isArchived,
       required int importedAt,
       required int updatedAt,
+      Value<String> overview,
     });
 typedef $$PacksTableUpdateCompanionBuilder =
     PacksCompanion Function({
@@ -5633,6 +5894,7 @@ typedef $$PacksTableUpdateCompanionBuilder =
       Value<bool> isArchived,
       Value<int> importedAt,
       Value<int> updatedAt,
+      Value<String> overview,
     });
 
 final class $$PacksTableReferences
@@ -5752,6 +6014,11 @@ class $$PacksTableFilterComposer extends Composer<_$QeDatabase, $PacksTable> {
 
   ColumnFilters<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get overview => $composableBuilder(
+    column: $table.overview,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5883,6 +6150,11 @@ class $$PacksTableOrderingComposer extends Composer<_$QeDatabase, $PacksTable> {
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get overview => $composableBuilder(
+    column: $table.overview,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PacksTableAnnotationComposer
@@ -5949,6 +6221,9 @@ class $$PacksTableAnnotationComposer
 
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get overview =>
+      $composableBuilder(column: $table.overview, builder: (column) => column);
 
   Expression<T> topicsRefs<T extends Object>(
     Expression<T> Function($$TopicsTableAnnotationComposer a) f,
@@ -6043,6 +6318,7 @@ class $$PacksTableTableManager
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> importedAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
+                Value<String> overview = const Value.absent(),
               }) => PacksCompanion(
                 id: id,
                 packUid: packUid,
@@ -6058,6 +6334,7 @@ class $$PacksTableTableManager
                 isArchived: isArchived,
                 importedAt: importedAt,
                 updatedAt: updatedAt,
+                overview: overview,
               ),
           createCompanionCallback:
               ({
@@ -6075,6 +6352,7 @@ class $$PacksTableTableManager
                 Value<bool> isArchived = const Value.absent(),
                 required int importedAt,
                 required int updatedAt,
+                Value<String> overview = const Value.absent(),
               }) => PacksCompanion.insert(
                 id: id,
                 packUid: packUid,
@@ -6090,6 +6368,7 @@ class $$PacksTableTableManager
                 isArchived: isArchived,
                 importedAt: importedAt,
                 updatedAt: updatedAt,
+                overview: overview,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -6158,6 +6437,10 @@ typedef $$TopicsTableCreateCompanionBuilder =
       required int packId,
       required String name,
       required int sortOrder,
+      Value<String> summary,
+      Value<String> keyPoints,
+      Value<String> whyEssential,
+      Value<bool> introSeen,
     });
 typedef $$TopicsTableUpdateCompanionBuilder =
     TopicsCompanion Function({
@@ -6165,6 +6448,10 @@ typedef $$TopicsTableUpdateCompanionBuilder =
       Value<int> packId,
       Value<String> name,
       Value<int> sortOrder,
+      Value<String> summary,
+      Value<String> keyPoints,
+      Value<String> whyEssential,
+      Value<bool> introSeen,
     });
 
 final class $$TopicsTableReferences
@@ -6227,6 +6514,26 @@ class $$TopicsTableFilterComposer extends Composer<_$QeDatabase, $TopicsTable> {
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get keyPoints => $composableBuilder(
+    column: $table.keyPoints,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get whyEssential => $composableBuilder(
+    column: $table.whyEssential,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get introSeen => $composableBuilder(
+    column: $table.introSeen,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6303,6 +6610,26 @@ class $$TopicsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get keyPoints => $composableBuilder(
+    column: $table.keyPoints,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get whyEssential => $composableBuilder(
+    column: $table.whyEssential,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get introSeen => $composableBuilder(
+    column: $table.introSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PacksTableOrderingComposer get packId {
     final $$PacksTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6344,6 +6671,20 @@ class $$TopicsTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get summary =>
+      $composableBuilder(column: $table.summary, builder: (column) => column);
+
+  GeneratedColumn<String> get keyPoints =>
+      $composableBuilder(column: $table.keyPoints, builder: (column) => column);
+
+  GeneratedColumn<String> get whyEssential => $composableBuilder(
+    column: $table.whyEssential,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get introSeen =>
+      $composableBuilder(column: $table.introSeen, builder: (column) => column);
 
   $$PacksTableAnnotationComposer get packId {
     final $$PacksTableAnnotationComposer composer = $composerBuilder(
@@ -6426,11 +6767,19 @@ class $$TopicsTableTableManager
                 Value<int> packId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String> summary = const Value.absent(),
+                Value<String> keyPoints = const Value.absent(),
+                Value<String> whyEssential = const Value.absent(),
+                Value<bool> introSeen = const Value.absent(),
               }) => TopicsCompanion(
                 id: id,
                 packId: packId,
                 name: name,
                 sortOrder: sortOrder,
+                summary: summary,
+                keyPoints: keyPoints,
+                whyEssential: whyEssential,
+                introSeen: introSeen,
               ),
           createCompanionCallback:
               ({
@@ -6438,11 +6787,19 @@ class $$TopicsTableTableManager
                 required int packId,
                 required String name,
                 required int sortOrder,
+                Value<String> summary = const Value.absent(),
+                Value<String> keyPoints = const Value.absent(),
+                Value<String> whyEssential = const Value.absent(),
+                Value<bool> introSeen = const Value.absent(),
               }) => TopicsCompanion.insert(
                 id: id,
                 packId: packId,
                 name: name,
                 sortOrder: sortOrder,
+                summary: summary,
+                keyPoints: keyPoints,
+                whyEssential: whyEssential,
+                introSeen: introSeen,
               ),
           withReferenceMapper: (p0) => p0
               .map(

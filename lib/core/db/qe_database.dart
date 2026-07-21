@@ -40,7 +40,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -63,6 +63,14 @@ class QeDatabase extends _$QeDatabase {
         if (from < 3) {
           // Schema v3: Add ON DELETE CASCADE to review_states.question_id
           await m.alterTable(TableMigration(reviewStates));
+        }
+        if (from < 4) {
+          // Schema v4: Phase 8.5 M31 Add overview/chapter fields
+          await m.addColumn(packs, packs.overview);
+          await m.addColumn(topics, topics.summary);
+          await m.addColumn(topics, topics.keyPoints);
+          await m.addColumn(topics, topics.whyEssential);
+          await m.addColumn(topics, topics.introSeen);
         }
       },
       beforeOpen: (details) async {
