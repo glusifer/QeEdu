@@ -1,17 +1,30 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
-
-import 'package:go_router/go_router.dart';
-import 'package:qe_edu/core/router/routes.dart';
+import 'package:qe_edu/features/backup/data/backup_service.dart';
+import 'package:qe_edu/features/backup/data/restore_flow.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
+  /// Persists a learning tunable and rebuilds srsConfigProvider consumers.
+  Future<void> _applyLearning(WidgetRef ref, Future<void> Function() write) async {
+    await write();
+    ref.read(settingsRevisionProvider.notifier).state++;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(settingsRevisionProvider);
+    final settings = ref.watch(settingsServiceProvider);
     final themeMode = ref.watch(themeModeProvider);
     final reduceMotion = ref.watch(reduceMotionProvider);
     final dailyGoal = ref.watch(dailyGoalProvider);
@@ -27,7 +40,7 @@ class SettingsScreen extends ConsumerWidget {
           const QeDividerCategory(label: 'Account & Progression'),
           ListTile(
             leading: const Icon(Icons.flag),
-            title: const Text('Daily Goal'),
+            title: Text(context.l10n.dailyGoal),
             subtitle: Text('$dailyGoal reviews/day'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () async {
@@ -35,7 +48,7 @@ class SettingsScreen extends ConsumerWidget {
               final goal = await showDialog<int>(
                 context: context,
                 builder: (c) => AlertDialog(
-                  title: const Text('Set Daily Goal'),
+                  title: Text(context.l10n.setDailyGoal),
                   content: DropdownButton<int>(
                     value: dailyGoal,
                     items: [10, 20, 30, 50, 100].map((v) => DropdownMenuItem(value: v, child: Text('$v reviews'))).toList(),
@@ -44,37 +57,96 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               );
               if (goal != null) {
-                ref.read(dailyGoalProvider.notifier).updateGoal(goal);
+                await ref.read(dailyGoalProvider.notifier).updateGoal(goal);
               }
             },
           ),
+          const QeDividerCategory(label: 'Learning'),
+          _IntPickerTile(
+            icon: Icons.fiber_new,
+            title: 'New questions per day',
+            value: settings.dailyNewLimit,
+            options: const [0, 5, 10, 15, 20, 30, 50],
+            suffix: '/day',
+            onChanged: (v) => _applyLearning(ref, () => settings.setDailyNewLimit(v)),
+          ),
+          _IntPickerTile(
+            icon: Icons.format_list_numbered,
+            title: 'Session size',
+            value: settings.sessionSize,
+            options: const [5, 10, 20, 30, 50, 100],
+            suffix: ' questions',
+            onChanged: (v) => _applyLearning(ref, () => settings.setSessionSize(v)),
+          ),
+          _IntPickerTile(
+            icon: Icons.hourglass_bottom,
+            title: 'Hesitation threshold',
+            value: settings.hesitationThresholdSec,
+            options: const [10, 15, 20, 25, 30, 45, 60],
+            suffix: ' s',
+            onChanged: (v) => _applyLearning(ref, () => settings.setHesitationThresholdSec(v)),
+          ),
+          _IntPickerTile(
+            icon: Icons.bolt,
+            title: 'Fast-answer threshold',
+            value: settings.fastThresholdSec,
+            options: const [3, 4, 5, 6, 8, 10, 15],
+            suffix: ' s',
+            onChanged: (v) => _applyLearning(ref, () => settings.setFastThresholdSec(v)),
+          ),
+          _IntPickerTile(
+            icon: Icons.calendar_month,
+            title: 'Maximum interval',
+            value: settings.maxIntervalDays,
+            options: const [30, 90, 180, 365, 545, 730],
+            suffix: ' days',
+            onChanged: (v) => _applyLearning(ref, () => settings.setMaxIntervalDays(v)),
+          ),
+          _IntPickerTile(
+            icon: Icons.error_outline,
+            title: 'Weak-question injection',
+            value: settings.weakInjectionPct,
+            options: const [0, 10, 20, 30, 40],
+            suffix: ' %',
+            onChanged: (v) => _applyLearning(ref, () => settings.setWeakInjectionPct(v)),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.stairs),
+            title: Text(context.l10n.gentleLearningSteps),
+            subtitle: Text(context.l10n.fewerRepetitionsBeforeGraduation),
+            value: settings.gentleSteps,
+            onChanged: (v) => _applyLearning(ref, () => settings.setGentleSteps(v)),
+          ),
+
           const QeDividerCategory(label: 'Notifications'),
           SwitchListTile(
-            title: const Text('Daily Reminders'),
-            subtitle: const Text('Reminders when reviews are due'),
+            title: Text(context.l10n.dailyReminders),
+            subtitle: Text(context.l10n.remindersWhenReviewsAreDue),
             value: notificationsEnabled,
             onChanged: (value) async {
               if (value) {
                 final granted = await ref.read(notificationEngineProvider).requestPermission();
                 if (granted) {
-                  ref.read(notificationsEnabledProvider.notifier).update(true);
-                  ref.read(notificationEngineProvider).scheduleAllEnabled();
+                  if (context.mounted) {
+                    await ref.read(notificationsEnabledProvider.notifier).update(true);
+                    await ref.read(notificationEngineProvider).scheduleAllEnabled();
+                  }
                 } else {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Notification permission denied.')),
+                      const SnackBar(content: Text(context.l10n.notificationPermissionDenied)),
                     );
                   }
                 }
               } else {
-                ref.read(notificationsEnabledProvider.notifier).update(false);
-                ref.read(notificationEngineProvider).scheduleAllEnabled();
+                await ref.read(notificationsEnabledProvider.notifier).update(false);
+                await ref.read(notificationEngineProvider).scheduleAllEnabled();
               }
             },
           ),
           if (notificationsEnabled) ...[
             ListTile(
-              title: const Text('Reminder Time'),
+              title: Text(context.l10n.reminderTime),
               subtitle: Text(notificationTime),
               trailing: const Icon(Icons.chevron_right),
               onTap: () async {
@@ -89,33 +161,33 @@ class SettingsScreen extends ConsumerWidget {
                 if (time != null) {
                   final formatted = '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
                   await ref.read(notificationTimeProvider.notifier).updateTime(formatted);
-                  ref.read(notificationEngineProvider).scheduleAllEnabled();
+                  await ref.read(notificationEngineProvider).scheduleAllEnabled();
                 }
               },
             ),
             SwitchListTile(
-              title: const Text('Streak at Risk'),
-              subtitle: const Text('Alert when you might lose your streak'),
+              title: Text(context.l10n.streakAtRisk),
+              subtitle: Text(context.l10n.alertWhenYouMightLoseYourStreak),
               value: streakAtRiskEnabled,
-              onChanged: (value) {
-                ref.read(streakAtRiskEnabledProvider.notifier).update(value);
-                ref.read(notificationEngineProvider).scheduleAllEnabled();
+              onChanged: (value) async {
+                await ref.read(streakAtRiskEnabledProvider.notifier).update(value);
+                await ref.read(notificationEngineProvider).scheduleAllEnabled();
               },
             ),
             SwitchListTile(
-              title: const Text('Weekly Summary'),
-              subtitle: const Text('Progress report every Sunday'),
+              title: Text(context.l10n.weeklySummary),
+              subtitle: Text(context.l10n.progressReportEverySunday),
               value: weeklySummaryEnabled,
-              onChanged: (value) {
-                ref.read(weeklySummaryEnabledProvider.notifier).update(value);
-                ref.read(notificationEngineProvider).scheduleAllEnabled();
+              onChanged: (value) async {
+                await ref.read(weeklySummaryEnabledProvider.notifier).update(value);
+                await ref.read(notificationEngineProvider).scheduleAllEnabled();
               },
             ),
           ],
 
           const QeDividerCategory(label: 'Appearance'),
           ListTile(
-            title: const Text('Theme Mode'),
+            title: Text(context.l10n.themeMode),
             trailing: DropdownButton<ThemeMode>(
               value: themeMode,
               onChanged: (mode) {
@@ -124,14 +196,14 @@ class SettingsScreen extends ConsumerWidget {
                 }
               },
               items: const [
-                DropdownMenuItem(value: ThemeMode.system, child: Text('System')),
-                DropdownMenuItem(value: ThemeMode.light, child: Text('Light')),
-                DropdownMenuItem(value: ThemeMode.dark, child: Text('Dark')),
+                DropdownMenuItem(value: ThemeMode.system, child: Text(context.l10n.system)),
+                DropdownMenuItem(value: ThemeMode.light, child: Text(context.l10n.light)),
+                DropdownMenuItem(value: ThemeMode.dark, child: Text(context.l10n.dark)),
               ],
             ),
           ),
           SwitchListTile(
-            title: const Text('Reduce Motion'),
+            title: Text(context.l10n.reduceMotion),
             value: reduceMotion,
             onChanged: (value) {
               ref.read(reduceMotionProvider.notifier).updateReduceMotion(value);
@@ -141,19 +213,132 @@ class SettingsScreen extends ConsumerWidget {
           const QeDividerCategory(label: 'System & Data'),
           ListTile(
             leading: const Icon(Icons.backup),
-            title: const Text('Backup & Restore'),
-            subtitle: const Text('Export or import .qebackup files'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go('/profile/settings/backup'),
+            title: Text(context.l10n.createBackup),
+            subtitle: Text(context.l10n.saveYourProgressAndSettingsToAQebackupFile),
+            onTap: () async {
+              try {
+                final db = ref.read(dbProvider);
+                final backupService = BackupService(db);
+                final path = await backupService.createBackupArchive();
+                await backupService.saveBackup(path);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(context.l10n.backupSavedSuccessfully)));
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Backup failed: $e')));
+                }
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.restore),
+            title: Text(context.l10n.restoreBackup),
+            subtitle: Text(context.l10n.restoreProgressFromAQebackupFileRequiresRestart),
+            onTap: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (c) => AlertDialog(
+                  title: Text(context.l10n.restoreBackup2),
+                  content: Text(context.l10n.thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.l10n.cancel)),
+                    FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.l10n.restore)),
+                  ],
+                ),
+              );
+
+              if (confirmed != true) return;
+
+              try {
+                final db = ref.read(dbProvider);
+                final success = await RestoreFlow.pickAndRestore(db);
+                if (success && context.mounted) {
+                  await showDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (c) => AlertDialog(
+                      title: Text(context.l10n.restoreSuccessful),
+                      content: Text(context.l10n.pleaseRestartTheAppToApplyTheRestoredData),
+                      actions: [
+                        FilledButton(onPressed: () => exit(0), child: Text(context.l10n.exitApp)),
+                      ],
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Restore failed: $e')));
+                }
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.replay),
+            title: Text(context.l10n.replayOnboarding),
+            subtitle: Text(context.l10n.viewTheIntroductoryScreensAgain),
+            onTap: () {
+              context.push('/${QeRoutes.onboarding}');
+            },
           ),
           ListTile(
             leading: const Icon(Icons.info),
-            title: const Text('About'),
+            title: Text(context.l10n.about),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/profile/settings/about'),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Row + dropdown-dialog picker for an integer learning tunable (§6.10).
+class _IntPickerTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final int value;
+  final List<int> options;
+  final String suffix;
+  final ValueChanged<int> onChanged;
+
+  const _IntPickerTile({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.options,
+    required this.suffix,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text('$value$suffix'),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        final picked = await showDialog<int>(
+          context: context,
+          builder: (c) => SimpleDialog(
+            title: Text(title),
+            children: [
+              for (final opt in {...options, value})
+                // ignore: deprecated_member_use
+                RadioListTile<int>(
+                  value: opt,
+                  // ignore: deprecated_member_use
+                  groupValue: value,
+                  title: Text('$opt$suffix'),
+                  // ignore: deprecated_member_use
+                  onChanged: (v) => Navigator.of(c).pop(v),
+                ),
+            ],
+          ),
+        );
+        if (picked != null && picked != value) onChanged(picked);
+      },
     );
   }
 }

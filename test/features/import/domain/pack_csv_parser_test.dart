@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/validation_finding.dart';
@@ -81,7 +82,7 @@ id,type,question,option_a,option_b,correct
       stopwatch.stop();
       
       if (pack.hasErrors) {
-        print('Errors: ${pack.findings}');
+        debugPrint('Errors: ${pack.findings}');
       }
       expect(pack.hasErrors, isFalse);
       expect(pack.questions.length, 2000);

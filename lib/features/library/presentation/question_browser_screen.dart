@@ -6,6 +6,7 @@ import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/library/presentation/widgets/filter_sheet.dart';
 import 'package:qe_edu/features/library/presentation/widgets/question_preview_sheet.dart';
 import 'package:qe_edu/features/library/presentation/widgets/question_row.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class QuestionBrowserScreen extends ConsumerStatefulWidget {
   final int packId;
@@ -40,7 +41,7 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
       body: questionsAsync.when(
         data: (allQuestions) {
           if (allQuestions.isEmpty) {
-            return const Center(child: Text('No questions found.'));
+            return const Center(child: Text(context.l10n.noQuestionsFound));
           }
 
           final questions = allQuestions.where((q) {
@@ -50,7 +51,7 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
           }).toList();
 
           if (questions.isEmpty) {
-            return const Center(child: Text('No questions match the filters.'));
+            return const Center(child: Text(context.l10n.noQuestionsMatchTheFilters));
           }
 
           return ListView.builder(

@@ -1,8 +1,9 @@
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
-import 'package:drift/native.dart';
 
 void main() {
   late QeDatabase db;
@@ -30,7 +31,7 @@ q1,single,Question 1,A,B,A''';
     final pack1 = await parser.parseString(csvContent1);
     
     if (pack1.hasErrors || pack1.metadata == null) {
-      print('Pack 1 Findings: ${pack1.findings}');
+      debugPrint('Pack 1 Findings: ${pack1.findings}');
     }
 
     // First import

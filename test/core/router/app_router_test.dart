@@ -1,14 +1,42 @@
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/app.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
+import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
+import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
+import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class MockNotificationEngine implements NotificationEngine {
+  @override
+  Future<void> init(Future<void> Function(String) onDeepLink) async {}
+
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<void> scheduleAllEnabled() async {}
+}
+
+class MockStreakEngine implements StreakEngine {
+  @override
+  Future<void> evaluateCatchup(DateTime now) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   testWidgets('AppShell shows NavigationBar on narrow screens', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({'onboarding_completed': true});
     final prefs = await SharedPreferences.getInstance();
+    final mockNotificationEngine = MockNotificationEngine();
+    final mockDb = QeDatabase.forTesting(DatabaseConnection(NativeDatabase.memory()));
 
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1.0;
@@ -17,22 +45,28 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          notificationEngineProvider.overrideWithValue(mockNotificationEngine),
+          dbProvider.overrideWithValue(mockDb),
+          streakEngineProvider.overrideWithValue(MockStreakEngine()),
         ],
         child: const QeApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
+    await mockDb.close();
   });
 
   testWidgets('AppShell shows NavigationRail on wide screens (>= 840)', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({'onboarding_completed': true});
     final prefs = await SharedPreferences.getInstance();
+    final mockNotificationEngine = MockNotificationEngine();
 
     tester.view.physicalSize = const Size(1000, 800);
     tester.view.devicePixelRatio = 1.0;
@@ -41,11 +75,13 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          notificationEngineProvider.overrideWithValue(mockNotificationEngine),
         ],
         child: const QeApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
@@ -57,18 +93,22 @@ void main() {
   testWidgets('Router redirects to onboarding if not completed', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({'onboarding_completed': false});
     final prefs = await SharedPreferences.getInstance();
+    final mockNotificationEngine = MockNotificationEngine();
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          notificationEngineProvider.overrideWithValue(mockNotificationEngine),
         ],
         child: const QeApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('Onboarding'), findsOneWidget);
-    expect(find.text('Welcome to qeEdu!'), findsOneWidget);
+    // Onboarding page 1 (§6.3) shows the "Learn" value proposition and Skip.
+    expect(find.text('Learn'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
   });
 }

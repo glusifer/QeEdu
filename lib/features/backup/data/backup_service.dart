@@ -1,0 +1,95 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:archive/archive_io.dart';
+import 'package:drift/drift.dart' as drift;
+import 'package:file_picker/file_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/db/qe_database.dart';
+
+class BackupService {
+  final QeDatabase _db;
+
+  BackupService(this._db);
+
+  /// Creates a .qebackup ZIP in a temporary directory and returns the path.
+  Future<String> createBackupArchive() async {
+    final tempDir = await getTemporaryDirectory();
+    final backupId = DateTime.now().millisecondsSinceEpoch;
+    final workDir = Directory(p.join(tempDir.path, 'backup_$backupId'));
+    await workDir.create();
+
+    try {
+      // 1. Vacuum DB into workDir (atomic snapshot)
+      final dbPath = p.join(workDir.path, 'data.db');
+      await _db.customStatement('VACUUM INTO ?', [dbPath]);
+
+      // 2. Export settings
+      final prefs = await SharedPreferences.getInstance();
+      final prefsMap = <String, dynamic>{};
+      for (final key in prefs.getKeys()) {
+        prefsMap[key] = prefs.get(key);
+      }
+      final settingsFile = File(p.join(workDir.path, 'settings.json'));
+      await settingsFile.writeAsString(jsonEncode(prefsMap));
+
+      // 3. Manifest
+      final manifest = {
+        'format': 1,
+        'appVersion': '1.1.0',
+        'schemaVersion': _db.schemaVersion,
+        'createdAt': DateTime.now().toIso8601String(),
+      };
+      final manifestFile = File(p.join(workDir.path, 'manifest.json'));
+      await manifestFile.writeAsString(jsonEncode(manifest));
+
+      // 4. Zip it up
+      final zipPath = p.join(tempDir.path, 'qe_$backupId.qebackup');
+      final encoder = ZipFileEncoder();
+      encoder.create(zipPath);
+      await encoder.addFile(File(dbPath));
+      await encoder.addFile(settingsFile);
+      await encoder.addFile(manifestFile);
+      await encoder.close();
+
+      // Update last backup timestamp
+      await _db.into(_db.appMeta).insertOnConflictUpdate(
+            AppMetaCompanion(
+              key: const drift.Value('backup_last_at'),
+              value: drift.Value(DateTime.now().millisecondsSinceEpoch.toString()),
+            ),
+          );
+
+      return zipPath;
+    } finally {
+      if (await workDir.exists()) {
+        await workDir.delete(recursive: true);
+      }
+    }
+  }
+
+  /// Prompts the user to save/share the backup file.
+  Future<void> saveBackup(String zipPath) async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      // ignore: deprecated_member_use
+      await Share.shareXFiles(
+        [XFile(zipPath, mimeType: 'application/zip')],
+        subject: 'QeEdu Backup',
+      );
+    } else {
+      final outputFile = await FilePicker.platform.saveFile(
+        dialogTitle: 'Save Backup',
+        fileName: p.basename(zipPath),
+        type: FileType.custom,
+        allowedExtensions: ['qebackup'],
+      );
+      if (outputFile != null) {
+        await File(zipPath).copy(outputFile);
+      }
+    }
+  }
+}

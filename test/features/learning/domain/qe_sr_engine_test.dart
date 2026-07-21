@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/features/learning/domain/grade.dart';
+import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
-import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 
 void main() {
   group('QeSREngine', () {
@@ -11,7 +11,7 @@ void main() {
     const engine = QeSREngine(config: config);
 
     test('fresh -> first answer correctly enters learning step 0', () {
-      final state = ReviewSnapshot(srsState: SrsState.fresh);
+      const state = ReviewSnapshot(srsState: SrsState.fresh);
       final now = DateTime(2023, 1, 1, 12, 0);
 
       // Suppose we grade it Good
@@ -31,7 +31,7 @@ void main() {
     });
 
     test('learning -> again resets step', () {
-      final state = ReviewSnapshot(
+      const state = ReviewSnapshot(
         srsState: SrsState.learning,
         learningStep: 1,
         consecutiveCorrect: 1,
@@ -52,7 +52,7 @@ void main() {
     });
 
     test('learning -> easy graduates immediately', () {
-      final state = ReviewSnapshot(
+      const state = ReviewSnapshot(
         srsState: SrsState.learning,
         learningStep: 0,
       );
@@ -73,7 +73,7 @@ void main() {
     });
 
     test('review -> good applies ease multiplier', () {
-      final state = ReviewSnapshot(
+      const state = ReviewSnapshot(
         srsState: SrsState.review,
         intervalDays: 10,
         ease: 2.5,
@@ -97,7 +97,7 @@ void main() {
     });
 
     test('review -> again enters relearning', () {
-      final state = ReviewSnapshot(
+      const state = ReviewSnapshot(
         srsState: SrsState.review,
         intervalDays: 100,
         ease: 2.5,
@@ -130,7 +130,7 @@ void main() {
         deriver.deriveGrade(
           isCorrect: false,
           responseMs: 1000,
-          beforeState: ReviewSnapshot(srsState: SrsState.fresh),
+          beforeState: const ReviewSnapshot(srsState: SrsState.fresh),
         ),
         Grade.again,
       );
@@ -141,7 +141,7 @@ void main() {
         deriver.deriveGrade(
           isCorrect: true,
           responseMs: 26000,
-          beforeState: ReviewSnapshot(srsState: SrsState.fresh),
+          beforeState: const ReviewSnapshot(srsState: SrsState.fresh),
         ),
         Grade.hard,
       );
@@ -152,7 +152,7 @@ void main() {
         deriver.deriveGrade(
           isCorrect: true,
           responseMs: 5000,
-          beforeState: ReviewSnapshot(srsState: SrsState.review, consecutiveCorrect: 2),
+          beforeState: const ReviewSnapshot(srsState: SrsState.review, consecutiveCorrect: 2),
         ),
         Grade.easy,
       );

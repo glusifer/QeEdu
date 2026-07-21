@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class GalleryScreen extends StatefulWidget {
   const GalleryScreen({super.key});
@@ -21,7 +22,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         children: [
           const QeSectionHeader(title: 'Panels & Tiles'),
           const QePanel(
-            child: Text('This is a QePanel. It has a custom background color and small border radius.'),
+            child: Text(context.l10n.thisIsAQepanelItHasACustomBackgroundColorAndSmallBorderRadius),
           ),
           const SizedBox(height: QeSpace.md),
           const QeStatTile(
@@ -32,7 +33,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
           const SizedBox(height: QeSpace.md),
           const QeExpansionCard(
             title: 'Expandable Card',
-            child: Text('This content is revealed when expanded.'),
+            child: Text(context.l10n.thisContentIsRevealedWhenExpanded),
           ),
 
           const SizedBox(height: QeSpace.xl),
@@ -73,8 +74,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
           const SizedBox(height: QeSpace.md),
           QeSegmented<int>(
             segments: const [
-              ButtonSegment(value: 0, label: Text('One')),
-              ButtonSegment(value: 1, label: Text('Two')),
+              ButtonSegment(value: 0, label: Text(context.l10n.one)),
+              ButtonSegment(value: 1, label: Text(context.l10n.two)),
             ],
             selected: {_segmentedValue},
             onSelectionChanged: (val) {

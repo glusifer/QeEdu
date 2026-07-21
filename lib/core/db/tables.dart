@@ -53,7 +53,7 @@ class Questions extends Table {
 
 @DataClassName('ReviewState')
 class ReviewStates extends Table {
-  IntColumn get questionId => integer().references(Questions, #id)();
+  IntColumn get questionId => integer().references(Questions, #id, onDelete: KeyAction.cascade)();
   TextColumn get srsState => text()();
   IntColumn get learningStep => integer().withDefault(const Constant(0))();
   RealColumn get ease => real().withDefault(const Constant(2.5))();

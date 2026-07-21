@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/router/routes.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/home/presentation/providers/home_state_provider.dart';
+import 'package:qe_edu/features/home/presentation/widgets/continue_list.dart';
 import 'package:qe_edu/features/home/presentation/widgets/daily_goal_card.dart';
 import 'package:qe_edu/features/home/presentation/widgets/due_tiles.dart';
-import 'package:qe_edu/features/home/presentation/widgets/continue_list.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -17,7 +20,7 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     // Greeting based on time
-    final hour = DateTime.now().hour;
+    final hour = ref.watch(clockProvider).now().hour;
     String greeting = 'Good morning';
     if (hour >= 12 && hour < 17) {
       greeting = 'Good afternoon';
@@ -55,7 +58,30 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: homeState.packCount == 0 
+        ? Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                QeEmptyState(
+                  icon: Icons.library_books,
+                  title: 'No Packs Yet',
+                  hint: 'Import your first flashcard pack to start learning.',
+                  buttonLabel: 'Import Pack',
+                  onButtonPressed: () => context.go('/${QeRoutes.import}'),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () {
+                    // Navigate to import and pass the sample pack flag
+                    context.go('/${QeRoutes.import}', extra: {'sample': true});
+                  },
+                  child: Text(context.l10n.tryTheSamplePack),
+                ),
+              ],
+            ),
+          )
+        : SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,6 +116,7 @@ class HomeScreen extends ConsumerWidget {
                 dailyGoal: homeState.dailyGoal,
                 xpEarned: homeState.xpEarnedToday,
                 queueSize: homeState.dueNowCount + homeState.newAvailableCount,
+                hasResumableSession: homeState.hasResumableSession,
               ),
               const SizedBox(height: 16),
               DueTiles(
@@ -98,7 +125,7 @@ class HomeScreen extends ConsumerWidget {
                 weakCount: homeState.weakCount,
                 onWeakTapped: () {
                   if (homeState.weakCount > 0) {
-                    showModalBottomSheet(
+                    showModalBottomSheet<void>(
                       context: context,
                       isScrollControlled: true,
                       builder: (context) => const SessionSetupSheet(mode: 'weak'),
@@ -121,13 +148,13 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       TextButton(
                         onPressed: () {
-                          showModalBottomSheet(
+                          showModalBottomSheet<void>(
                             context: context,
                             isScrollControlled: true,
                             builder: (context) => const SessionSetupSheet(mode: 'weak'),
                           );
                         },
-                        child: const Text('Practice weak'),
+                        child: Text(context.l10n.practiceWeak),
                       ),
                     ],
                   ),

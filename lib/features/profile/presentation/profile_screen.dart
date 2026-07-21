@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:qe_edu/core/widgets/qe_widgets.dart';
-import 'package:qe_edu/core/theme/qe_tokens.dart';
-import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
-import 'package:qe_edu/core/db/qe_database.dart';
-
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});

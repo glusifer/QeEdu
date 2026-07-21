@@ -8,10 +8,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 
+import 'daos/learning_dao.dart';
 import 'daos/packs_dao.dart';
 import 'daos/questions_dao.dart';
 import 'daos/sessions_dao.dart';
-import 'daos/learning_dao.dart';
 import 'tables.dart';
 
 part 'qe_database.g.dart';
@@ -40,19 +40,81 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
     return MigrationStrategy(
       onCreate: (m) async {
         await m.createAll();
+        await _createFtsObjects(m);
+      },
+      onUpgrade: (m, from, to) async {
+        if (from < 2) {
+          // Schema v2: M22 FTS5 migration
+          await _createFtsObjects(m);
+
+          // Backfill existing questions into the FTS table
+          await customStatement('''
+            INSERT INTO question_fts(rowid, stem, options_json, explanation, tags)
+            SELECT id, stem, options_json, explanation, tags FROM questions;
+          ''');
+        }
+        if (from < 3) {
+          // Schema v3: Add ON DELETE CASCADE to review_states.question_id
+          await m.alterTable(TableMigration(reviewStates));
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
         await customStatement('PRAGMA journal_mode=WAL;');
+        
+        // Auto-heal missing review states for any imported questions from earlier bugs.
+        await customStatement('''
+          INSERT INTO review_states (question_id, srs_state)
+          SELECT id, 'fresh' FROM questions 
+          WHERE id NOT IN (SELECT question_id FROM review_states)
+        ''');
       },
     );
+  }
+
+  Future<void> _createFtsObjects(Migrator m) async {
+    await customStatement('''
+      CREATE VIRTUAL TABLE IF NOT EXISTS question_fts USING fts5(
+        stem,
+        options_json,
+        explanation,
+        tags,
+        content=questions,
+        content_rowid=id,
+        tokenize='unicode61 remove_diacritics 2'
+      );
+    ''');
+    
+    // Create triggers (use IF NOT EXISTS in case drift already made them)
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS questions_ai AFTER INSERT ON questions BEGIN
+        INSERT INTO question_fts(rowid, stem, options_json, explanation, tags)
+        VALUES (new.id, new.stem, new.options_json, new.explanation, new.tags);
+      END;
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS questions_ad AFTER DELETE ON questions BEGIN
+        INSERT INTO question_fts(question_fts, rowid, stem, options_json, explanation, tags)
+        VALUES ('delete', old.id, old.stem, old.options_json, old.explanation, old.tags);
+      END;
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS questions_au AFTER UPDATE ON questions BEGIN
+        INSERT INTO question_fts(question_fts, rowid, stem, options_json, explanation, tags)
+        VALUES ('delete', old.id, old.stem, old.options_json, old.explanation, old.tags);
+        INSERT INTO question_fts(rowid, stem, options_json, explanation, tags)
+        VALUES (new.id, new.stem, new.options_json, new.explanation, new.tags);
+      END;
+    ''');
   }
 }
 

@@ -35,6 +35,8 @@ dependencies:
   logger: ^2.5.0
   sqlite3: ^2.9.4
   confetti: ^0.8.0
+  window_manager: ^0.5.2
+  desktop_drop: ^0.7.1
 
 dev_dependencies:
   flutter_test:
@@ -52,6 +54,7 @@ dev_dependencies:
   msix: ^3.16.8
 
 flutter:
+  generate: true
   uses-material-design: true
 
   assets:

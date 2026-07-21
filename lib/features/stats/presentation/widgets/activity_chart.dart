@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// ST-8: Activity chart showing reviews/day for the last 14 days.
 /// Bar colored qeSuccess (green) when goalMet, else primary.
@@ -14,13 +15,13 @@ class ActivityChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primaryColor = theme.colorScheme.primary;
-    final successColor = Colors.green;
+    const successColor = Colors.green;
     final gridColor = theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.15);
 
     if (data.isEmpty) {
       return const SizedBox(
         height: 200,
-        child: Center(child: Text('No activity data yet')),
+        child: Center(child: Text(context.l10n.noActivityDataYet)),
       );
     }
 

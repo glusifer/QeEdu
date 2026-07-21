@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// S-44: Heatmap grid (P2 feature) showing 26 weeks of activity.
 class HeatmapScreen extends ConsumerWidget {
@@ -24,7 +25,7 @@ class HeatmapScreen extends ConsumerWidget {
 
           final data = snapshot.data!;
           if (data.isEmpty) {
-            return const Center(child: Text('No data'));
+            return const Center(child: Text(context.l10n.noData));
           }
 
           // Data comes back oldest first (last 182 days).
@@ -49,7 +50,7 @@ class HeatmapScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Weekday labels
-                      Column(
+                      const Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           _Label(''),
@@ -74,11 +75,11 @@ class HeatmapScreen extends ConsumerWidget {
                   children: [
                     Text('Less', style: theme.textTheme.bodySmall),
                     const SizedBox(width: 4),
-                    _LegendBox(0),
-                    _LegendBox(1),
-                    _LegendBox(2),
-                    _LegendBox(3),
-                    _LegendBox(4),
+                    const _LegendBox(0),
+                    const _LegendBox(1),
+                    const _LegendBox(2),
+                    const _LegendBox(3),
+                    const _LegendBox(4),
                     const SizedBox(width: 4),
                     Text('More', style: theme.textTheme.bodySmall),
                   ],
@@ -130,10 +131,15 @@ class HeatmapScreen extends ConsumerWidget {
               // 3: alpha 0.6
               // 4: alpha 1.0
               Color cellColor = emptyColor;
-              if (dayData.intensityBucket == 1) cellColor = primaryColor.withValues(alpha: 0.25);
-              else if (dayData.intensityBucket == 2) cellColor = primaryColor.withValues(alpha: 0.50);
-              else if (dayData.intensityBucket == 3) cellColor = primaryColor.withValues(alpha: 0.75);
-              else if (dayData.intensityBucket == 4) cellColor = primaryColor;
+              if (dayData.intensityBucket == 1) {
+                cellColor = primaryColor.withValues(alpha: 0.25);
+              } else if (dayData.intensityBucket == 2) {
+                cellColor = primaryColor.withValues(alpha: 0.50);
+              } else if (dayData.intensityBucket == 3) {
+                cellColor = primaryColor.withValues(alpha: 0.75);
+              } else if (dayData.intensityBucket == 4) {
+                cellColor = primaryColor;
+              }
 
               return Tooltip(
                 message: '${dayData.reviewsDone} reviews on ${dayData.dateKey}',
@@ -193,10 +199,15 @@ class _LegendBox extends StatelessWidget {
     final emptyColor = theme.colorScheme.surfaceContainerHighest;
 
     Color cellColor = emptyColor;
-    if (intensity == 1) cellColor = primaryColor.withValues(alpha: 0.25);
-    else if (intensity == 2) cellColor = primaryColor.withValues(alpha: 0.50);
-    else if (intensity == 3) cellColor = primaryColor.withValues(alpha: 0.75);
-    else if (intensity == 4) cellColor = primaryColor;
+    if (intensity == 1) {
+      cellColor = primaryColor.withValues(alpha: 0.25);
+    } else if (intensity == 2) {
+      cellColor = primaryColor.withValues(alpha: 0.50);
+    } else if (intensity == 3) {
+      cellColor = primaryColor.withValues(alpha: 0.75);
+    } else if (intensity == 4) {
+      cellColor = primaryColor;
+    }
 
     return Container(
       width: 12,

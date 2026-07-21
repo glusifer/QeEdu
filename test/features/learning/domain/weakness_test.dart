@@ -9,7 +9,7 @@ void main() {
     const detector = WeaknessDetector(config);
 
     test('isWeak is true if lapses >= threshold', () {
-      final state = ReviewSnapshot(
+      const state = ReviewSnapshot(
         srsState: SrsState.learning,
         lapses: 3,
       );
@@ -17,7 +17,7 @@ void main() {
     });
 
     test('isWeak is true if accuracy < threshold within window', () {
-      final state = ReviewSnapshot(
+      const state = ReviewSnapshot(
         srsState: SrsState.review,
         lapses: 0,
       );
@@ -27,7 +27,7 @@ void main() {
     });
 
     test('isWeak is false if accuracy >= threshold within window', () {
-      final state = ReviewSnapshot(
+      const state = ReviewSnapshot(
         srsState: SrsState.review,
         lapses: 0,
       );
@@ -40,7 +40,7 @@ void main() {
       // Not review state
       expect(
         detector.isMastered(
-          currentState: ReviewSnapshot(
+          currentState: const ReviewSnapshot(
             srsState: SrsState.learning,
             intervalDays: 40,
             consecutiveCorrect: 10,
@@ -52,7 +52,7 @@ void main() {
       // Interval too low
       expect(
         detector.isMastered(
-          currentState: ReviewSnapshot(
+          currentState: const ReviewSnapshot(
             srsState: SrsState.review,
             intervalDays: 20,
             consecutiveCorrect: 10,
@@ -64,7 +64,7 @@ void main() {
       // Consecutive too low
       expect(
         detector.isMastered(
-          currentState: ReviewSnapshot(
+          currentState: const ReviewSnapshot(
             srsState: SrsState.review,
             intervalDays: 40,
             consecutiveCorrect: 2,
@@ -76,7 +76,7 @@ void main() {
       // Valid
       expect(
         detector.isMastered(
-          currentState: ReviewSnapshot(
+          currentState: const ReviewSnapshot(
             srsState: SrsState.review,
             intervalDays: 30,
             consecutiveCorrect: 4,

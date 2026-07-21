@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:isolate';
+
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +11,6 @@ import 'package:qe_edu/features/gamification/domain/gamification_providers.dart'
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
-import 'dart:isolate';
 
 enum ImportStep { pick, parse, validationReport, conflict, write, complete }
 
@@ -62,6 +65,14 @@ class ImportNotifier extends StateNotifier<ImportState> {
     
     try {
       final content = await picker.readFileAsString(path);
+      await parseContent(content);
+    } catch (e) {
+      state = state.copyWith(step: ImportStep.pick, errorMsg: 'Failed to read file: $e');
+    }
+  }
+
+  Future<void> parseContent(String content) async {
+    try {
       
       // Run parser in an isolate
       final parsed = await Isolate.run(() async {
@@ -88,6 +99,16 @@ class ImportNotifier extends StateNotifier<ImportState> {
       }
     } catch (e) {
       state = state.copyWith(step: ImportStep.pick, errorMsg: 'Failed to read file: $e');
+    }
+  }
+
+  Future<void> loadSamplePack() async {
+    state = state.copyWith(step: ImportStep.parse, filePath: 'assets/packs/sample_pack.csv');
+    try {
+      final content = await ref.read(filePickerProvider).readAssetAsString('assets/packs/sample_pack.csv');
+      await parseContent(content);
+    } catch (e) {
+      state = state.copyWith(step: ImportStep.pick, errorMsg: 'Failed to load sample: $e');
     }
   }
 
@@ -127,13 +148,30 @@ final importProvider = StateNotifierProvider.autoDispose<ImportNotifier, ImportS
   return ImportNotifier(ref);
 });
 
-class ImportWizardScreen extends ConsumerWidget {
-  const ImportWizardScreen({super.key});
+class ImportWizardScreen extends ConsumerStatefulWidget {
+  final bool isSample;
+  
+  const ImportWizardScreen({super.key, this.isSample = false});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(importProvider);
-    final notifier = ref.read(importProvider.notifier);
+  ConsumerState<ImportWizardScreen> createState() => _ImportWizardScreenState();
+}
+
+class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isSample) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read<ImportNotifier>(importProvider.notifier).loadSamplePack();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ImportState state = ref.watch(importProvider);
+    final ImportNotifier notifier = ref.read<ImportNotifier>(importProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Import Content')),
@@ -153,7 +191,7 @@ class ImportWizardScreen extends ConsumerWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.red.withOpacity(0.1),
+            color: Colors.red.withValues(alpha: 0.1),
             child: Text(state.errorMsg!, style: const TextStyle(color: Colors.red)),
           ),
           const SizedBox(height: 16),
@@ -167,11 +205,29 @@ class ImportWizardScreen extends ConsumerWidget {
 
     switch (state.step) {
       case ImportStep.pick:
-        return Center(
-          child: ElevatedButton.icon(
-            icon: const Icon(Icons.file_upload),
-            label: const Text('Pick QE-CSV File'),
-            onPressed: notifier.pickAndParse,
+        return DropTarget(
+          onDragDone: (detail) async {
+            if (detail.files.isNotEmpty) {
+              final file = detail.files.first;
+              final content = await file.readAsString();
+              unawaited(notifier.parseContent(content));
+            }
+          },
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.download, size: 64, color: Colors.grey),
+                const SizedBox(height: 16),
+                const Text('Drag & Drop QE-CSV Here'),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  icon: const Icon(Icons.file_upload),
+                  label: const Text('Pick QE-CSV File'),
+                  onPressed: () => unawaited(notifier.pickAndParse()),
+                ),
+              ],
+            ),
           ),
         );
 

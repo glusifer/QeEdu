@@ -5,6 +5,7 @@ import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// S-43: Time & Velocity screen showing ST-11 (Learning Velocity) and ST-12 (New cards/day).
 class VelocityScreen extends ConsumerWidget {
@@ -13,7 +14,7 @@ class VelocityScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(statsRepositoryProvider);
-    final theme = Theme.of(context);
+
 
     return Scaffold(
       appBar: const QeAppBar(title: 'Learning Velocity'),
@@ -23,7 +24,7 @@ class VelocityScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // ST-12: New cards/day (30 d)
-            QeSectionHeader(title: 'New cards per day (30 days)'),
+            const QeSectionHeader(title: 'New cards per day (30 days)'),
             const SizedBox(height: 8),
             QePanel(
               child: FutureBuilder<List<DailyStatSummary>>(
@@ -42,7 +43,7 @@ class VelocityScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // ST-11: Learning velocity (mastered per ISO week)
-            QeSectionHeader(title: 'Mastered per week'),
+            const QeSectionHeader(title: 'Mastered per week'),
             const SizedBox(height: 8),
             QePanel(
               child: FutureBuilder<List<WeeklyVelocity>>(
@@ -79,7 +80,7 @@ class _NewCardsChart extends StatelessWidget {
     if (data.isEmpty) {
       return const SizedBox(
         height: 200,
-        child: Center(child: Text('No data')),
+        child: Center(child: Text(context.l10n.noData)),
       );
     }
 
@@ -186,13 +187,13 @@ class _VelocityChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primaryColor = Colors.green;
+    const primaryColor = Colors.green;
     final gridColor = theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.15);
 
     if (data.isEmpty) {
       return const SizedBox(
         height: 200,
-        child: Center(child: Text('No data')),
+        child: Center(child: Text(context.l10n.noData)),
       );
     }
 

@@ -28,8 +28,17 @@ https://github.com/glusifer/QeEdu.git
 
 ## Phase 5: Daily Loop & Motivation
 - [x] M14 — Home/Today dashboard S-10 (daily goal card, due tiles, weak card, CTA states)
-- [x] M15 — Weak practice & custom practice (Weak Practice mode, Custom Practice B-03 sheet, cure flow)
-- [x] M16 — Streaks, daily goal & freezes (streak engine, freeze earn/consume, goal evaluation)
+- [ ] M15 — Weak practice & custom practice — **REOPENED by audit 2026-07-18 (audit_fable.md C1):** `isWeak` never written; detector dead code; Weak Practice always empty. Also custom-practice new-limit (§13.13) missing (H4).
+- [x] M16 — Streaks, daily goal & freezes (streak engine, freeze earn/consume, goal evaluation) — *partial: goal default 10 vs plan 20; SrsConfig not settings-driven (audit H5); catch-up gap M-b*
+
+## Phase 5a: Audit Corrections (Mandatory before M22)
+- [x] A1 — Wire weak detector into answer transaction; partial-update ReviewStates companion; preserve isSuspended; cure +5 XP (C1/C4)
+- [x] A2 — Unify XP through XpEngine; maintain `xp_total` app_meta; summary reads stored values (C2)
+- [x] A3 — Correct `reviewKind` 'extra' for non-due/weak/custom reviews (C3)
+- [x] A4 — Session resume + abandon() + gap-10 in-session re-queue (H1/H2)
+- [x] A5 — Settings-driven SrsConfig + dailyGoal default 20; dueFrom 04:00 rule (H5/H6)
+- [x] A6 — Clock injection sweep; dateKey via date_utils (H3/M-a)
+- [x] A7 — Test debt: session widget test, XP/streak fixture tests, engine coverage gate in CI, zero analyzer warnings (H7/M-e)
 
 ## Phase 6: Statistics & Achievements
 - [x] M17 — Stats rollups & core dashboard (activity chart ST-8, forecast ST-9, metric tiles)
@@ -39,17 +48,33 @@ https://github.com/glusifer/QeEdu.git
 ## Phase 7: System Features
 - [x] M20 — Notification engine (N-1/2/3 local notifications, permission flows, deep links)
 - [x] M21 — Profile & About (S-50 profile, S-70 About qc_tools parity, LicensePage)
-- [ ] M22 — Search FTS5 (FTS5 migration, ranked search, S-24 UI, highlights)
-- [ ] M23 — Backup/restore & pack export (.qebackup create/restore, CSV export, atomic safety)
+- [x] M22 — Search FTS5 (FTS5 migration, ranked search, S-24 UI, highlights)
+- [x] M23 — Backup/restore & pack export (.qebackup create/restore, CSV export, atomic safety)
 
 ## Phase 8: Polish & Release
-- [ ] M24 — Onboarding & first-run (S-01 3 pages + setup, redirect gate, sample pack)
-- [ ] M25 — Desktop adaptation (NavigationRail, keyboard shortcuts §20.4, window management)
+- [x] M24 — Onboarding & first-run (S-01 3 pages + setup, redirect gate, sample pack)
+- [x] M25 — Desktop adaptation (NavigationRail, keyboard shortcuts §20.4, window management)
 - [ ] M26 — Accessibility pass (WCAG 2.1 AA audit, TalkBack/Narrator, 200% font scale)
 - [ ] M27 — Localization scaffolding (gen_l10n ARB extraction, intl formatting, RTL-safe insets)
 - [ ] M28 — Performance hardening & 50k QA (budget verification PERF-1–8, 50k corpus generator)
 - [ ] M29 — Release engineering (icons, splash, signing, MSIX, deep-link registration, v1.0.0)
 - [ ] M30 — OSS docs & community launch (README, CONTRIBUTING, pack_format.md, algorithm.md, tag)
+
+## Phase 9: Future Implementations (post-1.0 — NOT for current development; each item requires a plan amendment §22.6 before any code)
+- [ ] F9-1 — Mock Exam mode: timed, exam-blueprint-weighted sessions; no schedule mutation; `review_kind='exam'` (reserved §13.14); pass-score simulation & exam-readiness report
+- [ ] F9-2 — `.qepack` media bundles: ZIP(pack.csv + media/), image rendering in questions (QE-CSV/1 `image` column already parsed & stored, §12.8)
+- [ ] F9-3 — In-app pack editor: create/edit/delete questions & topics, round-trip export to QE-CSV/1 (lifts NG3)
+- [ ] F9-4 — FSRS scheduler as opt-in alternative to QE-SR v1; per-pack algorithm choice; migration of review_log into FSRS parameters (§4.2 rejected-for-v1 candidate)
+- [ ] F9-5 — Optional encrypted sync: self-hostable backend, end-to-end encrypted, device pairing; offline-first preserved (lifts NG1 partially)
+- [ ] F9-6 — Community pack registry: in-app browse/download of curated packs with license metadata; signature/hash verification on install
+- [ ] F9-7 — Web build (PWA): drift WASM backend, notification degradation strategy, file-system access shims (lifts NG2)
+- [ ] F9-8 — Anki `.apkg` import converter: separate CLI/repo tool producing QE-CSV/1 (NG7 kept out of app core)
+- [ ] F9-9 — Audio playback in questions (`audio` column §12.5); TTS read-aloud for accessibility
+- [ ] F9-10 — Multi-profile support on one device: per-profile DB files, profile switcher on splash (lifts NG12)
+- [ ] F9-11 — Trainer/org dashboard: shareable progress export (opt-in file-based first, sync-based later); class-level weak-topic aggregation
+- [ ] F9-12 — Android home-screen widget + Windows tray badge: streak, due count, one-tap Daily Session
+- [ ] F9-13 — Additional UI locales (ru, es, de) on M27 ARB pipeline; RTL locale (ar) validation
+- [ ] F9-14 — Semantic search: on-device embeddings over stems/explanations, hybrid rank with FTS5 (lifts NG11)
 
 ---
 
@@ -58,8 +83,8 @@ https://github.com/glusifer/QeEdu.git
 **Project:** qeEdu (QualityEdify Education)
 **Document:** `docs/qeEdu_initial_plan.md`
 **Status:** Approved baseline — Single Source of Truth
-**Version:** 1.0.0
-**Date:** 2026-07-17
+**Version:** 1.1.0 (audit update — see Appendix A)
+**Date:** 2026-07-18
 **Authors:** Principal Architecture Team (QualityEdify)
 **Audience:** AI implementation agent (Google Gemini Antigravity) and human contributors
 
@@ -69,8 +94,8 @@ https://github.com/glusifer/QeEdu.git
 
 | Field | Value |
 |---|---|
-| Document version | 1.0.0 |
-| Supersedes | none (initial) |
+| Document version | 1.1.0 |
+| Supersedes | 1.0.0 |
 | Change policy | **Plan-first.** No code change may contradict this document. If a change is needed, this document is updated and version-bumped FIRST, then code follows. |
 | Normative language | RFC 2119: **MUST**, **MUST NOT**, **SHOULD**, **MAY** are used with their standard meanings. |
 | Implementation agent | Google Gemini Antigravity (or any coding AI). The agent executes; it does not design. |
@@ -2191,6 +2216,17 @@ Complexity legend as §5. "AC" = acceptance criteria. File lists name the essent
 **AC:** every trigger unit-tested (§21.2); once-only unlock; progressive progress rows; seen-flag prevents re-celebration; queue order level→achievements (widget test).
 **Manual QA:** J-9 via debug grants + real `first_steps`. **Regression:** S-REG. **Output:** long-arc motivation.
 
+### [x] M22 — Search FTS5
+**Objective:** Chapter 17: FTS migration (schema v2 + triggers + backfill), sanitizer, ranked/paged search, S-24 UI with scope + filters + highlights, recent searches. **Refs:** Ch. 17, §11.4.10.
+**Create:** migration v2; `features/search/data/search_repository.dart`, `presentation/search_screen.dart`, highlight text builder.
+**Modify:** DAOs (FTS queries), Library app bar (search action), browser (reuse B-01 filter sheet).
+**Deps:** M9. **Cx:** M.
+**AC:** schema test v1→v2; sanitizer unit tests (operator stripping, prefix `*`); trigger sync tests (insert/update/delete/import); relevance smoke fixture ("WPS" ranks stem-hit above tag-hit); PERF-5 measured on 50k generated corpus (record number).
+**Risks:** FTS availability on all platforms → covered by sqlite3_flutter_libs bundling; `SearchException.fts_unavailable` path tested via fake.
+**Manual QA:** J-8 search portion; empty/idle states.
+**Regression:** S-REG + import (triggers fire during import — re-run 10k import timing). **Rollback:** S-RB + forward-fix migration rule (§11.7).
+**Output:** instant content lookup.
+
 ### M20 — Notification engine
 **Objective:** Chapter 15 complete: service, channels, N-1/2/3 scheduling+copy, permission flows (D-11), deep links (§9.6 full wiring incl. cold start), reschedule triggers, Settings→NOTIFICATIONS enabled.
 **Create:** `features/notifications/data/notification_service.dart`, `domain/notification_planner.dart` (pure copy/eligibility logic — unit-testable); platform setup (Android channels/manifest, Windows registration).
@@ -2381,6 +2417,7 @@ When blocked (ambiguity, contradiction, impossible instruction, broken dependenc
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-07-17 | Initial approved baseline. |
+| 1.1.0 | 2026-07-18 | Intermediate audit (docs/audit_fable.md): M15 reopened (weak system dead code), M13/M16 annotated partial; Phase 5a audit-correction tasks A1–A7 inserted as mandatory gate before M22; Phase 9 "Future Implementations" (F9-1…F9-14) added to tracker. No normative-spec changes — Chapters 1–24 unchanged. |
 
 # Appendix B — Traceability quick index
 

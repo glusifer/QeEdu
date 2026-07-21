@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// ST-9: Due forecast chart showing predicted due cards per day for 14 days.
 /// Day 0 includes overdue cards.
@@ -19,7 +20,7 @@ class ForecastChart extends StatelessWidget {
     if (data.isEmpty) {
       return const SizedBox(
         height: 200,
-        child: Center(child: Text('No forecast data')),
+        child: Center(child: Text(context.l10n.noForecastData)),
       );
     }
 

@@ -5,9 +5,8 @@ import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_motion.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 
-import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/features/learning/domain/srs_config.dart';
-import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 
 /// The root widget of the qeEdu application.
@@ -58,10 +57,9 @@ class _QeAppState extends ConsumerState<QeApp> {
   }
 
   Future<void> _onAppResumed() async {
-    final db = ref.read(dbProvider);
-    const config = SrsConfig();
-    final streakEngine = StreakEngine(db: db, config: config);
-    await streakEngine.evaluateCatchup(DateTime.now());
+    // Shared engine (settings-driven config, achievement hook) + Clock (NFR-1).
+    final streakEngine = ref.read(streakEngineProvider);
+    await streakEngine.evaluateCatchup(ref.read(clockProvider).now());
     
     if (mounted) {
       final engine = ref.read(notificationEngineProvider);

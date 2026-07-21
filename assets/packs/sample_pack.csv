@@ -1,0 +1,19 @@
+# schema: qe-csv/1
+# pack_id: sample-pack-001
+# title: Welcome to qeEdu
+# version: 1
+# language: en
+# certification: Sample
+# author: QualityEdify
+# description: A quick sample pack that shows how spaced repetition works.
+id,type,question,option_a,option_b,option_c,option_d,correct,explanation,topic,difficulty
+s001,single,What is spaced repetition?,A technique that increases the interval between reviews of an item.,Reading a book several times in a row.,Taking detailed notes during a lecture.,Listening to a recording while asleep.,A,Spaced repetition exploits the spacing effect to strengthen memory efficiently.,Spaced Repetition,1
+s002,single,What does the "forgetting curve" describe?,A steep hill used in training.,The decline of memory retention over time.,A method for drawing flashcards.,A type of exam question.,B,The forgetting curve was first hypothesised by Hermann Ebbinghaus.,Spaced Repetition,2
+s003,single,When is the best time to review a card?,Immediately after you first learn it.,Exactly one year later.,Just before you are about to forget it.,Only during an exam.,C,Reviewing right before forgetting maximises the strength gained per review.,Spaced Repetition,2
+s004,single,How do you add your own questions to qeEdu?,By writing a QE-CSV file and importing it.,Packs cannot be created by users.,By guessing until it works.,By emailing the developer.,A,Author a QE-CSV file in any spreadsheet and import it from the Library.,Using qeEdu,1
+s005,truefalse,A streak freeze protects your streak if you miss a day.,,,,,A,You earn a streak freeze for every seven consecutive days you meet your goal.,Using qeEdu,1
+s006,truefalse,Answering a question incorrectly earns no XP at all.,,,,,B,Even an incorrect answer earns a little XP because reading the explanation still helps you learn.,Using qeEdu,2
+s007,single,What happens to a question you answer correctly several times?,Its review interval grows longer each time.,It is deleted from the pack.,It is shown again immediately.,Its interval stays fixed at one day.,A,Correct answers lengthen the interval so mature items are reviewed less often.,Spaced Repetition,2
+s008,single,What is a "weak" question in qeEdu?,One you have repeatedly struggled with.,One that has a long stem.,One without an explanation.,One imported most recently.,A,Questions you keep missing are flagged weak so you can drill them deliberately.,Using qeEdu,2
+s009,single,What is the goal of a daily session?,To complete your due reviews plus a few new items.,To answer every question in every pack.,To reset all of your progress.,To delete your weak questions.,A,A daily session mixes due reviews with weak items and a capped number of new questions.,Using qeEdu,1
+s010,single,Which study method does qeEdu rely on the most?,Active recall through answering questions.,Passive re-reading of notes.,Highlighting textbook passages.,Listening to background audio.,A,Retrieving an answer strengthens memory far more than simply re-reading material.,Learning Science,2
