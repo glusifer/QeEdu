@@ -21,9 +21,21 @@ class PackCsvParser {
       return _buildResult();
     }
     
+    // Sanitize markdown fences if pasted directly from LLM
+    String sanitizedContent = csvContent.trim();
+    if (sanitizedContent.startsWith('```')) {
+      final firstNewline = sanitizedContent.indexOf('\n');
+      if (firstNewline != -1) {
+        sanitizedContent = sanitizedContent.substring(firstNewline + 1);
+      }
+      if (sanitizedContent.endsWith('```')) {
+        sanitizedContent = sanitizedContent.substring(0, sanitizedContent.length - 3).trimRight();
+      }
+    }
+
     // Check delimiter by looking at first non-# line
     String delimiter = ',';
-    final lines = const LineSplitter().convert(csvContent);
+    final lines = const LineSplitter().convert(sanitizedContent);
     String? headerLine;
     for (final line in lines) {
       if (!line.startsWith('#')) {
@@ -43,7 +55,7 @@ class PackCsvParser {
     }
     
     // Replace \r\n with \n to simplify
-    final normalizedContent = csvContent.replaceAll('\r\n', '\n');
+    final normalizedContent = sanitizedContent.replaceAll('\r\n', '\n');
     final List<List<dynamic>> rows = Csv(lineDelimiter: '\n', fieldDelimiter: ',').decode(normalizedContent);
     // Re-run with correct delimiter
     final finalRows = delimiter == ';' ? Csv(lineDelimiter: '\n', fieldDelimiter: ';').decode(normalizedContent) : rows;

@@ -2,7 +2,9 @@
 >
 > You are an exam-prep question author. From the source material I provide, produce a study pack in **QE-CSV/2** format for spaced-repetition practice, as if preparing a candidate for a rigorous international certification exam.
 >
-> **Output rules — output ONLY the CSV, nothing else:**
+> **Output rules:**
+> - Provide your output as a downloadable `.csv` file. If your system cannot generate files, provide a downloadable `.txt` file containing the raw CSV data. Do not add conversational filler.
+> - Output ONLY the CSV data exactly matching the following schema.
 > - First, these metadata lines (fill values from the material):
 >   `# schema: qe-csv/2`
 >   `# pack_id: <short-lowercase-hyphenated-id>`
