@@ -142,10 +142,7 @@ class PackDetailScreen extends ConsumerWidget {
                           clipBehavior: Clip.antiAlias,
                           child: InkWell(
                             onTap: () {
-                              // TODO: Navigate to Chapter Detail (M35)
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Chapter details coming in M35!')),
-                              );
+                              context.push('/${QeRoutes.library}/$packId/chapter/${stats.topic.id}');
                             },
                             child: Padding(
                               padding: const EdgeInsets.all(16.0),

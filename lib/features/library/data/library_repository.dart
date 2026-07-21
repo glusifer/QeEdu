@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/library/domain/chapter_stats.dart';
+import 'package:qe_edu/features/library/domain/chapter_detail_stats.dart';
 
 final libraryRepositoryProvider = Provider<LibraryRepository>((ref) {
   final db = ref.watch(dbProvider);
@@ -22,6 +23,11 @@ final questionsStreamProvider = StreamProvider.family<List<QuestionWithTopic>, i
 final chapterStatsProvider = StreamProvider.family<List<ChapterStats>, int>((ref, packId) {
   final repo = ref.watch(libraryRepositoryProvider);
   return repo.watchChapterStats(packId);
+});
+
+final chapterDetailStatsProvider = FutureProvider.family<ChapterDetailStats?, int>((ref, topicId) async {
+  final repo = ref.watch(libraryRepositoryProvider);
+  return await repo.getChapterDetailStats(topicId);
 });
 
 class LibraryRepository {
@@ -98,5 +104,55 @@ class LibraryRepository {
       }
       return map.values.toList()..sort((a, b) => a.topic.sortOrder.compareTo(b.topic.sortOrder));
     });
+  }
+
+  Future<ChapterDetailStats?> getChapterDetailStats(int topicId) async {
+    final topic = await (_db.select(_db.topics)..where((t) => t.id.equals(topicId))).getSingleOrNull();
+    if (topic == null) return null;
+
+    final now = DateTime.now();
+    final endOfTodayMs = DateTime(now.year, now.month, now.day).add(const Duration(days: 1)).millisecondsSinceEpoch - 1;
+
+    final qRows = await (_db.select(_db.questions)..where((q) => q.topicId.equals(topicId) & q.isActive.equals(true))).get();
+    final questionIds = qRows.map((q) => q.id).toList();
+
+    int due = 0;
+    int weak = 0;
+    int mastered = 0;
+    
+    if (questionIds.isNotEmpty) {
+      final reviews = await (_db.select(_db.reviewStates)..where((r) => r.questionId.isIn(questionIds))).get();
+      for (final r in reviews) {
+        if (!r.isSuspended) {
+          if (r.isWeak) weak++;
+          if (r.srsState == 'review' || r.srsState == 'learning') {
+            if (r.dueAt != null && r.dueAt! <= endOfTodayMs) due++;
+          }
+          if (r.intervalDays >= 30 && r.consecutiveCorrect >= 4) mastered++;
+        }
+      }
+    }
+
+    double? accuracy;
+    if (questionIds.isNotEmpty) {
+      final logRows = await (_db.select(_db.reviewLog)..where((l) => l.questionId.isIn(questionIds))).get();
+      if (logRows.isNotEmpty) {
+        final correct = logRows.where((l) => l.wasCorrect).length;
+        accuracy = (correct / logRows.length) * 100;
+      }
+    }
+
+    return ChapterDetailStats(
+      topic: topic,
+      totalQuestions: qRows.length,
+      due: due,
+      weak: weak,
+      mastered: mastered,
+      accuracy: accuracy,
+    );
+  }
+
+  Future<void> markIntroSeen(int topicId) async {
+    await (_db.update(_db.topics)..where((t) => t.id.equals(topicId))).write(const TopicsCompanion(introSeen: Value(true)));
   }
 }

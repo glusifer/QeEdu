@@ -8,6 +8,7 @@ import '../../features/learning/presentation/session_screen.dart';
 import '../../features/learning/presentation/session_summary_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/library/presentation/pack_detail_screen.dart';
+import '../../features/library/presentation/chapter_detail_screen.dart';
 import '../../features/library/presentation/question_browser_screen.dart';
 // Screens
 import '../../features/onboarding/presentation/onboarding_screen.dart';
@@ -72,9 +73,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return SessionSummaryScreen(
             totalQuestions: extra['totalQuestions'] as int,
             correctAnswers: extra['correctAnswers'] as int,
-            baseSessionXp: extra['baseSessionXp'] as int,
-            queueExhausted: extra['queueExhausted'] as bool,
-            dailyGoalCrossed: extra['dailyGoalCrossed'] as bool,
+            finalXp: extra['finalXp'] as int? ?? 0,
             currentStreak: extra['currentStreak'] as int,
             previousXp: extra['previousXp'] as int,
           );
@@ -124,6 +123,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) {
                           final id = int.parse(state.pathParameters['id']!);
                           return QuestionBrowserScreen(packId: id);
+                        },
+                      ),
+                      GoRoute(
+                        path: 'chapter/:topicId',
+                        builder: (context, state) {
+                          final packId = int.parse(state.pathParameters['id']!);
+                          final topicId = int.parse(state.pathParameters['topicId']!);
+                          return ChapterDetailScreen(packId: packId, topicId: topicId);
                         },
                       ),
                     ],
