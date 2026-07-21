@@ -1,17 +1,11 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class PackDetailScreen extends ConsumerWidget {
   final int packId;
@@ -21,60 +15,174 @@ class PackDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final packsAsync = ref.watch(packsStreamProvider);
+    final statsAsync = ref.watch(chapterStatsProvider(packId));
     final theme = Theme.of(context);
 
     return packsAsync.when(
       data: (packs) {
         final pack = packs.where((p) => p.id == packId).firstOrNull;
-
         if (pack == null) {
           return const Scaffold();
         }
 
         return Scaffold(
-          appBar: QeAppBar(
-            title: pack.title,
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.download),
-                onPressed: () => _exportToCsv(context, ref, pack),
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                title: Text(pack.title),
+                floating: true,
+                actions: [
+                  PopupMenuButton<String>(
+                    onSelected: (value) {
+                      if (value == 'delete') {
+                        _confirmDelete(context, ref, pack.id, pack.title);
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text(context.l10n.deletePack),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _confirmDelete(context, ref, pack.id, pack.title),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        pack.title,
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          if (pack.certification.isNotEmpty)
+                            Chip(
+                              label: Text(pack.certification),
+                              backgroundColor: theme.colorScheme.tertiaryContainer,
+                              labelStyle: TextStyle(color: theme.colorScheme.onTertiaryContainer),
+                            ),
+                          if (pack.author.isNotEmpty)
+                            Chip(
+                              label: Text(pack.author),
+                              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      if (pack.overview.isNotEmpty) ...[
+                        Text(
+                          pack.overview,
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                showModalBottomSheet<void>(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  builder: (context) => SessionSetupSheet(mode: 'custom', packId: pack.id),
+                                );
+                              },
+                              icon: const Icon(Icons.play_arrow),
+                              label: const Text('Practice All'),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                context.push('/${QeRoutes.library}/${pack.id}/questions');
+                              },
+                              icon: const Icon(Icons.list),
+                              label: const Text('Browse Questions'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 32),
+                      Text(
+                        'Chapters',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ),
+                ),
               ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text('Metadata', style: theme.textTheme.titleLarge),
-              const SizedBox(height: 16),
-              _buildMetaItem(context, 'Author', pack.author),
-              _buildMetaItem(context, 'Language', pack.language),
-              _buildMetaItem(context, 'Version', pack.version.toString()),
-              _buildMetaItem(context, 'Certification', pack.certification),
-              _buildMetaItem(context, 'Description', pack.description),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: () {
-                  context.push('/${QeRoutes.library}/${pack.id}/questions');
-                },
-                icon: const Icon(Icons.list),
-                label: Text('Browse ${pack.questionCount} Questions'),
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () {
-                  showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    builder: (context) => SessionSetupSheet(mode: 'custom', packId: pack.id),
+              statsAsync.when(
+                data: (chapterStats) {
+                  if (chapterStats.isEmpty) {
+                    return const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: Text('No chapters found.'),
+                      ),
+                    );
+                  }
+                  return SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final stats = chapterStats[index];
+                        return Card(
+                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () {
+                              // TODO: Navigate to Chapter Detail (M35)
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Chapter details coming in M35!')),
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    stats.topic.name,
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    '${stats.totalQuestions} Qs • ${stats.masteryPercent.toStringAsFixed(0)}% Mastered • ${stats.weakQuestions} Weak',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      childCount: chapterStats.length,
+                    ),
                   );
                 },
-                icon: const Icon(Icons.settings),
-                label: const Text('Custom Practice'),
+                loading: () => const SliverToBoxAdapter(
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (e, s) => SliverToBoxAdapter(
+                  child: Center(child: Text('Error loading chapters: $e')),
+                ),
               ),
+              const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
             ],
           ),
         );
@@ -90,42 +198,18 @@ class PackDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildMetaItem(BuildContext context, String label, String value) {
-    if (value.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 100,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          ),
-          Expanded(
-            child: Text(value),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref, int id, String title) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Pack?'),
+        title: Text(context.l10n.deletePack),
         content: Text('Are you sure you want to delete "$title"? This will remove all associated questions and progress.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -134,37 +218,7 @@ class PackDetailScreen extends ConsumerWidget {
     if (confirm == true && context.mounted) {
       await ref.read(libraryRepositoryProvider).deletePack(id);
       if (context.mounted) {
-        context.pop(); // Go back to library
-      }
-    }
-  }
-
-  Future<void> _exportToCsv(BuildContext context, WidgetRef ref, Pack pack) async {
-    try {
-      final repo = ref.read(libraryRepositoryProvider);
-      final csvString = await repo.exportPackToCsv(pack);
-      
-      final tempDir = await getTemporaryDirectory();
-      final tempFile = File(p.join(tempDir.path, '${pack.packUid}_export.csv'));
-      await tempFile.writeAsString(csvString);
-
-      if (Platform.isAndroid || Platform.isIOS) {
-        // ignore: deprecated_member_use
-        await Share.shareXFiles([XFile(tempFile.path, mimeType: 'text/csv')], subject: 'Exported Pack: ${pack.title}');
-      } else {
-        final outputFile = await FilePicker.platform.saveFile(
-          dialogTitle: 'Save CSV Export',
-          fileName: '${pack.packUid}_export.csv',
-          type: FileType.custom,
-          allowedExtensions: ['csv'],
-        );
-        if (outputFile != null) {
-          await File(tempFile.path).copy(outputFile);
-        }
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Export failed: $e')));
+        context.pop();
       }
     }
   }
