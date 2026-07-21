@@ -70,12 +70,12 @@ class PackCsvParser {
       return _buildResult();
     }
 
-    _processRows(finalRows);
+    _processRows(finalRows, delimiter);
     
     return _buildResult();
   }
   
-  void _processRows(List<List<dynamic>> rows) {
+  void _processRows(List<List<dynamic>> rows, String delimiter) {
     bool headerFound = false;
     List<String> headers = [];
     int physicalLine = 0;
