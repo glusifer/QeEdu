@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
@@ -60,6 +61,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: QeTheme.lightTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
             body: SessionScreen(args: SessionArgs(mode: 'daily')),
           ),
@@ -73,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
     
     // Finished empty state
-    expect(find.text('All caught up'), findsOneWidget);
+    expect(find.text('All Caught Up!'), findsOneWidget);
     expect(find.text('Back to Home'), findsOneWidget);
   });
 
@@ -119,6 +122,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: QeTheme.lightTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
             body: SessionScreen(args: SessionArgs(mode: 'daily')),
           ),
@@ -141,5 +146,72 @@ void main() {
     // The explanation should be visible
     expect(find.text('Basic math'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
+  });
+
+  testWidgets('SessionScreen shows highlighted explanation for wrong answer', (tester) async {
+    // 1. Setup DB with one due question
+    await db.into(db.packs).insert(PacksCompanion.insert(
+      packUid: 'p1',
+      title: 'Test Pack',
+      schemaVersion: 1,
+      questionCount: 1,
+      importedAt: 0,
+      updatedAt: 0,
+    ));
+    await db.into(db.topics).insert(TopicsCompanion.insert(
+      packId: 1, 
+      name: 'Test Topic',
+      sortOrder: 1,
+    ));
+    await db.into(db.questions).insert(QuestionsCompanion.insert(
+      packId: 1,
+      topicId: 1,
+      questionUid: 'q1',
+      contentHash: 'hash',
+      qtype: 'single',
+      stem: 'What is 2+2?',
+      optionsJson: jsonEncode(['3', '4', '5']),
+      correctJson: jsonEncode([1]), // index 1 is '4'
+      explanation: const Value('Basic math'),
+    ));
+    await db.into(db.reviewStates).insert(ReviewStatesCompanion.insert(
+      questionId: const Value(1),
+      srsState: 'learning',
+      dueAt: Value(DateTime.now().millisecondsSinceEpoch - 100000), // Due in the past
+    ));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          notificationEngineProvider.overrideWithValue(MockNotificationEngine()),
+          streakEngineProvider.overrideWithValue(MockStreakEngine()),
+        ],
+        child: MaterialApp(
+          theme: QeTheme.lightTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: SessionScreen(args: SessionArgs(mode: 'daily')),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    // 2. Question should be displayed
+    expect(find.text('What is 2+2?'), findsOneWidget);
+    
+    // 3. Reveal answer by tapping WRONG option ('3')
+    await tester.tap(find.text('3'));
+    await tester.pumpAndSettle();
+
+    // The explanation should be visible
+    expect(find.text('Basic math'), findsOneWidget);
+    
+    // We should see the error icon indicating a wrong answer styling
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
   });
 }

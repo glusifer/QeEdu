@@ -41,7 +41,7 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
       body: questionsAsync.when(
         data: (allQuestions) {
           if (allQuestions.isEmpty) {
-            return const Center(child: Text(context.l10n.noQuestionsFound));
+            return Center(child: Text(context.l10n.noQuestionsFound));
           }
 
           final questions = allQuestions.where((q) {
@@ -51,7 +51,7 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
           }).toList();
 
           if (questions.isEmpty) {
-            return const Center(child: Text(context.l10n.noQuestionsMatchTheFilters));
+            return Center(child: Text(context.l10n.noQuestionsMatchTheFilters));
           }
 
           return ListView.builder(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class SessionSetupSheet extends ConsumerStatefulWidget {
   final String mode; // 'weak' or 'custom'
@@ -31,9 +32,9 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
     
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
+        padding: EdgeInsetsDirectional.only(
+          start: 24,
+          end: 24,
           top: 24,
           bottom: MediaQuery.of(context).viewInsets.bottom + 24,
         ),
@@ -64,7 +65,7 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
             if (widget.mode == 'custom') ...[
               const SizedBox(height: 16),
               SwitchListTile(
-                title: const Text('Include new questions'),
+                title: Text(context.l10n.includeNewQuestions),
                 value: _includeNew,
                 onChanged: (val) => setState(() => _includeNew = val),
                 contentPadding: EdgeInsets.zero,
@@ -83,7 +84,7 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
                   'includeNew': _includeNew,
                 });
               },
-              child: const Text('Start Practice'),
+              child: Text(context.l10n.startPractice),
             ),
           ],
         ),

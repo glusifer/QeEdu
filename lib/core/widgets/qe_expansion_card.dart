@@ -70,9 +70,9 @@ class _QeExpansionCardState extends State<QeExpansionCard> {
           AnimatedCrossFade(
             firstChild: const SizedBox.shrink(),
             secondChild: Padding(
-              padding: const EdgeInsets.only(
-                left: QeSpace.lg,
-                right: QeSpace.lg,
+              padding: const EdgeInsetsDirectional.only(
+                start: QeSpace.lg,
+                end: QeSpace.lg,
                 bottom: QeSpace.lg,
               ),
               child: widget.child,

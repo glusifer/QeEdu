@@ -107,8 +107,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    // Onboarding page 1 (§6.3) shows the "Learn" value proposition and Skip.
-    expect(find.text('Learn'), findsOneWidget);
-    expect(find.text('Skip'), findsOneWidget);
+    // Onboarding page shows the welcome message and Get Started.
+    expect(find.text('Onboarding'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
   });
 }

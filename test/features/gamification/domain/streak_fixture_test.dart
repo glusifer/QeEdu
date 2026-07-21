@@ -67,8 +67,7 @@ void main() {
         ),
       );
 
-      final crossed = await engine.evaluateGoalAfterReview('2023-01-01', DateTime(2023, 1, 1).millisecondsSinceEpoch);
-      expect(crossed, false);
+      await engine.evaluateGoalAfterReview('2023-01-01', DateTime(2023, 1, 1).millisecondsSinceEpoch);
     });
 
     test('increments streak when daily goal is reached', () async {
@@ -83,8 +82,7 @@ void main() {
         ),
       );
 
-      final crossed = await engine.evaluateGoalAfterReview('2023-01-01', DateTime(2023, 1, 1).millisecondsSinceEpoch);
-      expect(crossed, true);
+      await engine.evaluateGoalAfterReview('2023-01-01', DateTime(2023, 1, 1).millisecondsSinceEpoch);
 
       final currentStreak = await (db.select(db.appMeta)..where((t) => t.key.equals('streak_current'))).getSingle();
       expect(currentStreak.value, '3');

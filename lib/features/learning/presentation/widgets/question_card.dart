@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+
 import 'qe_option_tile.dart';
 
 class QuestionCard extends StatefulWidget {
@@ -26,6 +28,7 @@ class _QuestionCardState extends State<QuestionCard> {
   final Set<int> _selectedIndices = {};
   late List<String> _options;
   late List<int> _correctIndices;
+  bool? _wasCorrect;
 
   @override
   void initState() {
@@ -38,6 +41,7 @@ class _QuestionCardState extends State<QuestionCard> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.question.id != widget.question.id) {
       _selectedIndices.clear();
+      _wasCorrect = null;
       _parseJson();
     }
   }
@@ -88,6 +92,11 @@ class _QuestionCardState extends State<QuestionCard> {
     } else {
       isCorrect = _correctIndices.isNotEmpty && _correctIndices.contains(_selectedIndices.first);
     }
+    
+    setState(() {
+      _wasCorrect = isCorrect;
+    });
+    
     widget.onReveal(isCorrect);
   }
 
@@ -118,24 +127,38 @@ class _QuestionCardState extends State<QuestionCard> {
             padding: const EdgeInsets.only(top: 16.0),
             child: FilledButton(
               onPressed: _selectedIndices.isEmpty ? null : _reveal,
-              child: const Text('Confirm'),
+              child: Text(context.l10n.confirm),
             ),
           ),
         if (widget.isRevealed) ...[
           const SizedBox(height: 16),
           QePanel(
+            color: (_wasCorrect == false) ? theme.colorScheme.errorContainer : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Explanation',
-                  style: Theme.of(context).textTheme.titleMedium,
+                Row(
+                  children: [
+                    if (_wasCorrect == false) ...[
+                      Icon(Icons.error_outline, color: theme.colorScheme.error, size: 20),
+                      const SizedBox(width: 8),
+                    ],
+                    Text(
+                      'Explanation',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: (_wasCorrect == false) ? theme.colorScheme.error : null,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 Text(
                   widget.question.explanation.isNotEmpty
                       ? widget.question.explanation
                       : 'No explanation provided.',
+                  style: TextStyle(
+                    color: (_wasCorrect == false) ? theme.colorScheme.onErrorContainer : null,
+                  ),
                 ),
               ],
             ),
@@ -143,7 +166,7 @@ class _QuestionCardState extends State<QuestionCard> {
           const SizedBox(height: 24),
           FilledButton(
             onPressed: widget.onNext,
-            child: const Text('Next'),
+            child: Text(context.l10n.next),
           ),
         ]
       ],

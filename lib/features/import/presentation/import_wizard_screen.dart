@@ -3,6 +3,7 @@ import 'dart:isolate';
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
@@ -11,6 +12,7 @@ import 'package:qe_edu/features/gamification/domain/gamification_providers.dart'
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 enum ImportStep { pick, parse, validationReport, conflict, write, complete }
 
@@ -105,7 +107,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
   Future<void> loadSamplePack() async {
     state = state.copyWith(step: ImportStep.parse, filePath: 'assets/packs/sample_pack.csv');
     try {
-      final content = await ref.read(filePickerProvider).readAssetAsString('assets/packs/sample_pack.csv');
+      final content = await rootBundle.loadString('assets/packs/sample_pack.csv');
       await parseContent(content);
     } catch (e) {
       state = state.copyWith(step: ImportStep.pick, errorMsg: 'Failed to load sample: $e');
@@ -174,7 +176,7 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
     final ImportNotifier notifier = ref.read<ImportNotifier>(importProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Import Content')),
+      appBar: AppBar(title: Text(context.l10n.importContent)),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -192,12 +194,12 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             color: Colors.red.withValues(alpha: 0.1),
-            child: Text(state.errorMsg!, style: const TextStyle(color: Colors.red)),
+            child: Text(state.errorMsg!, style: TextStyle(color: Colors.red)),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: notifier.reset,
-            child: const Text('Start Over'),
+            child: Text(context.l10n.startOver),
           ),
         ],
       );
@@ -217,13 +219,13 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.download, size: 64, color: Colors.grey),
+                Icon(Icons.download, size: 64, color: Colors.grey),
                 const SizedBox(height: 16),
-                const Text('Drag & Drop QE-CSV Here'),
+                Text(context.l10n.dragDropQecsvHere),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.file_upload),
-                  label: const Text('Pick QE-CSV File'),
+                  label: Text(context.l10n.pickQecsvFile),
                   onPressed: () => unawaited(notifier.pickAndParse()),
                 ),
               ],
@@ -232,13 +234,13 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
         );
 
       case ImportStep.parse:
-        return const Center(
+        return Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               CircularProgressIndicator(),
               SizedBox(height: 16),
-              Text('Parsing and Validating...'),
+              Text(context.l10n.parsingAndValidating),
             ],
           ),
         );
@@ -248,7 +250,7 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning_amber_rounded, size: 64, color: Colors.orange),
+              Icon(Icons.warning_amber_rounded, size: 64, color: Colors.orange),
               const SizedBox(height: 16),
               Text('Pack Already Exists', style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 16),
@@ -260,12 +262,12 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                 children: [
                   OutlinedButton(
                     onPressed: notifier.reset,
-                    child: const Text('Cancel'),
+                    child: Text(context.l10n.cancel),
                   ),
                   const SizedBox(width: 16),
                   ElevatedButton(
                     onPressed: notifier.proceedToValidation,
-                    child: const Text('Overwrite'),
+                    child: Text(context.l10n.overwrite),
                   ),
                 ],
               ),
@@ -299,16 +301,16 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                 ),
               ),
             ] else
-              const Expanded(child: Center(child: Text('Perfect! No errors or warnings.'))),
+              Expanded(child: Center(child: Text(context.l10n.perfectNoErrorsOrWarnings))),
             
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                OutlinedButton(onPressed: notifier.reset, child: const Text('Cancel')),
+                OutlinedButton(onPressed: notifier.reset, child: Text(context.l10n.cancel)),
                 ElevatedButton(
                   onPressed: pack.hasErrors ? null : notifier.writeToDb,
-                  child: const Text('Import'),
+                  child: Text(context.l10n.import),
                 ),
               ],
             )
@@ -320,7 +322,7 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Writing to Database...'),
+              Text(context.l10n.writingToDatabase),
               const SizedBox(height: 16),
               LinearProgressIndicator(value: state.writeProgress),
             ],
@@ -332,13 +334,13 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.check_circle, color: Colors.green, size: 64),
+              Icon(Icons.check_circle, color: Colors.green, size: 64),
               const SizedBox(height: 16),
               Text('Import Successful!', style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: () => context.go('/library'),
-                child: const Text('Go to Library'),
+                child: Text(context.l10n.goToLibrary),
               ),
             ],
           ),

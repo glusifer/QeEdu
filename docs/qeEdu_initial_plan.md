@@ -68,8 +68,8 @@ Goal: turn the library into a two-level **book → chapter** experience. A pack 
 - [x] M34 — Pack detail redesign (S-21): book-overview header (title, cert, author, `overview`) + chapter-section list; each chapter row shows name, question count, mastery %, weak count → tap opens Chapter detail (Appendix D.7).
 - [x] M35 — Chapter detail screen (S-26, new): chapter intro card (summary / key points / why-essential / total questions), chapter statistics (accuracy, mastered, weak, due — stats scoped to `topicId`), and **Practice this chapter** CTA → topic-scoped custom session. Intro shown once then collapsible (`topics.intro_seen`) (Appendix D.7–D.8).
 - [x] M36 — Chapter-scoped practice & stats wiring: reuse `buildCustomQueue(topicId:)` and a topic-scoped variant of the stats repository queries; no new engine (Appendix D.8).
-- [ ] M37 — "Generate a pack with AI" screen (S-27, new): renders the canonical Appendix D.9 prompt with a Copy button + step-by-step instructions (paste into any AI model, export CSV, import here). Static content; no network.
-- [ ] M38 — Wrong-answer explanation emphasis: ensure the explanation is shown prominently on an incorrect answer in the session reveal (already stored; §6.6). Small UI polish + widget test.
+- [x] M37 — "Generate a pack with AI" screen (S-27, new): renders the canonical Appendix D.9 prompt with a Copy button + step-by-step instructions (paste into any AI model, export CSV, import here). Static content; no network.
+- [x] M38 — Wrong-answer explanation emphasis: ensure the explanation is shown prominently on an incorrect answer in the session reveal (already stored; §6.6). Small UI polish + widget test.
 
 ## Phase 9: Future Implementations (post-1.0 — NOT for current development; each item requires a plan amendment §22.6 before any code)
 - [ ] F9-1 — Mock Exam mode: timed, exam-blueprint-weighted sessions; no schedule mutation; `review_kind='exam'` (reserved §13.14); pass-score simulation & exam-readiness report

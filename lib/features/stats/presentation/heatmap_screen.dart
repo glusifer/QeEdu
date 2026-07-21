@@ -25,7 +25,7 @@ class HeatmapScreen extends ConsumerWidget {
 
           final data = snapshot.data!;
           if (data.isEmpty) {
-            return const Center(child: Text(context.l10n.noData));
+            return Center(child: Text(context.l10n.noData));
           }
 
           // Data comes back oldest first (last 182 days).
@@ -112,7 +112,7 @@ class HeatmapScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: List.generate(numWeeks, (weekIdx) {
         return Padding(
-          padding: const EdgeInsets.only(right: 4),
+          padding: const EdgeInsetsDirectional.only(end: 4),
           child: Column(
             children: List.generate(7, (dayIdx) {
               final dataIdx = weekIdx * 7 + dayIdx;

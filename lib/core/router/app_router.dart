@@ -9,6 +9,7 @@ import '../../features/learning/presentation/session_summary_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/library/presentation/pack_detail_screen.dart';
 import '../../features/library/presentation/chapter_detail_screen.dart';
+import '../../features/library/presentation/ai_prompt_screen.dart';
 import '../../features/library/presentation/question_browser_screen.dart';
 // Screens
 import '../../features/onboarding/presentation/onboarding_screen.dart';
@@ -111,6 +112,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 name: QeRoutes.library,
                 builder: (context, state) => const LibraryScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'generate',
+                    name: QeRoutes.aiPrompt,
+                    builder: (context, state) => const AiPromptScreen(),
+                  ),
                   GoRoute(
                     path: ':id',
                     builder: (context, state) {

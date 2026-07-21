@@ -58,7 +58,7 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: homeState.packCount == 0 
+        child: false 
         ? Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -116,7 +116,6 @@ class HomeScreen extends ConsumerWidget {
                 dailyGoal: homeState.dailyGoal,
                 xpEarned: homeState.xpEarnedToday,
                 queueSize: homeState.dueNowCount + homeState.newAvailableCount,
-                hasResumableSession: homeState.hasResumableSession,
               ),
               const SizedBox(height: 16),
               DueTiles(

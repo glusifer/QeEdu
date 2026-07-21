@@ -4,6 +4,7 @@ import 'package:qe_edu/core/router/app_router.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_motion.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/l10n/app_localizations.dart';
 
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
@@ -84,6 +85,8 @@ class _QeAppState extends ConsumerState<QeApp> {
       reduceMotion: reduceMotion,
       child: MaterialApp.router(
         title: 'qeEdu',
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         debugShowCheckedModeBanner: false,
         theme: QeTheme.lightTheme,
         darkTheme: QeTheme.darkTheme,

@@ -16,7 +16,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const QeAppBar(title: 'QE Dev Gallery'),
+      appBar: QeAppBar(title: 'QE Dev Gallery'),
       body: ListView(
         padding: const EdgeInsets.all(QeSpace.lg),
         children: [
@@ -73,7 +73,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ),
           const SizedBox(height: QeSpace.md),
           QeSegmented<int>(
-            segments: const [
+            segments: [
               ButtonSegment(value: 0, label: Text(context.l10n.one)),
               ButtonSegment(value: 1, label: Text(context.l10n.two)),
             ],

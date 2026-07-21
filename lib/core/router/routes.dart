@@ -5,6 +5,7 @@ class QeRoutes {
   static const String onboarding = 'onboarding';
   static const String home = 'home';
   static const String library = 'library';
+  static const String aiPrompt = 'aiPrompt';
   static const String packDetail = 'packDetail';
   static const String packBrowse = 'packBrowse';
   static const String search = 'search';

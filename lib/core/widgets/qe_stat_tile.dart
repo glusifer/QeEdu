@@ -19,8 +19,10 @@ class QeStatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return QePanel(
-      child: Column(
+    return Semantics(
+      label: '$caption: $value',
+      child: QePanel(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -41,6 +43,7 @@ class QeStatTile extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
+      ),
       ),
     );
   }

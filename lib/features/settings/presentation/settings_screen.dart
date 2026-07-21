@@ -34,7 +34,7 @@ class SettingsScreen extends ConsumerWidget {
     final weeklySummaryEnabled = ref.watch(weeklySummaryEnabledProvider);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Settings'),
+      appBar: QeAppBar(title: 'Settings'),
       body: ListView(
         children: [
           const QeDividerCategory(label: 'Account & Progression'),
@@ -61,7 +61,7 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
-          const QeDividerCategory(label: 'Learning'),
+          QeDividerCategory(label: 'Learning'),
           _IntPickerTile(
             icon: Icons.fiber_new,
             title: 'New questions per day',
@@ -105,10 +105,10 @@ class SettingsScreen extends ConsumerWidget {
           _IntPickerTile(
             icon: Icons.error_outline,
             title: 'Weak-question injection',
-            value: settings.weakInjectionPct,
+            value: (settings.weakInjectionPct * 100).toInt(),
             options: const [0, 10, 20, 30, 40],
             suffix: ' %',
-            onChanged: (v) => _applyLearning(ref, () => settings.setWeakInjectionPct(v)),
+            onChanged: (v) => _applyLearning(ref, () => settings.setWeakInjectionPct(v / 100.0)),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.stairs),
@@ -134,7 +134,7 @@ class SettingsScreen extends ConsumerWidget {
                 } else {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text(context.l10n.notificationPermissionDenied)),
+                      SnackBar(content: Text(context.l10n.notificationPermissionDenied)),
                     );
                   }
                 }
@@ -185,7 +185,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
 
-          const QeDividerCategory(label: 'Appearance'),
+          QeDividerCategory(label: 'Appearance'),
           ListTile(
             title: Text(context.l10n.themeMode),
             trailing: DropdownButton<ThemeMode>(
@@ -195,7 +195,7 @@ class SettingsScreen extends ConsumerWidget {
                   ref.read(themeModeProvider.notifier).updateThemeMode(mode);
                 }
               },
-              items: const [
+              items: [
                 DropdownMenuItem(value: ThemeMode.system, child: Text(context.l10n.system)),
                 DropdownMenuItem(value: ThemeMode.light, child: Text(context.l10n.light)),
                 DropdownMenuItem(value: ThemeMode.dark, child: Text(context.l10n.dark)),
@@ -210,7 +210,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
 
-          const QeDividerCategory(label: 'System & Data'),
+          QeDividerCategory(label: 'System & Data'),
           ListTile(
             leading: const Icon(Icons.backup),
             title: Text(context.l10n.createBackup),
@@ -222,7 +222,7 @@ class SettingsScreen extends ConsumerWidget {
                 final path = await backupService.createBackupArchive();
                 await backupService.saveBackup(path);
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(context.l10n.backupSavedSuccessfully)));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.backupSavedSuccessfully)));
                 }
               } catch (e) {
                 if (context.mounted) {
@@ -232,7 +232,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.restore),
+            leading: Icon(Icons.restore),
             title: Text(context.l10n.restoreBackup),
             subtitle: Text(context.l10n.restoreProgressFromAQebackupFileRequiresRestart),
             onTap: () async {
@@ -274,7 +274,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.replay),
+            leading: Icon(Icons.replay),
             title: Text(context.l10n.replayOnboarding),
             subtitle: Text(context.l10n.viewTheIntroductoryScreensAgain),
             onTap: () {
@@ -282,7 +282,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.info),
+            leading: Icon(Icons.info),
             title: Text(context.l10n.about),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/profile/settings/about'),

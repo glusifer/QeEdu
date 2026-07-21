@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class FilterSheet extends StatefulWidget {
   final List<String> availableTopics;
@@ -32,9 +33,9 @@ class _FilterSheetState extends State<FilterSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
+      padding: EdgeInsetsDirectional.only(
+        start: 16,
+        end: 16,
         top: 16,
         bottom: MediaQuery.of(context).padding.bottom + 16,
       ),
@@ -53,7 +54,7 @@ class _FilterSheetState extends State<FilterSheet> {
                     _type = null;
                   });
                 },
-                child: const Text('Clear'),
+                child: Text(context.l10n.clear),
               ),
             ],
           ),
@@ -92,7 +93,7 @@ class _FilterSheetState extends State<FilterSheet> {
               onPressed: () {
                 Navigator.pop(context, {'topic': _topic, 'type': _type});
               },
-              child: const Text('Apply Filters'),
+              child: Text(context.l10n.applyFilters),
             ),
           ),
         ],

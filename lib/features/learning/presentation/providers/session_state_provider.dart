@@ -25,6 +25,11 @@ class SessionState {
   final int currentIndex;
   final DateTime? questionStartTime;
   final bool? isCurrentlyCorrect;
+  final int answeredCount;
+  final int correctCount;
+  final int finalXp;
+  final int streakAtStart;
+  final int xpTotalBefore;
 
   const SessionState({
     required this.status,
@@ -32,6 +37,11 @@ class SessionState {
     this.currentIndex = 0,
     this.questionStartTime,
     this.isCurrentlyCorrect,
+    this.answeredCount = 0,
+    this.correctCount = 0,
+    this.finalXp = 0,
+    this.streakAtStart = 0,
+    this.xpTotalBefore = 0,
   });
 
   SessionState copyWith({
@@ -40,6 +50,11 @@ class SessionState {
     int? currentIndex,
     DateTime? questionStartTime,
     bool? isCurrentlyCorrect,
+    int? answeredCount,
+    int? correctCount,
+    int? finalXp,
+    int? streakAtStart,
+    int? xpTotalBefore,
   }) {
     return SessionState(
       status: status ?? this.status,
@@ -47,6 +62,11 @@ class SessionState {
       currentIndex: currentIndex ?? this.currentIndex,
       questionStartTime: questionStartTime ?? this.questionStartTime,
       isCurrentlyCorrect: isCurrentlyCorrect ?? this.isCurrentlyCorrect,
+      answeredCount: answeredCount ?? this.answeredCount,
+      correctCount: correctCount ?? this.correctCount,
+      finalXp: finalXp ?? this.finalXp,
+      streakAtStart: streakAtStart ?? this.streakAtStart,
+      xpTotalBefore: xpTotalBefore ?? this.xpTotalBefore,
     );
   }
 
@@ -242,6 +262,28 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         queue: updatedQueue, 
         currentIndex: nextIndex,
         questionStartTime: DateTime.now(),
+      );
+    }
+  }
+
+  Future<void> abandon() async {
+    if (_sessionId != null) {
+      await (db.update(db.sessions)..where((t) => t.id.equals(_sessionId!)))
+          .write(SessionsCompanion(
+        state: const Value('abandoned'),
+        endedAt: Value(DateTime.now().millisecondsSinceEpoch),
+      ));
+    }
+    state = state.copyWith(status: SessionStatus.finished);
+  }
+
+  Future<void> toggleWeakFlag() async {
+    if (state.status != SessionStatus.answering || state.queue.isEmpty) return;
+    final item = state.queue[state.currentIndex];
+    final rs = await (db.select(db.reviewStates)..where((t) => t.questionId.equals(item.id))).getSingleOrNull();
+    if (rs != null) {
+      await (db.update(db.reviewStates)..where((t) => t.questionId.equals(item.id))).write(
+        ReviewStatesCompanion(isWeak: Value(!rs.isWeak)),
       );
     }
   }

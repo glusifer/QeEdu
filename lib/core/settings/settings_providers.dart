@@ -115,3 +115,21 @@ class WeeklySummaryEnabledNotifier extends Notifier<bool> {
   }
 }
 final weeklySummaryEnabledProvider = NotifierProvider<WeeklySummaryEnabledNotifier, bool>(WeeklySummaryEnabledNotifier.new);
+
+class SettingsRevisionNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state = state + 1;
+}
+final settingsRevisionProvider = NotifierProvider<SettingsRevisionNotifier, int>(SettingsRevisionNotifier.new);
+
+// Advanced configs
+final dailyNewLimitProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).dailyNewLimit);
+final sessionSizeProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).sessionSize);
+final hesitationThresholdSecProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).hesitationThresholdSec);
+final fastThresholdSecProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).fastThresholdSec);
+final maxIntervalDaysProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).maxIntervalDays);
+final weakInjectionPctProvider = StateProvider<double>((ref) => ref.watch(settingsServiceProvider).weakInjectionPct);
+final gentleStepsProvider = StateProvider<bool>((ref) => ref.watch(settingsServiceProvider).gentleSteps);
+

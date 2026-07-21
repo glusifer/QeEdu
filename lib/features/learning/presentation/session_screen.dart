@@ -89,7 +89,7 @@ class SessionScreen extends ConsumerWidget {
 
     final question = state.currentQuestion;
     if (question == null) {
-      return const Scaffold(
+      return Scaffold(
         body: Center(child: Text(context.l10n.errorNoQuestionFound)),
       );
     }

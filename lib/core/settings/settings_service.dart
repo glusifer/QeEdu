@@ -65,4 +65,34 @@ class SettingsService {
 
   bool get weeklySummaryEnabled => _prefs.getBool(_kWeeklySummaryEnabled) ?? false;
   Future<void> setWeeklySummaryEnabled(bool value) async => await _prefs.setBool(_kWeeklySummaryEnabled, value);
+
+  // --- Advanced Config ---
+  static const String _kFastThresholdSec = 'fast_threshold_sec';
+  static const String _kMaxIntervalDays = 'max_interval_days';
+  static const String _kWeakInjectionPct = 'weak_injection_pct';
+  static const String _kGentleSteps = 'gentle_steps';
+  static const String _kDailyNewLimit = 'daily_new_limit';
+  static const String _kSessionSize = 'session_size';
+  static const String _kHesitationThresholdSec = 'hesitation_threshold_sec';
+
+  int get dailyNewLimit => _prefs.getInt(_kDailyNewLimit) ?? 10;
+  Future<void> setDailyNewLimit(int value) async => await _prefs.setInt(_kDailyNewLimit, value);
+
+  int get sessionSize => _prefs.getInt(_kSessionSize) ?? 20;
+  Future<void> setSessionSize(int value) async => await _prefs.setInt(_kSessionSize, value);
+
+  int get hesitationThresholdSec => _prefs.getInt(_kHesitationThresholdSec) ?? 5;
+  Future<void> setHesitationThresholdSec(int value) async => await _prefs.setInt(_kHesitationThresholdSec, value);
+
+  int get fastThresholdSec => _prefs.getInt(_kFastThresholdSec) ?? 10;
+  Future<void> setFastThresholdSec(int value) async => await _prefs.setInt(_kFastThresholdSec, value);
+
+  int get maxIntervalDays => _prefs.getInt(_kMaxIntervalDays) ?? 36500;
+  Future<void> setMaxIntervalDays(int value) async => await _prefs.setInt(_kMaxIntervalDays, value);
+
+  double get weakInjectionPct => _prefs.getDouble(_kWeakInjectionPct) ?? 0.15;
+  Future<void> setWeakInjectionPct(double value) async => await _prefs.setDouble(_kWeakInjectionPct, value);
+
+  bool get gentleSteps => _prefs.getBool(_kGentleSteps) ?? true;
+  Future<void> setGentleSteps(bool value) async => await _prefs.setBool(_kGentleSteps, value);
 }

@@ -28,7 +28,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final packsAsyncValue = ref.watch(packsStreamProvider);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Library'),
+      appBar: QeAppBar(
+        title: 'Library',
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.auto_awesome),
+            tooltip: 'Generate Pack with AI',
+            onPressed: () {
+              context.push('/${QeRoutes.library}/generate');
+            },
+          ),
+        ],
+      ),
       body: packsAsyncValue.when(
         data: (packs) {
           final filteredPacks = _searchQuery.isEmpty 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
@@ -55,7 +56,7 @@ class _AboutScreenState extends State<AboutScreen> {
           const SizedBox(height: QeSpace.xl),
           ListTile(
             leading: const Icon(Icons.description),
-            title: const Text('Open Source Licenses'),
+            title: Text(context.l10n.openSourceLicenses),
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               showLicensePage(

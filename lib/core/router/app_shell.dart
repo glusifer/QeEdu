@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// The root application shell containing the bottom navigation bar / navigation rail.
 /// Implementation follows §8.12 (responsive navigation).
@@ -15,42 +16,42 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     // S-10, S-20, S-40, S-50 tabs
     final destinations = [
-      const NavigationDestination(
-        icon: Icon(Icons.home_outlined),
-        selectedIcon: Icon(Icons.home_filled),
-        label: 'Home',
+      NavigationDestination(
+        icon: const Icon(Icons.home_outlined),
+        selectedIcon: const Icon(Icons.home_filled),
+        label: context.l10n.home,
       ),
-      const NavigationDestination(
-        icon: Icon(Icons.library_books),
-        label: 'Library',
+      NavigationDestination(
+        icon: const Icon(Icons.library_books),
+        label: context.l10n.library,
       ),
-      const NavigationDestination(
-        icon: Icon(Icons.insights),
-        label: 'Stats',
+      NavigationDestination(
+        icon: const Icon(Icons.insights),
+        label: context.l10n.stats,
       ),
-      const NavigationDestination(
-        icon: Icon(Icons.person),
-        label: 'Profile',
+      NavigationDestination(
+        icon: const Icon(Icons.person),
+        label: context.l10n.profile,
       ),
     ];
 
     final railDestinations = [
-      const NavigationRailDestination(
-        icon: Icon(Icons.home_outlined),
-        selectedIcon: Icon(Icons.home_filled),
-        label: Text('Home'),
+      NavigationRailDestination(
+        icon: const Icon(Icons.home_outlined),
+        selectedIcon: const Icon(Icons.home_filled),
+        label: Text(context.l10n.home),
       ),
-      const NavigationRailDestination(
-        icon: Icon(Icons.library_books),
-        label: Text('Library'),
+      NavigationRailDestination(
+        icon: const Icon(Icons.library_books),
+        label: Text(context.l10n.library),
       ),
-      const NavigationRailDestination(
-        icon: Icon(Icons.insights),
-        label: Text('Stats'),
+      NavigationRailDestination(
+        icon: const Icon(Icons.insights),
+        label: Text(context.l10n.stats),
       ),
-      const NavigationRailDestination(
-        icon: Icon(Icons.person),
-        label: Text('Profile'),
+      NavigationRailDestination(
+        icon: const Icon(Icons.person),
+        label: Text(context.l10n.profile),
       ),
     ];
 
