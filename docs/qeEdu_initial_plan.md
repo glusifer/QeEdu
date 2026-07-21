@@ -60,6 +60,17 @@ https://github.com/glusifer/QeEdu.git
 - [x] M29 — Release engineering (icons, splash, signing, MSIX, deep-link registration, v1.0.0)
 - [x] M30 — OSS docs & community launch (README, CONTRIBUTING, pack_format.md, algorithm.md, tag)
 
+## Phase 8.5: Modification of Library (post-M30 enhancement — full design in Appendix D)
+Goal: turn the library into a two-level **book → chapter** experience. A pack carries a book-level overview; each chapter (= existing `topics` row) carries its own intro (summary, key points, why-essential, question count) and its own statistics. Adds pack rename, a pack-name filter, and an in-app copy-paste AI prompt that turns a PDF/book into a QE-CSV/2 pack. Reuses the existing packs→topics→questions model; no new hierarchy. See **Appendix D** for the normative design, QE-CSV/2 spec, and the canonical AI prompt.
+- [x] M31 — DB migration v3→v4: add `packs.overview`, `topics.summary`, `topics.key_points`, `topics.why_essential`, `topics.intro_seen` (Appendix D.4). Additive, backward-compatible; drift schema test updated.
+- [ ] M32 — QE-CSV/2 parser & spec: `# overview:` metadata + per-chapter intro columns (`chapter_summary`, `chapter_key_points`, `chapter_why`), read from first row of each chapter; `schema: qe-csv/2`; QE-CSV/1 files still import unchanged (Appendix D.5). Parser tests per new code path.
+- [ ] M33 — Library pack list: name filter/search field + per-pack **Rename** action (D-12 dialog), writing `packs.title` (Appendix D.6). Reuses existing overflow menu.
+- [ ] M34 — Pack detail redesign (S-21): book-overview header (title, cert, author, `overview`) + chapter-section list; each chapter row shows name, question count, mastery %, weak count → tap opens Chapter detail (Appendix D.7).
+- [ ] M35 — Chapter detail screen (S-26, new): chapter intro card (summary / key points / why-essential / total questions), chapter statistics (accuracy, mastered, weak, due — stats scoped to `topicId`), and **Practice this chapter** CTA → topic-scoped custom session. Intro shown once then collapsible (`topics.intro_seen`) (Appendix D.7–D.8).
+- [ ] M36 — Chapter-scoped practice & stats wiring: reuse `buildCustomQueue(topicId:)` and a topic-scoped variant of the stats repository queries; no new engine (Appendix D.8).
+- [ ] M37 — "Generate a pack with AI" screen (S-27, new): renders the canonical Appendix D.9 prompt with a Copy button + step-by-step instructions (paste into any AI model, export CSV, import here). Static content; no network.
+- [ ] M38 — Wrong-answer explanation emphasis: ensure the explanation is shown prominently on an incorrect answer in the session reveal (already stored; §6.6). Small UI polish + widget test.
+
 ## Phase 9: Future Implementations (post-1.0 — NOT for current development; each item requires a plan amendment §22.6 before any code)
 - [ ] F9-1 — Mock Exam mode: timed, exam-blueprint-weighted sessions; no schedule mutation; `review_kind='exam'` (reserved §13.14); pass-score simulation & exam-readiness report
 - [ ] F9-2 — `.qepack` media bundles: ZIP(pack.csv + media/), image rendering in questions (QE-CSV/1 `image` column already parsed & stored, §12.8)
@@ -83,8 +94,8 @@ https://github.com/glusifer/QeEdu.git
 **Project:** qeEdu (QualityEdify Education)
 **Document:** `docs/qeEdu_initial_plan.md`
 **Status:** Approved baseline — Single Source of Truth
-**Version:** 1.1.0 (audit update — see Appendix A)
-**Date:** 2026-07-18
+**Version:** 1.2.0 (Phase 8.5 — see Appendix A & D)
+**Date:** 2026-07-19
 **Authors:** Principal Architecture Team (QualityEdify)
 **Audience:** AI implementation agent (Google Gemini Antigravity) and human contributors
 
@@ -94,8 +105,8 @@ https://github.com/glusifer/QeEdu.git
 
 | Field | Value |
 |---|---|
-| Document version | 1.1.0 |
-| Supersedes | 1.0.0 |
+| Document version | 1.2.0 |
+| Supersedes | 1.1.0 |
 | Change policy | **Plan-first.** No code change may contradict this document. If a change is needed, this document is updated and version-bumped FIRST, then code follows. |
 | Normative language | RFC 2119: **MUST**, **MUST NOT**, **SHOULD**, **MAY** are used with their standard meanings. |
 | Implementation agent | Google Gemini Antigravity (or any coding AI). The agent executes; it does not design. |
@@ -2418,6 +2429,7 @@ When blocked (ambiguity, contradiction, impossible instruction, broken dependenc
 |---|---|---|
 | 1.0.0 | 2026-07-17 | Initial approved baseline. |
 | 1.1.0 | 2026-07-18 | Intermediate audit (docs/audit_fable.md): M15 reopened (weak system dead code), M13/M16 annotated partial; Phase 5a audit-correction tasks A1–A7 inserted as mandatory gate before M22; Phase 9 "Future Implementations" (F9-1…F9-14) added to tracker. No normative-spec changes — Chapters 1–24 unchanged. |
+| 1.2.0 | 2026-07-19 | Phase 8.5 "Modification of Library" added (M31–M38): two-level book→chapter browse, chapter intros + chapter statistics, pack rename, pack-name filter, and in-app copy-paste AI pack-generation prompt. New **Appendix D** is the normative design incl. **QE-CSV/2** (additive superset of QE-CSV/1) and the canonical AI prompt. Schema v3→v4 additive (packs.overview + topics intro columns). Chapter = existing `topics` row (no new hierarchy). |
 
 # Appendix B — Traceability quick index
 
@@ -2433,7 +2445,159 @@ When blocked (ambiguity, contradiction, impossible instruction, broken dependenc
 
 ---
 
-*End of qeEdu Initial Implementation Plan v1.0.0. This document is the single source of truth. Edit it before you edit the code.*
+# Appendix D — Phase 8.5: Library Modification & QE-CSV/2 (normative design)
+
+Added 2026-07-19 (plan v1.2.0). This appendix is the single source of truth for milestones **M31–M38**. It reuses the existing `packs → topics → questions` model — **"chapter" is the existing `topics` row**, not a new entity. Decisions here are final; the implementation agent executes them.
+
+## D.1 Problem & goal
+
+Today the library is a flat pack list; opening a pack shows a topic list with no per-chapter context or stats, and packs cannot be renamed or filtered by name. Users studying from a book want: a **book overview**, then **chapter-by-chapter** practice where each chapter explains itself (summary, key points, why it matters, how many questions) and shows its own progress. Content should be producible from any PDF/textbook via a copy-paste AI prompt.
+
+## D.2 The browse model (decided)
+
+Two levels, both backed by existing tables:
+
+```
+Library (S-20)  ── filter by pack name ──►  Pack detail / "Book" (S-21)
+                                              │  book overview header (title, cert, author, overview)
+                                              └─ chapter sections (each = one topics row)
+                                                   └► Chapter detail (S-26, NEW)
+                                                        │ intro card: summary · key points · why essential · total questions
+                                                        │ chapter statistics (accuracy, mastered, weak, due) scoped to topicId
+                                                        └► Practice this chapter → topic-scoped session
+```
+
+No third level. "Chapter" == `topics`. Subtopic (existing question field) is unchanged and not surfaced as a browse level.
+
+## D.3 Decisions & rejected alternatives
+
+| # | Decision | Why / rejected |
+|---|---|---|
+| D-a | Chapter = existing `topics` row | Reuse; **rejected** new `chapters` table (duplicate hierarchy, migration cost, YAGNI §24.11). |
+| D-b | Closeness ranking (right/80/50/25) is **AI-prompt guidance only** | App keeps all-or-nothing grading (§13.5); **rejected** storing/scoring closeness — would break deterministic SRS (NFR-1). |
+| D-c | Pack format = **QE-CSV/2**, additive extension of QE-CSV/1 | Spreadsheet-friendly, reuses parser; **rejected** JSON/Markdown pack formats (new parser, not editable). |
+| D-d | **App shuffles** answer order; AI writes correct answer as option A | Removes AI position-bias, already implemented (§13.4.4); **rejected** AI-side randomization (unreliable + app re-shuffles anyway). |
+| D-e | Chapter intro shown once, then collapsible (`topics.intro_seen`) | Avoids nagging; **rejected** always-expanded (clutter) and never-shown (loses pedagogy §4). |
+| D-f | Filter = client-side substring match on `packs.title` | Matches user's "filter by package name"; **rejected** cert/tag facets for v1 (Phase 9 if needed). |
+| D-g | Rename edits `packs.title` only; `pack_uid` immutable | `pack_uid` is the progress-preservation key (§16.5); renaming must never orphan progress. |
+
+## D.4 Schema migration (M31) — DB v3 → v4 (additive)
+
+- `packs.overview` TEXT NOT NULL DEFAULT '' — book-level overview (longer than `description`; `description` kept for a one-line blurb).
+- `topics.summary` TEXT NOT NULL DEFAULT ''
+- `topics.key_points` TEXT NOT NULL DEFAULT '' — newline- or `;`-separated bullets
+- `topics.why_essential` TEXT NOT NULL DEFAULT ''
+- `topics.intro_seen` INTEGER(bool) NOT NULL DEFAULT 0
+All additive (safe `ALTER TABLE ADD COLUMN`). Bump `schemaVersion` to 4; add migration step; update the migration smoke test (`test/core/db/schema_test.dart`). No existing data touched.
+
+## D.5 QE-CSV/2 specification (M32)
+
+Superset of QE-CSV/1 (§12). A parser selects by the `schema` metadata value: `qe-csv/1` → existing path; `qe-csv/2` → path below. **Every valid QE-CSV/1 file remains a valid import** (regression-tested).
+
+**New metadata key:** `# overview: <book overview text>` → `packs.overview`.
+
+**New optional columns** (ignored by the v1 parser as W-003; read by v2):
+`chapter_summary`, `chapter_key_points`, `chapter_why`.
+These describe the **chapter named in the `topic` column**. They need be filled only on the **first data row of each chapter** (first row where that `topic` value appears in file order); the v2 parser reads chapter intro from that first occurrence and ignores the columns on later rows of the same chapter. If they conflict across rows of one chapter → warning **W-210** (first wins). Chapter with no intro cells → intro fields default '' (chapter still valid).
+
+**Header (v2 canonical order):**
+```
+id,type,question,option_a,option_b,option_c,option_d,correct,explanation,topic,chapter_summary,chapter_key_points,chapter_why,difficulty,tags,reference
+```
+
+**Answer convention:** authors write the **correct answer as `option_a` and `correct = A`**. The app shuffles display order deterministically (§13.4.4); source order is irrelevant to fairness. (Distractor-closeness guidance lives in the D.9 prompt, not in the file.)
+
+**Validation additions:** reuse all §12.6 codes; add **W-210** (conflicting chapter intro), **W-211** (`overview` present on a qe-csv/1 file → ignored). No new errors.
+
+## D.6 Library filter + rename (M33)
+
+- **Filter:** a search field in the S-20 app bar (or inline TextField) doing case-insensitive substring match on `packs.title`; empty = all. Client-side over the already-loaded list (packs ≤ 200, §11.8); no query change.
+- **Rename:** overflow-menu item **Rename** on each pack card → dialog **D-12** (title text field, 1–120 chars, prefilled) → writes `packs.title` + `updatedAt`. `pack_uid` untouched (D-g). Reuses `QeConfirmDialog`/text-field dialog pattern (§6.12).
+
+## D.7 Pack detail redesign (M34) & Chapter detail (M35)
+
+**S-21 Pack detail (redesign):** header card = title + certification chip + author + `overview` (expandable if long); below, a **chapter section list** — one row per `topics` row: chapter name, question count, mastery %, weak badge, due badge → tap → **S-26**. Existing pack actions (archive/delete/reset/export/rename) stay in the overflow menu.
+
+**S-26 Chapter detail (NEW):**
+- Route `/library/pack/:packId/chapter/:topicId`.
+- **Intro card** (collapsible; expanded until `intro_seen`, then collapsed with a chevron): `summary`; `key_points` rendered as a bullet list; `why_essential`; and "Total questions: N". First view sets `intro_seen=1`.
+- **Statistics block** (scoped to `topicId`): accuracy %, mastered count, weak count, due count, total answered — reuse stats queries filtered by topic (D.8). Empty-data state per §6.13.
+- **CTA:** "Practice this chapter" → session `mode=custom, topicId=<id>` (existing pipeline). Secondary: "Practice weak in this chapter" if chapter weak > 0.
+
+## D.8 Chapter-scoped practice & stats (M36)
+
+- **Practice:** already supported — `SessionQueueBuilder.buildCustomQueue(limit, now, topicId:)` filters by topic. Wire the CTA; no engine change.
+- **Stats:** add topic-scoped variants of the existing count queries in `LearningDao`/`StatsRepository` (accuracy from `review_log` joined to `questions.topic_id`; mastered/weak/due from `review_states` joined to `questions`). No new tables; reuse §14 formulas with an added `topic_id = ?` predicate.
+
+## D.9 Canonical AI pack-generation prompt (M37)
+
+Rendered verbatim on **S-27** ("Generate a pack with AI") with a **Copy** button. Users paste it (plus their source text/PDF) into any AI model, then import the returned CSV. Instruction text on screen: *"1) Copy this prompt. 2) Paste it into your AI model together with your book or chapter text. 3) Save the AI's reply as a `.csv` file. 4) Import it from the Library."* The prompt is also mirrored to `docs/ai_pack_prompt.md` at M37.
+
+> **PROMPT (canonical text):**
+>
+> You are an exam-prep question author. From the source material I provide, produce a study pack in **QE-CSV/2** format for spaced-repetition practice, as if preparing a candidate for a rigorous international certification exam.
+>
+> **Output rules — output ONLY the CSV, nothing else:**
+> - First, these metadata lines (fill values from the material):
+>   `# schema: qe-csv/2`
+>   `# pack_id: <short-lowercase-hyphenated-id>`
+>   `# title: <book or subject title>`
+>   `# version: 1`
+>   `# language: en`
+>   `# certification: <exam name, or the subject>`
+>   `# author: <source author or "AI-generated">`
+>   `# overview: <3–5 sentence overview of the whole book/subject: what it covers and why it matters>`
+> - Then exactly this header row:
+>   `id,type,question,option_a,option_b,option_c,option_d,correct,explanation,topic,chapter_summary,chapter_key_points,chapter_why,difficulty,tags,reference`
+> - Process the material **chapter by chapter, in order**. Use the chapter title as the `topic` value for all of that chapter's rows.
+> - On the **first row of each chapter**, fill:
+>   - `chapter_summary`: 3–5 sentences summarising the chapter.
+>   - `chapter_key_points`: the essential points to memorise, separated by semicolons.
+>   - `chapter_why`: 1–2 sentences on why this chapter is essential for the exam.
+>   - Leave these three columns empty on the chapter's remaining rows.
+> - For each chapter, create a list of the **essential exam questions** (aim for 8–20 depending on chapter depth; prioritise what an examiner would test).
+> - **Question format:** each question is single-answer multiple choice with four options.
+>   - `option_a` = the **correct** answer.
+>   - `option_b` = a distractor that is ~80% close to correct but still wrong.
+>   - `option_c` = a distractor ~50% close but wrong.
+>   - `option_d` = a distractor ~25% close but wrong.
+>   - `correct` = `A` (always — the app will randomise the display order of options for the learner).
+>   - `type` = `single`.
+> - `explanation`: for every question, a clear teaching explanation of why the correct answer is right (and, briefly, why the close distractor is wrong) — written to help a learner who answered incorrectly.
+> - `difficulty`: integer 1 (easy) to 5 (hard).
+> - `tags`: 1–3 lowercase topic tags separated by semicolons.
+> - `reference`: the clause/section/page of the source if identifiable, else leave empty.
+> - `id`: unique per row, e.g. `c01q001`, `c01q002`, … (chapter number + question number).
+> - **CSV hygiene:** if any field contains a comma, double-quote the whole field. Do not add commentary, headings, or markdown fences — output raw CSV only.
+
+(The "80/50/25% close" wording is guidance to the AI for distractor quality; the app does not store or score closeness — D-b.)
+
+## D.10 New IA identifiers
+
+- Screens: **S-26** Chapter detail, **S-27** Generate-with-AI. Dialog **D-12** Rename pack.
+- Routes: `/library/pack/:packId/chapter/:topicId` (S-26); `/library/generate` or a Library app-bar action (S-27).
+- Warnings: **W-210**, **W-211** (D.5).
+
+## D.11 Non-goals for Phase 8.5
+
+No in-app pack editing (still Phase 9 F9-3); no closeness scoring (D-b); no cert/tag filter facets (D-f); no automated PDF parsing inside the app (the AI does it externally — the app only supplies the prompt and imports the CSV); no media. These stay out unless a later plan amendment adds them.
+
+## D.12 Milestone → design map
+
+| Milestone | Sections |
+|---|---|
+| M31 schema v4 | D.4 |
+| M32 QE-CSV/2 | D.5 |
+| M33 filter + rename | D.6 |
+| M34 pack detail | D.7 |
+| M35 chapter detail | D.7, D.8 |
+| M36 chapter practice + stats | D.8 |
+| M37 AI prompt screen | D.9 |
+| M38 wrong-answer explanation | §6.6 (polish) |
+
+---
+
+*End of qeEdu Initial Implementation Plan. This document is the single source of truth. Edit it before you edit the code.*
 
 
 
