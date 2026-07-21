@@ -14,7 +14,7 @@ import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 
-enum ImportStep { pick, parse, validationReport, conflict, write, complete }
+enum ImportStep { pick, paste, parse, validationReport, conflict, write, complete }
 
 class ImportState {
   final ImportStep step;
@@ -114,6 +114,10 @@ class ImportNotifier extends StateNotifier<ImportState> {
     }
   }
 
+  void switchToPaste() {
+    state = state.copyWith(step: ImportStep.paste, errorMsg: null);
+  }
+
   void proceedToValidation() {
     state = state.copyWith(step: ImportStep.validationReport);
   }
@@ -160,6 +164,8 @@ class ImportWizardScreen extends ConsumerStatefulWidget {
 }
 
 class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
+  final TextEditingController _pasteController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -168,6 +174,12 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
         ref.read<ImportNotifier>(importProvider.notifier).loadSamplePack();
       });
     }
+  }
+
+  @override
+  void dispose() {
+    _pasteController.dispose();
+    super.dispose();
   }
 
   @override
@@ -228,9 +240,54 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                   label: Text(context.l10n.pickQecsvFile),
                   onPressed: () => unawaited(notifier.pickAndParse()),
                 ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  icon: const Icon(Icons.content_paste),
+                  label: const Text('Paste CSV Text'),
+                  onPressed: () => notifier.switchToPaste(),
+                ),
               ],
             ),
           ),
+        );
+
+      case ImportStep.paste:
+        return Column(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _pasteController,
+                maxLines: null,
+                expands: true,
+                textAlignVertical: TextAlignVertical.top,
+                decoration: const InputDecoration(
+                  hintText: 'Paste your QE-CSV data here...',
+                  border: OutlineInputBorder(),
+                  alignLabelWithHint: true,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: notifier.reset,
+                  child: Text(context.l10n.cancel),
+                ),
+                const SizedBox(width: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    final text = _pasteController.text.trim();
+                    if (text.isNotEmpty) {
+                      notifier.parseContent(text);
+                    }
+                  },
+                  child: const Text('Parse Text'),
+                ),
+              ],
+            )
+          ],
         );
 
       case ImportStep.parse:
