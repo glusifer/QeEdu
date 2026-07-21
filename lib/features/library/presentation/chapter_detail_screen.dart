@@ -136,6 +136,24 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                 icon: const Icon(Icons.play_arrow),
                 label: const Text('Practice this chapter'),
               ),
+              if (stats.weak > 0) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (context) => SessionSetupSheet(
+                        mode: 'weak',
+                        packId: widget.packId,
+                        topicId: widget.topicId,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.trending_down),
+                  label: const Text('Practice weak in this chapter'),
+                ),
+              ],
             ],
           );
         },

@@ -43,7 +43,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     return results.map((row) => row.readTable(questions)).toList();
   }
 
-  Future<List<Question>> getWeakPracticeCards(int limit, List<int> excludeIds) async {
+  Future<List<Question>> getWeakPracticeCards(int limit, List<int> excludeIds, {int? topicId}) async {
     final query = select(questions).join([
       innerJoin(reviewStates, reviewStates.questionId.equalsExp(questions.id)),
     ])
@@ -52,6 +52,9 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
       
     if (excludeIds.isNotEmpty) {
       query.where(questions.id.isNotIn(excludeIds));
+    }
+    if (topicId != null) {
+      query.where(questions.topicId.equals(topicId));
     }
     
     query..orderBy([OrderingTerm.desc(reviewStates.lapses)])

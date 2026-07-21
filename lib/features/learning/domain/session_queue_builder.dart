@@ -30,7 +30,6 @@ class SessionQueueBuilder {
 
     // 3. Weak injection
     final weakTarget = (config.sessionSize * (config.weakInjectionPct / 100)).floor();
-    final currentWeakCount = queue.length; // Actually we should check how many in queue are already weak, but for simplicity we can assume reviews handles it or we just add up to target if we don't have enough total.
     // The spec says: if weak items not already included < floor(sessionSize * weakPct)
     // To properly count, we'd need their ReviewStates. For now we will just top up if queue is small, or we can fetch them.
     // Let's fetch weak practice cards if we have room.
@@ -60,8 +59,8 @@ class SessionQueueBuilder {
     return interleave(queue);
   }
 
-  Future<List<Question>> buildWeakQueue(int limit) async {
-    final queue = await db.learningDao.getWeakPracticeCards(limit, []);
+  Future<List<Question>> buildWeakQueue(int limit, {int? topicId}) async {
+    final queue = await db.learningDao.getWeakPracticeCards(limit, [], topicId: topicId);
     return interleave(queue);
   }
 
