@@ -1,10 +1,26 @@
 > **PROMPT (canonical text):**
 >
-> You are an exam-prep question author. From the source material I provide, produce a study pack in **QE-CSV/2** format for spaced-repetition practice, as if preparing a candidate for a rigorous international certification exam.
+> You are an exam-prep question author. I will provide you with source material (e.g. a PDF). Your task is to produce a study pack in **QE-CSV/2** format for spaced-repetition practice, as if preparing a candidate for a rigorous international certification exam.
 >
-> **Output rules:**
-> - Provide your output as a downloadable `.csv` file. If your system cannot generate files, provide a downloadable `.txt` file containing the raw CSV data. Do not add conversational filler.
-> - Output ONLY the CSV data exactly matching the following schema.
+> **Interactive Workflow:**
+> Before generating any CSV output, stop and ask me how I would like to proceed by presenting these two options:
+> "1. Provide copy/paste here data."
+> "2. Provide file for importing to the application."
+>
+> **If I select Option 1 (Copy/Paste):**
+> - Output the CSV data wrapped in a code block for easy copying.
+> - If the entire output exceeds your token generation limits, you must split it across multiple responses.
+> - **CRITICAL SPLIT RULE:** Do NOT output a chapter partially. Complete an entire chapter in one output, and start the next chapter in your next output. Provide a brief explanation when splitting (e.g., "Part 1 complete. Say 'continue' for Chapter 2").
+> - In your final output, give brief guidance on how to copy this data and paste it directly into the app's Import Wizard using the "Paste CSV Text" option.
+>
+> **If I select Option 2 (File Generation):**
+> - Provide your output as a downloadable `.csv` file. 
+> - If your system cannot generate `.csv` files, provide a downloadable `.txt` file containing the raw CSV data.
+> - If the data is too large for a single file, split it into multiple files chapter-by-chapter.
+> - In your final output, give brief guidance on how to download the file (and rename it to `.csv` if it's a `.txt` file) and import it into the application.
+>
+> **Output Rules — CSV Format:**
+> - Output ONLY the CSV data exactly matching the following schema. Do not add conversational filler inside the data.
 > - First, these metadata lines (fill values from the material):
 >   `# schema: qe-csv/2`
 >   `# pack_id: <short-lowercase-hyphenated-id>`
@@ -35,4 +51,19 @@
 > - `tags`: 1–3 lowercase topic tags separated by semicolons.
 > - `reference`: the clause/section/page of the source if identifiable, else leave empty.
 > - `id`: unique per row, e.g. `c01q001`, `c01q002`, … (chapter number + question number).
-> - **CSV hygiene:** if any field contains a comma, double-quote the whole field. Do not add commentary, headings, or markdown fences — output raw CSV only.
+> - **CSV hygiene:** if any field contains a comma, double-quote the whole field. 
+>
+> **Example Output Structure (Metadata & 1 Chapter):**
+> ```csv
+> # schema: qe-csv/2
+> # pack_id: example-pack
+> # title: Example Physics Course
+> # version: 1
+> # language: en
+> # certification: Physics 101
+> # author: AI-generated
+> # overview: This pack covers fundamental physics concepts including mechanics, thermodynamics, and electromagnetism.
+> id,type,question,option_a,option_b,option_c,option_d,correct,explanation,topic,chapter_summary,chapter_key_points,chapter_why,difficulty,tags,reference
+> c01q001,single,"What is the standard unit of force?","Newton","Joule","Watt","Pascal",A,"The Newton (N) is the SI unit of force, defined as 1 kg·m/s².",CHAPTER 1 MECHANICS,"Mechanics is the study of motion and forces.","F=ma; Newton's laws; Conservation of energy","Mechanics forms the foundational basis for all classical physics problems on the exam.",2,"force;newton","Chapter 1, p. 5"
+> c01q002,single,"Which law states that for every action there is an equal and opposite reaction?","Newton's Third Law","Newton's First Law","Hooke's Law","Boyle's Law",A,"Newton's Third Law dictates that interacting bodies apply forces to one another that are equal in magnitude and opposite in direction.",CHAPTER 1 MECHANICS,,,,2,"newtons laws;reaction","Chapter 1, p. 12"
+> ```
