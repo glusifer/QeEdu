@@ -84,7 +84,7 @@ Goal: turn the library into a two-level **book → chapter** experience. A pack 
 - [ ] F9-10 — Multi-profile support on one device: per-profile DB files, profile switcher on splash (lifts NG12)
 - [ ] F9-11 — Trainer/org dashboard: shareable progress export (opt-in file-based first, sync-based later); class-level weak-topic aggregation
 - [ ] F9-12 — Android home-screen widget + Windows tray badge: streak, due count, one-tap Daily Session
-- [ ] F9-13 — Additional UI locales (ru, es, de) on M27 ARB pipeline; RTL locale (ar) validation
+- [x] F9-13 — Additional UI locales (ru, es, de) on M27 ARB pipeline; RTL locale (ar) validation
 - [ ] F9-14 — Semantic search: on-device embeddings over stems/explanations, hybrid rank with FTS5 (lifts NG11)
 
 ---
