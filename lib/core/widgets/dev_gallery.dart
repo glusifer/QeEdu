@@ -22,7 +22,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         children: [
           const QeSectionHeader(title: 'Panels & Tiles'),
           const QePanel(
-            child: Text(context.l10n.thisIsAQepanelItHasACustomBackgroundColorAndSmallBorderRadius),
+            child: Text('This is a QePanel. It has a custom background color and small border radius.'),
           ),
           const SizedBox(height: QeSpace.md),
           const QeStatTile(
@@ -33,7 +33,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
           const SizedBox(height: QeSpace.md),
           const QeExpansionCard(
             title: 'Expandable Card',
-            child: Text(context.l10n.thisContentIsRevealedWhenExpanded),
+            child: Text('This content is revealed when expanded.'),
           ),
 
           const SizedBox(height: QeSpace.xl),
@@ -74,8 +74,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
           const SizedBox(height: QeSpace.md),
           QeSegmented<int>(
             segments: [
-              ButtonSegment(value: 0, label: Text(context.l10n.one)),
-              ButtonSegment(value: 1, label: Text(context.l10n.two)),
+              ButtonSegment(value: 0, label: Text('One')),
+              ButtonSegment(value: 1, label: Text('Two')),
             ],
             selected: {_segmentedValue},
             onSelectionChanged: (val) {

@@ -109,141 +109,127 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorNoQuestionFound => 'Error: No question found.';
 
   @override
-  String get thisIsAQepanelItHasACustomBackgroundColorAndSmallBorderRadius =>
-      'thisIsAQepanelItHasACustomBackgroundColorAndSmallBorderRadius';
+  String get tryTheSamplePack => 'Try the Sample Pack';
 
   @override
-  String get thisContentIsRevealedWhenExpanded =>
-      'thisContentIsRevealedWhenExpanded';
+  String get practiceWeak => 'Practice Weak';
 
   @override
-  String get one => 'one';
+  String get sessionComplete => 'Session Complete';
 
   @override
-  String get two => 'two';
+  String get noQuestionsFound => 'No Questions Found';
 
   @override
-  String get tryTheSamplePack => 'tryTheSamplePack';
+  String get noQuestionsMatchTheFilters => 'No questions match the filters';
 
   @override
-  String get practiceWeak => 'practiceWeak';
+  String get dailyGoal => 'Daily Goal';
 
   @override
-  String get sessionComplete => 'sessionComplete';
+  String get setDailyGoal => 'Set Daily Goal';
 
   @override
-  String get noQuestionsFound => 'noQuestionsFound';
-
-  @override
-  String get noQuestionsMatchTheFilters => 'noQuestionsMatchTheFilters';
-
-  @override
-  String get dailyGoal => 'dailyGoal';
-
-  @override
-  String get setDailyGoal => 'setDailyGoal';
-
-  @override
-  String get gentleLearningSteps => 'gentleLearningSteps';
+  String get gentleLearningSteps => 'Gentle Learning Steps';
 
   @override
   String get fewerRepetitionsBeforeGraduation =>
-      'fewerRepetitionsBeforeGraduation';
+      'Fewer Repetitions Before Graduation';
 
   @override
-  String get dailyReminders => 'dailyReminders';
+  String get dailyReminders => 'Daily Reminders';
 
   @override
-  String get remindersWhenReviewsAreDue => 'remindersWhenReviewsAreDue';
+  String get remindersWhenReviewsAreDue => 'Reminders when reviews are due';
 
   @override
-  String get notificationPermissionDenied => 'notificationPermissionDenied';
+  String get notificationPermissionDenied => 'Notification permission denied';
 
   @override
-  String get reminderTime => 'reminderTime';
+  String get reminderTime => 'Reminder Time';
 
   @override
-  String get streakAtRisk => 'streakAtRisk';
+  String get streakAtRisk => 'Streak at Risk';
 
   @override
   String get alertWhenYouMightLoseYourStreak =>
-      'alertWhenYouMightLoseYourStreak';
+      'Alert when you might lose your streak';
 
   @override
-  String get weeklySummary => 'weeklySummary';
+  String get weeklySummary => 'Weekly Summary';
 
   @override
-  String get progressReportEverySunday => 'progressReportEverySunday';
+  String get progressReportEverySunday => 'Progress report every Sunday';
 
   @override
-  String get themeMode => 'themeMode';
+  String get themeMode => 'Theme Mode';
 
   @override
-  String get system => 'system';
+  String get system => 'System';
 
   @override
-  String get light => 'light';
+  String get light => 'Light';
 
   @override
-  String get dark => 'dark';
+  String get dark => 'Dark';
 
   @override
-  String get reduceMotion => 'reduceMotion';
+  String get reduceMotion => 'Reduce Motion';
 
   @override
-  String get createBackup => 'createBackup';
+  String get createBackup => 'Create Backup';
 
   @override
   String get saveYourProgressAndSettingsToAQebackupFile =>
-      'saveYourProgressAndSettingsToAQebackupFile';
+      'Save your progress and settings to a .qebackup file';
 
   @override
-  String get backupSavedSuccessfully => 'backupSavedSuccessfully';
+  String get backupSavedSuccessfully => 'Backup saved successfully';
 
   @override
-  String get restoreBackup => 'restoreBackup';
+  String get restoreBackup => 'Restore Backup';
 
   @override
   String get restoreProgressFromAQebackupFileRequiresRestart =>
-      'restoreProgressFromAQebackupFileRequiresRestart';
+      'Restore progress from a .qebackup file (requires restart)';
 
   @override
-  String get restoreBackup2 => 'restoreBackup2';
+  String get restoreBackup2 => 'Restore from Backup';
 
   @override
   String
   get thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed =>
-      'thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed';
+      'This will permanently overwrite all your current progress and settings. The app will restart after restoration. Proceed?';
 
   @override
-  String get restore => 'restore';
+  String get restore => 'Restore';
 
   @override
-  String get restoreSuccessful => 'restoreSuccessful';
+  String get restoreSuccessful => 'Restore Successful';
 
   @override
   String get pleaseRestartTheAppToApplyTheRestoredData =>
-      'pleaseRestartTheAppToApplyTheRestoredData';
+      'Please restart the app to apply the restored data';
 
   @override
-  String get exitApp => 'exitApp';
+  String get exitApp => 'Exit App';
 
   @override
-  String get replayOnboarding => 'replayOnboarding';
+  String get replayOnboarding => 'Replay Onboarding';
 
   @override
   String get viewTheIntroductoryScreensAgain =>
-      'viewTheIntroductoryScreensAgain';
+      'View the introductory screens again';
 
   @override
-  String get about => 'about';
+  String get about => 'About';
 
   @override
-  String get noData => 'noData';
+  String get noData => 'No Data';
 
   @override
-  String get noActivityDataYet => 'noActivityDataYet';
+  String get noActivityDataYet => 'No activity data yet';
 
   @override
-  String get noForecastData => 'noForecastData';
+  String get noForecastData => 'No forecast data';
 }

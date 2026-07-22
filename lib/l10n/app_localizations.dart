@@ -5,7 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_ru.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +96,13 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
+    Locale('en'),
+    Locale('es'),
+    Locale('ru'),
+  ];
 
   /// No description provided for @home.
   ///
@@ -292,263 +302,239 @@ abstract class AppLocalizations {
   /// **'Error: No question found.'**
   String get errorNoQuestionFound;
 
-  /// No description provided for @thisIsAQepanelItHasACustomBackgroundColorAndSmallBorderRadius.
-  ///
-  /// In en, this message translates to:
-  /// **'thisIsAQepanelItHasACustomBackgroundColorAndSmallBorderRadius'**
-  String get thisIsAQepanelItHasACustomBackgroundColorAndSmallBorderRadius;
-
-  /// No description provided for @thisContentIsRevealedWhenExpanded.
-  ///
-  /// In en, this message translates to:
-  /// **'thisContentIsRevealedWhenExpanded'**
-  String get thisContentIsRevealedWhenExpanded;
-
-  /// No description provided for @one.
-  ///
-  /// In en, this message translates to:
-  /// **'one'**
-  String get one;
-
-  /// No description provided for @two.
-  ///
-  /// In en, this message translates to:
-  /// **'two'**
-  String get two;
-
   /// No description provided for @tryTheSamplePack.
   ///
   /// In en, this message translates to:
-  /// **'tryTheSamplePack'**
+  /// **'Try the Sample Pack'**
   String get tryTheSamplePack;
 
   /// No description provided for @practiceWeak.
   ///
   /// In en, this message translates to:
-  /// **'practiceWeak'**
+  /// **'Practice Weak'**
   String get practiceWeak;
 
   /// No description provided for @sessionComplete.
   ///
   /// In en, this message translates to:
-  /// **'sessionComplete'**
+  /// **'Session Complete'**
   String get sessionComplete;
 
   /// No description provided for @noQuestionsFound.
   ///
   /// In en, this message translates to:
-  /// **'noQuestionsFound'**
+  /// **'No Questions Found'**
   String get noQuestionsFound;
 
   /// No description provided for @noQuestionsMatchTheFilters.
   ///
   /// In en, this message translates to:
-  /// **'noQuestionsMatchTheFilters'**
+  /// **'No questions match the filters'**
   String get noQuestionsMatchTheFilters;
 
   /// No description provided for @dailyGoal.
   ///
   /// In en, this message translates to:
-  /// **'dailyGoal'**
+  /// **'Daily Goal'**
   String get dailyGoal;
 
   /// No description provided for @setDailyGoal.
   ///
   /// In en, this message translates to:
-  /// **'setDailyGoal'**
+  /// **'Set Daily Goal'**
   String get setDailyGoal;
 
   /// No description provided for @gentleLearningSteps.
   ///
   /// In en, this message translates to:
-  /// **'gentleLearningSteps'**
+  /// **'Gentle Learning Steps'**
   String get gentleLearningSteps;
 
   /// No description provided for @fewerRepetitionsBeforeGraduation.
   ///
   /// In en, this message translates to:
-  /// **'fewerRepetitionsBeforeGraduation'**
+  /// **'Fewer Repetitions Before Graduation'**
   String get fewerRepetitionsBeforeGraduation;
 
   /// No description provided for @dailyReminders.
   ///
   /// In en, this message translates to:
-  /// **'dailyReminders'**
+  /// **'Daily Reminders'**
   String get dailyReminders;
 
   /// No description provided for @remindersWhenReviewsAreDue.
   ///
   /// In en, this message translates to:
-  /// **'remindersWhenReviewsAreDue'**
+  /// **'Reminders when reviews are due'**
   String get remindersWhenReviewsAreDue;
 
   /// No description provided for @notificationPermissionDenied.
   ///
   /// In en, this message translates to:
-  /// **'notificationPermissionDenied'**
+  /// **'Notification permission denied'**
   String get notificationPermissionDenied;
 
   /// No description provided for @reminderTime.
   ///
   /// In en, this message translates to:
-  /// **'reminderTime'**
+  /// **'Reminder Time'**
   String get reminderTime;
 
   /// No description provided for @streakAtRisk.
   ///
   /// In en, this message translates to:
-  /// **'streakAtRisk'**
+  /// **'Streak at Risk'**
   String get streakAtRisk;
 
   /// No description provided for @alertWhenYouMightLoseYourStreak.
   ///
   /// In en, this message translates to:
-  /// **'alertWhenYouMightLoseYourStreak'**
+  /// **'Alert when you might lose your streak'**
   String get alertWhenYouMightLoseYourStreak;
 
   /// No description provided for @weeklySummary.
   ///
   /// In en, this message translates to:
-  /// **'weeklySummary'**
+  /// **'Weekly Summary'**
   String get weeklySummary;
 
   /// No description provided for @progressReportEverySunday.
   ///
   /// In en, this message translates to:
-  /// **'progressReportEverySunday'**
+  /// **'Progress report every Sunday'**
   String get progressReportEverySunday;
 
   /// No description provided for @themeMode.
   ///
   /// In en, this message translates to:
-  /// **'themeMode'**
+  /// **'Theme Mode'**
   String get themeMode;
 
   /// No description provided for @system.
   ///
   /// In en, this message translates to:
-  /// **'system'**
+  /// **'System'**
   String get system;
 
   /// No description provided for @light.
   ///
   /// In en, this message translates to:
-  /// **'light'**
+  /// **'Light'**
   String get light;
 
   /// No description provided for @dark.
   ///
   /// In en, this message translates to:
-  /// **'dark'**
+  /// **'Dark'**
   String get dark;
 
   /// No description provided for @reduceMotion.
   ///
   /// In en, this message translates to:
-  /// **'reduceMotion'**
+  /// **'Reduce Motion'**
   String get reduceMotion;
 
   /// No description provided for @createBackup.
   ///
   /// In en, this message translates to:
-  /// **'createBackup'**
+  /// **'Create Backup'**
   String get createBackup;
 
   /// No description provided for @saveYourProgressAndSettingsToAQebackupFile.
   ///
   /// In en, this message translates to:
-  /// **'saveYourProgressAndSettingsToAQebackupFile'**
+  /// **'Save your progress and settings to a .qebackup file'**
   String get saveYourProgressAndSettingsToAQebackupFile;
 
   /// No description provided for @backupSavedSuccessfully.
   ///
   /// In en, this message translates to:
-  /// **'backupSavedSuccessfully'**
+  /// **'Backup saved successfully'**
   String get backupSavedSuccessfully;
 
   /// No description provided for @restoreBackup.
   ///
   /// In en, this message translates to:
-  /// **'restoreBackup'**
+  /// **'Restore Backup'**
   String get restoreBackup;
 
   /// No description provided for @restoreProgressFromAQebackupFileRequiresRestart.
   ///
   /// In en, this message translates to:
-  /// **'restoreProgressFromAQebackupFileRequiresRestart'**
+  /// **'Restore progress from a .qebackup file (requires restart)'**
   String get restoreProgressFromAQebackupFileRequiresRestart;
 
   /// No description provided for @restoreBackup2.
   ///
   /// In en, this message translates to:
-  /// **'restoreBackup2'**
+  /// **'Restore from Backup'**
   String get restoreBackup2;
 
   /// No description provided for @thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed.
   ///
   /// In en, this message translates to:
-  /// **'thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed'**
+  /// **'This will permanently overwrite all your current progress and settings. The app will restart after restoration. Proceed?'**
   String
   get thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed;
 
   /// No description provided for @restore.
   ///
   /// In en, this message translates to:
-  /// **'restore'**
+  /// **'Restore'**
   String get restore;
 
   /// No description provided for @restoreSuccessful.
   ///
   /// In en, this message translates to:
-  /// **'restoreSuccessful'**
+  /// **'Restore Successful'**
   String get restoreSuccessful;
 
   /// No description provided for @pleaseRestartTheAppToApplyTheRestoredData.
   ///
   /// In en, this message translates to:
-  /// **'pleaseRestartTheAppToApplyTheRestoredData'**
+  /// **'Please restart the app to apply the restored data'**
   String get pleaseRestartTheAppToApplyTheRestoredData;
 
   /// No description provided for @exitApp.
   ///
   /// In en, this message translates to:
-  /// **'exitApp'**
+  /// **'Exit App'**
   String get exitApp;
 
   /// No description provided for @replayOnboarding.
   ///
   /// In en, this message translates to:
-  /// **'replayOnboarding'**
+  /// **'Replay Onboarding'**
   String get replayOnboarding;
 
   /// No description provided for @viewTheIntroductoryScreensAgain.
   ///
   /// In en, this message translates to:
-  /// **'viewTheIntroductoryScreensAgain'**
+  /// **'View the introductory screens again'**
   String get viewTheIntroductoryScreensAgain;
 
   /// No description provided for @about.
   ///
   /// In en, this message translates to:
-  /// **'about'**
+  /// **'About'**
   String get about;
 
   /// No description provided for @noData.
   ///
   /// In en, this message translates to:
-  /// **'noData'**
+  /// **'No Data'**
   String get noData;
 
   /// No description provided for @noActivityDataYet.
   ///
   /// In en, this message translates to:
-  /// **'noActivityDataYet'**
+  /// **'No activity data yet'**
   String get noActivityDataYet;
 
   /// No description provided for @noForecastData.
   ///
   /// In en, this message translates to:
-  /// **'noForecastData'**
+  /// **'No forecast data'**
   String get noForecastData;
 }
 
@@ -563,7 +549,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['ar', 'de', 'en', 'es', 'ru'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -572,8 +558,16 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'ru':
+      return AppLocalizationsRu();
   }
 
   throw FlutterError(
