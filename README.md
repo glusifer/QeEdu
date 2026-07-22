@@ -40,6 +40,47 @@ Motivation is half the battle when studying for months.
 
 ---
 
+## ⚔️ Why QeEdu over Anki?
+
+Anki is a brilliant general-purpose flashcard tool. QeEdu is a purpose-built **engineering certification weapon**. Here is exactly why it matters:
+
+| Feature | 🃏 Anki | 🎓 QeEdu |
+|---------|---------|---------|
+| **Target audience** | General learners, students, language learners | Professional engineers & inspectors (API, CSWIP, NDT, AMPP/NACE, Civil, E&I) |
+| **Pack format** | Proprietary `.apkg` (binary, requires Anki to edit) | Open `QE-CSV/2` — editable in Excel / Google Sheets by anyone |
+| **AI pack generation** | Manual card creation only | Built-in AI prompt generator — paste your textbook into ChatGPT/Claude and get a ready-to-import pack in seconds |
+| **Algorithm** | SM-2 (1987, general-purpose) | **QE-SR v1** — SM-2 derivative tuned for high-stakes certification: harder graduation thresholds, penalizes "Again" more aggressively, prioritises safety-critical recall |
+| **Spaced repetition scheduling** | Correct / Incorrect (4 buttons) | 5-grade self-assessment calibrated to engineering precision (1 = Blackout → 5 = Perfect instant recall) |
+| **Weak-topic drills** | Manual deck filtering | Automatic: AI-identified weakest topics surfaced automatically, dedicated drill mode launched in one tap |
+| **Chapter / topic structure** | Flat decks or manual subdeck hierarchy | First-class topic hierarchy per pack: drill by chapter, topic, or across packs simultaneously |
+| **Analytics** | Basic stats only | Retention heatmap (GitHub-style), velocity graph, forecast calendar, per-topic accuracy, streak history, XP timeline |
+| **Gamification** | None (community add-ons) | Built-in: XP system, level progression, 17 achievement badges, streak + streak freezes |
+| **Offline / privacy** | Anki Desktop: offline ✅ · AnkiWeb: cloud sync required | **100% offline, zero accounts, zero telemetry** — works in remote yards with no signal. SQLite on-device only |
+| **Cloud dependency** | AnkiWeb sync requires account; mobile app requires sync | **No cloud, ever** — your data lives only on your device |
+| **Notifications** | None built-in | Smart local notifications: daily reminders, streak-at-risk alerts (21:30), weekly summary — no push servers |
+| **UI / UX complexity** | Feature-dense, steep learning curve | Opinionated, single-path UX — Daily Session in one tap from Home |
+| **Mobile experience** | AnkiDroid (community port, inconsistent UX) | Native Flutter — identical UX on Android and iOS |
+| **Desktop** | Native apps per platform | Single Flutter codebase — Android, iOS, Windows in one release |
+| **Localisation** | Community translations (variable quality) | Built-in: English, Russian, Spanish, German, Arabic (RTL) |
+| **Backup / restore** | Manual `.apkg` export | One-tap `.qebackup` export + atomic restore |
+| **Search** | Basic deck search | Full-text FTS5 search with ranked results and keyword highlights (M22) |
+| **Customisable study mode** | Custom deck ordering available | Daily Goal, learning-step gentleness, filter by topic/pack/new/due — all configurable |
+| **Open source** | ✅ (GPL) | ✅ (MIT) |
+| **License** | GPL | MIT — more permissive for organisational deployment |
+| **Price** | Free (desktop) / $24.99 one-time (iOS) | Free — always |
+
+### 🔑 The decisive advantages for engineers
+
+> **1. Domain-tuned algorithm.** QE-SR applies tighter failure penalties and longer initial intervals than vanilla SM-2, because forgetting an API 570 corrosion allowance calculation in an exam is categorically worse than forgetting a French vocabulary word.
+
+> **2. AI-native pack creation.** Engineers do not have time to manually type 500 flashcards from a 300-page codebook. QeEdu's AI prompt workflow lets you generate a complete, chapter-structured, review-ready pack from a PDF paste in under 2 minutes — for any code, any discipline, any exam.
+
+> **3. Zero friction daily habit.** Anki requires navigating decks, choosing what to study, and managing sync. QeEdu reduces the daily study act to a single tap — the algorithm decides what you need, the app starts the session, and you study. That matters enormously on a 12-hour offshore shift.
+
+> **4. Complete offline privacy.** Many engineering sites have strict IT policies or simply have no connectivity. QeEdu requires no internet, no account, no sync server — ever. Your revision materials, exam strategies, and performance data belong only to you.
+
+---
+
 ## 🚀 Getting Started
 
 ### Prerequisites
