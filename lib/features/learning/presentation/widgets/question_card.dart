@@ -10,7 +10,7 @@ import 'qe_option_tile.dart';
 class QuestionCard extends StatefulWidget {
   final Question question;
   final bool isRevealed;
-  final void Function(bool isCorrect) onReveal;
+  final void Function(bool isCorrect, List<int> selectedIndices) onReveal;
   final VoidCallback onNext;
 
   const QuestionCard({
@@ -107,7 +107,7 @@ class _QuestionCardState extends State<QuestionCard> {
       _wasCorrect = isCorrect;
     });
 
-    widget.onReveal(isCorrect);
+    widget.onReveal(isCorrect, _selectedIndices.toList());
   }
 
   @override

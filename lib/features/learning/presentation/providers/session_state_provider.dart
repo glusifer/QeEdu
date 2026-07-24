@@ -10,6 +10,7 @@ import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/domain/weakness.dart';
@@ -32,6 +33,11 @@ class SessionState {
   final bool wasGoalMetAtStart;
   final int baseXpEarnedInSession;
 
+  final int initialQueueLength;
+  final List<QuestionReviewItem> userResponses;
+  final List<int>? lastSelectedIndices;
+  final bool isSingleRun;
+
   const SessionState({
     required this.status,
     required this.queue,
@@ -45,6 +51,10 @@ class SessionState {
     this.xpTotalBefore = 0,
     this.wasGoalMetAtStart = false,
     this.baseXpEarnedInSession = 0,
+    this.initialQueueLength = 0,
+    this.userResponses = const [],
+    this.lastSelectedIndices,
+    this.isSingleRun = false,
   });
 
   SessionState copyWith({
@@ -60,6 +70,10 @@ class SessionState {
     int? xpTotalBefore,
     bool? wasGoalMetAtStart,
     int? baseXpEarnedInSession,
+    int? initialQueueLength,
+    List<QuestionReviewItem>? userResponses,
+    List<int>? lastSelectedIndices,
+    bool? isSingleRun,
   }) {
     return SessionState(
       status: status ?? this.status,
@@ -75,6 +89,10 @@ class SessionState {
       wasGoalMetAtStart: wasGoalMetAtStart ?? this.wasGoalMetAtStart,
       baseXpEarnedInSession:
           baseXpEarnedInSession ?? this.baseXpEarnedInSession,
+      initialQueueLength: initialQueueLength ?? this.initialQueueLength,
+      userResponses: userResponses ?? this.userResponses,
+      lastSelectedIndices: lastSelectedIndices ?? this.lastSelectedIndices,
+      isSingleRun: isSingleRun ?? this.isSingleRun,
     );
   }
 
@@ -84,6 +102,17 @@ class SessionState {
       : null;
 
   int get remainingCount => queue.length - currentIndex;
+
+  int get totalQuestions =>
+      initialQueueLength > 0 ? initialQueueLength : queue.length;
+
+  int get retryCount =>
+      (queue.length > totalQuestions) ? (queue.length - totalQuestions) : 0;
+
+  int get learnedCount => (currentIndex - retryCount).clamp(0, totalQuestions);
+
+  double get progress =>
+      queue.isEmpty ? 0.0 : (currentIndex / queue.length).clamp(0.0, 1.0);
 }
 
 class SessionStateNotifier extends StateNotifier<SessionState> {
@@ -119,6 +148,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     List<Question> queue = [];
     int initialAnsweredCount = 0;
     int initialCorrectCount = 0;
+    int initialQueueLength = 0;
 
     if (args.resumeSessionId != null) {
       final sessionRow = await (db.select(
@@ -128,6 +158,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         _sessionId = sessionRow.id;
         initialAnsweredCount = sessionRow.answeredCount;
         initialCorrectCount = sessionRow.correctCount;
+        initialQueueLength = sessionRow.plannedCount;
 
         final qidsStr = sessionRow.queueJson
             .replaceAll('[', '')
@@ -147,6 +178,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       } else {
         // Fallback if session is missing or abandoned
         queue = await queueBuilder.buildDailyQueue(clock.now());
+        initialQueueLength = queue.length;
       }
     } else {
       if (args.mode == 'weak') {
@@ -157,10 +189,12 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
           clock.now(),
           packId: args.packId,
           topicId: args.topicId,
+          includeNew: args.includeNew,
         );
       } else {
         queue = await queueBuilder.buildDailyQueue(clock.now());
       }
+      initialQueueLength = queue.length;
     }
 
     if (queue.isEmpty) {
@@ -207,15 +241,18 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         wasGoalMetAtStart: wasGoalMetAtStart,
         streakAtStart: streakAtStart,
         xpTotalBefore: xpTotalBefore,
+        initialQueueLength: initialQueueLength,
+        isSingleRun: args.disableSrsRepeats,
       );
     }
   }
 
-  void reveal(bool isCorrect) {
+  void reveal(bool isCorrect, {List<int>? selectedIndices}) {
     if (state.status == SessionStatus.answering) {
       state = state.copyWith(
         status: SessionStatus.revealed,
         isCurrentlyCorrect: isCorrect,
+        lastSelectedIndices: selectedIndices,
       );
     }
   }
@@ -393,18 +430,30 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     // Advance queue or repeat if failed/stepped
     List<Question> updatedQueue = List.from(state.queue);
 
-    if (newSnapshot.srsState == SrsState.learning ||
-        newSnapshot.srsState == SrsState.relearning) {
-      if (newSnapshot.dueAt != null &&
-          newSnapshot.dueAt! <= now.millisecondsSinceEpoch + 1440 * 60 * 1000) {
-        // H2 Fix: Insert at currentIndex + gap
-        final gap = config.sameSessionGapCards;
-        final insertIndex = (state.currentIndex + 1 + gap)
-            .clamp(0, updatedQueue.length)
-            .toInt();
-        updatedQueue.insert(insertIndex, q);
+    if (!args.disableSrsRepeats) {
+      if (newSnapshot.srsState == SrsState.learning ||
+          newSnapshot.srsState == SrsState.relearning) {
+        if (newSnapshot.dueAt != null &&
+            newSnapshot.dueAt! <=
+                now.millisecondsSinceEpoch + 1440 * 60 * 1000) {
+          // H2 Fix: Insert at currentIndex + gap
+          final gap = config.sameSessionGapCards;
+          final insertIndex = (state.currentIndex + 1 + gap)
+              .clamp(0, updatedQueue.length)
+              .toInt();
+          updatedQueue.insert(insertIndex, q);
+        }
       }
     }
+
+    final reviewItem = QuestionReviewItem(
+      question: q,
+      isCorrect: isCorrect,
+      selectedIndices: state.lastSelectedIndices ?? const [],
+      responseMs: responseMs,
+    );
+    final updatedResponses = List<QuestionReviewItem>.from(state.userResponses)
+      ..add(reviewItem);
 
     final newBaseXp = state.baseXpEarnedInSession + answerXp;
     final nextIndex = state.currentIndex + 1;
@@ -515,6 +564,8 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         correctCount: newCorrectCount,
         finalXp: finalSessionXp,
         baseXpEarnedInSession: newBaseXp,
+        userResponses: updatedResponses,
+        lastSelectedIndices: null,
       );
     } else {
       state = state.copyWith(
@@ -525,6 +576,8 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         correctCount: newCorrectCount,
         questionStartTime: clock.now(),
         baseXpEarnedInSession: newBaseXp,
+        userResponses: updatedResponses,
+        lastSelectedIndices: null,
       );
     }
   }
@@ -563,6 +616,7 @@ class SessionArgs {
   final int? packId;
   final int? topicId;
   final bool includeNew;
+  final bool disableSrsRepeats;
   final int? resumeSessionId;
 
   const SessionArgs({
@@ -571,6 +625,7 @@ class SessionArgs {
     this.packId,
     this.topicId,
     this.includeNew = false,
+    this.disableSrsRepeats = false,
     this.resumeSessionId,
   });
 
@@ -584,6 +639,7 @@ class SessionArgs {
           packId == other.packId &&
           topicId == other.topicId &&
           includeNew == other.includeNew &&
+          disableSrsRepeats == other.disableSrsRepeats &&
           resumeSessionId == other.resumeSessionId;
 
   @override
@@ -593,6 +649,7 @@ class SessionArgs {
       packId.hashCode ^
       topicId.hashCode ^
       includeNew.hashCode ^
+      disableSrsRepeats.hashCode ^
       resumeSessionId.hashCode;
 }
 

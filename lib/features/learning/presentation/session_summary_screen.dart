@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,18 +7,20 @@ import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/presentation/achievement_sheet.dart';
+import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
+import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 
-/// S-31. Displays the STORED session outcome — XP was computed and persisted
-/// by the session provider (single write path, audit C2); this screen never
-/// recomputes bonuses or multipliers.
+/// S-31. Displays the STORED session outcome and full question review
 class SessionSummaryScreen extends ConsumerStatefulWidget {
   final int totalQuestions;
   final int correctAnswers;
   final int finalXp;
   final int currentStreak;
   final int previousXp;
+  final List<QuestionReviewItem> userResponses;
+  final bool isSingleRun;
 
   const SessionSummaryScreen({
     super.key,
@@ -26,6 +29,8 @@ class SessionSummaryScreen extends ConsumerStatefulWidget {
     required this.finalXp,
     required this.currentStreak,
     required this.previousXp,
+    this.userResponses = const [],
+    this.isSingleRun = false,
   });
 
   @override
@@ -34,6 +39,8 @@ class SessionSummaryScreen extends ConsumerStatefulWidget {
 }
 
 class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
+  String _filter = 'all'; // 'all', 'incorrect', 'correct'
+
   @override
   void initState() {
     super.initState();
@@ -65,6 +72,15 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
         ? widget.correctAnswers / widget.totalQuestions
         : 0.0;
 
+    final incorrectAnswers = (widget.totalQuestions - widget.correctAnswers)
+        .clamp(0, widget.totalQuestions);
+
+    final filteredResponses = widget.userResponses.where((item) {
+      if (_filter == 'incorrect') return !item.isCorrect;
+      if (_filter == 'correct') return item.isCorrect;
+      return true;
+    }).toList();
+
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.sessionComplete),
@@ -76,26 +92,94 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Accuracy Card
-              QePanel(
-                child: Column(
-                  children: [
-                    Text('Accuracy', style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${(accuracy * 100).toStringAsFixed(0)}%',
-                      style: theme.textTheme.displayMedium?.copyWith(
-                        fontFamily: QeFonts.mono,
-                        color: theme.colorScheme.primary,
+              if (widget.isSingleRun) ...[
+                // Single Run Detailed Stats Panel
+                QePanel(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text('Accuracy', style: theme.textTheme.titleSmall),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${(accuracy * 100).toStringAsFixed(0)}%',
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontFamily: QeFonts.mono,
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Text(
-                      '${widget.correctAnswers} / ${widget.totalQuestions} correct',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
+                      Container(
+                        width: 1,
+                        height: 40,
+                        color: theme.colorScheme.outlineVariant,
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text('Correct', style: theme.textTheme.titleSmall),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${widget.correctAnswers}',
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontFamily: QeFonts.mono,
+                                color: Colors.green,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        width: 1,
+                        height: 40,
+                        color: theme.colorScheme.outlineVariant,
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text('Wrong', style: theme.textTheme.titleSmall),
+                            const SizedBox(height: 4),
+                            Text(
+                              '$incorrectAnswers',
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontFamily: QeFonts.mono,
+                                color: Colors.red,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ] else ...[
+                // Original Standard SRS Accuracy Card
+                QePanel(
+                  child: Column(
+                    children: [
+                      Text('Accuracy', style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${(accuracy * 100).toStringAsFixed(0)}%',
+                        style: theme.textTheme.displayMedium?.copyWith(
+                          fontFamily: QeFonts.mono,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      Text(
+                        '${widget.correctAnswers} / ${widget.totalQuestions} correct',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
 
               // XP Card
@@ -104,13 +188,19 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                 child: Column(
                   children: [
                     Text('XP Earned', style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 8),
+                    SizedBox(height: widget.isSingleRun ? 4 : 8),
                     Text(
                       '+${widget.finalXp}',
-                      style: theme.textTheme.displayMedium?.copyWith(
-                        fontFamily: QeFonts.mono,
-                        color: context.qeColors.qeXp,
-                      ),
+                      style: widget.isSingleRun
+                          ? theme.textTheme.headlineMedium?.copyWith(
+                              fontFamily: QeFonts.mono,
+                              color: context.qeColors.qeXp,
+                              fontWeight: FontWeight.bold,
+                            )
+                          : theme.textTheme.displayMedium?.copyWith(
+                              fontFamily: QeFonts.mono,
+                              color: context.qeColors.qeXp,
+                            ),
                     ),
                     if (widget.currentStreak >= 7)
                       Text(
@@ -131,9 +221,67 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                 ),
               ),
 
+              // Question Review Section (Only shown when Single-Run is ON)
+              if (widget.isSingleRun && widget.userResponses.isNotEmpty) ...[
+                const SizedBox(height: 28),
+                Text(
+                  'Review Questions & Answers',
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+
+                // Filter Chips
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      FilterChip(
+                        label: Text('All (${widget.userResponses.length})'),
+                        selected: _filter == 'all',
+                        onSelected: (_) => setState(() => _filter = 'all'),
+                      ),
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: Text(
+                          'Incorrect (${widget.userResponses.where((i) => !i.isCorrect).length})',
+                        ),
+                        selected: _filter == 'incorrect',
+                        onSelected: (_) =>
+                            setState(() => _filter = 'incorrect'),
+                        selectedColor: Colors.red.withOpacity(0.2),
+                      ),
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: Text(
+                          'Correct (${widget.userResponses.where((i) => i.isCorrect).length})',
+                        ),
+                        selected: _filter == 'correct',
+                        onSelected: (_) => setState(() => _filter = 'correct'),
+                        selectedColor: Colors.green.withOpacity(0.2),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Question Cards List
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: filteredResponses.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 16),
+                  itemBuilder: (context, index) {
+                    final item = filteredResponses[index];
+                    return _QuestionReviewCard(item: item);
+                  },
+                ),
+              ],
+
               const SizedBox(height: 32),
               FilledButton(
                 onPressed: () {
+                  ref.invalidate(chapterDetailStatsProvider);
+                  ref.invalidate(chapterStatsProvider);
                   context.go('/home');
                 },
                 child: Text(context.l10n.backToHome),
@@ -141,6 +289,156 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _QuestionReviewCard extends StatelessWidget {
+  final QuestionReviewItem item;
+
+  const _QuestionReviewCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    List<String> options = [];
+    List<int> correctIndices = [];
+    try {
+      options = (jsonDecode(item.question.optionsJson) as List).cast<String>();
+      correctIndices = (jsonDecode(item.question.correctJson) as List)
+          .cast<int>();
+    } catch (_) {}
+
+    return QePanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                item.isCorrect
+                    ? Icons.check_circle_rounded
+                    : Icons.cancel_rounded,
+                color: item.isCorrect ? Colors.green : Colors.red,
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  item.question.stem,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Options List
+          ...List.generate(options.length, (i) {
+            final isUserSelected = item.selectedIndices.contains(i);
+            final isCorrectOption = correctIndices.contains(i);
+
+            Color bgColor = Colors.transparent;
+            Color borderColor = theme.colorScheme.outlineVariant;
+            Widget? trailingWidget;
+
+            if (isUserSelected && item.isCorrect) {
+              bgColor = Colors.green.withOpacity(0.12);
+              borderColor = Colors.green;
+              trailingWidget = const Text(
+                '✅ Your Answer',
+                style: TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              );
+            } else if (isUserSelected && !item.isCorrect) {
+              bgColor = Colors.red.withOpacity(0.12);
+              borderColor = Colors.red;
+              trailingWidget = const Text(
+                '❌ Your Answer',
+                style: TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              );
+            } else if (isCorrectOption) {
+              bgColor = Colors.green.withOpacity(0.08);
+              borderColor = Colors.green.shade300;
+              trailingWidget = const Text(
+                '✅ Correct Answer',
+                style: TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              );
+            }
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: borderColor),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(options[i], style: theme.textTheme.bodyMedium),
+                  ),
+                  if (trailingWidget != null) trailingWidget,
+                ],
+              ),
+            );
+          }),
+
+          // Explanation
+          if (item.question.explanation.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.lightbulb_outline,
+                        size: 18,
+                        color: Colors.amber,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Explanation',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.question.explanation,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

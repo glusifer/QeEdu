@@ -176,8 +176,10 @@ class HomeScreen extends ConsumerWidget {
                           showModalBottomSheet<void>(
                             context: context,
                             isScrollControlled: true,
-                            builder: (context) =>
-                                const SessionSetupSheet(mode: 'weak'),
+                            builder: (context) => SessionSetupSheet(
+                              mode: 'weak',
+                              maxAvailable: homeState.weakCount,
+                            ),
                           );
                         }
                       },
@@ -204,8 +206,10 @@ class HomeScreen extends ConsumerWidget {
                                 showModalBottomSheet<void>(
                                   context: context,
                                   isScrollControlled: true,
-                                  builder: (context) =>
-                                      const SessionSetupSheet(mode: 'weak'),
+                                  builder: (context) => SessionSetupSheet(
+                                    mode: 'weak',
+                                    maxAvailable: homeState.weakCount,
+                                  ),
                                 );
                               },
                               child: Text(context.l10n.practiceWeak),

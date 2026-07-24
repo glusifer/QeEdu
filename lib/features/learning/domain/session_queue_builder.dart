@@ -84,6 +84,7 @@ class SessionQueueBuilder {
     DateTime now, {
     int? packId,
     int? topicId,
+    bool includeNew = false,
   }) async {
     final startOfToday = logicalDayStart(now);
     final newSeenToday = await db.learningDao.getNewSeenToday(
@@ -96,6 +97,7 @@ class SessionQueueBuilder {
       remainingNew,
       packId: packId,
       topicId: topicId,
+      includeNew: includeNew,
     );
     return interleave(queue);
   }

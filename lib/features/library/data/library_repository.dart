@@ -31,9 +31,9 @@ final chapterStatsProvider = StreamProvider.family<List<ChapterStats>, int>((
 });
 
 final chapterDetailStatsProvider =
-    FutureProvider.family<ChapterDetailStats?, int>((ref, topicId) async {
+    StreamProvider.family<ChapterDetailStats?, int>((ref, topicId) {
       final repo = ref.watch(libraryRepositoryProvider);
-      return await repo.getChapterDetailStats(topicId);
+      return repo.watchChapterDetailStats(topicId);
     });
 
 class LibraryRepository {
@@ -72,6 +72,10 @@ class LibraryRepository {
             leftOuterJoin(
               _db.reviewStates,
               _db.reviewStates.questionId.equalsExp(_db.questions.id),
+            ),
+            leftOuterJoin(
+              _db.reviewLog,
+              _db.reviewLog.questionId.equalsExp(_db.questions.id),
             ),
           ])
           ..where(_db.topics.packId.equals(packId))
@@ -116,6 +120,27 @@ class LibraryRepository {
       }
       return map.values.toList()
         ..sort((a, b) => a.topic.sortOrder.compareTo(b.topic.sortOrder));
+    });
+  }
+
+  Stream<ChapterDetailStats?> watchChapterDetailStats(int topicId) {
+    final query = _db.select(_db.topics).join([
+      leftOuterJoin(
+        _db.questions,
+        _db.questions.topicId.equalsExp(_db.topics.id),
+      ),
+      leftOuterJoin(
+        _db.reviewStates,
+        _db.reviewStates.questionId.equalsExp(_db.questions.id),
+      ),
+      leftOuterJoin(
+        _db.reviewLog,
+        _db.reviewLog.questionId.equalsExp(_db.questions.id),
+      ),
+    ])..where(_db.topics.id.equals(topicId));
+
+    return query.watch().asyncMap((_) async {
+      return await getChapterDetailStats(topicId);
     });
   }
 

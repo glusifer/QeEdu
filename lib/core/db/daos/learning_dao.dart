@@ -176,6 +176,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     int remainingNew, {
     int? packId,
     int? topicId,
+    bool includeNew = false,
   }) async {
     // 1. Fetch non-fresh cards
     final qReviewed =
@@ -195,11 +196,13 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     final reviewedRows = await qReviewed.get();
     final result = reviewedRows.map((r) => r.readTable(questions)).toList();
 
-    // 2. Fetch new cards if room allows
-    if (result.length < limit && remainingNew > 0) {
-      final takeNew = (limit - result.length < remainingNew)
+    // 2. Fetch new cards if room allows or if includeNew is explicitly enabled
+    final effectiveMaxNew = includeNew ? (limit - result.length) : remainingNew;
+
+    if (result.length < limit && effectiveMaxNew > 0) {
+      final takeNew = (limit - result.length < effectiveMaxNew)
           ? (limit - result.length)
-          : remainingNew;
+          : effectiveMaxNew;
 
       final qNew =
           select(questions).join([
@@ -218,6 +221,25 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
       final newRows = await qNew.get();
       result.addAll(newRows.map((r) => r.readTable(questions)));
     }
+
+    // 3. Fallback: If result is still empty and a specific pack/topic is requested,
+    // fetch any non-suspended cards in that pack/topic so the practice session can run.
+    if (result.isEmpty && (packId != null || topicId != null)) {
+      final qAny = select(questions).join([
+        innerJoin(
+          reviewStates,
+          reviewStates.questionId.equalsExp(questions.id),
+        ),
+      ])..where(reviewStates.isSuspended.equals(false));
+
+      if (packId != null) qAny.where(questions.packId.equals(packId));
+      if (topicId != null) qAny.where(questions.topicId.equals(topicId));
+      qAny.limit(limit);
+
+      final anyRows = await qAny.get();
+      result.addAll(anyRows.map((r) => r.readTable(questions)));
+    }
+
     return result;
   }
 

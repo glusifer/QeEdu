@@ -159,6 +159,7 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                       mode: 'custom',
                       packId: widget.packId,
                       topicId: widget.topicId,
+                      maxAvailable: stats.totalQuestions,
                     ),
                   );
                 },
@@ -182,6 +183,7 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                         mode: 'weak',
                         packId: widget.packId,
                         topicId: widget.topicId,
+                        maxAvailable: stats.weak,
                       ),
                     );
                   },

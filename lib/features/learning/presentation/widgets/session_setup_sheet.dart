@@ -7,12 +7,14 @@ class SessionSetupSheet extends ConsumerStatefulWidget {
   final String mode; // 'weak' or 'custom'
   final int? packId;
   final int? topicId;
+  final int? maxAvailable;
 
   const SessionSetupSheet({
     super.key,
     required this.mode,
     this.packId,
     this.topicId,
+    this.maxAvailable,
   });
 
   @override
@@ -20,8 +22,19 @@ class SessionSetupSheet extends ConsumerStatefulWidget {
 }
 
 class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
-  int _sessionSize = 20;
-  bool _includeNew = false;
+  late int _sessionSize;
+  bool _includeNew = true;
+  bool _disableSrsRepeats = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.maxAvailable != null && widget.maxAvailable! > 0) {
+      _sessionSize = widget.maxAvailable! < 20 ? widget.maxAvailable! : 20;
+    } else {
+      _sessionSize = 20;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +44,10 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
     String scopeText = widget.mode == 'weak'
         ? 'All weak questions'
         : 'Selected pack/topic';
+
+    final maxBound = widget.maxAvailable != null && widget.maxAvailable! > 0
+        ? widget.maxAvailable!
+        : 100;
 
     return SafeArea(
       child: Padding(
@@ -57,15 +74,15 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
                   ),
                 ),
                 IconButton(
-                  onPressed: _sessionSize > 5
-                      ? () => setState(() => _sessionSize -= 5)
+                  onPressed: _sessionSize > 1
+                      ? () => setState(() => _sessionSize -= 1)
                       : null,
                   icon: const Icon(Icons.remove_circle_outline),
                 ),
                 Text('$_sessionSize', style: theme.textTheme.titleMedium),
                 IconButton(
-                  onPressed: _sessionSize < 100
-                      ? () => setState(() => _sessionSize += 5)
+                  onPressed: _sessionSize < maxBound
+                      ? () => setState(() => _sessionSize += 1)
                       : null,
                   icon: const Icon(Icons.add_circle_outline),
                 ),
@@ -77,6 +94,16 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
                 title: Text(context.l10n.includeNewQuestions),
                 value: _includeNew,
                 onChanged: (val) => setState(() => _includeNew = val),
+                contentPadding: EdgeInsets.zero,
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                title: const Text('Single Run (No Repeats)'),
+                subtitle: const Text(
+                  'Ask each question once without SRS re-queuing',
+                ),
+                value: _disableSrsRepeats,
+                onChanged: (val) => setState(() => _disableSrsRepeats = val),
                 contentPadding: EdgeInsets.zero,
               ),
             ],
@@ -93,6 +120,7 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
                     'packId': widget.packId,
                     'topicId': widget.topicId,
                     'includeNew': _includeNew,
+                    'disableSrsRepeats': _disableSrsRepeats,
                   },
                 );
               },

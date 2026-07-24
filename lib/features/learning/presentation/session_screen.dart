@@ -53,6 +53,8 @@ class SessionScreen extends ConsumerWidget {
         'finalXp': state.finalXp,
         'currentStreak': state.streakAtStart,
         'previousXp': state.xpTotalBefore,
+        'userResponses': state.userResponses,
+        'isSingleRun': state.isSingleRun,
       },
     );
   }
@@ -95,8 +97,6 @@ class SessionScreen extends ConsumerWidget {
       );
     }
 
-    final progress = (state.currentIndex) / state.queue.length;
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -129,12 +129,62 @@ class SessionScreen extends ConsumerWidget {
                 onPressed: () => _confirmClose(context, ref),
               ),
               title: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  LinearProgressIndicator(value: progress),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${state.currentIndex + 1} / ${state.queue.length}',
-                    style: Theme.of(context).textTheme.bodySmall,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: state.progress,
+                      minHeight: 4,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _MetricChip(
+                          icon: Icons.assignment_outlined,
+                          label: 'Total',
+                          value: state.totalQuestions,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.secondaryContainer,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 6),
+                        _MetricChip(
+                          icon: Icons.check_circle_outline,
+                          label: 'Learned',
+                          value: state.learnedCount,
+                          backgroundColor:
+                              Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF1B4D2E)
+                              : const Color(0xFFE8F5E9),
+                          foregroundColor:
+                              Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFFA2E8B9)
+                              : const Color(0xFF2E7D32),
+                        ),
+                        const SizedBox(width: 6),
+                        _MetricChip(
+                          icon: Icons.replay,
+                          label: 'To Repeat',
+                          value: state.retryCount,
+                          backgroundColor:
+                              Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF5C3300)
+                              : const Color(0xFFFFF3E0),
+                          foregroundColor:
+                              Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFFFFCC80)
+                              : const Color(0xFFE65100),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -148,8 +198,11 @@ class SessionScreen extends ConsumerWidget {
                     child: QuestionCard(
                       question: question,
                       isRevealed: state.status == SessionStatus.revealed,
-                      onReveal: (isCorrect) {
-                        notifier.reveal(isCorrect);
+                      onReveal: (isCorrect, selectedIndices) {
+                        notifier.reveal(
+                          isCorrect,
+                          selectedIndices: selectedIndices,
+                        );
                       },
                       onNext: () {
                         notifier.answer();
@@ -161,6 +214,48 @@ class SessionScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MetricChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int value;
+  final Color backgroundColor;
+  final Color foregroundColor;
+
+  const _MetricChip({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.backgroundColor,
+    required this.foregroundColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: foregroundColor),
+          const SizedBox(width: 3),
+          Text(
+            '$label: $value',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: foregroundColor,
+            ),
+          ),
+        ],
       ),
     );
   }

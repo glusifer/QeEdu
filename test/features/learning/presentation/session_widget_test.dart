@@ -5,17 +5,20 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
 import 'package:qe_edu/features/learning/presentation/session_screen.dart';
+import 'package:qe_edu/features/learning/presentation/session_summary_screen.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
+import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class MockNotificationEngine implements NotificationEngine {
@@ -258,4 +261,182 @@ void main() {
     // We should see the error icon indicating a wrong answer styling
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
   });
+
+  testWidgets(
+    'SessionScreen displays Option 5 pill chips header (Total, Learned, To Repeat)',
+    (tester) async {
+      await db
+          .into(db.packs)
+          .insert(
+            PacksCompanion.insert(
+              packUid: 'p1',
+              title: 'Test Pack',
+              schemaVersion: 1,
+              questionCount: 1,
+              importedAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await db
+          .into(db.topics)
+          .insert(
+            TopicsCompanion.insert(packId: 1, name: 'Test Topic', sortOrder: 1),
+          );
+      await db
+          .into(db.questions)
+          .insert(
+            QuestionsCompanion.insert(
+              packId: 1,
+              topicId: 1,
+              questionUid: 'q1',
+              contentHash: 'hash',
+              qtype: 'single',
+              stem: 'What is 2+2?',
+              optionsJson: jsonEncode(['3', '4', '5']),
+              correctJson: jsonEncode([1]),
+              explanation: const Value('Basic math'),
+            ),
+          );
+      await db
+          .into(db.reviewStates)
+          .insert(
+            ReviewStatesCompanion.insert(
+              questionId: const Value(1),
+              srsState: 'learning',
+              dueAt: Value(
+                const SystemClock().now().millisecondsSinceEpoch - 100000,
+              ),
+            ),
+          );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dbProvider.overrideWithValue(db),
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            notificationEngineProvider.overrideWithValue(
+              MockNotificationEngine(),
+            ),
+            streakEngineProvider.overrideWithValue(MockStreakEngine()),
+          ],
+          child: MaterialApp(
+            theme: QeTheme.lightTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(
+              body: SessionScreen(args: SessionArgs(mode: 'daily')),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      // Verify Pill Chips text rendered correctly
+      expect(find.text('Total: 1'), findsOneWidget);
+      expect(find.text('Learned: 0'), findsOneWidget);
+      expect(find.text('To Repeat: 0'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'SessionSummaryScreen renders Question Review List and Filter Chips',
+    (tester) async {
+      const q1 = Question(
+        id: 1,
+        packId: 1,
+        topicId: 1,
+        questionUid: 'q1',
+        contentHash: 'hash',
+        qtype: 'single',
+        stem: 'What is API 570?',
+        optionsJson: '["Piping Code","Vessel Code","Tank Code"]',
+        correctJson: '[0]',
+        explanation: 'API 570 covers piping inspection',
+        reference: 'API 570',
+        subtopic: 'General',
+        difficulty: 1,
+        tags: '',
+        mediaJson: '[]',
+        isActive: true,
+      );
+
+      final reviewItem = QuestionReviewItem(
+        question: q1,
+        isCorrect: false,
+        selectedIndices: const [1], // User selected 'Vessel Code' (wrong)
+        responseMs: 2500,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            achievementEngineProvider.overrideWithValue(
+              AchievementEngine(db, const SystemClock()),
+            ),
+          ],
+          child: MaterialApp(
+            theme: QeTheme.lightTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: SessionSummaryScreen(
+              totalQuestions: 1,
+              correctAnswers: 0,
+              finalXp: 10,
+              currentStreak: 1,
+              previousXp: 0,
+              userResponses: [reviewItem],
+              isSingleRun: true,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      // Verify Summary title, filter chips, and question review card
+      expect(find.text('Review Questions & Answers'), findsOneWidget);
+      expect(find.text('All (1)'), findsOneWidget);
+      expect(find.text('Incorrect (1)'), findsOneWidget);
+      expect(find.text('What is API 570?'), findsOneWidget);
+      expect(find.text('❌ Your Answer'), findsOneWidget);
+      expect(find.text('✅ Correct Answer'), findsOneWidget);
+      expect(find.text('API 570 covers piping inspection'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'SessionSummaryScreen renders original clean summary when isSingleRun is false',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            achievementEngineProvider.overrideWithValue(
+              AchievementEngine(db, const SystemClock()),
+            ),
+          ],
+          child: MaterialApp(
+            theme: QeTheme.lightTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const SessionSummaryScreen(
+              totalQuestions: 10,
+              correctAnswers: 8,
+              finalXp: 50,
+              currentStreak: 5,
+              previousXp: 100,
+              isSingleRun: false,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      // Verify original summary format
+      expect(find.text('80%'), findsOneWidget);
+      expect(find.text('8 / 10 correct'), findsOneWidget);
+      expect(find.text('Review Questions & Answers'), findsNothing);
+    },
+  );
 }

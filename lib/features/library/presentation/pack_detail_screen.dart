@@ -101,12 +101,20 @@ class PackDetailScreen extends ConsumerWidget {
                                 minimumSize: const Size(0, 48),
                               ),
                               onPressed: () {
+                                final totalPackQuestions = statsAsync
+                                    .asData
+                                    ?.value
+                                    .fold<int>(
+                                      0,
+                                      (sum, c) => sum + c.totalQuestions,
+                                    );
                                 showModalBottomSheet<void>(
                                   context: context,
                                   isScrollControlled: true,
                                   builder: (context) => SessionSetupSheet(
                                     mode: 'custom',
                                     packId: pack.id,
+                                    maxAvailable: totalPackQuestions,
                                   ),
                                 );
                               },

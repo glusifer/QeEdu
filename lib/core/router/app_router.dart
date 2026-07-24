@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
 
 import '../../features/home/presentation/home_screen.dart';
@@ -78,6 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             packId: extra['packId'] as int?,
             topicId: extra['topicId'] as int?,
             includeNew: extra['includeNew'] as bool? ?? false,
+            disableSrsRepeats: extra['disableSrsRepeats'] as bool? ?? false,
             resumeSessionId: extra['resumeSessionId'] as int?,
           );
           return SessionScreen(args: args);
@@ -94,6 +96,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             finalXp: extra['finalXp'] as int? ?? 0,
             currentStreak: extra['currentStreak'] as int,
             previousXp: extra['previousXp'] as int,
+            userResponses:
+                extra['userResponses'] as List<QuestionReviewItem>? ?? const [],
+            isSingleRun: extra['isSingleRun'] as bool? ?? false,
           );
         },
       ),
