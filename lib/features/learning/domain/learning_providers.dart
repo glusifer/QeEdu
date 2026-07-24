@@ -17,7 +17,7 @@ final srsConfigProvider = Provider<SrsConfig>((ref) {
     hesitationThresholdMs: s.hesitationThresholdSec * 1000,
     fastThresholdMs: s.fastThresholdSec * 1000,
     maxIntervalDays: s.maxIntervalDays,
-    weakInjectionPct: s.weakInjectionPct,
+    weakInjectionPct: (s.weakInjectionPct * 100).round(),
   );
 });
 

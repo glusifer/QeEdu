@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 import 'package:qe_edu/features/stats/presentation/widgets/activity_chart.dart';
@@ -13,8 +15,6 @@ class StatsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(statsDashboardProvider);
-    final theme = Theme.of(context);
-
     if (state.isLoading) {
       return const Scaffold(
         appBar: QeAppBar(title: 'Statistics'),
@@ -33,20 +33,17 @@ class StatsScreen extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: QeStatTile(
+                  child: QeMetricTile(
                     value: state.reviewsToday.toString(),
-                    caption: 'Reviews today',
-                    icon: Icons.check_circle_outline,
-                    iconColor: theme.colorScheme.primary,
+                    label: 'Reviews today',
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: QeStatTile(
+                  child: QeMetricTile(
                     value: _formatAccuracy(state.accuracy7d),
-                    caption: 'Accuracy (7d)',
-                    icon: Icons.track_changes,
-                    iconColor: Colors.orange,
+                    label: 'Accuracy (7d)',
+                    accent: context.qeColors.qeSuccess,
                   ),
                 ),
               ],
@@ -57,20 +54,18 @@ class StatsScreen extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: QeStatTile(
+                  child: QeMetricTile(
                     value: '${state.streakCurrent}',
-                    caption: 'Current streak',
-                    icon: Icons.local_fire_department,
-                    iconColor: Colors.deepOrange,
+                    label: 'Current streak',
+                    accent: context.qeColors.qeStreak,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: QeStatTile(
+                  child: QeMetricTile(
                     value: '${state.streakBest}',
-                    caption: 'Best streak',
-                    icon: Icons.emoji_events,
-                    iconColor: Colors.amber,
+                    label: 'Best streak',
+                    accent: context.qeColors.qeStreak,
                   ),
                 ),
               ],
@@ -81,20 +76,18 @@ class StatsScreen extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: QeStatTile(
+                  child: QeMetricTile(
                     value: '${state.masteredCount}',
-                    caption: 'Mastered',
-                    icon: Icons.workspace_premium,
-                    iconColor: Colors.green,
+                    label: 'Mastered',
+                    accent: context.qeColors.qeMastered,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: QeStatTile(
+                  child: QeMetricTile(
                     value: '${state.weakCount}',
-                    caption: 'Weak',
-                    icon: Icons.warning_amber,
-                    iconColor: Colors.red,
+                    label: 'Weak',
+                    accent: context.qeColors.qeWarning,
                   ),
                 ),
               ],
@@ -105,19 +98,17 @@ class StatsScreen extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: QeStatTile(
+                  child: QeMetricTile(
                     value: _formatTime(state.timeStudied7dMs),
-                    caption: 'Study time (7d)',
-                    icon: Icons.timer,
+                    label: 'Study time (7d)',
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: QeStatTile(
+                  child: QeMetricTile(
                     value: '${state.lifetimeXp}',
-                    caption: 'Lifetime XP',
-                    icon: Icons.star,
-                    iconColor: Colors.orange,
+                    label: 'Lifetime XP',
+                    accent: context.qeColors.qeXp,
                   ),
                 ),
               ],
@@ -205,7 +196,7 @@ class _DeepDiveTile extends StatelessWidget {
     final theme = Theme.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: QeBorderRadius.lg,
       child: QePanel(
         child: Row(
           children: [

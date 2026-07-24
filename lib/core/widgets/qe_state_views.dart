@@ -127,7 +127,7 @@ class QeSkeleton extends StatelessWidget {
     super.key,
     this.width = double.infinity,
     this.height = 24.0,
-    this.borderRadius = QeBorderRadius.small,
+    this.borderRadius = QeBorderRadius.lg,
   });
 
   @override

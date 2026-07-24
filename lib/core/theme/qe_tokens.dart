@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Spacing tokens (4-pt scale based on qc_tools)
+/// Spacing tokens (4-pt scale, unchanged by the v2 redesign).
 class QeSpace {
   const QeSpace._();
 
@@ -13,34 +13,45 @@ class QeSpace {
   static const double xxxl = 32;
 }
 
-/// Corner radii tokens
+/// Corner radii tokens — v2 "Deep Titanium" airy/pill scale (plan §8.4).
 class QeRadii {
   const QeRadii._();
 
-  /// 5px - panels, buttons, inputs, chips, segmented controls
-  static const Radius rSmall = Radius.circular(5);
+  /// 20px — panels, cards, text fields, bottom sheets/dialogs, chapter rows.
+  static const Radius rLg = Radius.circular(20);
 
-  /// 10px - bottom sheets (top corners), dialogs
-  static const Radius rMedium = Radius.circular(10);
+  /// 28px — HeroCard only (the largest, most expressive surface).
+  static const Radius rXl = Radius.circular(28);
 
-  /// Stadium/circular - progress rings, avatar, flame chip
+  /// Stadium/circular — buttons, chips, segmented controls, badges,
+  /// progress rings, avatars. Same shape as "pill" in the design tokens.
   static const Radius rRound = Radius.circular(9999);
 }
 
-/// Border radius tokens
+/// Border radius tokens.
 class QeBorderRadius {
   const QeBorderRadius._();
 
-  static const BorderRadius small = BorderRadius.all(QeRadii.rSmall);
-  static const BorderRadius medium = BorderRadius.all(QeRadii.rMedium);
+  static const BorderRadius lg = BorderRadius.all(QeRadii.rLg);
+  static const BorderRadius xl = BorderRadius.all(QeRadii.rXl);
   static const BorderRadius round = BorderRadius.all(QeRadii.rRound);
 
-  static const BorderRadius mediumTop = BorderRadius.vertical(
-    top: QeRadii.rMedium,
-  );
+  /// Bottom-sheet top corners.
+  static const BorderRadius lgTop = BorderRadius.vertical(top: QeRadii.rLg);
 }
 
-/// Animation duration tokens
+/// Font family tokens — Inter (UI/headings) + JetBrains Mono (numerics:
+/// XP, retention %, streak counts, clause references). Both bundled locally
+/// as variable fonts (assets/fonts/, see pubspec.yaml) — no network fetch.
+class QeFonts {
+  const QeFonts._();
+
+  static const String sans = 'Inter';
+  static const String mono = 'JetBrainsMono';
+}
+
+/// Animation duration tokens (unchanged by the v2 redesign — the design
+/// system's motion.css uses identical values).
 class QeDurations {
   const QeDurations._();
 
@@ -58,4 +69,7 @@ class QeDurations {
 
   // Reduced motion durations
   static const Duration reduced = Duration(milliseconds: 80);
+
+  /// Standard easing curve (design tokens: cubic-bezier(.2,0,0,1)).
+  static const Curve standard = Cubic(0.2, 0, 0, 1);
 }

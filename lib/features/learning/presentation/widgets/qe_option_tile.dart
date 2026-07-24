@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 
 class QeOptionTile extends StatelessWidget {
   final String text;
@@ -59,7 +60,7 @@ class QeOptionTile extends StatelessWidget {
         child: Material(
           color: backgroundColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: QeBorderRadius.lg,
             side: BorderSide(
               color: borderColor,
               width: isSelected || (isRevealed && isCorrect) ? 2 : 1,

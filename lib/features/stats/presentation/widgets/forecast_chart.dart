@@ -1,6 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 
@@ -52,7 +51,7 @@ class ForecastChart extends StatelessWidget {
                       : primaryColor,
                   width: 14,
                   borderRadius: const BorderRadius.vertical(
-                    top: QeRadii.rSmall,
+                    top: Radius.circular(4),
                   ),
                 ),
               ],

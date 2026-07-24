@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:intl/intl.dart';
 
 class PackCard extends StatelessWidget {
@@ -20,14 +22,12 @@ class PackCard extends StatelessWidget {
     final date = DateTime.fromMillisecondsSinceEpoch(pack.importedAt);
     final dateStr = DateFormat.yMMMd().format(date);
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      clipBehavior: Clip.antiAlias,
-      elevation: 2,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
+        borderRadius: QeBorderRadius.lg,
+        child: QePanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -53,7 +53,7 @@ class PackCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: QeBorderRadius.round,
                         ),
                         child: Text(
                           'v${pack.version}',

@@ -38,8 +38,12 @@ class _AboutScreenState extends State<AboutScreen> {
       body: ListView(
         padding: const EdgeInsets.all(QeSpace.lg),
         children: [
-          const Center(
-            child: Icon(Icons.school, size: 80, color: Colors.blueAccent),
+          Center(
+            child: Icon(
+              Icons.school,
+              size: 80,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
           const SizedBox(height: QeSpace.md),
           Center(

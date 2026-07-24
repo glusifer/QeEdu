@@ -1,6 +1,6 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
@@ -45,6 +45,7 @@ class RetentionScreen extends ConsumerWidget {
                             ? '${(data.matureRate! * 100).toStringAsFixed(1)}%'
                             : 'Insufficient data',
                         style: theme.textTheme.displaySmall?.copyWith(
+                          fontFamily: QeFonts.mono,
                           color: theme.colorScheme.primary,
                         ),
                       ),
@@ -72,6 +73,7 @@ class RetentionScreen extends ConsumerWidget {
                             ? '${(data.youngRate! * 100).toStringAsFixed(1)}%'
                             : 'Insufficient data',
                         style: theme.textTheme.displaySmall?.copyWith(
+                          fontFamily: QeFonts.mono,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),

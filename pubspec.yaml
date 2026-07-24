@@ -61,3 +61,31 @@ flutter:
 
   assets:
     - assets/packs/
+
+  # v2 "Deep Titanium" redesign (docs/qeEdu_initial_plan.md §8). Both are
+  # variable fonts (single file, multiple weight axes) — SIL Open Font
+  # License, bundled locally so no runtime network fetch is ever needed
+  # (plan OFF-1). License text: assets/fonts/OFL_*.txt.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+          weight: 400
+        - asset: assets/fonts/Inter.ttf
+          weight: 500
+        - asset: assets/fonts/Inter.ttf
+          weight: 600
+        - asset: assets/fonts/Inter.ttf
+          weight: 700
+        - asset: assets/fonts/Inter.ttf
+          weight: 800
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono.ttf
+          weight: 600
+        - asset: assets/fonts/JetBrainsMono.ttf
+          weight: 700

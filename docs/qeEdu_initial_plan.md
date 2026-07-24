@@ -94,8 +94,8 @@ Goal: turn the library into a two-level **book → chapter** experience. A pack 
 **Project:** qeEdu (QualityEdify Education)
 **Document:** `docs/qeEdu_initial_plan.md`
 **Status:** Approved baseline — Single Source of Truth
-**Version:** 1.2.0 (Phase 8.5 — see Appendix A & D)
-**Date:** 2026-07-19
+**Version:** 1.3.0 (v2 "Deep Titanium" redesign — see Appendix A & Chapter 8)
+**Date:** 2026-07-24
 **Authors:** Principal Architecture Team (QualityEdify)
 **Audience:** AI implementation agent (Google Gemini Antigravity) and human contributors
 
@@ -105,8 +105,8 @@ Goal: turn the library into a two-level **book → chapter** experience. A pack 
 
 | Field | Value |
 |---|---|
-| Document version | 1.2.0 |
-| Supersedes | 1.1.0 |
+| Document version | 1.3.0 |
+| Supersedes | 1.2.0 |
 | Change policy | **Plan-first.** No code change may contradict this document. If a change is needed, this document is updated and version-bumped FIRST, then code follows. |
 | Normative language | RFC 2119: **MUST**, **MUST NOT**, **SHOULD**, **MAY** are used with their standard meanings. |
 | Implementation agent | Google Gemini Antigravity (or any coding AI). The agent executes; it does not design. |
@@ -166,7 +166,7 @@ It is the second product in the **QualityEdify (QE) ecosystem**, following qc_to
 1. **G1 — Retention, not exposure.** The product's core promise is that a candidate who follows the daily loop retains material until exam day. Every feature must serve long-term retention (Chapter 4).
 2. **G2 — Any certification, zero code changes.** All learning content arrives as data (QE-CSV/1 packs, Chapter 12). Adding NACE CIP after CSWIP 3.1 requires authoring a CSV, not touching Dart.
 3. **G3 — Offline-first, privacy-first.** 100% of learning functionality works with no network, no account, no telemetry. The user's data never leaves the device unless the user explicitly exports it.
-4. **G4 — Ecosystem coherence.** A qc_tools user opening qeEdu should feel instantly at home (Chapter 8).
+4. **G4 — Ecosystem coherence.** ~~A qc_tools user opening qeEdu should feel instantly at home~~ — **superseded 2026-07-19 (v1.3.0):** the maintainer adopted the v2 "Deep Titanium" redesign (Chapter 8) as a deliberate, from-scratch visual identity; qc_tools visual kinship is no longer a design goal. See Chapter 8 preamble.
 5. **G5 — Sustainable open source.** Architecture, docs, and contribution workflows that let strangers add packs, translations, and features safely (Chapter 22).
 6. **G6 — Runs everywhere engineers are.** Android and Windows desktop are first-class at v1.0; iOS/macOS/Linux compile-clean and are supported at best-effort; web is deferred (§1.7).
 
@@ -873,66 +873,72 @@ Finishes session crossing level 7 AND unlocking "Streak 30": Summary appears fir
 
 ---
 
-# 8. UI/UX Design System ("QE Design Language")
+# 8. UI/UX Design System ("QE Design Language" v2 — "Deep Titanium")
 
-Derived from qc_tools source analysis (see front-matter note). Rule: **inherit where qc_tools decides, formalize where it is silent, never redesign without a justification recorded here.** All tokens below are normative constants; they live in code as `core/theme/qe_tokens.dart` + `core/theme/qe_theme.dart` (M1) and nowhere else. Hard-coded colors/radii/durations anywhere else in the codebase are lint-hunted at review (Chapter 24).
+**Superseded 2026-07-19 (plan v1.3.0).** §8 originally documented a design language inherited directly from qc_tools (deepPurple seed, radius-5 flat panels, Roboto, always-colored app bar). That system is **fully replaced** by the v2 "Deep Titanium" Expressive redesign specified below, imported from the "QeEdu Design System" Claude Design project and confirmed for adoption by the maintainer (three explicit decisions: full re-skin over cherry-picking; MCQ + auto-grade kept, **not** the design brief's flip-card + 5-grade self-rating; the Chapter Detail screen stays a full screen, not an inline accordion). **qc_tools ecosystem-visual-kinship is intentionally dropped** — v2 is a deliberate, from-scratch identity, not a qc_tools derivative. The former qc_tools-derived values are preserved only in Appendix A's changelog for history. All tokens below are normative constants; they live in code as `core/theme/qe_tokens.dart` + `core/theme/qe_theme.dart` (M1, revised M-v2) and nowhere else. Hard-coded colors/radii/fonts anywhere else in the codebase are lint-hunted at review (Chapter 24).
 
 ## 8.1 Brand & theme foundation
 
-- **Material 3** (`useMaterial3: true`), `ColorScheme.fromSeed`.
-- **Seed color: `#673AB7` (Material deepPurple 500)** — inherited: qc_tools uses `Colors.deepPurple` and `colorScheme.primary` pervasively.
-- **Dark mode is the reference theme** (qc_tools is designed dark: white70 image tints, white foregrounds). Light theme is generated from the same seed and must pass §20 contrast. Default `ThemeMode.system`.
-- Font: default Material **Roboto** (inherited; qc_tools bundles Roboto for numerics — qeEdu uses standard Roboto, no custom font asset; *formalized*).
+- **Material 3** (`useMaterial3: true`), **hand-authored `ColorScheme`** per brightness (not `ColorScheme.fromSeed` — the design brief specifies exact role values, not a single seed to derive from).
+- **Primary: Electric Cyan `#00E5FF`** (dark) — the v2 brand color, replacing deepPurple.
+- **Dark is the reference/default identity** ("Deep Titanium": near-black surfaces `#121417`/`#1B1E23`/`#242930`/`#2C323B`). **Light is a derived complement** — the design brief specified dark only; the light `ColorScheme` here is authored using the same hue relationships, darkened/adjusted for AA contrast on light surfaces (documented per-value in `qe_theme.dart`). Default `ThemeMode.system`; both are first-class per §8.14.
+- **Fonts: Inter** (UI text/headings, replacing Roboto) **+ JetBrains Mono** (numerics only: XP counters, retention/accuracy %, streak counts, clause references). Both are variable fonts bundled locally as app assets (`assets/fonts/`, SIL Open Font License, license text alongside) — **never** fetched from a CDN (plan OFF-1: zero runtime network calls). Token constants: `QeFonts.sans = 'Inter'`, `QeFonts.mono = 'JetBrainsMono'`.
 
 ### 8.1.1 Color tokens
 
-| Token | Definition (dark) | Definition (light) | Usage |
+| Token | Definition (dark) | Definition (light, derived) | Usage |
 |---|---|---|---|
-| `qeSeed` | `#673AB7` | same | seed only, never used directly |
-| `primary` | scheme.primary | scheme.primary | app bars (§8.6), CTAs, active states |
-| `qePanel` | `primary` @ 30% alpha over surface | `primaryContainer` | signature qc_tools panel/card background |
-| `qePanelPressed` | `primary` @ 50% alpha | `primary` @ 20% | pressed/selected (qc_tools pattern) |
-| `qeSuccess` | `#4CAF50` | `#2E7D32` | correct answers, goal met (*formalized*) |
-| `qeError` | scheme.error | scheme.error | wrong answers, destructive |
-| `qeWarning` | `#FFB300` | `#B26A00` | warnings, weak flags (*formalized*) |
-| `qeStreak` | `#FF7043` | `#E64A19` | streak flame (*formalized*) |
-| `qeXp` | `#FFD54F` | `#F9A825` | XP accents (*formalized*) |
-| `qeMastered` | `#26A69A` | `#00796B` | mastered state (*formalized*) |
-| divider/hairline | `primary` @ 100%, 1 px, used as qc_tools category divider lines | same | QeDividerWithCategory |
+| `primary` | `#00E5FF` | `#006674` | CTAs, active states, focus |
+| `onPrimary` | `#00363D` | `#FFFFFF` | text/icons on primary fill |
+| `primaryContainer` | `#1B4650` | `#97F0FF` | tonal primary surfaces |
+| `secondary` | `#9EA6B4` | `#4A6267` | muted neutral accent (no accent color specified by the brief; derived) |
+| `tertiary` | `#00E676` (Emerald) | `#12805A` | secondary accent, mastery-adjacent |
+| `error` | `#FF5252` | `#BA1A1A` | destructive, wrong answers |
+| `surface` | `#121417` | `#FAFDFE` | base background |
+| `surfaceContainer`…`surfaceContainerHighest` | `#1B1E23` → `#2C323B` | `#EEF4F5` → `#D8E3E5` | tonal elevation tiers (5 tiers per M3; see `qe_theme.dart` for all) |
+| `outline` / `outlineVariant` | `#3A4048` / `#242930` | `#71818B` / `#C2CDD1` | borders, hairlines |
+| `qePanel` | = `surfaceContainer` | = `surfaceContainer` | the base card/panel fill |
+| `qePanelPressed` | `primary` @ 16% alpha | `primary` @ 14% alpha | pressed/selected state |
+| `qeSuccess` | `#00E676` (Emerald) | `#12805A` | correct answers, goal met |
+| `qeWarning` | `#FF9100` | `#8F4A00` | warnings, weak flags |
+| `qeStreak` | `#FF6D00` (Flame Amber) | `#B34700` | streak flame |
+| `qeXp` | `#00E5FF` (= primary) | `#006674` (= primary) | XP accents |
+| `qeMastered` | `#00E676` (= success) | `#12805A` (= success) | mastered state |
 
-Semantic state colors (success/warn/etc.) are exposed via a `ThemeExtension` named `QeColors` — never via raw hex in widgets.
+Semantic state colors are exposed via the `QeColors` `ThemeExtension` — never via raw hex in widgets (Chapter 24 lint-hunted). `qeGlow`/glass effects (§8.5) are computed per-widget (`BoxShadow`/gradient), not stored as extension fields.
 
-## 8.2 Typography scale (Material 3 defaults + qc_tools role mapping)
+## 8.2 Typography scale (Material 3 roles, Inter + JetBrains Mono)
 
-| Role | Style | Inherited usage |
-|---|---|---|
-| App bar title | `titleLarge` | qc_tools app bars |
-| Card/panel header | `titleMedium`, centered | qc_tools ExpansionPanel headers |
-| Section label | `titleMedium`, **ALL CAPS**, start-aligned | qc_tools InfoPage "CONTACT"/"DISCLAIMER" |
-| Body/stem | `bodyLarge` | question stems (*formalized*) |
-| Secondary text | `bodyMedium` | explanations, descriptions |
-| Field/button label | `labelLarge` | qc_tools inputs/buttons |
-| Result/metric value | `titleMedium`→`headlineSmall`, **bold, primary color** | qc_tools result pattern (Heat Input value) — reused for XP/streak numbers |
-| Caption/meta | `bodySmall` | dates, counters |
+| Role | Style | Font | Usage |
+|---|---|---|---|
+| App bar / screen title | `titleLarge`, bold, left-aligned | Inter | flat header (§8.6) |
+| Card/panel header | `titleMedium` | Inter | QeExpansionCard, section headers |
+| Section label | `titleMedium`, **ALL CAPS**, start-aligned | Inter | QeSectionHeader/QeDividerCategory |
+| Body/stem | `bodyLarge` | Inter | question stems |
+| Secondary text | `bodyMedium` | Inter | explanations, descriptions |
+| Field/button label | `labelLarge` | Inter | inputs/buttons |
+| **Numeric metric value** | 32 px / 1.1, weight 600, accent color | **JetBrains Mono** | QeMetricTile, QeStreakBadge count, XP/accuracy displays — the v2 signature "instrument panel" numeral |
+| Caption/meta | `bodySmall` | Inter | dates, counters |
 
-Never set raw `fontSize` in widgets; use theme roles (+`copyWith` for weight/color only via tokens).
+Never set raw `fontSize` in widgets; use theme roles (+`copyWith` for weight/color/font-family only via tokens). The mono font is applied *explicitly* per-widget (`fontFamily: QeFonts.mono`) — `ThemeData.fontFamily` stays `Inter` globally; there is no app-wide monospace theme switch.
 
 ## 8.3 Spacing
 
-qc_tools observed values (4/8/10/16/20/40) formalized to a 4-pt scale — constants `QeSpace`:
-`xs=4, sm=8, md=12, lg=16, xl=20, xxl=24, xxxl=32`. Page padding: `lg` horizontal, `lg` top, `md` bottom (qc_tools used 10–16; standardized). List item gap: `sm`. Card internal padding: `lg`. Section gap: `xl`.
+Unchanged by the v2 redesign — the design brief's spacing scale is identical to the original. 4-pt scale, constants `QeSpace`: `xs=4, sm=8, md=12, lg=16, xl=20, xxl=24, xxxl=32`. Page padding: `lg` horizontal, `lg` top, `md` bottom. List item gap: `sm`. Card internal padding: `lg`. Section gap: `xl`.
 
 ## 8.4 Corner radius
 
 | Token | Value | Usage |
 |---|---|---|
-| `rSmall` | **5** | panels, buttons, inputs, chips, segmented controls — the qc_tools signature radius |
-| `rMedium` | 10 | bottom sheets (top corners), dialogs (override M3's 28 — *formalized for ecosystem sharpness*) |
-| `rRound` | stadium | progress rings, avatar, flame chip |
+| `lg` | **20** | panels, cards, text fields, bottom sheets/dialogs, chapter rows, chips-as-boxes |
+| `xl` | **28** | HeroCard only — the largest, most expressive surface |
+| `round` | stadium (9999) | buttons, chips, badges, segmented controls, progress rings, avatars, streak badge — the "pill" shape |
 
-## 8.5 Elevation
+The former 5px/10px flat scale is retired. Chart-bar corner rounding (fl_chart bars, ~14px wide) uses a literal 4px radius — a chart-specific detail, not a design-system token (a 20px radius would exceed the bar's own width).
 
-Flat-first (qc_tools uses color tint, not shadow): panels elevation 0 with `qePanel` fill; dialogs/sheets M3 defaults; app bar elevation 0 with primary fill (no scroll tint change: `scrolledUnderElevation: 0`).
+## 8.5 Elevation & surface treatment
+
+Mostly flat: panels elevation 0 with `qePanel` (`surfaceContainer`) fill; app bar elevation 0, transparent (§8.6). **One deliberate exception — `QeHeroCard`:** a vertical `surfaceContainerHigh`→`surfaceContainer` gradient, a 1px `outlineVariant` border, a soft top-left highlight (approximating the design brief's glass/blur), and an optional primary-color glow (`BoxShadow`, blur 24, alpha 0.35) when `glow: true` — used for Home's Daily Goal, Profile's level banner, and the Session Summary XP card on a level-up. This is the only surface in the app with a shadow/glow; every other surface stays flat per §8.9/8.10.
 
 ## 8.6 Component specifications (the QE widget kit — `core/widgets/`)
 
@@ -940,51 +946,54 @@ Every reusable widget in the app. Nothing else may be created as "shared" withou
 
 | Widget | Spec |
 |---|---|
-| `QeAppBar` | Centered `titleLarge` title on `primary` background, white foreground, elevation 0 (qc_tools app bar). Optional actions. |
-| `QePanel` | Container, `qePanel` fill, radius `rSmall`, padding `lg`. The base card. |
-| `QeExpansionCard` | qc_tools ExpansionPanel reimagined: QePanel + header row (centered `titleMedium`) + animated expand (200 ms). Used for topic groups, validation report sections. |
-| `QePrimaryButton` | `FilledButton`, primary fill, pressed → `qePanelPressed` (qc_tools pressed pattern), radius `rSmall`, `labelLarge`, min height 48. |
-| `QeSecondaryButton` | `OutlinedButton`, primary outline/text, radius `rSmall`, min height 48. |
-| `QeDestructiveButton` | FilledButton with `error` fill. Dialogs only. |
-| `QeTextField` | `TextField` with `OutlineInputBorder` (radius `rSmall`), `labelLarge` label — qc_tools input; numeric variant applies `FilteringTextInputFormatter.deny(RegExp(r'[,\s-]'))` + maxLength (qc_tools convention). |
-| `QeSegmented` | `SegmentedButton`, radius `rSmall`, selected fill `qePanelPressed`, icon+label — direct port of qc_tools FormulasScreen selector. Used: theme picker, browser state filter, stats range. |
-| `QeSectionHeader` | ALL-CAPS `titleMedium` start-aligned with `sm` bottom gap (qc_tools InfoPage pattern). |
-| `QeDividerCategory` | Direct port of qc_tools `DividerWithCategory`: 1 px × 25 px primary lines flanking centered label. Used as list-section divider (Library sections, Settings). |
-| `QeStatTile` | QePanel; big bold primary value (§8.2 result style) over `bodySmall` caption; optional leading icon in state color. |
-| `QeProgressRing` | Circular determinate ring, 8 px stroke, primary on `qePanel` track; center: value text. Daily goal hero. |
-| `QeOptionTile` | Answer option: QePanel base; leading letter disc (A–F); states: idle / selected (border 2 px primary) / correct (`qeSuccess` 25% fill + check icon) / wrongChosen (`qeError` 25% fill + × icon) / missedCorrect (success outline, multi-answer reveal) / disabled. Entire tile tappable, min height 56. |
-| `QeQuestionRow` | Browser row: 2-line stem, state chip, difficulty dots (●●○○○ primary), trailing flags. |
-| `QePackCard` | Library card: QePanel; title `titleMedium`, cert chip, progress bar, due/weak badges, ⋮ menu. |
-| `QeBadgeChip` | Small chip radius `rSmall`: label + count (due=primary, weak=`qeWarning`, new=`qeMastered`). |
-| `QeEmptyState` / `QeErrorState` / `QeSkeleton` | Per §6.13. Skeleton: `qePanel` blocks with 1.2 s opacity pulse 0.4→0.7. |
-| `QeSnack` | Themed snackbar helper; floating, radius `rSmall`, max width 600. |
+| `QeAppBar` | **Flat header** (v2 decision): transparent background, `onSurface` foreground, elevation 0, **left-aligned** bold `titleLarge` title. No colored bar — a deliberate departure from the original always-colored app bar. Optional actions. |
+| `QePanel` | Container, `qePanel` fill, radius `lg`, padding `lg`. The base card. |
+| `QeHeroCard` | The expressive hero surface per §8.5: gradient fill, radius `xl`, border, optional glow. `child`, `glow` (bool), optional `padding`. |
+| `QeMetricTile` | Numeric-first card: `surfaceContainer` fill, `outlineVariant` border, radius `lg`; large **mono** value (accent color or primary) over `bodySmall` label. The v2 replacement for plain stat display wherever the emphasis is a number (Stats tiles, Chapter Detail's 5-stat grid). |
+| `QeStreakBadge` | Pill (radius `round`), `surfaceContainerHigh` fill, flame icon + **mono** day count in `qeStreak` (soft glow when active), optional freeze-count segment separated by a hairline. Replaces the old inline `Chip` streak display. |
+| `QeExpansionCard` | QePanel (radius `lg`) + header row (`titleMedium`) + animated expand (200 ms). Used for chapter intro cards, validation report sections. |
+| `QePrimaryButton` | `FilledButton`, primary fill, pressed → `qePanelPressed`, radius `round` (pill), `labelLarge`, min height 48. |
+| `QeSecondaryButton` | `OutlinedButton`, primary outline/text, radius `round`, min height 48. |
+| `QeDestructiveButton` | `FilledButton` with `error` fill, radius `round`, min height 48. Dialogs only. |
+| `QeTextField` | `TextField` with `OutlineInputBorder` (radius `lg`), `labelLarge` label; numeric variant applies `FilteringTextInputFormatter.deny(RegExp(r'[,\s-]'))` + maxLength. |
+| `QeSegmented` | `SegmentedButton`, radius `round`, selected fill `qePanelPressed`, icon+label. Used: theme picker, browser state filter, stats range. |
+| `QeSectionHeader` | ALL-CAPS `titleMedium` start-aligned with `sm` bottom gap. |
+| `QeDividerCategory` | 1 px × 25 px `primary` lines flanking centered label. List-section divider. |
+| `QeStatTile` | QePanel; big bold primary value over `bodySmall` caption; optional leading icon in state color. (Kept alongside `QeMetricTile` where an icon-led tile reads better than a pure numeral — e.g. Home's due-tiles row.) |
+| `QeProgressRing` | Circular determinate ring, 8 px stroke, primary on `qePanel` track; center: **mono** value text. Daily goal hero. |
+| `QeOptionTile` | Answer option (session MCQ — unchanged interaction model, §13.4/13.5.6, re-skinned only): radius `lg`; states: idle / selected (border 2 px primary) / correct (`qeSuccess` 10% fill + check icon) / wrongChosen (`error` 10% fill + × icon) / dulled (unselected+incorrect) / disabled. Entire tile tappable, min height 56. |
+| `QeQuestionRow` | Browser row: 2-line stem, state chip, difficulty dots, trailing flags. |
+| `QePackCard` | Library card: `InkWell` + `QePanel` (radius `lg`); title `titleMedium`, version badge (pill), ⋮ menu (rename/archive/delete/export). |
+| `QeBadgeChip` | Small pill chip (radius `round`): label + count (due=primary, weak=`qeWarning`, new=`qeMastered`). |
+| `QeEmptyState` / `QeErrorState` / `QeSkeleton` | Per §6.13. Skeleton: `qePanel` blocks, radius `lg`, 1.2 s opacity pulse 0.4→0.7. |
+| `QeSnack` | Themed snackbar helper; floating, radius `lg`, max width 600. |
 | `QeConfirmDialog` | AlertDialog wrapper implementing §6.12 conventions incl. typed-confirmation variant. |
-| `QeCelebration` | Confetti painter for S-31/B-04/B-05; auto-disabled by reduce-motion. |
+| `QeCelebration` | Confetti painter for S-31/B-04/B-05 (colors: `qeXp`, primary, `qeSuccess`); auto-disabled by reduce-motion. |
 
 ## 8.7 Iconography
 
-Material Icons only (inherited; qc_tools uses `Icons.*`; cupertino_icons available transitively but unused by policy). Fixed assignments — do not improvise:
-Home `home_filled`/`home_outlined`; Library `library_books`; Stats `insights`; Profile `person`; import `upload_file`; search `search`; streak `local_fire_department`; XP `star`; weak `error_outline` (amber); mastered `verified`; due `schedule`; suspend `pause_circle_outline`; achievement `emoji_events`; settings `settings`; about `info_outline` (qc_tools); external link `open_in_new`; correct `check_circle`; wrong `cancel`; freeze `ac_unit`.
+Material Icons only (`Icons.*`; cupertino_icons available transitively but unused by policy). Fixed assignments — do not improvise:
+Home `home_filled`/`home_outlined`; Library `library_books`; Stats `insights`; Profile `person`; import `upload_file`; search `search`; streak `local_fire_department`; XP `star`; weak `error_outline`/`warning_amber` (`qeWarning`); mastered `verified`/`workspace_premium`; due `schedule`; suspend `pause_circle_outline`; achievement `emoji_events`; settings `settings`; about `info_outline`; external link `open_in_new`; correct `check_circle`; wrong `cancel`; freeze `ac_unit`; AI-generate `auto_awesome`.
 
 ## 8.8 Empty states (visual rule)
 
-Icon 64 dp in `primary` @ 40%, title `titleMedium`, hint `bodyMedium` onSurfaceVariant, optional QePrimaryButton. Vertically centered with `xxl` gaps. No illustrations/mascots in v1 (asset scope control; *formalized*).
+Icon 64 dp in `primary` @ 40%, title `titleMedium`, hint `bodyMedium` onSurfaceVariant, optional QePrimaryButton. Vertically centered with `xxl` gaps. No illustrations/mascots in v1 (asset scope control).
 
 ## 8.9 Dialog & sheet visuals
 
-Dialogs: radius `rMedium`, title `titleLarge`, actions right-aligned text buttons (destructive = filled error). Bottom sheets: radius `rMedium` top corners, drag handle 32×4 onSurfaceVariant@40%, max height 90%, always `showModalBottomSheet(isScrollControlled: true)`; on ≥ 840 dp, sheets B-01…B-06 render as centered dialogs (max width 480) instead — one wrapper `showQeSheet()` implements this switch.
+Dialogs: radius `lg`, title `titleLarge`, actions right-aligned text buttons (destructive = filled error). Bottom sheets: radius `lgTop` (20px top corners), drag handle 32×4 onSurfaceVariant@40%, max height 90%, always `showModalBottomSheet(isScrollControlled: true)`; on ≥ 840 dp, sheets B-01…B-06 render as centered dialogs (max width 480) instead — one wrapper `showQeSheet()` implements this switch.
 
 ## 8.10 Loading & shimmer
 
-No third-party shimmer package. `QeSkeleton` pulses opacity (0.4↔0.7, 1.2 s, ease-in-out) on `qePanel` shapes. Screens using data show skeletons within one frame; never blank white/black.
+No third-party shimmer package. `QeSkeleton` pulses opacity (0.4↔0.7, 1.2 s, ease-in-out) on `qePanel` shapes (radius `lg`). Screens using data show skeletons within one frame; never blank white/black.
 
 ## 8.11 Motion & microinteractions
 
-Inherited signature: **staggered slide-in** — qc_tools animates list children with `AnimatedSlide`, `Curves.decelerate`, duration 600 ms + 100 ms×index.
+Durations unchanged by the v2 redesign (the design brief's motion tokens are numerically identical to the original set) — only the easing curve gained an explicit token: `QeDurations.standard = Cubic(0.2, 0, 0, 1)`.
 
 | ID | Motion | Spec |
 |---|---|---|
-| MO-1 | List entrance (Home cards, Library, Stats tiles) | Slide from 12% right + fade, `decelerate`, 300 ms + 60 ms×index, cap 8 items (values tightened from qc_tools 600 ms for app-scale lists — justification: 600 ms×n feels sluggish beyond 4 items; signature preserved) |
+| MO-1 | List entrance (Home cards, Library, Stats tiles) | Slide from 12% right + fade, `decelerate`, 300 ms + 60 ms×index, cap 8 items |
 | MO-2 | Answer reveal | Option recolor 150 ms; explanation card slides up 250 ms `easeOutCubic` |
 | MO-3 | Question→question | Horizontal shared-axis slide 250 ms |
 | MO-4 | Progress ring/bars | Animate to value 400 ms `easeOutCubic` |
@@ -997,15 +1006,15 @@ Inherited signature: **staggered slide-in** — qc_tools animates list children 
 
 ## 8.12 Responsive behavior
 
-Breakpoints: **compact < 600 dp** (phone: bottom NavigationBar, single column), **medium 600–839** (tablet portrait: bottom bar, 2-col grids, max content width 640 centered), **expanded ≥ 840** (desktop/tablet landscape: NavigationRail with labels, content max width 840 centered, stats 4-col, sheets→dialogs per §8.9). Session screen: max width 720 centered at all sizes above compact. Never two-pane master-detail in v1 (*rejected: complexity vs. benefit for 4 shallow tabs*).
+Unchanged by the v2 redesign. Breakpoints: **compact < 600 dp** (phone: bottom NavigationBar, single column), **medium 600–839** (tablet portrait: bottom bar, 2-col grids, max content width 640 centered), **expanded ≥ 840** (desktop/tablet landscape: NavigationRail with labels, content max width 840 centered, stats 4-col, sheets→dialogs per §8.9). Session screen: max width 720 centered at all sizes above compact. Never two-pane master-detail in v1.
 
-## 8.13 About page parity (S-70) — inherited layout contract
+## 8.13 About page layout
 
-Top→bottom exactly: `CircleAvatar` radius 50 with logo → app title (`headlineSmall`, replacing qc_tools raw 25 px) → version line → copyright lines (`bodyMedium`) → `QeSectionHeader "CONTACT"` → QePanel with icon+link rows → `QeSectionHeader "DISCLAIMER"` → QePanel with disclaimer `bodyMedium` justified. This is the qc_tools InfoPage skeleton verbatim with tokens substituted for magic numbers.
+Top→bottom: `CircleAvatar` radius 50 with logo (`colorScheme.primary`-tinted, avoids a bare-icon-on-background look per §8.14) → app title (`headlineSmall`) → version line → copyright lines (`bodyMedium`) → `QeSectionHeader "CONTACT"` → QePanel with icon+link rows → `QeSectionHeader "DISCLAIMER"` → QePanel with disclaimer `bodyMedium` justified. Layout skeleton unchanged from the original; only colors/icon tint updated to v2 tokens (the qc_tools-kinship framing this section previously carried no longer applies — see chapter preamble).
 
 ## 8.14 Dark/light parity rule
 
-Every screen/QA checklist item is verified in both themes. Any color used must come from scheme or `QeColors`. Images/logo must carry both-theme-safe rendering (logo on colored avatar disc, never bare on background).
+Every screen/QA checklist item is verified in both themes. Any color used must come from scheme or `QeColors` — never a raw `Colors.*` literal (Chapter 24 lint-hunted; verified clean as of v1.3.0). Images/logo must carry both-theme-safe rendering (logo on colored avatar disc, never bare on background).
 
 ---
 
@@ -2430,6 +2439,7 @@ When blocked (ambiguity, contradiction, impossible instruction, broken dependenc
 | 1.0.0 | 2026-07-17 | Initial approved baseline. |
 | 1.1.0 | 2026-07-18 | Intermediate audit (docs/audit_fable.md): M15 reopened (weak system dead code), M13/M16 annotated partial; Phase 5a audit-correction tasks A1–A7 inserted as mandatory gate before M22; Phase 9 "Future Implementations" (F9-1…F9-14) added to tracker. No normative-spec changes — Chapters 1–24 unchanged. |
 | 1.2.0 | 2026-07-19 | Phase 8.5 "Modification of Library" added (M31–M38): two-level book→chapter browse, chapter intros + chapter statistics, pack rename, pack-name filter, and in-app copy-paste AI pack-generation prompt. New **Appendix D** is the normative design incl. **QE-CSV/2** (additive superset of QE-CSV/1) and the canonical AI prompt. Schema v3→v4 additive (packs.overview + topics intro columns). Chapter = existing `topics` row (no new hierarchy). |
+| 1.3.0 | 2026-07-24 | **v2 "Deep Titanium" Expressive redesign** imported from the "QeEdu Design System" Claude Design project and adopted as the app's visual identity, fully superseding the qc_tools-derived language. Chapter 8 rewritten: hand-authored `ColorScheme` (Electric Cyan primary, Emerald/Flame-Amber accents; light theme derived, not sourced), Inter + JetBrains Mono fonts (bundled locally, SIL OFL, zero network per OFF-1), new radius scale (`lg`=20/`xl`=28/`round`=pill, replacing 5px/10px), flat left-aligned app bar (colored bar removed), new `QeHeroCard`/`QeStreakBadge`/`QeMetricTile` components. **Three explicit maintainer decisions:** (1) full re-skin adopted, not cherry-picked; (2) MCQ + auto-grade **kept** — the design brief's flip-card + 5-grade self-rating (RatingButton/StudyScreenV2) was **rejected** as it reverses the §13.4/13.5.6 no-manual-grading decision; (3) Chapter Detail (S-26, Appendix D) stays a full screen, not an inline accordion. G4 "ecosystem coherence with qc_tools" (§1.2) is retired. All hardcoded `Colors.*` literals across the app swept and replaced with theme/`QeColors` tokens (Chapter 24 compliance). No engine, schema, or navigation changes — presentation layer only. |
 
 # Appendix B — Traceability quick index
 

@@ -45,8 +45,8 @@ class _QeExpansionCardState extends State<QeExpansionCard> {
           InkWell(
             onTap: _toggleExpanded,
             borderRadius: _isExpanded
-                ? const BorderRadius.vertical(top: QeRadii.rSmall)
-                : QeBorderRadius.small,
+                ? const BorderRadius.vertical(top: QeRadii.rLg)
+                : QeBorderRadius.lg,
             child: Padding(
               padding: const EdgeInsets.all(QeSpace.lg),
               child: Row(

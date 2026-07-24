@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
@@ -44,10 +45,10 @@ class TopicsScreen extends ConsumerWidget {
               final topic = topics[index];
               final pct = (topic.accuracy * 100).toStringAsFixed(0);
               final accuracyColor = topic.accuracy >= 0.8
-                  ? Colors.green
+                  ? context.qeColors.qeSuccess
                   : topic.accuracy >= 0.6
-                  ? Colors.orange
-                  : Colors.red;
+                  ? context.qeColors.qeWarning
+                  : theme.colorScheme.error;
 
               return QePanel(
                 child: Row(

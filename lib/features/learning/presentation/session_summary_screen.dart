@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/presentation/achievement_sheet.dart';
@@ -83,6 +85,7 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                     Text(
                       '${(accuracy * 100).toStringAsFixed(0)}%',
                       style: theme.textTheme.displayMedium?.copyWith(
+                        fontFamily: QeFonts.mono,
                         color: theme.colorScheme.primary,
                       ),
                     ),
@@ -96,7 +99,8 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
               const SizedBox(height: 16),
 
               // XP Card
-              QePanel(
+              QeHeroCard(
+                glow: leveledUp,
                 child: Column(
                   children: [
                     Text('XP Earned', style: theme.textTheme.titleMedium),
@@ -104,7 +108,8 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                     Text(
                       '+${widget.finalXp}',
                       style: theme.textTheme.displayMedium?.copyWith(
-                        color: Colors.orange,
+                        fontFamily: QeFonts.mono,
+                        color: context.qeColors.qeXp,
                       ),
                     ),
                     if (widget.currentStreak >= 7)
@@ -118,7 +123,7 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                         child: Text(
                           'Level Up! You are now Level $newLevel',
                           style: theme.textTheme.titleSmall?.copyWith(
-                            color: Colors.green,
+                            color: context.qeColors.qeSuccess,
                           ),
                         ),
                       ),

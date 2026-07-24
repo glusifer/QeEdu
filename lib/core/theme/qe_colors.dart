@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Semantic colors for qeEdu according to §8.1.1
+/// Semantic colors for qeEdu — v2 "Deep Titanium" redesign (plan §8.1.1).
+/// Values are constructed in qe_theme.dart per brightness.
 class QeColors extends ThemeExtension<QeColors> {
   const QeColors({
     required this.qePanel,

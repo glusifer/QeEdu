@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+/// v2 "Deep Titanium" flat header (plan §8.6): no colored bar, title sits
+/// directly on the surface background, left-aligned — matches the design
+/// system's Home/Library/Stats screens (no traditional colored AppBar).
 class QeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
@@ -8,17 +11,20 @@ class QeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return AppBar(
       title: Text(
         title,
-        style: Theme.of(
-          context,
-        ).textTheme.titleLarge?.copyWith(color: Colors.white),
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          color: colorScheme.onSurface,
+          fontWeight: FontWeight.w700,
+        ),
       ),
-      backgroundColor: Theme.of(context).colorScheme.primary,
-      foregroundColor: Colors.white,
+      backgroundColor: Colors.transparent,
+      foregroundColor: colorScheme.onSurface,
       elevation: 0,
-      centerTitle: true,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
       actions: actions,
     );
   }

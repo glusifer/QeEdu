@@ -15,7 +15,7 @@ class QePanel extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(QeSpace.lg),
       decoration: BoxDecoration(
         color: color ?? context.qeColors.qePanel,
-        borderRadius: QeBorderRadius.small,
+        borderRadius: QeBorderRadius.lg,
       ),
       child: child,
     );

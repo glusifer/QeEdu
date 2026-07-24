@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 
@@ -15,7 +15,7 @@ class ActivityChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primaryColor = theme.colorScheme.primary;
-    const successColor = Colors.green;
+    final successColor = context.qeColors.qeSuccess;
     final gridColor = theme.colorScheme.onSurfaceVariant.withValues(
       alpha: 0.15,
     );
@@ -49,7 +49,7 @@ class ActivityChart extends StatelessWidget {
                   color: d.goalMet ? successColor : primaryColor,
                   width: 14,
                   borderRadius: const BorderRadius.vertical(
-                    top: QeRadii.rSmall,
+                    top: Radius.circular(4),
                   ),
                 ),
               ],

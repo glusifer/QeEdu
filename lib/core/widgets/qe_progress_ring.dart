@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/qe_theme.dart';
+import '../theme/qe_tokens.dart';
 
 class QeProgressRing extends StatelessWidget {
   final double progress; // 0.0 to 1.0
@@ -28,9 +29,10 @@ class QeProgressRing extends StatelessWidget {
         ),
         Text(
           valueText,
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontFamily: QeFonts.mono,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ],
     );

@@ -1,5 +1,6 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
@@ -42,11 +43,12 @@ class _AchievementSheetState extends State<AchievementSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final xp = context.qeColors.qeXp;
 
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: QeBorderRadius.mediumTop,
+        borderRadius: QeBorderRadius.lgTop,
       ),
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -61,21 +63,21 @@ class _AchievementSheetState extends State<AchievementSheet> {
                   confettiController: _confettiController,
                   blastDirectionality: BlastDirectionality.explosive,
                   shouldLoop: false,
-                  colors: const [Colors.amber, Colors.orange, Colors.yellow],
+                  colors: [
+                    xp,
+                    theme.colorScheme.primary,
+                    context.qeColors.qeSuccess,
+                  ],
                 ),
               ),
               Container(
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.2),
+                  color: xp.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.emoji_events,
-                  size: 48,
-                  color: Colors.amber,
-                ),
+                child: Icon(Icons.emoji_events, size: 48, color: xp),
               ),
             ],
           ),

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/services/file_picker_service.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
@@ -245,13 +246,14 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
     ImportNotifier notifier,
   ) {
     if (state.errorMsg != null) {
+      final error = Theme.of(context).colorScheme.error;
       // Show snackbar or banner? For now just render inline
       return Column(
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.red.withValues(alpha: 0.1),
-            child: Text(state.errorMsg!, style: TextStyle(color: Colors.red)),
+            color: error.withValues(alpha: 0.1),
+            child: Text(state.errorMsg!, style: TextStyle(color: error)),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
@@ -276,7 +278,11 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.download, size: 64, color: Colors.grey),
+                Icon(
+                  Icons.download,
+                  size: 64,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 const SizedBox(height: 16),
                 Text(context.l10n.dragDropQecsvHere),
                 const SizedBox(height: 16),
@@ -352,7 +358,11 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.warning_amber_rounded, size: 64, color: Colors.orange),
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 64,
+                color: context.qeColors.qeWarning,
+              ),
               const SizedBox(height: 16),
               Text(
                 'Pack Already Exists',
@@ -401,7 +411,9 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                     return ListTile(
                       leading: Icon(
                         f.isError ? Icons.error : Icons.warning,
-                        color: f.isError ? Colors.red : Colors.orange,
+                        color: f.isError
+                            ? Theme.of(context).colorScheme.error
+                            : context.qeColors.qeWarning,
                       ),
                       title: Text(f.toString()),
                     );
@@ -449,7 +461,11 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.check_circle, color: Colors.green, size: 64),
+              Icon(
+                Icons.check_circle,
+                color: context.qeColors.qeSuccess,
+                size: 64,
+              ),
               const SizedBox(height: 16),
               Text(
                 'Import Successful!',

@@ -19,7 +19,7 @@ class QeSnack {
         ),
       ),
       behavior: SnackBarBehavior.floating,
-      shape: const RoundedRectangleBorder(borderRadius: QeBorderRadius.small),
+      shape: const RoundedRectangleBorder(borderRadius: QeBorderRadius.lg),
       backgroundColor: isError ? colorScheme.error : colorScheme.inverseSurface,
       width: snackBarWidth,
       margin: snackBarWidth == null ? const EdgeInsets.all(QeSpace.lg) : null,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
@@ -60,57 +62,44 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
               ),
               const SizedBox(height: 16),
               if (hasIntroContent)
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: ExpansionTile(
-                    title: const Text('Chapter Intro'),
-                    initiallyExpanded: _isIntroExpanded,
-                    onExpansionChanged: (val) {
-                      setState(() {
-                        _isIntroExpanded = val;
-                      });
-                    },
+                QeExpansionCard(
+                  title: 'Chapter Intro',
+                  initiallyExpanded: _isIntroExpanded,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (stats.topic.summary.isNotEmpty) ...[
-                              Text(
-                                'Summary',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(stats.topic.summary),
-                              const SizedBox(height: 16),
-                            ],
-                            if (stats.topic.keyPoints.isNotEmpty) ...[
-                              Text(
-                                'Key Points',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(stats.topic.keyPoints),
-                              const SizedBox(height: 16),
-                            ],
-                            if (stats.topic.whyEssential.isNotEmpty) ...[
-                              Text(
-                                'Why Essential',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(stats.topic.whyEssential),
-                            ],
-                          ],
+                      if (stats.topic.summary.isNotEmpty) ...[
+                        Text(
+                          'Summary',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 4),
+                        Text(stats.topic.summary),
+                        const SizedBox(height: 16),
+                      ],
+                      if (stats.topic.keyPoints.isNotEmpty) ...[
+                        Text(
+                          'Key Points',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(stats.topic.keyPoints),
+                        const SizedBox(height: 16),
+                      ],
+                      if (stats.topic.whyEssential.isNotEmpty) ...[
+                        Text(
+                          'Why Essential',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(stats.topic.whyEssential),
+                      ],
                     ],
                   ),
                 ),
@@ -130,42 +119,38 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                 crossAxisSpacing: 8,
                 childAspectRatio: 1.5,
                 children: [
-                  _buildStatCard(
-                    theme,
-                    'Total Questions',
-                    '${stats.totalQuestions}',
-                    Icons.list,
+                  QeMetricTile(
+                    value: '${stats.totalQuestions}',
+                    label: 'Total Questions',
                   ),
-                  _buildStatCard(
-                    theme,
-                    'Due for Review',
-                    '${stats.due}',
-                    Icons.schedule,
+                  QeMetricTile(value: '${stats.due}', label: 'Due for Review'),
+                  QeMetricTile(
+                    value: '${stats.weak}',
+                    label: 'Weak',
+                    accent: context.qeColors.qeWarning,
                   ),
-                  _buildStatCard(
-                    theme,
-                    'Weak',
-                    '${stats.weak}',
-                    Icons.trending_down,
+                  QeMetricTile(
+                    value: '${stats.mastered}',
+                    label: 'Mastered',
+                    accent: context.qeColors.qeMastered,
                   ),
-                  _buildStatCard(
-                    theme,
-                    'Mastered',
-                    '${stats.mastered}',
-                    Icons.workspace_premium,
-                  ),
-                  _buildStatCard(
-                    theme,
-                    'Accuracy',
-                    stats.accuracy != null
+                  QeMetricTile(
+                    value: stats.accuracy != null
                         ? '${stats.accuracy!.toStringAsFixed(1)}%'
                         : 'N/A',
-                    Icons.percent,
+                    label: 'Accuracy',
+                    accent: context.qeColors.qeSuccess,
                   ),
                 ],
               ),
               const SizedBox(height: 32),
-              ElevatedButton.icon(
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: QeBorderRadius.round,
+                  ),
+                  minimumSize: const Size(0, 48),
+                ),
                 onPressed: () {
                   showModalBottomSheet<void>(
                     context: context,
@@ -183,6 +168,12 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
               if (stats.weak > 0) ...[
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: QeBorderRadius.round,
+                    ),
+                    minimumSize: const Size(0, 48),
+                  ),
                   onPressed: () {
                     showModalBottomSheet<void>(
                       context: context,
@@ -203,51 +194,6 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, s) => Center(child: Text('Error: $e')),
-      ),
-    );
-  }
-
-  Widget _buildStatCard(
-    ThemeData theme,
-    String title,
-    String value,
-    IconData icon,
-  ) {
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 16, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            Text(
-              value,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

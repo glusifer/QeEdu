@@ -127,8 +127,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, st) => const Center(
-                child: Text('Error: \$e', style: TextStyle(color: Colors.red)),
+              error: (e, st) => Center(
+                child: Text(
+                  'Error: $e',
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ),
             ),
     );

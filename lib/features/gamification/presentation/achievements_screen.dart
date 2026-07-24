@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
 
@@ -95,7 +97,7 @@ class _AchievementCard extends StatelessWidget {
         : def.description;
 
     final iconColor = isUnlocked
-        ? Colors.amber
+        ? context.qeColors.qeXp
         : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3);
     final bgColor = isUnlocked
         ? theme.colorScheme.surfaceContainerHighest
@@ -105,7 +107,7 @@ class _AchievementCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: QeBorderRadius.lg,
       ),
       padding: const EdgeInsets.all(16),
       child: Row(

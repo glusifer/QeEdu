@@ -17,7 +17,7 @@ class QeSecondaryButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         foregroundColor: Theme.of(context).colorScheme.primary,
         side: BorderSide(color: Theme.of(context).colorScheme.primary),
-        shape: const RoundedRectangleBorder(borderRadius: QeBorderRadius.small),
+        shape: const RoundedRectangleBorder(borderRadius: QeBorderRadius.round),
         minimumSize: const Size(0, 48),
       ),
       onPressed: onPressed,

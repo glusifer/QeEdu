@@ -39,7 +39,7 @@ class QeTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: Theme.of(context).textTheme.labelLarge,
-        border: const OutlineInputBorder(borderRadius: QeBorderRadius.small),
+        border: const OutlineInputBorder(borderRadius: QeBorderRadius.lg),
       ),
     );
   }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/router/routes.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/home/presentation/providers/home_state_provider.dart';
@@ -40,24 +42,8 @@ class HomeScreen extends ConsumerWidget {
         title: greeting,
         actions: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Chip(
-              avatar: Icon(
-                homeState.hasArmedFreeze
-                    ? Icons.ac_unit
-                    : Icons.local_fire_department,
-                color: homeState.streakCurrent > 0 || homeState.hasArmedFreeze
-                    ? Colors.orange
-                    : Colors.grey,
-                size: 18,
-              ),
-              label: Text(
-                '${homeState.streakCurrent}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              side: BorderSide.none,
-            ),
+            padding: const EdgeInsets.only(right: 16.0),
+            child: QeStreakBadge(days: homeState.streakCurrent),
           ),
         ],
       ),
@@ -99,13 +85,13 @@ class HomeScreen extends ConsumerWidget {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: QeBorderRadius.lg,
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.ac_unit,
-                              color: Colors.blue,
+                              color: theme.colorScheme.primary,
                               size: 32,
                             ),
                             const SizedBox(width: 16),
@@ -142,9 +128,9 @@ class HomeScreen extends ConsumerWidget {
                         color: theme.colorScheme.primaryContainer,
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.play_circle_fill,
-                              color: Colors.blue,
+                              color: theme.colorScheme.primary,
                               size: 32,
                             ),
                             const SizedBox(width: 16),
@@ -201,9 +187,9 @@ class HomeScreen extends ConsumerWidget {
                       QePanel(
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.warning_amber_rounded,
-                              color: Colors.orange,
+                              color: context.qeColors.qeWarning,
                               size: 32,
                             ),
                             const SizedBox(width: 16),
@@ -240,13 +226,13 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     InkWell(
                       onTap: () => context.go('/achievements'),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: QeBorderRadius.lg,
                       child: QePanel(
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.emoji_events,
-                              color: Colors.amber,
+                              color: context.qeColors.qeXp,
                               size: 32,
                             ),
                             const SizedBox(width: 16),

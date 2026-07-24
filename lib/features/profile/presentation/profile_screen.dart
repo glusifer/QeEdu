@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
@@ -31,16 +32,21 @@ class ProfileScreen extends ConsumerWidget {
           : ListView(
               padding: const EdgeInsets.all(QeSpace.md),
               children: [
-                QePanel(
+                QeHeroCard(
+                  glow: true,
                   child: Column(
                     children: [
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 40,
-                        backgroundColor: Colors.blueAccent,
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.primaryContainer,
                         child: Icon(
                           Icons.person,
                           size: 40,
-                          color: Colors.white,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onPrimaryContainer,
                         ),
                       ),
                       const SizedBox(height: QeSpace.md),
@@ -72,7 +78,7 @@ class ProfileScreen extends ConsumerWidget {
                         value: '${stats.streakBest}',
                         caption: 'Best Streak',
                         icon: Icons.local_fire_department,
-                        iconColor: Colors.orange,
+                        iconColor: context.qeColors.qeStreak,
                       ),
                     ),
                   ],
@@ -85,7 +91,7 @@ class ProfileScreen extends ConsumerWidget {
                         value: '${stats.masteredCount}',
                         caption: 'Mastered',
                         icon: Icons.verified,
-                        iconColor: Colors.green,
+                        iconColor: context.qeColors.qeMastered,
                       ),
                     ),
                     const SizedBox(width: QeSpace.md),
@@ -94,7 +100,7 @@ class ProfileScreen extends ConsumerWidget {
                         value: '${stats.weakCount}',
                         caption: 'Weak',
                         icon: Icons.warning_amber,
-                        iconColor: Colors.redAccent,
+                        iconColor: context.qeColors.qeWarning,
                       ),
                     ),
                   ],

@@ -12,7 +12,7 @@ class QeBadgeChip extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer,
-        borderRadius: QeBorderRadius.small,
+        borderRadius: QeBorderRadius.round,
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: QeSpace.sm,
@@ -35,7 +35,7 @@ class QeBadgeChip extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primary,
-              borderRadius: QeBorderRadius.small,
+              borderRadius: QeBorderRadius.round,
             ),
             child: Text(
               count,

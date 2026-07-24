@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 const String _canonicalPrompt =
@@ -134,13 +135,13 @@ class AiPromptScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(8.0),
+              borderRadius: QeBorderRadius.lg,
               border: Border.all(color: theme.colorScheme.outlineVariant),
             ),
             child: SelectableText(
               _canonicalPrompt,
               style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: 'monospace',
+                fontFamily: QeFonts.mono,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),

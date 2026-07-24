@@ -109,7 +109,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         error: (error, stack) => Center(
           child: Text(
             'Error: $error',
-            style: const TextStyle(color: Colors.red),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ),
       ),

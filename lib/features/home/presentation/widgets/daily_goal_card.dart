@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 class DailyGoalCard extends StatelessWidget {
@@ -31,7 +33,8 @@ class DailyGoalCard extends StatelessWidget {
       ctaText = 'All caught up';
     }
 
-    return QePanel(
+    return QeHeroCard(
+      glow: goalMet || queueSize > 0,
       child: Column(
         children: [
           Row(
@@ -62,7 +65,8 @@ class DailyGoalCard extends StatelessWidget {
                     Text(
                       '+$xpEarned XP today',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: Colors.orange,
+                        fontFamily: QeFonts.mono,
+                        color: context.qeColors.qeXp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

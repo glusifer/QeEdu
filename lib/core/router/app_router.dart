@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
@@ -27,14 +28,28 @@ import '../settings/settings_providers.dart';
 import 'app_shell.dart';
 import 'routes.dart';
 
+/// Persistent root navigator key preventing overlay key collisions during state changes.
+final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+class _GoRouterRefreshListenable extends ChangeNotifier {
+  _GoRouterRefreshListenable(Ref ref) {
+    ref.listen<bool>(onboardingProvider, (_, __) {
+      notifyListeners();
+    });
+  }
+}
+
 /// The main router provider for the app.
 final routerProvider = Provider<GoRouter>((ref) {
-  final onboardingCompleted = ref.watch(onboardingProvider);
+  final refreshListenable = _GoRouterRefreshListenable(ref);
 
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/${QeRoutes.home}',
+    refreshListenable: refreshListenable,
     debugLogDiagnostics: true,
     redirect: (context, state) {
+      final onboardingCompleted = ref.read(onboardingProvider);
       final isOnboarding = state.matchedLocation == '/${QeRoutes.onboarding}';
 
       if (!onboardingCompleted && !isOnboarding) {

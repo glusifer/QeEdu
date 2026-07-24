@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/router/routes.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
@@ -66,6 +67,8 @@ class PackDetailScreen extends ConsumerWidget {
                           if (pack.certification.isNotEmpty)
                             Chip(
                               label: Text(pack.certification),
+                              shape: const StadiumBorder(),
+                              side: BorderSide.none,
                               backgroundColor:
                                   theme.colorScheme.tertiaryContainer,
                               labelStyle: TextStyle(
@@ -75,6 +78,8 @@ class PackDetailScreen extends ConsumerWidget {
                           if (pack.author.isNotEmpty)
                             Chip(
                               label: Text(pack.author),
+                              shape: const StadiumBorder(),
+                              side: BorderSide.none,
                               backgroundColor:
                                   theme.colorScheme.surfaceContainerHighest,
                             ),
@@ -88,7 +93,13 @@ class PackDetailScreen extends ConsumerWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: ElevatedButton.icon(
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: QeBorderRadius.round,
+                                ),
+                                minimumSize: const Size(0, 48),
+                              ),
                               onPressed: () {
                                 showModalBottomSheet<void>(
                                   context: context,
@@ -106,6 +117,12 @@ class PackDetailScreen extends ConsumerWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: QeBorderRadius.round,
+                                ),
+                                minimumSize: const Size(0, 48),
+                              ),
                               onPressed: () {
                                 context.push(
                                   '/${QeRoutes.library}/${pack.id}/questions',
@@ -142,20 +159,19 @@ class PackDetailScreen extends ConsumerWidget {
                   return SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final stats = chapterStats[index];
-                      return Card(
-                        margin: const EdgeInsets.symmetric(
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 4,
                         ),
-                        clipBehavior: Clip.antiAlias,
                         child: InkWell(
+                          borderRadius: QeBorderRadius.lg,
                           onTap: () {
                             context.push(
                               '/${QeRoutes.library}/$packId/chapter/${stats.topic.id}',
                             );
                           },
-                          child: Padding(
-                            padding: const EdgeInsets.all(16.0),
+                          child: QePanel(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -223,7 +239,9 @@ class PackDetailScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
             child: Text(context.l10n.delete),
           ),
         ],

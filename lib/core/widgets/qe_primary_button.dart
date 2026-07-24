@@ -19,7 +19,7 @@ class QePrimaryButton extends StatelessWidget {
           FilledButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.primary,
             shape: const RoundedRectangleBorder(
-              borderRadius: QeBorderRadius.small,
+              borderRadius: QeBorderRadius.round,
             ),
             minimumSize: const Size(0, 48),
             textStyle: Theme.of(context).textTheme.labelLarge,

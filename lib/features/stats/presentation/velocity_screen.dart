@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
@@ -107,7 +107,7 @@ class _NewCardsChart extends StatelessWidget {
                   color: primaryColor,
                   width: 6,
                   borderRadius: const BorderRadius.vertical(
-                    top: QeRadii.rSmall,
+                    top: Radius.circular(4),
                   ),
                 ),
               ],
@@ -196,7 +196,7 @@ class _VelocityChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const primaryColor = Colors.green;
+    final primaryColor = context.qeColors.qeSuccess;
     final gridColor = theme.colorScheme.onSurfaceVariant.withValues(
       alpha: 0.15,
     );
@@ -227,7 +227,7 @@ class _VelocityChart extends StatelessWidget {
                   color: primaryColor,
                   width: 14,
                   borderRadius: const BorderRadius.vertical(
-                    top: QeRadii.rSmall,
+                    top: Radius.circular(4),
                   ),
                 ),
               ],

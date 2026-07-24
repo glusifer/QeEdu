@@ -12,7 +12,8 @@ void main() {
 
       final qeColors = theme.extension<QeColors>();
       expect(qeColors, isNotNull);
-      expect(qeColors!.qeSuccess, const Color(0xFF2E7D32));
+      // v2 "Deep Titanium" light complement (docs/qeEdu_initial_plan.md §8).
+      expect(qeColors!.qeSuccess, const Color(0xFF12805A));
     });
 
     test('darkTheme has correct brightness and uses Material 3', () {
@@ -22,7 +23,8 @@ void main() {
 
       final qeColors = theme.extension<QeColors>();
       expect(qeColors, isNotNull);
-      expect(qeColors!.qeSuccess, const Color(0xFF4CAF50));
+      // v2 "Deep Titanium" dark identity (Emerald success).
+      expect(qeColors!.qeSuccess, const Color(0xFF00E676));
     });
   });
 }

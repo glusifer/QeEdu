@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 
 class QuestionPreviewSheet extends StatelessWidget {
   final QuestionWithTopic questionWithTopic;
@@ -85,8 +87,12 @@ class QuestionPreviewSheet extends StatelessWidget {
     String text,
     bool isCorrect,
   ) {
-    final color = isCorrect ? Colors.green.shade100 : Colors.transparent;
-    final borderColor = isCorrect ? Colors.green : Colors.grey.shade300;
+    final colorScheme = Theme.of(context).colorScheme;
+    final success = context.qeColors.qeSuccess;
+    final color = isCorrect
+        ? success.withValues(alpha: 0.12)
+        : Colors.transparent;
+    final borderColor = isCorrect ? success : colorScheme.outlineVariant;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -94,7 +100,7 @@ class QuestionPreviewSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         border: Border.all(color: borderColor),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: QeBorderRadius.lg,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,18 +109,17 @@ class QuestionPreviewSheet extends StatelessWidget {
             '$letter.',
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: isCorrect ? Colors.green.shade800 : null,
+              color: isCorrect ? success : null,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: isCorrect ? Colors.green.shade900 : null),
+              style: TextStyle(color: isCorrect ? success : null),
             ),
           ),
-          if (isCorrect)
-            const Icon(Icons.check_circle, color: Colors.green, size: 20),
+          if (isCorrect) Icon(Icons.check_circle, color: success, size: 20),
         ],
       ),
     );

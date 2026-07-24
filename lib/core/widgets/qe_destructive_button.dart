@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/qe_tokens.dart';
 
 class QeDestructiveButton extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -16,6 +17,8 @@ class QeDestructiveButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: Theme.of(context).colorScheme.error,
         foregroundColor: Theme.of(context).colorScheme.onError,
+        shape: const RoundedRectangleBorder(borderRadius: QeBorderRadius.round),
+        minimumSize: const Size(0, 48),
       ),
       onPressed: onPressed,
       child: Text(label),

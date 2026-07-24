@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 class DueTiles extends StatelessWidget {
@@ -43,7 +45,7 @@ class DueTiles extends StatelessWidget {
             'Weak',
             weakCount.toString(),
             Icons.trending_down,
-            color: Colors.redAccent,
+            color: context.qeColors.qeWarning,
             onTap: onWeakTapped,
           ),
         ),
@@ -64,7 +66,7 @@ class DueTiles extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: QeBorderRadius.lg,
       child: QePanel(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         child: Column(
@@ -74,6 +76,7 @@ class DueTiles extends StatelessWidget {
             Text(
               value,
               style: theme.textTheme.titleLarge?.copyWith(
+                fontFamily: QeFonts.mono,
                 color: cardColor,
                 fontWeight: FontWeight.bold,
               ),
