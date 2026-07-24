@@ -32,16 +32,13 @@ class HeatmapScreen extends ConsumerWidget {
           // We want to lay this out in a grid where columns are weeks, rows are weekdays.
           // Standard GitHub style: Sunday -> Saturday down columns.
           // Let's group into weeks.
-          
+
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Last 26 Weeks',
-                  style: theme.textTheme.titleMedium,
-                ),
+                Text('Last 26 Weeks', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 16),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -100,7 +97,11 @@ class HeatmapScreen extends ConsumerWidget {
     final int firstWeekdayIdx = firstDay.weekday - 1;
 
     // Pad the front with nulls
-    final List<HeatmapDay?> paddedData = List.filled(firstWeekdayIdx, null, growable: true);
+    final List<HeatmapDay?> paddedData = List.filled(
+      firstWeekdayIdx,
+      null,
+      growable: true,
+    );
     paddedData.addAll(data);
 
     final numWeeks = (paddedData.length / 7).ceil();
@@ -182,7 +183,10 @@ class _Label extends StatelessWidget {
     return SizedBox(
       height: 18,
       child: Center(
-        child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10)),
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
+        ),
       ),
     );
   }

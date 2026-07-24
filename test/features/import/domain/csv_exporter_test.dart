@@ -20,10 +20,20 @@ void main() {
         isArchived: false,
         importedAt: 1234567890,
         updatedAt: 1234567890,
+        overview: '',
       );
 
-      final topics = [
-        const Topic(id: 1, packId: 1, name: 'Topic 1', sortOrder: 1),
+      final topics = <Topic>[
+        const Topic(
+          id: 1,
+          packId: 1,
+          name: 'Topic 1',
+          sortOrder: 1,
+          summary: '',
+          keyPoints: '',
+          whyEssential: '',
+          introSeen: false,
+        ),
       ];
 
       final questions = [
@@ -51,8 +61,18 @@ void main() {
 
       expect(csv, contains('# schema: qe-csv/1'));
       expect(csv, contains('# pack_id: test-pack'));
-      expect(csv, contains('id,type,question,option_a,option_b,option_c,option_d,option_e,option_f,correct,explanation,topic,subtopic,difficulty,tags,reference,image,audio,video'));
-      expect(csv, contains('q1,single,What is 2+2?,3,4,5,,,,B,Math.,Topic 1,Math,1,math,Ref 1,,,'));
+      expect(
+        csv,
+        contains(
+          'id,type,question,option_a,option_b,option_c,option_d,option_e,option_f,correct,explanation,topic,subtopic,difficulty,tags,reference,image,audio,video',
+        ),
+      );
+      expect(
+        csv,
+        contains(
+          'q1,single,What is 2+2?,3,4,5,,,,B,Math.,Topic 1,Math,1,math,Ref 1,,,',
+        ),
+      );
     });
 
     test('sanitizes hostile cells', () {
@@ -71,6 +91,7 @@ void main() {
         isArchived: false,
         importedAt: 1234567890,
         updatedAt: 1234567890,
+        overview: '',
       );
 
       final questions = [

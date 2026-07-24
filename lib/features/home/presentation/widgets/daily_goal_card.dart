@@ -21,7 +21,7 @@ class DailyGoalCard extends StatelessWidget {
     final theme = Theme.of(context);
     final double progress = dailyGoal > 0 ? reviewsDone / dailyGoal : 0.0;
     final bool goalMet = reviewsDone >= dailyGoal;
-    
+
     String ctaText;
     if (queueSize > 0) {
       ctaText = reviewsDone > 0 ? 'Continue session' : 'Start daily session';
@@ -50,10 +50,7 @@ class DailyGoalCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Daily Goal',
-                      style: theme.textTheme.titleMedium,
-                    ),
+                    Text('Daily Goal', style: theme.textTheme.titleMedium),
                     const SizedBox(height: 4),
                     Text(
                       '$reviewsDone / $dailyGoal reviews',
@@ -78,9 +75,11 @@ class DailyGoalCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: (queueSize > 0 || goalMet) ? () {
-                context.push('/session');
-              } : null,
+              onPressed: (queueSize > 0 || goalMet)
+                  ? () {
+                      context.push('/session');
+                    }
+                  : null,
               child: Text(ctaText),
             ),
           ),

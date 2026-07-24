@@ -35,8 +35,10 @@ class RetentionScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Mature Retention (interval ≥ 7d)',
-                          style: theme.textTheme.titleMedium),
+                      Text(
+                        'Mature Retention (interval ≥ 7d)',
+                        style: theme.textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         data.matureRate != null
@@ -46,8 +48,10 @@ class RetentionScreen extends ConsumerWidget {
                           color: theme.colorScheme.primary,
                         ),
                       ),
-                      Text('${data.matureCount} reviews',
-                          style: theme.textTheme.bodySmall),
+                      Text(
+                        '${data.matureCount} reviews',
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ],
                   ),
                 ),
@@ -58,8 +62,10 @@ class RetentionScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Young Retention (interval < 7d)',
-                          style: theme.textTheme.titleMedium),
+                      Text(
+                        'Young Retention (interval < 7d)',
+                        style: theme.textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         data.youngRate != null
@@ -69,8 +75,10 @@ class RetentionScreen extends ConsumerWidget {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      Text('${data.youngCount} reviews',
-                          style: theme.textTheme.bodySmall),
+                      Text(
+                        '${data.youngCount} reviews',
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ],
                   ),
                 ),
@@ -82,8 +90,7 @@ class RetentionScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Comparison',
-                            style: theme.textTheme.titleSmall),
+                        Text('Comparison', style: theme.textTheme.titleSmall),
                         const SizedBox(height: 12),
                         _RetentionBar(
                           label: 'Mature',
@@ -123,7 +130,10 @@ class _RetentionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        SizedBox(width: 60, child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+        SizedBox(
+          width: 60,
+          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ),
         Expanded(
           child: LinearProgressIndicator(
             value: value.clamp(0.0, 1.0),
@@ -133,8 +143,10 @@ class _RetentionBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text('${(value * 100).toStringAsFixed(0)}%',
-            style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          '${(value * 100).toStringAsFixed(0)}%',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       ],
     );
   }

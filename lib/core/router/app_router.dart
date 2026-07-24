@@ -21,7 +21,8 @@ import '../../features/stats/presentation/retention_screen.dart';
 import '../../features/stats/presentation/topics_screen.dart';
 import '../../features/stats/presentation/velocity_screen.dart';
 import '../../features/stats/presentation/heatmap_screen.dart';
-import '../../features/gamification/presentation/achievements_screen.dart' as qe_achievements;
+import '../../features/gamification/presentation/achievements_screen.dart'
+    as qe_achievements;
 import '../settings/settings_providers.dart';
 import 'app_shell.dart';
 import 'routes.dart';
@@ -35,11 +36,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     debugLogDiagnostics: true,
     redirect: (context, state) {
       final isOnboarding = state.matchedLocation == '/${QeRoutes.onboarding}';
-      
+
       if (!onboardingCompleted && !isOnboarding) {
         return '/${QeRoutes.onboarding}';
       }
-      
+
       if (onboardingCompleted && isOnboarding) {
         return '/${QeRoutes.home}';
       }
@@ -62,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             packId: extra['packId'] as int?,
             topicId: extra['topicId'] as int?,
             includeNew: extra['includeNew'] as bool? ?? false,
+            resumeSessionId: extra['resumeSessionId'] as int?,
           );
           return SessionScreen(args: args);
         },
@@ -135,8 +137,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'chapter/:topicId',
                         builder: (context, state) {
                           final packId = int.parse(state.pathParameters['id']!);
-                          final topicId = int.parse(state.pathParameters['topicId']!);
-                          return ChapterDetailScreen(packId: packId, topicId: topicId);
+                          final topicId = int.parse(
+                            state.pathParameters['topicId']!,
+                          );
+                          return ChapterDetailScreen(
+                            packId: packId,
+                            topicId: topicId,
+                          );
                         },
                       ),
                     ],

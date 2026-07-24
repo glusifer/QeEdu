@@ -37,11 +37,21 @@ class ProfileScreen extends ConsumerWidget {
                       const CircleAvatar(
                         radius: 40,
                         backgroundColor: Colors.blueAccent,
-                        child: Icon(Icons.person, size: 40, color: Colors.white),
+                        child: Icon(
+                          Icons.person,
+                          size: 40,
+                          color: Colors.white,
+                        ),
                       ),
                       const SizedBox(height: QeSpace.md),
-                      Text('Level $level', style: Theme.of(context).textTheme.headlineSmall),
-                      Text('${stats.lifetimeXp} Lifetime XP', style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        'Level $level',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      Text(
+                        '${stats.lifetimeXp} Lifetime XP',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ],
                   ),
                 ),
@@ -94,16 +104,24 @@ class ProfileScreen extends ConsumerWidget {
                 FutureBuilder(
                   future: db.select(db.packs).get(),
                   builder: (context, snapshot) {
-                    if (!snapshot.hasData) return const CircularProgressIndicator();
+                    if (!snapshot.hasData)
+                      return const CircularProgressIndicator();
                     final packs = snapshot.data as List<Pack>;
-                    final activePacks = packs.where((p) => !p.isArchived).toList();
-                    if (activePacks.isEmpty) return Text(context.l10n.noActivePacks);
+                    final activePacks = packs
+                        .where((p) => !p.isArchived)
+                        .toList();
+                    if (activePacks.isEmpty)
+                      return Text(context.l10n.noActivePacks);
                     return Column(
-                      children: activePacks.map((p) => ListTile(
-                        leading: const Icon(Icons.library_books),
-                        title: Text(p.title),
-                        subtitle: Text('${p.questionCount} questions'),
-                      )).toList(),
+                      children: activePacks
+                          .map(
+                            (p) => ListTile(
+                              leading: const Icon(Icons.library_books),
+                              title: Text(p.title),
+                              subtitle: Text('${p.questionCount} questions'),
+                            ),
+                          )
+                          .toList(),
                     );
                   },
                 ),

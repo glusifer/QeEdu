@@ -1,23 +1,22 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/learning/domain/grade.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
+import 'package:qe_edu/features/learning/domain/weakness.dart';
+import 'package:qe_edu/features/learning/domain/xp_engine.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 
-enum SessionStatus {
-  loading,
-  answering,
-  revealed,
-  finished,
-}
+enum SessionStatus { loading, answering, revealed, finished }
 
 class SessionState {
   final SessionStatus status;
@@ -30,6 +29,8 @@ class SessionState {
   final int finalXp;
   final int streakAtStart;
   final int xpTotalBefore;
+  final bool wasGoalMetAtStart;
+  final int baseXpEarnedInSession;
 
   const SessionState({
     required this.status,
@@ -42,6 +43,8 @@ class SessionState {
     this.finalXp = 0,
     this.streakAtStart = 0,
     this.xpTotalBefore = 0,
+    this.wasGoalMetAtStart = false,
+    this.baseXpEarnedInSession = 0,
   });
 
   SessionState copyWith({
@@ -55,6 +58,8 @@ class SessionState {
     int? finalXp,
     int? streakAtStart,
     int? xpTotalBefore,
+    bool? wasGoalMetAtStart,
+    int? baseXpEarnedInSession,
   }) {
     return SessionState(
       status: status ?? this.status,
@@ -67,12 +72,17 @@ class SessionState {
       finalXp: finalXp ?? this.finalXp,
       streakAtStart: streakAtStart ?? this.streakAtStart,
       xpTotalBefore: xpTotalBefore ?? this.xpTotalBefore,
+      wasGoalMetAtStart: wasGoalMetAtStart ?? this.wasGoalMetAtStart,
+      baseXpEarnedInSession:
+          baseXpEarnedInSession ?? this.baseXpEarnedInSession,
     );
   }
 
-  Question? get currentQuestion => 
-      (currentIndex >= 0 && currentIndex < queue.length) ? queue[currentIndex] : null;
-      
+  Question? get currentQuestion =>
+      (currentIndex >= 0 && currentIndex < queue.length)
+      ? queue[currentIndex]
+      : null;
+
   int get remainingCount => queue.length - currentIndex;
 }
 
@@ -85,6 +95,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   final StreakEngine streakEngine;
   final AchievementEngine achievementEngine;
   final SessionArgs args;
+  final Clock clock;
 
   SessionStateNotifier({
     required this.db,
@@ -95,6 +106,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     required this.streakEngine,
     required this.achievementEngine,
     required this.args,
+    required this.clock,
   }) : super(const SessionState(status: SessionStatus.loading, queue: [])) {
     _init();
   }
@@ -105,35 +117,106 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
 
   Future<void> _init() async {
     List<Question> queue = [];
-    if (args.mode == 'weak') {
-      queue = await queueBuilder.buildWeakQueue(args.limit ?? 20);
-    } else if (args.mode == 'custom') {
-      queue = await queueBuilder.buildCustomQueue(args.limit ?? 20, packId: args.packId, topicId: args.topicId);
+    int initialAnsweredCount = 0;
+    int initialCorrectCount = 0;
+
+    if (args.resumeSessionId != null) {
+      final sessionRow = await (db.select(
+        db.sessions,
+      )..where((t) => t.id.equals(args.resumeSessionId!))).getSingleOrNull();
+      if (sessionRow != null && sessionRow.state == 'active') {
+        _sessionId = sessionRow.id;
+        initialAnsweredCount = sessionRow.answeredCount;
+        initialCorrectCount = sessionRow.correctCount;
+
+        final qidsStr = sessionRow.queueJson
+            .replaceAll('[', '')
+            .replaceAll(']', '');
+        if (qidsStr.isNotEmpty) {
+          final qids = qidsStr
+              .split(',')
+              .map((s) => int.parse(s.trim()))
+              .toList();
+          final qRows = await (db.select(
+            db.questions,
+          )..where((t) => t.id.isIn(qids))).get();
+          // Maintain queue order
+          final qMap = {for (var q in qRows) q.id: q};
+          queue = qids.map((id) => qMap[id]).whereType<Question>().toList();
+        }
+      } else {
+        // Fallback if session is missing or abandoned
+        queue = await queueBuilder.buildDailyQueue(clock.now());
+      }
     } else {
-      queue = await queueBuilder.buildDailyQueue(DateTime.now());
+      if (args.mode == 'weak') {
+        queue = await queueBuilder.buildWeakQueue(args.limit ?? 20);
+      } else if (args.mode == 'custom') {
+        queue = await queueBuilder.buildCustomQueue(
+          args.limit ?? 20,
+          clock.now(),
+          packId: args.packId,
+          topicId: args.topicId,
+        );
+      } else {
+        queue = await queueBuilder.buildDailyQueue(clock.now());
+      }
     }
 
     if (queue.isEmpty) {
       state = state.copyWith(status: SessionStatus.finished, queue: queue);
     } else {
-      _sessionId = await db.into(db.sessions).insert(SessionsCompanion.insert(
-            startedAt: DateTime.now().millisecondsSinceEpoch,
-            mode: args.mode,
-            state: 'active',
-            queueJson: '[${queue.map((q) => q.id).join(',')}]',
-            plannedCount: Value(queue.length),
-          ));
+      final now = clock.now();
+      final todayKey = dateKey(now);
+      final stat = await (db.select(
+        db.dailyStats,
+      )..where((t) => t.dateKey.equals(todayKey))).getSingleOrNull();
+      final wasGoalMetAtStart = stat?.goalMet ?? false;
+
+      final streakRow = await (db.select(
+        db.appMeta,
+      )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
+      final streakAtStart = int.tryParse(streakRow?.value ?? '0') ?? 0;
+
+      final xpTotalRow = await (db.select(
+        db.appMeta,
+      )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
+      final xpTotalBefore = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
+
+      if (_sessionId == null) {
+        _sessionId = await db
+            .into(db.sessions)
+            .insert(
+              SessionsCompanion.insert(
+                startedAt: now.millisecondsSinceEpoch,
+                mode: args.mode,
+                state: 'active',
+                queueJson: '[${queue.map((q) => q.id).join(',')}]',
+                plannedCount: Value(queue.length),
+              ),
+            );
+      }
+
       state = state.copyWith(
         status: SessionStatus.answering,
         queue: queue,
-        questionStartTime: DateTime.now(),
+        currentIndex: initialAnsweredCount,
+        answeredCount: initialAnsweredCount,
+        correctCount: initialCorrectCount,
+        questionStartTime: now,
+        wasGoalMetAtStart: wasGoalMetAtStart,
+        streakAtStart: streakAtStart,
+        xpTotalBefore: xpTotalBefore,
       );
     }
   }
 
   void reveal(bool isCorrect) {
     if (state.status == SessionStatus.answering) {
-      state = state.copyWith(status: SessionStatus.revealed, isCurrentlyCorrect: isCorrect);
+      state = state.copyWith(
+        status: SessionStatus.revealed,
+        isCurrentlyCorrect: isCorrect,
+      );
     }
   }
 
@@ -144,26 +227,35 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     final q = state.currentQuestion;
     if (q == null) return;
 
-    final now = DateTime.now();
-    final responseMs = now.difference(state.questionStartTime ?? now).inMilliseconds;
+    final now = clock.now();
+    final responseMs = now
+        .difference(state.questionStartTime ?? now)
+        .inMilliseconds;
 
     // Get old state
-    final oldStateRow = await (db.select(db.reviewStates)..where((t) => t.questionId.equals(q.id))).getSingleOrNull();
-    final oldSnapshot = oldStateRow != null ? ReviewSnapshot(
-      srsState: SrsState.values.firstWhere((e) => e.name == oldStateRow.srsState, orElse: () => SrsState.fresh),
-      learningStep: oldStateRow.learningStep,
-      ease: oldStateRow.ease,
-      intervalDays: oldStateRow.intervalDays,
-      dueAt: oldStateRow.dueAt,
-      repetitions: oldStateRow.repetitions,
-      lapses: oldStateRow.lapses,
-      consecutiveCorrect: oldStateRow.consecutiveCorrect,
-    ) : const ReviewSnapshot(srsState: SrsState.fresh);
+    final oldStateRow = await (db.select(
+      db.reviewStates,
+    )..where((t) => t.questionId.equals(q.id))).getSingleOrNull();
+    final oldSnapshot = oldStateRow != null
+        ? ReviewSnapshot(
+            srsState: SrsState.values.firstWhere(
+              (e) => e.name == oldStateRow.srsState,
+              orElse: () => SrsState.fresh,
+            ),
+            learningStep: oldStateRow.learningStep,
+            ease: oldStateRow.ease,
+            intervalDays: oldStateRow.intervalDays,
+            dueAt: oldStateRow.dueAt,
+            repetitions: oldStateRow.repetitions,
+            lapses: oldStateRow.lapses,
+            consecutiveCorrect: oldStateRow.consecutiveCorrect,
+          )
+        : const ReviewSnapshot(srsState: SrsState.fresh);
 
     final grade = gradeDeriver.deriveGrade(
-      isCorrect: isCorrect, 
-      responseMs: responseMs, 
-      beforeState: oldSnapshot
+      isCorrect: isCorrect,
+      responseMs: responseMs,
+      beforeState: oldSnapshot,
     );
 
     final newSnapshot = engine.processAnswer(
@@ -173,106 +265,280 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       questionUid: q.questionUid,
     );
 
+    // C1: Run WeaknessDetector
+    final recentLogs =
+        await (db.select(db.reviewLog)
+              ..where((t) => t.questionId.equals(q.id))
+              ..orderBy([
+                (t) => OrderingTerm(
+                  expression: t.reviewedAt,
+                  mode: OrderingMode.desc,
+                ),
+              ])
+              ..limit(config.weakAccuracyWindow - 1))
+            .get();
+
+    final recentAccuracy = recentLogs
+        .map((l) => l.wasCorrect)
+        .toList()
+        .reversed
+        .toList();
+    recentAccuracy.add(isCorrect);
+
+    final detector = WeaknessDetector(config);
+    final isNowWeak = detector.isWeak(
+      currentState: newSnapshot,
+      recentAccuracy: recentAccuracy,
+    );
+    final wasWeak = oldStateRow?.isWeak ?? false;
+    final cured = wasWeak && !isNowWeak;
+
+    final wasNew = oldSnapshot.srsState == SrsState.fresh;
+    final answerXp = XpEngine.calculateAnswerXp(
+      grade: grade,
+      wasNew: wasNew,
+      isWeak: wasWeak,
+      isNowCorrect: isCorrect,
+      isCuringWeakness: cured,
+    );
+    final keyForDate = dateKey(now);
+
+    String reviewKind = 'scheduled';
+    if (args.mode != 'daily') {
+      reviewKind = 'extra';
+    } else {
+      bool isDue = false;
+      if (wasNew) {
+        isDue = true;
+      } else if (oldSnapshot.dueAt != null &&
+          oldSnapshot.dueAt! <= now.millisecondsSinceEpoch) {
+        isDue = true;
+      }
+      if (!isDue) {
+        reviewKind = 'extra';
+      }
+    }
+
     // Write to DB transactionally
     await db.transaction(() async {
-      await db.into(db.reviewStates).insertOnConflictUpdate(ReviewState(
-        questionId: q.id,
-        srsState: newSnapshot.srsState.name,
-        learningStep: newSnapshot.learningStep,
-        ease: newSnapshot.ease,
-        intervalDays: newSnapshot.intervalDays,
-        dueAt: newSnapshot.dueAt,
-        repetitions: newSnapshot.repetitions,
-        lapses: newSnapshot.lapses,
-        consecutiveCorrect: newSnapshot.consecutiveCorrect,
-        isWeak: false, // Update with weak detector later
-        isSuspended: false,
-        lastReviewedAt: now.millisecondsSinceEpoch,
-        firstLearnedAt: oldStateRow?.firstLearnedAt ?? (oldSnapshot.srsState == SrsState.fresh ? now.millisecondsSinceEpoch : null),
-      ));
-
-      final dateKey = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-      int xp = isCorrect ? 10 : 2;
-      final wasNew = oldSnapshot.srsState == SrsState.fresh;
-      if (isCorrect && wasNew) xp += 2;
-      // Weak fix XP (+5) could be added here later
+      // C4: Use Companion for partial update to preserve flags like isSuspended
+      await db
+          .into(db.reviewStates)
+          .insertOnConflictUpdate(
+            ReviewStatesCompanion.insert(
+              questionId: Value(q.id),
+              srsState: newSnapshot.srsState.name,
+              learningStep: Value(newSnapshot.learningStep),
+              ease: Value(newSnapshot.ease),
+              intervalDays: Value(newSnapshot.intervalDays),
+              dueAt: Value(newSnapshot.dueAt),
+              repetitions: Value(newSnapshot.repetitions),
+              lapses: Value(newSnapshot.lapses),
+              consecutiveCorrect: Value(newSnapshot.consecutiveCorrect),
+              isWeak: Value(isNowWeak),
+              weakSetAt: (isNowWeak && !wasWeak)
+                  ? Value(now.millisecondsSinceEpoch)
+                  : const Value.absent(),
+              lastReviewedAt: Value(now.millisecondsSinceEpoch),
+              firstLearnedAt: (oldStateRow?.firstLearnedAt == null && wasNew)
+                  ? Value(now.millisecondsSinceEpoch)
+                  : const Value.absent(),
+            ),
+          );
 
       await db.learningDao.recordAnswerStats(
-        dateKey: dateKey,
+        dateKey: keyForDate,
         isCorrect: isCorrect,
         wasNew: wasNew,
         responseMs: responseMs.clamp(0, 120000), // Cap at 120s
-        xpEarned: xp,
+        xpEarned: answerXp,
       );
 
-      await streakEngine.evaluateGoalAfterReview(dateKey, now.millisecondsSinceEpoch);
+      final xpTotalRow = await (db.select(
+        db.appMeta,
+      )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
+      int currentTotalXp = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
+      await db
+          .into(db.appMeta)
+          .insertOnConflictUpdate(
+            AppMetaEntry(
+              key: 'xp_total',
+              value: (currentTotalXp + answerXp).toString(),
+            ),
+          );
 
-      await db.into(db.reviewLog).insert(ReviewLogCompanion.insert(
-        questionId: q.id,
-        sessionId: _sessionId!,
-        reviewedAt: now.millisecondsSinceEpoch,
-        wasCorrect: isCorrect,
-        grade: grade.name,
-        responseMs: responseMs,
-        wasNew: oldSnapshot.srsState == SrsState.fresh,
-        reviewKind: 'scheduled',
-        stateBefore: Value(oldSnapshot.srsState.name),
-        stateAfter: Value(newSnapshot.srsState.name),
-      ));
+      await streakEngine.evaluateGoalAfterReview(
+        keyForDate,
+        now.millisecondsSinceEpoch,
+      );
+
+      await db
+          .into(db.reviewLog)
+          .insert(
+            ReviewLogCompanion.insert(
+              questionId: q.id,
+              sessionId: _sessionId!,
+              reviewedAt: now.millisecondsSinceEpoch,
+              wasCorrect: isCorrect,
+              grade: grade.name,
+              responseMs: responseMs,
+              wasNew: wasNew,
+              reviewKind: reviewKind,
+              stateBefore: Value(oldSnapshot.srsState.name),
+              stateAfter: Value(newSnapshot.srsState.name),
+            ),
+          );
     });
 
     // Advance queue or repeat if failed/stepped
     List<Question> updatedQueue = List.from(state.queue);
-    
-    if (newSnapshot.srsState == SrsState.learning || newSnapshot.srsState == SrsState.relearning) {
-      if (newSnapshot.dueAt != null && newSnapshot.dueAt! <= now.millisecondsSinceEpoch + 1440 * 60 * 1000) {
-        // Just append to end if it's due same day
-        updatedQueue.add(q);
+
+    if (newSnapshot.srsState == SrsState.learning ||
+        newSnapshot.srsState == SrsState.relearning) {
+      if (newSnapshot.dueAt != null &&
+          newSnapshot.dueAt! <= now.millisecondsSinceEpoch + 1440 * 60 * 1000) {
+        // H2 Fix: Insert at currentIndex + gap
+        final gap = config.sameSessionGapCards;
+        final insertIndex = (state.currentIndex + 1 + gap)
+            .clamp(0, updatedQueue.length)
+            .toInt();
+        updatedQueue.insert(insertIndex, q);
       }
     }
 
+    final newBaseXp = state.baseXpEarnedInSession + answerXp;
     final nextIndex = state.currentIndex + 1;
+    final newAnsweredCount = state.answeredCount + 1;
+    final newCorrectCount = state.correctCount + (isCorrect ? 1 : 0);
+
+    // H1 Fix: update session row per answer
+    if (_sessionId != null) {
+      await (db.update(
+        db.sessions,
+      )..where((t) => t.id.equals(_sessionId!))).write(
+        SessionsCompanion(
+          queueJson: Value('[${updatedQueue.map((q) => q.id).join(',')}]'),
+          answeredCount: Value(newAnsweredCount),
+          correctCount: Value(newCorrectCount),
+          xpEarned: Value(newBaseXp),
+        ),
+      );
+    }
+
     if (nextIndex >= updatedQueue.length) {
+      int finalSessionXp = newBaseXp;
+
       if (_sessionId != null) {
-        await (db.update(db.sessions)..where((t) => t.id.equals(_sessionId!)))
-            .write(SessionsCompanion(
-          state: const Value('finished'),
-          endedAt: Value(DateTime.now().millisecondsSinceEpoch),
-        ));
-        
+        final stat = await (db.select(
+          db.dailyStats,
+        )..where((t) => t.dateKey.equals(keyForDate))).getSingleOrNull();
+        final isGoalMetNow = stat?.goalMet ?? false;
+
+        final streakRow = await (db.select(
+          db.appMeta,
+        )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
+        final currentStreak = int.tryParse(streakRow?.value ?? '0') ?? 0;
+
+        final isGoalCrossed = !state.wasGoalMetAtStart && isGoalMetNow;
+
+        finalSessionXp = XpEngine.calculateSessionXp(
+          baseAnswerXpTotal: newBaseXp,
+          isQueueExhausted: true,
+          isDailyGoalCrossedInSession: isGoalCrossed,
+          currentStreak: currentStreak,
+        );
+
+        final delta = finalSessionXp - newBaseXp;
+
+        if (delta > 0) {
+          await db.transaction(() async {
+            final ds = await (db.select(
+              db.dailyStats,
+            )..where((t) => t.dateKey.equals(keyForDate))).getSingleOrNull();
+            if (ds != null) {
+              await (db.update(
+                db.dailyStats,
+              )..where((t) => t.dateKey.equals(keyForDate))).write(
+                DailyStatsCompanion(xpEarned: Value(ds.xpEarned + delta)),
+              );
+            }
+            final xpTotalRow = await (db.select(
+              db.appMeta,
+            )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
+            int currentTotalXp = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
+            await db
+                .into(db.appMeta)
+                .insertOnConflictUpdate(
+                  AppMetaEntry(
+                    key: 'xp_total',
+                    value: (currentTotalXp + delta).toString(),
+                  ),
+                );
+          });
+        }
+
+        await (db.update(
+          db.sessions,
+        )..where((t) => t.id.equals(_sessionId!))).write(
+          SessionsCompanion(
+            state: const Value('finished'),
+            endedAt: Value(now.millisecondsSinceEpoch),
+            xpEarned: Value(finalSessionXp),
+          ),
+        );
+
         // Evaluate session finish achievements
-        final sessionRow = await (db.select(db.sessions)..where((t) => t.id.equals(_sessionId!))).getSingleOrNull();
-        final sessionDate = DateTime.fromMillisecondsSinceEpoch(sessionRow?.startedAt ?? DateTime.now().millisecondsSinceEpoch);
+        final sessionRow = await (db.select(
+          db.sessions,
+        )..where((t) => t.id.equals(_sessionId!))).getSingleOrNull();
+        final sessionDate = DateTime.fromMillisecondsSinceEpoch(
+          sessionRow?.startedAt ?? now.millisecondsSinceEpoch,
+        );
         final isBefore0900 = sessionDate.hour < 9;
-        
-        // We need to count correct answers. We can query review_log for this session.
-        final logs = await (db.select(db.reviewLog)..where((t) => t.sessionId.equals(_sessionId!))).get();
+
+        final logs = await (db.select(
+          db.reviewLog,
+        )..where((t) => t.sessionId.equals(_sessionId!))).get();
         final correctCount = logs.where((l) => l.wasCorrect).length;
-        
+
         await achievementEngine.evaluateSessionFinish(
-          logs.length, 
-          correctCount, 
-          isBefore0900
+          logs.length,
+          correctCount,
+          isBefore0900,
         );
       }
-      state = state.copyWith(status: SessionStatus.finished, queue: updatedQueue, currentIndex: nextIndex);
+      state = state.copyWith(
+        status: SessionStatus.finished,
+        queue: updatedQueue,
+        currentIndex: nextIndex,
+        answeredCount: newAnsweredCount,
+        correctCount: newCorrectCount,
+        finalXp: finalSessionXp,
+        baseXpEarnedInSession: newBaseXp,
+      );
     } else {
       state = state.copyWith(
-        status: SessionStatus.answering, 
-        queue: updatedQueue, 
+        status: SessionStatus.answering,
+        queue: updatedQueue,
         currentIndex: nextIndex,
-        questionStartTime: DateTime.now(),
+        answeredCount: newAnsweredCount,
+        correctCount: newCorrectCount,
+        questionStartTime: clock.now(),
+        baseXpEarnedInSession: newBaseXp,
       );
     }
   }
 
   Future<void> abandon() async {
     if (_sessionId != null) {
-      await (db.update(db.sessions)..where((t) => t.id.equals(_sessionId!)))
-          .write(SessionsCompanion(
-        state: const Value('abandoned'),
-        endedAt: Value(DateTime.now().millisecondsSinceEpoch),
-      ));
+      await (db.update(
+        db.sessions,
+      )..where((t) => t.id.equals(_sessionId!))).write(
+        SessionsCompanion(
+          state: const Value('abandoned'),
+          endedAt: Value(clock.now().millisecondsSinceEpoch),
+        ),
+      );
     }
     state = state.copyWith(status: SessionStatus.finished);
   }
@@ -280,11 +546,13 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   Future<void> toggleWeakFlag() async {
     if (state.status != SessionStatus.answering || state.queue.isEmpty) return;
     final item = state.queue[state.currentIndex];
-    final rs = await (db.select(db.reviewStates)..where((t) => t.questionId.equals(item.id))).getSingleOrNull();
+    final rs = await (db.select(
+      db.reviewStates,
+    )..where((t) => t.questionId.equals(item.id))).getSingleOrNull();
     if (rs != null) {
-      await (db.update(db.reviewStates)..where((t) => t.questionId.equals(item.id))).write(
-        ReviewStatesCompanion(isWeak: Value(!rs.isWeak)),
-      );
+      await (db.update(db.reviewStates)
+            ..where((t) => t.questionId.equals(item.id)))
+          .write(ReviewStatesCompanion(isWeak: Value(!rs.isWeak)));
     }
   }
 }
@@ -295,6 +563,7 @@ class SessionArgs {
   final int? packId;
   final int? topicId;
   final bool includeNew;
+  final int? resumeSessionId;
 
   const SessionArgs({
     this.mode = 'daily',
@@ -302,6 +571,7 @@ class SessionArgs {
     this.packId,
     this.topicId,
     this.includeNew = false,
+    this.resumeSessionId,
   });
 
   @override
@@ -313,7 +583,8 @@ class SessionArgs {
           limit == other.limit &&
           packId == other.packId &&
           topicId == other.topicId &&
-          includeNew == other.includeNew;
+          includeNew == other.includeNew &&
+          resumeSessionId == other.resumeSessionId;
 
   @override
   int get hashCode =>
@@ -321,25 +592,28 @@ class SessionArgs {
       limit.hashCode ^
       packId.hashCode ^
       topicId.hashCode ^
-      includeNew.hashCode;
+      includeNew.hashCode ^
+      resumeSessionId.hashCode;
 }
 
-final sessionStateProvider = StateNotifierProvider.autoDispose.family<SessionStateNotifier, SessionState, SessionArgs>((ref, args) {
-  final db = ref.watch(dbProvider);
-  const config = SrsConfig();
-  final queueBuilder = SessionQueueBuilder(db: db, config: config);
-  final engine = QeSREngine(config: config);
-  final gradeDeriver = GradeDeriver(config);
-  final streakEngine = StreakEngine(db: db, config: config);
+final sessionStateProvider = StateNotifierProvider.autoDispose
+    .family<SessionStateNotifier, SessionState, SessionArgs>((ref, args) {
+      final db = ref.watch(dbProvider);
+      final config = ref.watch(srsConfigProvider);
+      final queueBuilder = SessionQueueBuilder(db: db, config: config);
+      final engine = QeSREngine(config: config);
+      final gradeDeriver = GradeDeriver(config);
+      final streakEngine = StreakEngine(db: db, config: config);
 
-  return SessionStateNotifier(
-    db: db,
-    config: config,
-    queueBuilder: queueBuilder,
-    engine: engine,
-    gradeDeriver: gradeDeriver,
-    streakEngine: streakEngine,
-    achievementEngine: ref.watch(achievementEngineProvider),
-    args: args,
-  );
-});
+      return SessionStateNotifier(
+        db: db,
+        config: config,
+        queueBuilder: queueBuilder,
+        engine: engine,
+        gradeDeriver: gradeDeriver,
+        streakEngine: streakEngine,
+        achievementEngine: ref.watch(achievementEngineProvider),
+        args: args,
+        clock: ref.watch(clockProvider),
+      );
+    });

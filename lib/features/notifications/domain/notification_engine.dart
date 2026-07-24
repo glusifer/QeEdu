@@ -7,14 +7,23 @@ import 'package:qe_edu/core/settings/settings_service.dart';
 import 'package:qe_edu/core/db/daos/learning_dao.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 
 class NotificationEngine {
   final FlutterLocalNotificationsPlugin _plugin;
   final SettingsService _settings;
   final QeDatabase _db;
   final LearningDao _learningDao;
+  final Clock clock;
 
-  NotificationEngine(this._plugin, this._settings, this._db, this._learningDao);
+  NotificationEngine(
+    this._plugin,
+    this._settings,
+    this._db,
+    this._learningDao,
+    this.clock,
+  );
 
   static Future<void> initializeTimezones() async {
     tz.initializeTimeZones();
@@ -43,7 +52,10 @@ class NotificationEngine {
 
   Future<bool> requestPermission() async {
     if (Platform.isAndroid) {
-      final plugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      final plugin = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       final result = await plugin?.requestNotificationsPermission();
       return result ?? false;
     }
@@ -70,17 +82,23 @@ class NotificationEngine {
   }
 
   Future<void> _scheduleDailyReminder() async {
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    
+    final nowMs = clock.now().millisecondsSinceEpoch;
+
     final dueLearning = await _learningDao.getDueLearningCards(nowMs, 500);
     final dueReview = await _learningDao.getDueReviewCards(nowMs, 500);
     final dueCount = dueLearning.length + dueReview.length;
-    
-    final startOfTodayMs = DateTime.now().copyWith(hour: 0, minute: 0, second: 0, millisecond: 0).millisecondsSinceEpoch;
+
+    final startOfTodayMs = clock
+        .now()
+        .copyWith(hour: 0, minute: 0, second: 0, millisecond: 0)
+        .millisecondsSinceEpoch;
     final newSeenToday = await _learningDao.getNewSeenToday(startOfTodayMs);
-    final remainingNew = 10 - newSeenToday; // Assuming config.dailyNewLimit is 10 for simplicity
-    
-    final newAvailable = remainingNew > 0 ? await _learningDao.getNewCards(remainingNew) : [];
+    final remainingNew =
+        10 - newSeenToday; // Assuming config.dailyNewLimit is 10 for simplicity
+
+    final newAvailable = remainingNew > 0
+        ? await _learningDao.getNewCards(remainingNew)
+        : [];
 
     if (dueCount == 0 && newAvailable.isEmpty) {
       // Suppressed
@@ -93,9 +111,14 @@ class NotificationEngine {
     if (dueCount > 0) {
       int estMin = (dueCount * 20 / 60).ceil();
       body = '$dueCount questions ready · ~$estMin min';
-      
+
       // Weak nudge
-      final weakCount = await _db.customSelect('SELECT COUNT(*) FROM questions WHERE id IN (SELECT question_id FROM review_states WHERE is_weak = 1 AND due_at <= $nowMs)').get().then((v) => v.first.read<int>('COUNT(*)'));
+      final weakCount = await _db
+          .customSelect(
+            'SELECT COUNT(*) FROM questions WHERE id IN (SELECT question_id FROM review_states WHERE is_weak = 1 AND due_at <= $nowMs)',
+          )
+          .get()
+          .then((v) => v.first.read<int>('COUNT(*)'));
       if (weakCount >= 10) {
         body += ' (including $weakCount weak)';
       }
@@ -129,21 +152,25 @@ class NotificationEngine {
   }
 
   Future<void> _scheduleStreakAtRisk() async {
-    final currentStreakRow = await (_db.select(_db.appMeta)..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
+    final currentStreakRow = await (_db.select(
+      _db.appMeta,
+    )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
     int currentStreak = int.tryParse(currentStreakRow?.value ?? '0') ?? 0;
 
     if (currentStreak < 3) return;
 
-    final todayKey = '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}';
-    final stat = await (_db.select(_db.dailyStats)..where((t) => t.dateKey.equals(todayKey))).getSingleOrNull();
+    final todayKey = dateKey(clock.now());
+    final stat = await (_db.select(
+      _db.dailyStats,
+    )..where((t) => t.dateKey.equals(todayKey))).getSingleOrNull();
 
     if (stat != null && stat.goalMet) return; // Goal already met today
 
     int reviewsDone = stat?.reviewsDone ?? 0;
     int goal = _settings.dailyGoal;
     int remaining = goal > reviewsDone ? goal - reviewsDone : 0;
-    
-    // We can't perfectly predict "app not opened since 21:00" natively just using flutter_local_notifications without background execution, 
+
+    // We can't perfectly predict "app not opened since 21:00" natively just using flutter_local_notifications without background execution,
     // but we schedule it for 21:30. The app cancels/reschedules on open.
     var scheduleTime = _nextInstanceOfTime(21, 30);
 
@@ -189,8 +216,15 @@ class NotificationEngine {
   }
 
   tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
-    final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
-    tz.TZDateTime scheduledDate = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+    final tz.TZDateTime now = tz.TZDateTime.from(clock.now(), tz.local);
+    tz.TZDateTime scheduledDate = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      hour,
+      minute,
+    );
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }

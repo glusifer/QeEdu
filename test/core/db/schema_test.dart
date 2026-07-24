@@ -14,7 +14,9 @@ void main() {
     final db = QeDatabase.forTesting(NativeDatabase.memory());
 
     // Forces onCreate to run.
-    final packId = await db.into(db.packs).insert(
+    final packId = await db
+        .into(db.packs)
+        .insert(
           PacksCompanion.insert(
             packUid: 'smoke-pack',
             title: 'Smoke',

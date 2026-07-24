@@ -5,65 +5,130 @@ import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 void main() {
   group('XpEngine Per Answer XP', () {
     test('correct (good/easy) -> 10', () {
-      expect(XpEngine.calculateAnswerXp(
-        grade: Grade.good, wasNew: false, isWeak: false, isNowCorrect: true, isCuringWeakness: false
-      ), 10);
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.good,
+          wasNew: false,
+          isWeak: false,
+          isNowCorrect: true,
+          isCuringWeakness: false,
+        ),
+        10,
+      );
     });
 
     test('correct (hard) -> 10', () {
-      expect(XpEngine.calculateAnswerXp(
-        grade: Grade.hard, wasNew: false, isWeak: false, isNowCorrect: true, isCuringWeakness: false
-      ), 10);
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.hard,
+          wasNew: false,
+          isWeak: false,
+          isNowCorrect: true,
+          isCuringWeakness: false,
+        ),
+        10,
+      );
     });
 
     test('incorrect (again) -> 2', () {
-      expect(XpEngine.calculateAnswerXp(
-        grade: Grade.again, wasNew: false, isWeak: false, isNowCorrect: false, isCuringWeakness: false
-      ), 2);
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.again,
+          wasNew: false,
+          isWeak: false,
+          isNowCorrect: false,
+          isCuringWeakness: false,
+        ),
+        2,
+      );
     });
 
     test('bonus: was_new first-ever correct -> 12', () {
-      expect(XpEngine.calculateAnswerXp(
-        grade: Grade.good, wasNew: true, isWeak: false, isNowCorrect: true, isCuringWeakness: false
-      ), 12);
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.good,
+          wasNew: true,
+          isWeak: false,
+          isNowCorrect: true,
+          isCuringWeakness: false,
+        ),
+        12,
+      );
     });
 
     test('bonus: answer that cures a weak flag -> 15', () {
-      expect(XpEngine.calculateAnswerXp(
-        grade: Grade.good, wasNew: false, isWeak: true, isNowCorrect: true, isCuringWeakness: true
-      ), 15);
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.good,
+          wasNew: false,
+          isWeak: true,
+          isNowCorrect: true,
+          isCuringWeakness: true,
+        ),
+        15,
+      );
     });
   });
 
   group('XpEngine Per Session XP & Multipliers', () {
     test('no bonuses, 0 streak -> x1.0', () {
-      expect(XpEngine.calculateSessionXp(
-        baseAnswerXpTotal: 100, isQueueExhausted: false, isDailyGoalCrossedInSession: false, currentStreak: 5
-      ), 100);
+      expect(
+        XpEngine.calculateSessionXp(
+          baseAnswerXpTotal: 100,
+          isQueueExhausted: false,
+          isDailyGoalCrossedInSession: false,
+          currentStreak: 5,
+        ),
+        100,
+      );
     });
 
     test('queue exhausted bonus +20', () {
-      expect(XpEngine.calculateSessionXp(
-        baseAnswerXpTotal: 100, isQueueExhausted: true, isDailyGoalCrossedInSession: false, currentStreak: 0
-      ), 120);
+      expect(
+        XpEngine.calculateSessionXp(
+          baseAnswerXpTotal: 100,
+          isQueueExhausted: true,
+          isDailyGoalCrossedInSession: false,
+          currentStreak: 0,
+        ),
+        120,
+      );
     });
 
     test('daily goal crossed bonus +30', () {
-      expect(XpEngine.calculateSessionXp(
-        baseAnswerXpTotal: 100, isQueueExhausted: false, isDailyGoalCrossedInSession: true, currentStreak: 0
-      ), 130);
+      expect(
+        XpEngine.calculateSessionXp(
+          baseAnswerXpTotal: 100,
+          isQueueExhausted: false,
+          isDailyGoalCrossedInSession: true,
+          currentStreak: 0,
+        ),
+        130,
+      );
     });
 
     test('streak 7-29 -> x1.1', () {
-      expect(XpEngine.calculateSessionXp(
-        baseAnswerXpTotal: 100, isQueueExhausted: true, isDailyGoalCrossedInSession: false, currentStreak: 7 // 120 * 1.1 = 132
-      ), 132);
+      expect(
+        XpEngine.calculateSessionXp(
+          baseAnswerXpTotal: 100,
+          isQueueExhausted: true,
+          isDailyGoalCrossedInSession: false,
+          currentStreak: 7, // 120 * 1.1 = 132
+        ),
+        132,
+      );
     });
 
     test('streak 30+ -> x1.2', () {
-      expect(XpEngine.calculateSessionXp(
-        baseAnswerXpTotal: 100, isQueueExhausted: true, isDailyGoalCrossedInSession: false, currentStreak: 30 // 120 * 1.2 = 144
-      ), 144);
+      expect(
+        XpEngine.calculateSessionXp(
+          baseAnswerXpTotal: 100,
+          isQueueExhausted: true,
+          isDailyGoalCrossedInSession: false,
+          currentStreak: 30, // 120 * 1.2 = 144
+        ),
+        144,
+      );
     });
   });
 

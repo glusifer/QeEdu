@@ -15,7 +15,9 @@ class WeaknessDetector {
     }
 
     if (recentAccuracy.length == config.weakAccuracyWindow) {
-      final correctCount = recentAccuracy.where((isCorrect) => isCorrect).length;
+      final correctCount = recentAccuracy
+          .where((isCorrect) => isCorrect)
+          .length;
       final accuracy = correctCount / recentAccuracy.length;
       if (accuracy < config.weakAccuracyThreshold) {
         return true;
@@ -25,12 +27,10 @@ class WeaknessDetector {
     return false;
   }
 
-  bool isMastered({
-    required ReviewSnapshot currentState,
-  }) {
+  bool isMastered({required ReviewSnapshot currentState}) {
     if (currentState.srsState != SrsState.review) return false;
-    
+
     return currentState.intervalDays >= config.masteredMinIntervalDays &&
-           currentState.consecutiveCorrect >= config.masteredMinConsecutive;
+        currentState.consecutiveCorrect >= config.masteredMinConsecutive;
   }
 }

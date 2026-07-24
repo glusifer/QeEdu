@@ -7,12 +7,7 @@ class QePanel extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final Color? color;
 
-  const QePanel({
-    super.key,
-    required this.child,
-    this.padding,
-    this.color,
-  });
+  const QePanel({super.key, required this.child, this.padding, this.color});
 
   @override
   Widget build(BuildContext context) {

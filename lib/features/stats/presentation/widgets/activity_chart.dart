@@ -16,7 +16,9 @@ class ActivityChart extends StatelessWidget {
     final theme = Theme.of(context);
     final primaryColor = theme.colorScheme.primary;
     const successColor = Colors.green;
-    final gridColor = theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.15);
+    final gridColor = theme.colorScheme.onSurfaceVariant.withValues(
+      alpha: 0.15,
+    );
 
     if (data.isEmpty) {
       return SizedBox(
@@ -25,7 +27,10 @@ class ActivityChart extends StatelessWidget {
       );
     }
 
-    final maxY = data.fold<int>(0, (max, d) => d.reviewsDone > max ? d.reviewsDone : max);
+    final maxY = data.fold<int>(
+      0,
+      (max, d) => d.reviewsDone > max ? d.reviewsDone : max,
+    );
     final niceMaxY = _niceStep(maxY.toDouble());
 
     return SizedBox(
@@ -89,16 +94,18 @@ class ActivityChart extends StatelessWidget {
                 },
               ),
             ),
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
           ),
           gridData: FlGridData(
             show: true,
             drawVerticalLine: false,
-            getDrawingHorizontalLine: (value) => FlLine(
-              color: gridColor,
-              strokeWidth: 1,
-            ),
+            getDrawingHorizontalLine: (value) =>
+                FlLine(color: gridColor, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           barTouchData: BarTouchData(

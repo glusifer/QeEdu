@@ -52,6 +52,8 @@ dev_dependencies:
   flutter_native_splash: ^2.4.5
   flutter_launcher_icons: ^0.14.3
   msix: ^3.16.8
+  patrol: ^4.7.1
+
 
 flutter:
   generate: true

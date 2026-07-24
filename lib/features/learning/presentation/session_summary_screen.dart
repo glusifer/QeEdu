@@ -27,7 +27,8 @@ class SessionSummaryScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<SessionSummaryScreen> createState() => _SessionSummaryScreenState();
+  ConsumerState<SessionSummaryScreen> createState() =>
+      _SessionSummaryScreenState();
 }
 
 class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
@@ -53,11 +54,14 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
     final theme = Theme.of(context);
 
     final previousLevel = XpEngine.calculateLevel(widget.previousXp);
-    final newLevel = XpEngine.calculateLevel(widget.previousXp + widget.finalXp);
+    final newLevel = XpEngine.calculateLevel(
+      widget.previousXp + widget.finalXp,
+    );
     final leveledUp = newLevel > previousLevel;
 
-    final accuracy =
-        widget.totalQuestions > 0 ? widget.correctAnswers / widget.totalQuestions : 0.0;
+    final accuracy = widget.totalQuestions > 0
+        ? widget.correctAnswers / widget.totalQuestions
+        : 0.0;
 
     return Scaffold(
       appBar: AppBar(
@@ -76,11 +80,16 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                   children: [
                     Text('Accuracy', style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
-                    Text('${(accuracy * 100).toStringAsFixed(0)}%',
-                        style: theme.textTheme.displayMedium
-                            ?.copyWith(color: theme.colorScheme.primary)),
-                    Text('${widget.correctAnswers} / ${widget.totalQuestions} correct',
-                        style: theme.textTheme.bodyMedium),
+                    Text(
+                      '${(accuracy * 100).toStringAsFixed(0)}%',
+                      style: theme.textTheme.displayMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    Text(
+                      '${widget.correctAnswers} / ${widget.totalQuestions} correct',
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ],
                 ),
               ),
@@ -92,17 +101,26 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                   children: [
                     Text('XP Earned', style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
-                    Text('+${widget.finalXp}',
-                        style: theme.textTheme.displayMedium?.copyWith(color: Colors.orange)),
+                    Text(
+                      '+${widget.finalXp}',
+                      style: theme.textTheme.displayMedium?.copyWith(
+                        color: Colors.orange,
+                      ),
+                    ),
                     if (widget.currentStreak >= 7)
                       Text(
-                          'Streak Multiplier x${widget.currentStreak >= 30 ? 1.2 : 1.1}',
-                          style: theme.textTheme.bodySmall),
+                        'Streak Multiplier x${widget.currentStreak >= 30 ? 1.2 : 1.1}',
+                        style: theme.textTheme.bodySmall,
+                      ),
                     if (leveledUp)
                       Padding(
                         padding: const EdgeInsets.only(top: 8.0),
-                        child: Text('Level Up! You are now Level $newLevel',
-                            style: theme.textTheme.titleSmall?.copyWith(color: Colors.green)),
+                        child: Text(
+                          'Level Up! You are now Level $newLevel',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: Colors.green,
+                          ),
+                        ),
                       ),
                   ],
                 ),

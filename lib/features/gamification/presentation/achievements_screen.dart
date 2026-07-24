@@ -25,7 +25,7 @@ class AchievementsScreen extends ConsumerWidget {
         error: (err, stack) => Center(child: Text('Error: $err')),
         data: (saved) {
           final Map<String, Achievement> savedMap = {
-            for (var a in saved) a.code: a
+            for (var a in saved) a.code: a,
           };
 
           // Group catalog by 'group'
@@ -50,7 +50,7 @@ class AchievementsScreen extends ConsumerWidget {
                     final record = savedMap[def.code];
                     final isUnlocked = record?.unlockedAt != null;
                     final progress = record?.progress ?? 0;
-                    
+
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: _AchievementCard(
@@ -85,15 +85,21 @@ class _AchievementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     // For surprises, hide details if locked.
     final bool hideDetails = def.isSurprise && !isUnlocked;
-    
+
     final title = hideDetails ? '???' : def.name;
-    final desc = hideDetails ? 'Keep playing to discover this achievement.' : def.description;
-    
-    final iconColor = isUnlocked ? Colors.amber : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3);
-    final bgColor = isUnlocked ? theme.colorScheme.surfaceContainerHighest : theme.colorScheme.surface;
+    final desc = hideDetails
+        ? 'Keep playing to discover this achievement.'
+        : def.description;
+
+    final iconColor = isUnlocked
+        ? Colors.amber
+        : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3);
+    final bgColor = isUnlocked
+        ? theme.colorScheme.surfaceContainerHighest
+        : theme.colorScheme.surface;
 
     return Container(
       decoration: BoxDecoration(
@@ -113,20 +119,25 @@ class _AchievementCard extends StatelessWidget {
                 Text(
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: isUnlocked ? null : theme.colorScheme.onSurfaceVariant,
+                    color: isUnlocked
+                        ? null
+                        : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 Text(
                   desc,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: isUnlocked ? null : theme.colorScheme.onSurfaceVariant,
+                    color: isUnlocked
+                        ? null
+                        : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (!isUnlocked && !def.isSurprise && def.target > 1) ...[
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: progress / def.target,
-                    backgroundColor: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.2),
+                    backgroundColor: theme.colorScheme.onSurfaceVariant
+                        .withValues(alpha: 0.2),
                     minHeight: 4,
                   ),
                   const SizedBox(height: 4),
@@ -136,7 +147,7 @@ class _AchievementCard extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ]
+                ],
               ],
             ),
           ),

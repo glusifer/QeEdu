@@ -55,53 +55,64 @@ class QeOptionTile extends StatelessWidget {
       button: true,
       selected: isSelected,
       child: Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
-      child: Material(
-        color: backgroundColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: borderColor, width: isSelected || (isRevealed && isCorrect) ? 2 : 1),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: isRevealed ? null : onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-            child: Row(
-              children: [
-                if (label != null) ...[
-                  Container(
-                    width: 28,
-                    height: 28,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: isSelected || (isRevealed && isCorrect)
-                          ? theme.colorScheme.surface
-                          : theme.colorScheme.surfaceContainerHighest,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: borderColor),
-                    ),
-                    child: Text(
-                      label!,
-                      style: theme.textTheme.titleSmall?.copyWith(color: textColor, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: Text(
-                    text,
-                    style: theme.textTheme.bodyLarge?.copyWith(color: textColor),
-                  ),
-                ),
-                if (isRevealed && isCorrect)
-                  Icon(Icons.check_circle, color: success)
-                else if (isRevealed && isSelected && !isCorrect)
-                  Icon(Icons.cancel, color: error)
-              ],
+        padding: const EdgeInsets.only(bottom: 12.0),
+        child: Material(
+          color: backgroundColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: borderColor,
+              width: isSelected || (isRevealed && isCorrect) ? 2 : 1,
             ),
           ),
-        ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: isRevealed ? null : onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 16.0,
+              ),
+              child: Row(
+                children: [
+                  if (label != null) ...[
+                    Container(
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: isSelected || (isRevealed && isCorrect)
+                            ? theme.colorScheme.surface
+                            : theme.colorScheme.surfaceContainerHighest,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: Text(
+                        label!,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: textColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+                  if (isRevealed && isCorrect)
+                    Icon(Icons.check_circle, color: success)
+                  else if (isRevealed && isSelected && !isCorrect)
+                    Icon(Icons.cancel, color: error),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -14,7 +14,8 @@ class QuestionBrowserScreen extends ConsumerStatefulWidget {
   const QuestionBrowserScreen({super.key, required this.packId});
 
   @override
-  ConsumerState<QuestionBrowserScreen> createState() => _QuestionBrowserScreenState();
+  ConsumerState<QuestionBrowserScreen> createState() =>
+      _QuestionBrowserScreenState();
 }
 
 class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
@@ -32,10 +33,12 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
           IconButton(
             icon: Icon(
               Icons.filter_list,
-              color: (_selectedTopic != null || _selectedType != null) ? Theme.of(context).colorScheme.primary : null,
+              color: (_selectedTopic != null || _selectedType != null)
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
             ),
             onPressed: () => _openFilterSheet(questionsAsync.valueOrNull ?? []),
-          )
+          ),
         ],
       ),
       body: questionsAsync.when(
@@ -45,8 +48,10 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
           }
 
           final questions = allQuestions.where((q) {
-            if (_selectedTopic != null && q.topic.name != _selectedTopic) return false;
-            if (_selectedType != null && q.question.qtype != _selectedType) return false;
+            if (_selectedTopic != null && q.topic.name != _selectedTopic)
+              return false;
+            if (_selectedType != null && q.question.qtype != _selectedType)
+              return false;
             return true;
           }).toList();
 
@@ -64,7 +69,8 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
                   showModalBottomSheet<void>(
                     context: context,
                     isScrollControlled: true,
-                    builder: (context) => QuestionPreviewSheet(questionWithTopic: qt),
+                    builder: (context) =>
+                        QuestionPreviewSheet(questionWithTopic: qt),
                   );
                 },
               );
@@ -79,9 +85,13 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
 
   void _openFilterSheet(List<QuestionWithTopic> allQuestions) async {
     if (allQuestions.isEmpty) return;
-    
-    final topics = allQuestions.map((q) => q.topic.name.toString()).toSet().toList()..sort();
-    final types = allQuestions.map((q) => q.question.qtype.toString()).toSet().toList()..sort();
+
+    final topics =
+        allQuestions.map((q) => q.topic.name.toString()).toSet().toList()
+          ..sort();
+    final types =
+        allQuestions.map((q) => q.question.qtype.toString()).toSet().toList()
+          ..sort();
 
     final result = await showModalBottomSheet<Map<String, String?>>(
       context: context,
@@ -102,4 +112,3 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
     }
   }
 }
-

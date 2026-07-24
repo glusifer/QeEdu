@@ -6,11 +6,12 @@ import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/search/data/search_repository.dart';
 import 'package:qe_edu/features/search/presentation/widgets/highlight_text_builder.dart';
 
-final searchProvider = FutureProvider.autoDispose.family<List<SearchResult>, String>((ref, query) async {
-  if (query.isEmpty) return [];
-  final repo = ref.watch(searchRepositoryProvider);
-  return repo.search(query);
-});
+final searchProvider = FutureProvider.autoDispose
+    .family<List<SearchResult>, String>((ref, query) async {
+      if (query.isEmpty) return [];
+      final repo = ref.watch(searchRepositoryProvider);
+      return repo.search(query);
+    });
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -54,12 +55,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
           decoration: InputDecoration(
             hintText: 'Search questions...',
-            hintStyle: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.7)),
+            hintStyle: TextStyle(
+              color: Theme.of(
+                context,
+              ).colorScheme.onPrimary.withValues(alpha: 0.7),
+            ),
             border: InputBorder.none,
           ),
           onChanged: _onSearchChanged,
         ),
-        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onPrimary),
+        iconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.onPrimary,
+        ),
         actions: [
           if (_query.isNotEmpty)
             IconButton(
@@ -106,7 +113,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               text: HighlightTextBuilder.build(
                                 result.snippetExplanation!,
                                 context,
-                                baseStyle: Theme.of(context).textTheme.bodySmall,
+                                baseStyle: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall,
                               ),
                             )
                           : null,
@@ -118,7 +127,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, st) => const Center(child: Text('Error: \$e', style: TextStyle(color: Colors.red))),
+              error: (e, st) => const Center(
+                child: Text('Error: \$e', style: TextStyle(color: Colors.red)),
+              ),
             ),
     );
   }

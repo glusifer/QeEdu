@@ -35,36 +35,45 @@ class SettingsService {
     await _prefs.setBool(_kReduceMotion, value);
   }
 
-  int get dailyGoal => _prefs.getInt(_kDailyGoal) ?? 10;
+  int get dailyGoal => _prefs.getInt(_kDailyGoal) ?? 20;
 
   Future<void> setDailyGoal(int value) async {
     await _prefs.setInt(_kDailyGoal, value);
   }
 
-  bool get onboardingCompleted => _prefs.getBool(_kOnboardingCompleted) ?? false;
+  bool get onboardingCompleted =>
+      _prefs.getBool(_kOnboardingCompleted) ?? false;
 
   Future<void> setOnboardingCompleted(bool value) async {
     await _prefs.setBool(_kOnboardingCompleted, value);
   }
 
   // --- Notifications ---
-  
+
   static const String _kNotificationsEnabled = 'notifications_enabled';
   static const String _kNotificationTime = 'notification_time';
   static const String _kStreakAtRiskEnabled = 'streak_at_risk_enabled';
   static const String _kWeeklySummaryEnabled = 'weekly_summary_enabled';
 
-  bool get notificationsEnabled => _prefs.getBool(_kNotificationsEnabled) ?? false;
-  Future<void> setNotificationsEnabled(bool value) async => await _prefs.setBool(_kNotificationsEnabled, value);
+  bool get notificationsEnabled =>
+      _prefs.getBool(_kNotificationsEnabled) ?? false;
+  Future<void> setNotificationsEnabled(bool value) async =>
+      await _prefs.setBool(_kNotificationsEnabled, value);
 
-  String get notificationTime => _prefs.getString(_kNotificationTime) ?? '19:00';
-  Future<void> setNotificationTime(String value) async => await _prefs.setString(_kNotificationTime, value);
+  String get notificationTime =>
+      _prefs.getString(_kNotificationTime) ?? '19:00';
+  Future<void> setNotificationTime(String value) async =>
+      await _prefs.setString(_kNotificationTime, value);
 
-  bool get streakAtRiskEnabled => _prefs.getBool(_kStreakAtRiskEnabled) ?? notificationsEnabled;
-  Future<void> setStreakAtRiskEnabled(bool value) async => await _prefs.setBool(_kStreakAtRiskEnabled, value);
+  bool get streakAtRiskEnabled =>
+      _prefs.getBool(_kStreakAtRiskEnabled) ?? notificationsEnabled;
+  Future<void> setStreakAtRiskEnabled(bool value) async =>
+      await _prefs.setBool(_kStreakAtRiskEnabled, value);
 
-  bool get weeklySummaryEnabled => _prefs.getBool(_kWeeklySummaryEnabled) ?? false;
-  Future<void> setWeeklySummaryEnabled(bool value) async => await _prefs.setBool(_kWeeklySummaryEnabled, value);
+  bool get weeklySummaryEnabled =>
+      _prefs.getBool(_kWeeklySummaryEnabled) ?? false;
+  Future<void> setWeeklySummaryEnabled(bool value) async =>
+      await _prefs.setBool(_kWeeklySummaryEnabled, value);
 
   // --- Advanced Config ---
   static const String _kFastThresholdSec = 'fast_threshold_sec';
@@ -76,23 +85,31 @@ class SettingsService {
   static const String _kHesitationThresholdSec = 'hesitation_threshold_sec';
 
   int get dailyNewLimit => _prefs.getInt(_kDailyNewLimit) ?? 10;
-  Future<void> setDailyNewLimit(int value) async => await _prefs.setInt(_kDailyNewLimit, value);
+  Future<void> setDailyNewLimit(int value) async =>
+      await _prefs.setInt(_kDailyNewLimit, value);
 
   int get sessionSize => _prefs.getInt(_kSessionSize) ?? 20;
-  Future<void> setSessionSize(int value) async => await _prefs.setInt(_kSessionSize, value);
+  Future<void> setSessionSize(int value) async =>
+      await _prefs.setInt(_kSessionSize, value);
 
-  int get hesitationThresholdSec => _prefs.getInt(_kHesitationThresholdSec) ?? 5;
-  Future<void> setHesitationThresholdSec(int value) async => await _prefs.setInt(_kHesitationThresholdSec, value);
+  int get hesitationThresholdSec =>
+      _prefs.getInt(_kHesitationThresholdSec) ?? 5;
+  Future<void> setHesitationThresholdSec(int value) async =>
+      await _prefs.setInt(_kHesitationThresholdSec, value);
 
   int get fastThresholdSec => _prefs.getInt(_kFastThresholdSec) ?? 10;
-  Future<void> setFastThresholdSec(int value) async => await _prefs.setInt(_kFastThresholdSec, value);
+  Future<void> setFastThresholdSec(int value) async =>
+      await _prefs.setInt(_kFastThresholdSec, value);
 
   int get maxIntervalDays => _prefs.getInt(_kMaxIntervalDays) ?? 36500;
-  Future<void> setMaxIntervalDays(int value) async => await _prefs.setInt(_kMaxIntervalDays, value);
+  Future<void> setMaxIntervalDays(int value) async =>
+      await _prefs.setInt(_kMaxIntervalDays, value);
 
   double get weakInjectionPct => _prefs.getDouble(_kWeakInjectionPct) ?? 0.15;
-  Future<void> setWeakInjectionPct(double value) async => await _prefs.setDouble(_kWeakInjectionPct, value);
+  Future<void> setWeakInjectionPct(double value) async =>
+      await _prefs.setDouble(_kWeakInjectionPct, value);
 
   bool get gentleSteps => _prefs.getBool(_kGentleSteps) ?? true;
-  Future<void> setGentleSteps(bool value) async => await _prefs.setBool(_kGentleSteps, value);
+  Future<void> setGentleSteps(bool value) async =>
+      await _prefs.setBool(_kGentleSteps, value);
 }

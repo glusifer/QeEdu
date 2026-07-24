@@ -14,7 +14,15 @@ import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 
-enum ImportStep { pick, paste, parse, validationReport, conflict, write, complete }
+enum ImportStep {
+  pick,
+  paste,
+  parse,
+  validationReport,
+  conflict,
+  write,
+  complete,
+}
 
 class ImportState {
   final ImportStep step;
@@ -64,18 +72,20 @@ class ImportNotifier extends StateNotifier<ImportState> {
     if (path == null) return;
 
     state = state.copyWith(step: ImportStep.parse, filePath: path);
-    
+
     try {
       final content = await picker.readFileAsString(path);
       await parseContent(content);
     } catch (e) {
-      state = state.copyWith(step: ImportStep.pick, errorMsg: 'Failed to read file: $e');
+      state = state.copyWith(
+        step: ImportStep.pick,
+        errorMsg: 'Failed to read file: $e',
+      );
     }
   }
 
   Future<void> parseContent(String content) async {
     try {
-      
       // Run parser in an isolate
       final parsed = await Isolate.run(() async {
         final parser = PackCsvParser();
@@ -83,12 +93,17 @@ class ImportNotifier extends StateNotifier<ImportState> {
       });
 
       if (parsed.hasErrors || parsed.metadata == null) {
-        state = state.copyWith(step: ImportStep.validationReport, parsedPack: parsed);
+        state = state.copyWith(
+          step: ImportStep.validationReport,
+          parsedPack: parsed,
+        );
         return;
       }
 
       final repo = ref.read(importRepositoryProvider);
-      final existingVersion = await repo.getExistingPackVersion(parsed.metadata!.packId);
+      final existingVersion = await repo.getExistingPackVersion(
+        parsed.metadata!.packId,
+      );
 
       if (existingVersion != null) {
         state = state.copyWith(
@@ -97,20 +112,34 @@ class ImportNotifier extends StateNotifier<ImportState> {
           existingVersion: existingVersion.toString(),
         );
       } else {
-        state = state.copyWith(step: ImportStep.validationReport, parsedPack: parsed);
+        state = state.copyWith(
+          step: ImportStep.validationReport,
+          parsedPack: parsed,
+        );
       }
     } catch (e) {
-      state = state.copyWith(step: ImportStep.pick, errorMsg: 'Failed to read file: $e');
+      state = state.copyWith(
+        step: ImportStep.pick,
+        errorMsg: 'Failed to read file: $e',
+      );
     }
   }
 
   Future<void> loadSamplePack() async {
-    state = state.copyWith(step: ImportStep.parse, filePath: 'assets/packs/sample_pack.csv');
+    state = state.copyWith(
+      step: ImportStep.parse,
+      filePath: 'assets/packs/sample_pack.csv',
+    );
     try {
-      final content = await rootBundle.loadString('assets/packs/sample_pack.csv');
+      final content = await rootBundle.loadString(
+        'assets/packs/sample_pack.csv',
+      );
       await parseContent(content);
     } catch (e) {
-      state = state.copyWith(step: ImportStep.pick, errorMsg: 'Failed to load sample: $e');
+      state = state.copyWith(
+        step: ImportStep.pick,
+        errorMsg: 'Failed to load sample: $e',
+      );
     }
   }
 
@@ -131,32 +160,42 @@ class ImportNotifier extends StateNotifier<ImportState> {
     if (pack == null || pack.hasErrors) return;
 
     state = state.copyWith(step: ImportStep.write, writeProgress: 0.0);
-    
+
     try {
       final repo = ref.read(importRepositoryProvider);
-      await repo.writeNewPack(pack, onProgress: (processed, total) {
-        state = state.copyWith(writeProgress: processed / total);
-      });
-      
+      await repo.writeNewPack(
+        pack,
+        onProgress: (processed, total) {
+          state = state.copyWith(writeProgress: processed / total);
+        },
+      );
+
       final db = ref.read(dbProvider);
-      final activeCount = await db.select(db.packs).get().then((value) => value.where((p) => !p.isArchived).length);
+      final activeCount = await db
+          .select(db.packs)
+          .get()
+          .then((value) => value.where((p) => !p.isArchived).length);
       final achEngine = ref.read(achievementEngineProvider);
       await achEngine.evaluateImport(activeCount);
-      
+
       state = state.copyWith(step: ImportStep.complete, writeProgress: 1.0);
     } catch (e) {
-      state = state.copyWith(step: ImportStep.validationReport, errorMsg: 'Import failed: $e');
+      state = state.copyWith(
+        step: ImportStep.validationReport,
+        errorMsg: 'Import failed: $e',
+      );
     }
   }
 }
 
-final importProvider = StateNotifierProvider.autoDispose<ImportNotifier, ImportState>((ref) {
-  return ImportNotifier(ref);
-});
+final importProvider =
+    StateNotifierProvider.autoDispose<ImportNotifier, ImportState>((ref) {
+      return ImportNotifier(ref);
+    });
 
 class ImportWizardScreen extends ConsumerStatefulWidget {
   final bool isSample;
-  
+
   const ImportWizardScreen({super.key, this.isSample = false});
 
   @override
@@ -185,7 +224,9 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
   @override
   Widget build(BuildContext context) {
     final ImportState state = ref.watch(importProvider);
-    final ImportNotifier notifier = ref.read<ImportNotifier>(importProvider.notifier);
+    final ImportNotifier notifier = ref.read<ImportNotifier>(
+      importProvider.notifier,
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.importContent)),
@@ -198,7 +239,11 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
     );
   }
 
-  Widget _buildBody(BuildContext context, ImportState state, ImportNotifier notifier) {
+  Widget _buildBody(
+    BuildContext context,
+    ImportState state,
+    ImportNotifier notifier,
+  ) {
     if (state.errorMsg != null) {
       // Show snackbar or banner? For now just render inline
       return Column(
@@ -286,7 +331,7 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                   child: const Text('Parse Text'),
                 ),
               ],
-            )
+            ),
           ],
         );
 
@@ -309,7 +354,10 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
             children: [
               Icon(Icons.warning_amber_rounded, size: 64, color: Colors.orange),
               const SizedBox(height: 16),
-              Text('Pack Already Exists', style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                'Pack Already Exists',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 16),
               Text('Existing Version: ${state.existingVersion}'),
               Text('Import Version: ${state.parsedPack?.metadata?.version}'),
@@ -337,7 +385,10 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Validation Report', style: Theme.of(context).textTheme.headlineSmall),
+            Text(
+              'Validation Report',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
             const SizedBox(height: 8),
             Text('Found ${pack.questions.length} questions.'),
             if (pack.findings.isNotEmpty) ...[
@@ -358,19 +409,26 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                 ),
               ),
             ] else
-              Expanded(child: Center(child: Text(context.l10n.perfectNoErrorsOrWarnings))),
-            
+              Expanded(
+                child: Center(
+                  child: Text(context.l10n.perfectNoErrorsOrWarnings),
+                ),
+              ),
+
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                OutlinedButton(onPressed: notifier.reset, child: Text(context.l10n.cancel)),
+                OutlinedButton(
+                  onPressed: notifier.reset,
+                  child: Text(context.l10n.cancel),
+                ),
                 ElevatedButton(
                   onPressed: pack.hasErrors ? null : notifier.writeToDb,
                   child: Text(context.l10n.import),
                 ),
               ],
-            )
+            ),
           ],
         );
 
@@ -393,7 +451,10 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
             children: [
               Icon(Icons.check_circle, color: Colors.green, size: 64),
               const SizedBox(height: 16),
-              Text('Import Successful!', style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                'Import Successful!',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: () => context.go('/library'),

@@ -1,9 +1,4 @@
-enum SrsState {
-  fresh,
-  learning,
-  review,
-  relearning,
-}
+enum SrsState { fresh, learning, review, relearning }
 
 class SrsConfig {
   final List<int> learningStepsStandard;
@@ -36,7 +31,11 @@ class SrsConfig {
   final int dailyGoalReviews;
 
   const SrsConfig({
-    this.learningStepsStandard = const [0, 10, 1440], // 0=sameSession, 10m, 1d (1440m)
+    this.learningStepsStandard = const [
+      0,
+      10,
+      1440,
+    ], // 0=sameSession, 10m, 1d (1440m)
     this.learningStepsGentle = const [0, 1440],
     this.graduatingIntervalDays = 1,
     this.easyGraduateIntervalDays = 4,

@@ -5,10 +5,7 @@ import 'package:qe_edu/core/db/daos/questions_dao.dart';
 class QuestionPreviewSheet extends StatelessWidget {
   final QuestionWithTopic questionWithTopic;
 
-  const QuestionPreviewSheet({
-    super.key,
-    required this.questionWithTopic,
-  });
+  const QuestionPreviewSheet({super.key, required this.questionWithTopic});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +44,9 @@ class QuestionPreviewSheet extends StatelessWidget {
             children: [
               Text(
                 'Preview: ${q.questionUid}',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.close),
@@ -57,10 +56,7 @@ class QuestionPreviewSheet extends StatelessWidget {
           ),
           const Divider(),
           const SizedBox(height: 8),
-          Text(
-            q.stem,
-            style: theme.textTheme.bodyLarge,
-          ),
+          Text(q.stem, style: theme.textTheme.bodyLarge),
           const SizedBox(height: 16),
           for (int i = 0; i < options.length; i++)
             _buildOption(
@@ -71,16 +67,24 @@ class QuestionPreviewSheet extends StatelessWidget {
             ),
           if (q.explanation.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text('Explanation', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Explanation',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 4),
             Text(q.explanation),
-          ]
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildOption(BuildContext context, String letter, String text, bool isCorrect) {
+  Widget _buildOption(
+    BuildContext context,
+    String letter,
+    String text,
+    bool isCorrect,
+  ) {
     final color = isCorrect ? Colors.green.shade100 : Colors.transparent;
     final borderColor = isCorrect ? Colors.green : Colors.grey.shade300;
 
@@ -97,7 +101,10 @@ class QuestionPreviewSheet extends StatelessWidget {
         children: [
           Text(
             '$letter.',
-            style: TextStyle(fontWeight: FontWeight.bold, color: isCorrect ? Colors.green.shade800 : null),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: isCorrect ? Colors.green.shade800 : null,
+            ),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -106,7 +113,8 @@ class QuestionPreviewSheet extends StatelessWidget {
               style: TextStyle(color: isCorrect ? Colors.green.shade900 : null),
             ),
           ),
-          if (isCorrect) const Icon(Icons.check_circle, color: Colors.green, size: 20),
+          if (isCorrect)
+            const Icon(Icons.check_circle, color: Colors.green, size: 20),
         ],
       ),
     );

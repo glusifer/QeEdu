@@ -39,7 +39,9 @@ class ReviewSnapshot {
       learningStep: learningStep ?? this.learningStep,
       ease: ease ?? this.ease,
       intervalDays: intervalDays ?? this.intervalDays,
-      dueAt: dueAt ?? this.dueAt, // Note: dueAt can't be cleared this way, but we always set it on update
+      dueAt:
+          dueAt ??
+          this.dueAt, // Note: dueAt can't be cleared this way, but we always set it on update
       repetitions: repetitions ?? this.repetitions,
       lapses: lapses ?? this.lapses,
       consecutiveCorrect: consecutiveCorrect ?? this.consecutiveCorrect,

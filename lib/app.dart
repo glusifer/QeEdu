@@ -31,7 +31,7 @@ class _QeAppState extends ConsumerState<QeApp> {
     );
     // Initial catch-up on bootstrap
     _onAppResumed();
-    
+
     // Defer notification init until first frame to safely access context
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initNotifications();
@@ -61,7 +61,7 @@ class _QeAppState extends ConsumerState<QeApp> {
     // Shared engine (settings-driven config, achievement hook) + Clock (NFR-1).
     final streakEngine = ref.read(streakEngineProvider);
     await streakEngine.evaluateCatchup(ref.read(clockProvider).now());
-    
+
     if (mounted) {
       final engine = ref.read(notificationEngineProvider);
       await engine.scheduleAllEnabled();

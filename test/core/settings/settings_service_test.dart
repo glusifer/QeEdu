@@ -12,7 +12,7 @@ void main() {
 
       expect(service.themeMode, ThemeMode.system);
       expect(service.reduceMotion, false);
-      expect(service.dailyGoal, 10);
+      expect(service.dailyGoal, 20);
       expect(service.onboardingCompleted, false);
     });
 
@@ -26,7 +26,7 @@ void main() {
 
       await service.setThemeMode(ThemeMode.light);
       expect(service.themeMode, ThemeMode.light);
-      
+
       await service.setThemeMode(ThemeMode.system);
       expect(service.themeMode, ThemeMode.system);
     });

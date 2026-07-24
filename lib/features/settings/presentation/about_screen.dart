@@ -43,10 +43,16 @@ class _AboutScreenState extends State<AboutScreen> {
           ),
           const SizedBox(height: QeSpace.md),
           Center(
-            child: Text('qeEdu', style: Theme.of(context).textTheme.headlineMedium),
+            child: Text(
+              'qeEdu',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
           ),
           Center(
-            child: Text('Version $_version ($_buildNumber)', style: Theme.of(context).textTheme.bodyMedium),
+            child: Text(
+              'Version $_version ($_buildNumber)',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ),
           const SizedBox(height: QeSpace.xl),
           const Text(

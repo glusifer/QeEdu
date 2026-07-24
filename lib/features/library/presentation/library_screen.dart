@@ -42,9 +42,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       ),
       body: packsAsyncValue.when(
         data: (packs) {
-          final filteredPacks = _searchQuery.isEmpty 
-              ? packs 
-              : packs.where((p) => p.title.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
+          final filteredPacks = _searchQuery.isEmpty
+              ? packs
+              : packs
+                    .where(
+                      (p) => p.title.toLowerCase().contains(
+                        _searchQuery.toLowerCase(),
+                      ),
+                    )
+                    .toList();
 
           return Column(
             children: [
@@ -77,9 +83,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 )
               else if (filteredPacks.isEmpty)
                 const Expanded(
-                  child: Center(
-                    child: Text('No packs match your search.'),
-                  ),
+                  child: Center(child: Text('No packs match your search.')),
                 )
               else
                 Expanded(
@@ -92,7 +96,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         onTap: () {
                           context.push('/${QeRoutes.library}/${pack.id}');
                         },
-                        onRename: () => _showRenameDialog(context, pack.id, pack.title),
+                        onRename: () =>
+                            _showRenameDialog(context, pack.id, pack.title),
                       );
                     },
                   ),
@@ -102,7 +107,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(
-          child: Text('Error: $error', style: const TextStyle(color: Colors.red)),
+          child: Text(
+            'Error: $error',
+            style: const TextStyle(color: Colors.red),
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton(
@@ -112,9 +120,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  Future<void> _showRenameDialog(BuildContext context, int packId, String currentTitle) async {
+  Future<void> _showRenameDialog(
+    BuildContext context,
+    int packId,
+    String currentTitle,
+  ) async {
     final controller = TextEditingController(text: currentTitle);
-    
+
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(

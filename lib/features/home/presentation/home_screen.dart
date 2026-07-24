@@ -43,8 +43,12 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Chip(
               avatar: Icon(
-                homeState.hasArmedFreeze ? Icons.ac_unit : Icons.local_fire_department,
-                color: homeState.streakCurrent > 0 || homeState.hasArmedFreeze ? Colors.orange : Colors.grey,
+                homeState.hasArmedFreeze
+                    ? Icons.ac_unit
+                    : Icons.local_fire_department,
+                color: homeState.streakCurrent > 0 || homeState.hasArmedFreeze
+                    ? Colors.orange
+                    : Colors.grey,
                 size: 18,
               ),
               label: Text(
@@ -54,147 +58,225 @@ class HomeScreen extends ConsumerWidget {
               backgroundColor: theme.colorScheme.surfaceContainerHighest,
               side: BorderSide.none,
             ),
-          )
+          ),
         ],
       ),
       body: SafeArea(
-        child: false 
-        ? Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                QeEmptyState(
-                  icon: Icons.library_books,
-                  title: 'No Packs Yet',
-                  hint: 'Import your first flashcard pack to start learning.',
-                  buttonLabel: 'Import Pack',
-                  onButtonPressed: () => context.go('/${QeRoutes.import}'),
+        child: false
+            ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    QeEmptyState(
+                      icon: Icons.library_books,
+                      title: 'No Packs Yet',
+                      hint:
+                          'Import your first flashcard pack to start learning.',
+                      buttonLabel: 'Import Pack',
+                      onButtonPressed: () => context.go('/${QeRoutes.import}'),
+                    ),
+                    const SizedBox(height: 16),
+                    TextButton(
+                      onPressed: () {
+                        // Navigate to import and pass the sample pack flag
+                        context.go(
+                          '/${QeRoutes.import}',
+                          extra: {'sample': true},
+                        );
+                      },
+                      child: Text(context.l10n.tryTheSamplePack),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () {
-                    // Navigate to import and pass the sample pack flag
-                    context.go('/${QeRoutes.import}', extra: {'sample': true});
-                  },
-                  child: Text(context.l10n.tryTheSamplePack),
-                ),
-              ],
-            ),
-          )
-        : SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (homeState.freezeConsumed) ...[
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.ac_unit, color: Colors.blue, size: 32),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+              )
+            : SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (homeState.freezeConsumed) ...[
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
                           children: [
-                            Text('Streak Saved!', style: theme.textTheme.titleSmall),
-                            Text('A streak freeze was used yesterday.', style: theme.textTheme.bodySmall),
+                            const Icon(
+                              Icons.ac_unit,
+                              color: Colors.blue,
+                              size: 32,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Streak Saved!',
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                  Text(
+                                    'A streak freeze was used yesterday.',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 16),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-              DailyGoalCard(
-                reviewsDone: homeState.reviewsDoneToday,
-                dailyGoal: homeState.dailyGoal,
-                xpEarned: homeState.xpEarnedToday,
-                queueSize: homeState.dueNowCount + homeState.newAvailableCount,
-              ),
-              const SizedBox(height: 16),
-              DueTiles(
-                dueNow: homeState.dueNowCount,
-                newAvailable: homeState.newAvailableCount,
-                weakCount: homeState.weakCount,
-                onWeakTapped: () {
-                  if (homeState.weakCount > 0) {
-                    showModalBottomSheet<void>(
-                      context: context,
-                      isScrollControlled: true,
-                      builder: (context) => const SessionSetupSheet(mode: 'weak'),
-                    );
-                  }
-                },
-              ),
-              if (homeState.weakCount > 0) ...[
-                const SizedBox(height: 16),
-                QePanel(
-                  child: Row(
-                    children: [
-                      const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 32),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          '${homeState.weakCount} weak questions need attention',
-                          style: theme.textTheme.bodyMedium,
+                    DailyGoalCard(
+                      reviewsDone: homeState.reviewsDoneToday,
+                      dailyGoal: homeState.dailyGoal,
+                      xpEarned: homeState.xpEarnedToday,
+                      queueSize:
+                          homeState.dueNowCount + homeState.newAvailableCount,
+                    ),
+                    const SizedBox(height: 16),
+                    if (homeState.activeSessionId != null) ...[
+                      QePanel(
+                        color: theme.colorScheme.primaryContainer,
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.play_circle_fill,
+                              color: Colors.blue,
+                              size: 32,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Active Session',
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                  Text(
+                                    'You have a session in progress.',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                context.push(
+                                  '/${QeRoutes.session}',
+                                  extra: {
+                                    'mode': homeState.activeSessionMode,
+                                    'resumeSessionId':
+                                        homeState.activeSessionId,
+                                  },
+                                );
+                              },
+                              child: const Text('Continue'),
+                            ),
+                          ],
                         ),
                       ),
-                      TextButton(
-                        onPressed: () {
+                      const SizedBox(height: 16),
+                    ],
+                    DueTiles(
+                      dueNow: homeState.dueNowCount,
+                      newAvailable: homeState.newAvailableCount,
+                      weakCount: homeState.weakCount,
+                      onWeakTapped: () {
+                        if (homeState.weakCount > 0) {
                           showModalBottomSheet<void>(
                             context: context,
                             isScrollControlled: true,
-                            builder: (context) => const SessionSetupSheet(mode: 'weak'),
+                            builder: (context) =>
+                                const SessionSetupSheet(mode: 'weak'),
                           );
-                        },
-                        child: Text(context.l10n.practiceWeak),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: 24),
-              const ContinueList(),
-              // Achievement teaser
-              const SizedBox(height: 24),
-              QeSectionHeader(
-                title: 'Achievements',
-                actionLabel: 'View all',
-                onAction: () => context.go('/achievements'),
-              ),
-              const SizedBox(height: 8),
-              InkWell(
-                onTap: () => context.go('/achievements'),
-                borderRadius: BorderRadius.circular(12),
-                child: QePanel(
-                  child: Row(
-                    children: [
-                      const Icon(Icons.emoji_events, color: Colors.amber, size: 32),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        }
+                      },
+                    ),
+                    if (homeState.weakCount > 0) ...[
+                      const SizedBox(height: 16),
+                      QePanel(
+                        child: Row(
                           children: [
-                            Text('Trophy Room', style: theme.textTheme.titleMedium),
-                            Text('See your learning milestones', style: theme.textTheme.bodySmall),
+                            const Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.orange,
+                              size: 32,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Text(
+                                '${homeState.weakCount} weak questions need attention',
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                showModalBottomSheet<void>(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  builder: (context) =>
+                                      const SessionSetupSheet(mode: 'weak'),
+                                );
+                              },
+                              child: Text(context.l10n.practiceWeak),
+                            ),
                           ],
                         ),
                       ),
-                      Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
                     ],
-                  ),
+                    const SizedBox(height: 24),
+                    const ContinueList(),
+                    // Achievement teaser
+                    const SizedBox(height: 24),
+                    QeSectionHeader(
+                      title: 'Achievements',
+                      actionLabel: 'View all',
+                      onAction: () => context.go('/achievements'),
+                    ),
+                    const SizedBox(height: 8),
+                    InkWell(
+                      onTap: () => context.go('/achievements'),
+                      borderRadius: BorderRadius.circular(12),
+                      child: QePanel(
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.emoji_events,
+                              color: Colors.amber,
+                              size: 32,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Trophy Room',
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                  Text(
+                                    'See your learning milestones',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                  ],
                 ),
               ),
-              const SizedBox(height: 32),
-            ],
-          ),
-        ),
       ),
     );
   }

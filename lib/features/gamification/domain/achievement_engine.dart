@@ -1,15 +1,21 @@
 import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 
 /// The engine that evaluates achievement triggers per §14.8.
 class AchievementEngine {
   final QeDatabase db;
+  final Clock clock;
 
-  const AchievementEngine(this.db);
+  const AchievementEngine(this.db, this.clock);
 
   /// Called after a session finishes.
-  Future<void> evaluateSessionFinish(int answersCount, int correctCount, bool isBefore0900) async {
+  Future<void> evaluateSessionFinish(
+    int answersCount,
+    int correctCount,
+    bool isBefore0900,
+  ) async {
     await db.transaction(() async {
       // first_steps
       await _unlockIfEligible('first_steps', 1);
@@ -73,7 +79,7 @@ class AchievementEngine {
     if (viewName == 'search') bit = 1;
     if (viewName == 'browser') bit = 2;
     if (viewName == 'stats') bit = 4;
-    
+
     if (bit == 0) return;
 
     await db.transaction(() async {
@@ -86,7 +92,9 @@ class AchievementEngine {
   }
 
   Future<int> _getProgress(String code) async {
-    final row = await (db.select(db.achievements)..where((t) => t.code.equals(code))).getSingleOrNull();
+    final row = await (db.select(
+      db.achievements,
+    )..where((t) => t.code.equals(code))).getSingleOrNull();
     return row?.progress ?? 0;
   }
 
@@ -94,8 +102,10 @@ class AchievementEngine {
     final def = AchievementCatalog.getByCode(code);
     if (def == null) return;
 
-    final row = await (db.select(db.achievements)..where((t) => t.code.equals(code))).getSingleOrNull();
-    
+    final row = await (db.select(
+      db.achievements,
+    )..where((t) => t.code.equals(code))).getSingleOrNull();
+
     if (row != null && row.unlockedAt != null) return; // Already unlocked
 
     int newProgress = progress;
@@ -103,33 +113,35 @@ class AchievementEngine {
     if (newProgress > def.target) newProgress = def.target;
     // For explorer, progress is bits, but target is 3 interactions (7 = 1|2|4).
     if (code == 'explorer') {
-      if (newProgress == 7) newProgress = 3; // Hacky way to set to target for explorer
-      else return; // Don't unlock yet
+      if (newProgress == 7)
+        newProgress = 3; // Hacky way to set to target for explorer
+      else
+        return; // Don't unlock yet
     }
 
     if (row == null) {
-      await db.into(db.achievements).insert(
-        AchievementsCompanion.insert(
-          code: code,
-          progress: const Value(0),
-        ),
-      );
+      await db
+          .into(db.achievements)
+          .insert(
+            AchievementsCompanion.insert(code: code, progress: const Value(0)),
+          );
     }
 
     if (newProgress >= def.target) {
-      await db.update(db.achievements).replace(
-        Achievement(
-          code: code,
-          progress: def.target,
-          unlockedAt: DateTime.now().millisecondsSinceEpoch,
-          seen: false,
-        ),
-      );
+      await db
+          .update(db.achievements)
+          .replace(
+            Achievement(
+              code: code,
+              progress: def.target,
+              unlockedAt: clock.now().millisecondsSinceEpoch,
+              seen: false,
+            ),
+          );
     } else {
       if (row == null || row.progress != newProgress) {
-         await (db.update(db.achievements)..where((t) => t.code.equals(code))).write(
-          AchievementsCompanion(progress: Value(newProgress)),
-        );
+        await (db.update(db.achievements)..where((t) => t.code.equals(code)))
+            .write(AchievementsCompanion(progress: Value(newProgress)));
       }
     }
   }
@@ -140,17 +152,22 @@ class AchievementEngine {
 
   /// Returns un-seen achievements and marks them seen.
   Future<List<AchievementDef>> popUnseenCelebrations() async {
-    final unseen = await (db.select(db.achievements)..where((t) => t.seen.equals(false) & t.unlockedAt.isNotNull())).get();
+    final unseen = await (db.select(
+      db.achievements,
+    )..where((t) => t.seen.equals(false) & t.unlockedAt.isNotNull())).get();
     if (unseen.isEmpty) return [];
 
     await db.transaction(() async {
       for (final row in unseen) {
-        await (db.update(db.achievements)..where((t) => t.code.equals(row.code))).write(
-          const AchievementsCompanion(seen: Value(true)),
-        );
+        await (db.update(db.achievements)
+              ..where((t) => t.code.equals(row.code)))
+            .write(const AchievementsCompanion(seen: Value(true)));
       }
     });
 
-    return unseen.map((r) => AchievementCatalog.getByCode(r.code)).whereType<AchievementDef>().toList();
+    return unseen
+        .map((r) => AchievementCatalog.getByCode(r.code))
+        .whereType<AchievementDef>()
+        .toList();
   }
 }

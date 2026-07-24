@@ -9,7 +9,7 @@ void main() {
       final theme = QeTheme.lightTheme;
       expect(theme.brightness, Brightness.light);
       expect(theme.useMaterial3, isTrue);
-      
+
       final qeColors = theme.extension<QeColors>();
       expect(qeColors, isNotNull);
       expect(qeColors!.qeSuccess, const Color(0xFF2E7D32));

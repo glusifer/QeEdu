@@ -23,27 +23,24 @@ class QeStatTile extends StatelessWidget {
       label: '$caption: $value',
       child: QePanel(
         child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, color: iconColor),
-            const SizedBox(height: QeSpace.sm),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: iconColor),
+              const SizedBox(height: QeSpace.sm),
+            ],
+            Text(
+              value,
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: QeSpace.xs),
+            Text(caption, style: Theme.of(context).textTheme.bodySmall),
           ],
-          Text(
-            value,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          const SizedBox(height: QeSpace.xs),
-          Text(
-            caption,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
+        ),
       ),
     );
   }

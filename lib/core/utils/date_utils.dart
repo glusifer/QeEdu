@@ -1,20 +1,37 @@
 /// Utility functions for date manipulation according to qeEdu requirements.
 
-/// Computes the date key for a given local date.
+/// Computes the logical start of the day, which begins at 04:00 AM local time.
+DateTime logicalDayStart(DateTime now) {
+  if (now.hour < 4) {
+    return DateTime(now.year, now.month, now.day - 1, 4, 0, 0);
+  } else {
+    return DateTime(now.year, now.month, now.day, 4, 0, 0);
+  }
+}
+
+/// Computes the logical end of the day, which is 03:59:59.999 AM the following day.
+DateTime logicalDayEnd(DateTime now) {
+  final start = logicalDayStart(now);
+  return DateTime(start.year, start.month, start.day + 1, 3, 59, 59, 999);
+}
+
+/// Computes the date key for a given local date based on the logical day (starts 04:00 AM).
 /// Typically used to track daily goals and intake limits per local timezone.
 String dateKey(DateTime localDate) {
-  final year = localDate.year.toString().padLeft(4, '0');
-  final month = localDate.month.toString().padLeft(2, '0');
-  final day = localDate.day.toString().padLeft(2, '0');
+  final start = logicalDayStart(localDate);
+  final year = start.year.toString().padLeft(4, '0');
+  final month = start.month.toString().padLeft(2, '0');
+  final day = start.day.toString().padLeft(2, '0');
   return '$year-$month-$day';
 }
 
-/// Computes the `due_at` timestamp in UTC milliseconds for an item.
+/// Computes the `due_at` timestamp in milliseconds for an item.
 /// [day] is the current local time.
 /// [n] is the interval in days.
 /// According to §13.6.3:
-/// `dueFrom(day, n)` = local `day + n days` at 04:00 local, converted to UTC ms.
+/// `dueFrom(day, n)` = logical start of day + n days at 04:00 local.
 int dueFrom(DateTime day, int n) {
-  final targetLocal = DateTime(day.year, day.month, day.day + n, 4, 0, 0);
-  return targetLocal.toUtc().millisecondsSinceEpoch;
+  final start = logicalDayStart(day);
+  final targetLocal = DateTime(start.year, start.month, start.day + n, 4, 0, 0);
+  return targetLocal.millisecondsSinceEpoch;
 }

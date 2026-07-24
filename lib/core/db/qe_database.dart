@@ -28,12 +28,7 @@ part 'qe_database.g.dart';
     Achievements,
     AppMeta,
   ],
-  daos: [
-    PacksDao,
-    QuestionsDao,
-    SessionsDao,
-    LearningDao,
-  ],
+  daos: [PacksDao, QuestionsDao, SessionsDao, LearningDao],
 )
 class QeDatabase extends _$QeDatabase {
   QeDatabase() : super(_openConnection());
@@ -76,7 +71,7 @@ class QeDatabase extends _$QeDatabase {
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
         await customStatement('PRAGMA journal_mode=WAL;');
-        
+
         // Auto-heal missing review states for any imported questions from earlier bugs.
         await customStatement('''
           INSERT INTO review_states (question_id, srs_state)
@@ -99,7 +94,7 @@ class QeDatabase extends _$QeDatabase {
         tokenize='unicode61 remove_diacritics 2'
       );
     ''');
-    
+
     // Create triggers (use IF NOT EXISTS in case drift already made them)
     await customStatement('''
       CREATE TRIGGER IF NOT EXISTS questions_ai AFTER INSERT ON questions BEGIN

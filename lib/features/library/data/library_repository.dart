@@ -4,10 +4,11 @@ import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/library/domain/chapter_stats.dart';
 import 'package:qe_edu/features/library/domain/chapter_detail_stats.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 
 final libraryRepositoryProvider = Provider<LibraryRepository>((ref) {
   final db = ref.watch(dbProvider);
-  return LibraryRepository(db);
+  return LibraryRepository(db, ref.watch(clockProvider));
 });
 
 final packsStreamProvider = StreamProvider<List<Pack>>((ref) {
@@ -15,25 +16,31 @@ final packsStreamProvider = StreamProvider<List<Pack>>((ref) {
   return repo.watchAllPacks();
 });
 
-final questionsStreamProvider = StreamProvider.family<List<QuestionWithTopic>, int>((ref, packId) {
-  final repo = ref.watch(libraryRepositoryProvider);
-  return repo.watchQuestions(packId);
-});
+final questionsStreamProvider =
+    StreamProvider.family<List<QuestionWithTopic>, int>((ref, packId) {
+      final repo = ref.watch(libraryRepositoryProvider);
+      return repo.watchQuestions(packId);
+    });
 
-final chapterStatsProvider = StreamProvider.family<List<ChapterStats>, int>((ref, packId) {
+final chapterStatsProvider = StreamProvider.family<List<ChapterStats>, int>((
+  ref,
+  packId,
+) {
   final repo = ref.watch(libraryRepositoryProvider);
   return repo.watchChapterStats(packId);
 });
 
-final chapterDetailStatsProvider = FutureProvider.family<ChapterDetailStats?, int>((ref, topicId) async {
-  final repo = ref.watch(libraryRepositoryProvider);
-  return await repo.getChapterDetailStats(topicId);
-});
+final chapterDetailStatsProvider =
+    FutureProvider.family<ChapterDetailStats?, int>((ref, topicId) async {
+      final repo = ref.watch(libraryRepositoryProvider);
+      return await repo.getChapterDetailStats(topicId);
+    });
 
 class LibraryRepository {
   final QeDatabase _db;
+  final Clock _clock;
 
-  LibraryRepository(this._db);
+  LibraryRepository(this._db, this._clock);
 
   Stream<List<Pack>> watchAllPacks() {
     return _db.packsDao.watchAllPacks();
@@ -48,22 +55,27 @@ class LibraryRepository {
   }
 
   Future<void> renamePack(int packId, String newTitle) async {
-    await _db.packsDao.renamePack(packId, newTitle);
+    await _db.packsDao.renamePack(
+      packId,
+      newTitle,
+      nowMs: _clock.now().millisecondsSinceEpoch,
+    );
   }
 
   Stream<List<ChapterStats>> watchChapterStats(int packId) {
-    final query = _db.select(_db.topics).join([
-      leftOuterJoin(
-        _db.questions,
-        _db.questions.topicId.equalsExp(_db.topics.id),
-      ),
-      leftOuterJoin(
-        _db.reviewStates,
-        _db.reviewStates.questionId.equalsExp(_db.questions.id),
-      ),
-    ])
-      ..where(_db.topics.packId.equals(packId))
-      ..orderBy([OrderingTerm.asc(_db.topics.sortOrder)]);
+    final query =
+        _db.select(_db.topics).join([
+            leftOuterJoin(
+              _db.questions,
+              _db.questions.topicId.equalsExp(_db.topics.id),
+            ),
+            leftOuterJoin(
+              _db.reviewStates,
+              _db.reviewStates.questionId.equalsExp(_db.questions.id),
+            ),
+          ])
+          ..where(_db.topics.packId.equals(packId))
+          ..orderBy([OrderingTerm.asc(_db.topics.sortOrder)]);
 
     return query.watch().map((rows) {
       final map = <int, ChapterStats>{};
@@ -102,26 +114,39 @@ class LibraryRepository {
           );
         }
       }
-      return map.values.toList()..sort((a, b) => a.topic.sortOrder.compareTo(b.topic.sortOrder));
+      return map.values.toList()
+        ..sort((a, b) => a.topic.sortOrder.compareTo(b.topic.sortOrder));
     });
   }
 
   Future<ChapterDetailStats?> getChapterDetailStats(int topicId) async {
-    final topic = await (_db.select(_db.topics)..where((t) => t.id.equals(topicId))).getSingleOrNull();
+    final topic = await (_db.select(
+      _db.topics,
+    )..where((t) => t.id.equals(topicId))).getSingleOrNull();
     if (topic == null) return null;
 
-    final now = DateTime.now();
-    final endOfTodayMs = DateTime(now.year, now.month, now.day).add(const Duration(days: 1)).millisecondsSinceEpoch - 1;
+    final now = _clock.now();
+    final endOfTodayMs =
+        DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).add(const Duration(days: 1)).millisecondsSinceEpoch -
+        1;
 
-    final qRows = await (_db.select(_db.questions)..where((q) => q.topicId.equals(topicId) & q.isActive.equals(true))).get();
+    final qRows = await (_db.select(
+      _db.questions,
+    )..where((q) => q.topicId.equals(topicId) & q.isActive.equals(true))).get();
     final questionIds = qRows.map((q) => q.id).toList();
 
     int due = 0;
     int weak = 0;
     int mastered = 0;
-    
+
     if (questionIds.isNotEmpty) {
-      final reviews = await (_db.select(_db.reviewStates)..where((r) => r.questionId.isIn(questionIds))).get();
+      final reviews = await (_db.select(
+        _db.reviewStates,
+      )..where((r) => r.questionId.isIn(questionIds))).get();
       for (final r in reviews) {
         if (!r.isSuspended) {
           if (r.isWeak) weak++;
@@ -135,7 +160,9 @@ class LibraryRepository {
 
     double? accuracy;
     if (questionIds.isNotEmpty) {
-      final logRows = await (_db.select(_db.reviewLog)..where((l) => l.questionId.isIn(questionIds))).get();
+      final logRows = await (_db.select(
+        _db.reviewLog,
+      )..where((l) => l.questionId.isIn(questionIds))).get();
       if (logRows.isNotEmpty) {
         final correct = logRows.where((l) => l.wasCorrect).length;
         accuracy = (correct / logRows.length) * 100;
@@ -153,6 +180,8 @@ class LibraryRepository {
   }
 
   Future<void> markIntroSeen(int topicId) async {
-    await (_db.update(_db.topics)..where((t) => t.id.equals(topicId))).write(const TopicsCompanion(introSeen: Value(true)));
+    await (_db.update(_db.topics)..where((t) => t.id.equals(topicId))).write(
+      const TopicsCompanion(introSeen: Value(true)),
+    );
   }
 }

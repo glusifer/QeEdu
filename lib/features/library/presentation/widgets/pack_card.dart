@@ -47,7 +47,10 @@ class PackCard extends StatelessWidget {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.primaryContainer,
                           borderRadius: BorderRadius.circular(12),
@@ -93,7 +96,11 @@ class PackCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.quiz_outlined, size: 16, color: theme.colorScheme.secondary),
+                      Icon(
+                        Icons.quiz_outlined,
+                        size: 16,
+                        color: theme.colorScheme.secondary,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${pack.questionCount} Questions',
@@ -103,10 +110,7 @@ class PackCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Text(
-                    'Imported: $dateStr',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text('Imported: $dateStr', style: theme.textTheme.bodySmall),
                 ],
               ),
             ],

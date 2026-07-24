@@ -6,7 +6,8 @@ class ChapterStats {
   final int weakQuestions;
   final int masteredQuestions;
 
-  double get masteryPercent => totalQuestions > 0 ? (masteredQuestions / totalQuestions) * 100 : 0.0;
+  double get masteryPercent =>
+      totalQuestions > 0 ? (masteredQuestions / totalQuestions) * 100 : 0.0;
 
   const ChapterStats({
     required this.topic,

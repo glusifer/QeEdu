@@ -5,27 +5,46 @@ import 'package:qe_edu/core/db/qe_database.dart';
 
 class CsvExporter {
   static const List<String> _headers = [
-    'id', 'type', 'question', 'option_a', 'option_b', 'option_c', 
-    'option_d', 'option_e', 'option_f', 'correct', 'explanation', 
-    'topic', 'subtopic', 'difficulty', 'tags', 'reference', 
-    'image', 'audio', 'video'
+    'id',
+    'type',
+    'question',
+    'option_a',
+    'option_b',
+    'option_c',
+    'option_d',
+    'option_e',
+    'option_f',
+    'correct',
+    'explanation',
+    'topic',
+    'subtopic',
+    'difficulty',
+    'tags',
+    'reference',
+    'image',
+    'audio',
+    'video',
   ];
 
   /// Safely prefixes cell values that start with hostile characters
   static String _sanitizeCell(String? value) {
     if (value == null || value.isEmpty) return '';
-    if (value.startsWith('=') || 
-        value.startsWith('+') || 
-        value.startsWith('-') || 
+    if (value.startsWith('=') ||
+        value.startsWith('+') ||
+        value.startsWith('-') ||
         value.startsWith('@')) {
       return "'$value";
     }
     return value;
   }
 
-  static String exportPack(Pack pack, List<Topic> topics, List<Question> questions) {
+  static String exportPack(
+    Pack pack,
+    List<Topic> topics,
+    List<Question> questions,
+  ) {
     final buffer = StringBuffer();
-    
+
     buffer.writeln('# schema: qe-csv/1');
     buffer.writeln('# pack_id: ${pack.packUid}');
     buffer.writeln('# title: ${pack.title}');
@@ -58,17 +77,23 @@ class CsvExporter {
       });
 
     for (final q in sortedQuestions) {
-      final options = (jsonDecode(q.optionsJson) as List).map((e) => e.toString()).toList();
-      final correctIds = (jsonDecode(q.correctJson) as List).map((e) => e.toString()).toList();
-      
+      final options = (jsonDecode(q.optionsJson) as List)
+          .map((e) => e.toString())
+          .toList();
+      final correctIds = (jsonDecode(q.correctJson) as List)
+          .map((e) => e.toString())
+          .toList();
+
       // Map numerical correct IDs (0, 1) to letters (A, B)
-      final correctLetters = correctIds.map((c) {
-        final idx = int.tryParse(c);
-        if (idx != null && idx >= 0 && idx < 26) {
-          return String.fromCharCode(65 + idx); // 'A' is 65
-        }
-        return c;
-      }).join(',');
+      final correctLetters = correctIds
+          .map((c) {
+            final idx = int.tryParse(c);
+            if (idx != null && idx >= 0 && idx < 26) {
+              return String.fromCharCode(65 + idx); // 'A' is 65
+            }
+            return c;
+          })
+          .join(',');
 
       final row = [
         _sanitizeCell(q.questionUid),
@@ -88,7 +113,7 @@ class CsvExporter {
         _sanitizeCell(q.tags),
         _sanitizeCell(q.reference),
         // Future extensions for media mapping
-        '', '', '' 
+        '', '', '',
       ];
       rows.add(row);
     }

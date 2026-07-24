@@ -127,17 +127,13 @@ class StatsScreen extends ConsumerWidget {
             // ── ST-8 Activity chart ──
             QeSectionHeader(title: 'Activity (14 days)'),
             const SizedBox(height: 8),
-            QePanel(
-              child: ActivityChart(data: state.activityData),
-            ),
+            QePanel(child: ActivityChart(data: state.activityData)),
             const SizedBox(height: 24),
 
             // ── ST-9 Forecast chart ──
             QeSectionHeader(title: 'Due forecast (14 days)'),
             const SizedBox(height: 8),
-            QePanel(
-              child: ForecastChart(data: state.forecastData),
-            ),
+            QePanel(child: ForecastChart(data: state.forecastData)),
             const SizedBox(height: 24),
 
             // ── Deep Dives ──
@@ -224,11 +220,13 @@ class _DeepDiveTile extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
+            Icon(
+              Icons.chevron_right,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ],
         ),
       ),
     );
   }
 }
-

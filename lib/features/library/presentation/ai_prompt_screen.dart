@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
-const String _canonicalPrompt = r'''You are an exam-prep question author. I will provide you with source material (e.g. a PDF). Your task is to produce a study pack in **QE-CSV/2** format for spaced-repetition practice, as if preparing a candidate for a rigorous international certification exam.
+const String _canonicalPrompt =
+    r'''You are an exam-prep question author. I will provide you with source material (e.g. a PDF). Your task is to produce a study pack in **QE-CSV/2** format for spaced-repetition practice, as if preparing a candidate for a rigorous international certification exam.
 
 **Interactive Workflow:**
 Before generating any CSV output, stop and ask me how I would like to proceed by presenting these two questions:
@@ -108,17 +109,25 @@ class AiPromptScreen extends StatelessWidget {
         children: [
           Text(
             'Create your own study packs',
-            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 16),
           _buildStep(context, '1', 'Copy the prompt using the button below.'),
-          _buildStep(context, '2', 'Paste it into your favorite AI model (ChatGPT, Claude, Gemini) along with your book chapter or study text.'),
+          _buildStep(
+            context,
+            '2',
+            'Paste it into your favorite AI model (ChatGPT, Claude, Gemini) along with your book chapter or study text.',
+          ),
           _buildStep(context, '3', 'Save the AI\'s output as a .csv file.'),
           _buildStep(context, '4', 'Import the file into the Library.'),
           const SizedBox(height: 32),
           Text(
             'Canonical Prompt',
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 8),
           Container(
@@ -153,12 +162,13 @@ class AiPromptScreen extends StatelessWidget {
             radius: 12,
             backgroundColor: theme.colorScheme.primaryContainer,
             foregroundColor: theme.colorScheme.onPrimaryContainer,
-            child: Text(number, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            child: Text(
+              number,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
           ),
           const SizedBox(width: 12),
-          Expanded(
-            child: Text(text, style: theme.textTheme.bodyMedium),
-          ),
+          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
         ],
       ),
     );

@@ -15,7 +15,6 @@ class VelocityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(statsRepositoryProvider);
 
-
     return Scaffold(
       appBar: const QeAppBar(title: 'Learning Velocity'),
       body: SingleChildScrollView(
@@ -75,7 +74,9 @@ class _NewCardsChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primaryColor = theme.colorScheme.secondary;
-    final gridColor = theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.15);
+    final gridColor = theme.colorScheme.onSurfaceVariant.withValues(
+      alpha: 0.15,
+    );
 
     if (data.isEmpty) {
       return SizedBox(
@@ -84,7 +85,10 @@ class _NewCardsChart extends StatelessWidget {
       );
     }
 
-    final maxY = data.fold<int>(0, (max, d) => d.reviewsDone > max ? d.reviewsDone : max);
+    final maxY = data.fold<int>(
+      0,
+      (max, d) => d.reviewsDone > max ? d.reviewsDone : max,
+    );
     final niceMaxY = _niceStep(maxY.toDouble());
 
     return SizedBox(
@@ -102,7 +106,9 @@ class _NewCardsChart extends StatelessWidget {
                   toY: d.reviewsDone.toDouble(),
                   color: primaryColor,
                   width: 6,
-                  borderRadius: const BorderRadius.vertical(top: QeRadii.rSmall),
+                  borderRadius: const BorderRadius.vertical(
+                    top: QeRadii.rSmall,
+                  ),
                 ),
               ],
             );
@@ -130,7 +136,8 @@ class _NewCardsChart extends StatelessWidget {
                   final i = value.toInt();
                   if (i < 0 || i >= data.length) return const SizedBox.shrink();
                   // Show every 7th label for 30 days
-                  if (i % 7 != 0 && i != data.length - 1) return const SizedBox.shrink();
+                  if (i % 7 != 0 && i != data.length - 1)
+                    return const SizedBox.shrink();
                   final key = data[i].dateKey;
                   final parts = key.split('-');
                   return Padding(
@@ -143,16 +150,18 @@ class _NewCardsChart extends StatelessWidget {
                 },
               ),
             ),
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
           ),
           gridData: FlGridData(
             show: true,
             drawVerticalLine: false,
-            getDrawingHorizontalLine: (value) => FlLine(
-              color: gridColor,
-              strokeWidth: 1,
-            ),
+            getDrawingHorizontalLine: (value) =>
+                FlLine(color: gridColor, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           barTouchData: BarTouchData(
@@ -188,7 +197,9 @@ class _VelocityChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const primaryColor = Colors.green;
-    final gridColor = theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.15);
+    final gridColor = theme.colorScheme.onSurfaceVariant.withValues(
+      alpha: 0.15,
+    );
 
     if (data.isEmpty) {
       return SizedBox(
@@ -215,7 +226,9 @@ class _VelocityChart extends StatelessWidget {
                   toY: d.count.toDouble(),
                   color: primaryColor,
                   width: 14,
-                  borderRadius: const BorderRadius.vertical(top: QeRadii.rSmall),
+                  borderRadius: const BorderRadius.vertical(
+                    top: QeRadii.rSmall,
+                  ),
                 ),
               ],
             );
@@ -255,16 +268,18 @@ class _VelocityChart extends StatelessWidget {
                 },
               ),
             ),
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
           ),
           gridData: FlGridData(
             show: true,
             drawVerticalLine: false,
-            getDrawingHorizontalLine: (value) => FlLine(
-              color: gridColor,
-              strokeWidth: 1,
-            ),
+            getDrawingHorizontalLine: (value) =>
+                FlLine(color: gridColor, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           barTouchData: BarTouchData(

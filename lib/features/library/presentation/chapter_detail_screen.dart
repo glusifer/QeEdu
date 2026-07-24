@@ -15,7 +15,8 @@ class ChapterDetailScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ChapterDetailScreen> createState() => _ChapterDetailScreenState();
+  ConsumerState<ChapterDetailScreen> createState() =>
+      _ChapterDetailScreenState();
 }
 
 class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
@@ -43,7 +44,8 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
             });
           }
 
-          final bool hasIntroContent = stats.topic.summary.isNotEmpty ||
+          final bool hasIntroContent =
+              stats.topic.summary.isNotEmpty ||
               stats.topic.keyPoints.isNotEmpty ||
               stats.topic.whyEssential.isNotEmpty;
 
@@ -75,19 +77,34 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (stats.topic.summary.isNotEmpty) ...[
-                              Text('Summary', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                              Text(
+                                'Summary',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               const SizedBox(height: 4),
                               Text(stats.topic.summary),
                               const SizedBox(height: 16),
                             ],
                             if (stats.topic.keyPoints.isNotEmpty) ...[
-                              Text('Key Points', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                              Text(
+                                'Key Points',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               const SizedBox(height: 4),
                               Text(stats.topic.keyPoints),
                               const SizedBox(height: 16),
                             ],
                             if (stats.topic.whyEssential.isNotEmpty) ...[
-                              Text('Why Essential', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                              Text(
+                                'Why Essential',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               const SizedBox(height: 4),
                               Text(stats.topic.whyEssential),
                             ],
@@ -113,11 +130,38 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                 crossAxisSpacing: 8,
                 childAspectRatio: 1.5,
                 children: [
-                  _buildStatCard(theme, 'Total Questions', '${stats.totalQuestions}', Icons.list),
-                  _buildStatCard(theme, 'Due for Review', '${stats.due}', Icons.schedule),
-                  _buildStatCard(theme, 'Weak', '${stats.weak}', Icons.trending_down),
-                  _buildStatCard(theme, 'Mastered', '${stats.mastered}', Icons.workspace_premium),
-                  _buildStatCard(theme, 'Accuracy', stats.accuracy != null ? '${stats.accuracy!.toStringAsFixed(1)}%' : 'N/A', Icons.percent),
+                  _buildStatCard(
+                    theme,
+                    'Total Questions',
+                    '${stats.totalQuestions}',
+                    Icons.list,
+                  ),
+                  _buildStatCard(
+                    theme,
+                    'Due for Review',
+                    '${stats.due}',
+                    Icons.schedule,
+                  ),
+                  _buildStatCard(
+                    theme,
+                    'Weak',
+                    '${stats.weak}',
+                    Icons.trending_down,
+                  ),
+                  _buildStatCard(
+                    theme,
+                    'Mastered',
+                    '${stats.mastered}',
+                    Icons.workspace_premium,
+                  ),
+                  _buildStatCard(
+                    theme,
+                    'Accuracy',
+                    stats.accuracy != null
+                        ? '${stats.accuracy!.toStringAsFixed(1)}%'
+                        : 'N/A',
+                    Icons.percent,
+                  ),
                 ],
               ),
               const SizedBox(height: 32),
@@ -163,7 +207,12 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
     );
   }
 
-  Widget _buildStatCard(ThemeData theme, String title, String value, IconData icon) {
+  Widget _buildStatCard(
+    ThemeData theme,
+    String title,
+    String value,
+    IconData icon,
+  ) {
     return Card(
       elevation: 0,
       color: theme.colorScheme.surfaceContainerHighest,

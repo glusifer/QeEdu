@@ -5,10 +5,7 @@ import 'package:qe_edu/core/utils/l10n_extension.dart';
 /// The root application shell containing the bottom navigation bar / navigation rail.
 /// Implementation follows §8.12 (responsive navigation).
 class AppShell extends StatelessWidget {
-  const AppShell({
-    super.key,
-    required this.navigationShell,
-  });
+  const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 

@@ -26,9 +26,7 @@ class QeTextField extends StatelessWidget {
       label: label,
       controller: controller,
       keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.deny(RegExp(r'[,\s-]')),
-      ],
+      inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'[,\s-]'))],
     );
   }
 
@@ -41,9 +39,7 @@ class QeTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: Theme.of(context).textTheme.labelLarge,
-        border: const OutlineInputBorder(
-          borderRadius: QeBorderRadius.small,
-        ),
+        border: const OutlineInputBorder(borderRadius: QeBorderRadius.small),
       ),
     );
   }

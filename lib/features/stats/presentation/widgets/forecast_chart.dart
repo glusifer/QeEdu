@@ -15,7 +15,9 @@ class ForecastChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primaryColor = theme.colorScheme.tertiary;
-    final gridColor = theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.15);
+    final gridColor = theme.colorScheme.onSurfaceVariant.withValues(
+      alpha: 0.15,
+    );
 
     if (data.isEmpty) {
       return SizedBox(
@@ -24,7 +26,10 @@ class ForecastChart extends StatelessWidget {
       );
     }
 
-    final maxY = data.fold<int>(0, (max, d) => d.dueCount > max ? d.dueCount : max);
+    final maxY = data.fold<int>(
+      0,
+      (max, d) => d.dueCount > max ? d.dueCount : max,
+    );
     final niceMaxY = _niceStep(maxY.toDouble());
 
     return SizedBox(
@@ -41,7 +46,9 @@ class ForecastChart extends StatelessWidget {
                 BarChartRodData(
                   toY: d.dueCount.toDouble(),
                   color: i == 0
-                      ? theme.colorScheme.error // Day 0 (today + overdue) highlighted
+                      ? theme
+                            .colorScheme
+                            .error // Day 0 (today + overdue) highlighted
                       : primaryColor,
                   width: 14,
                   borderRadius: const BorderRadius.vertical(
@@ -76,31 +83,37 @@ class ForecastChart extends StatelessWidget {
                   if (i == 0) {
                     return Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Text('Today',
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(fontSize: 10)),
+                      child: Text(
+                        'Today',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 10,
+                        ),
+                      ),
                     );
                   }
                   if (i % 3 != 0) return const SizedBox.shrink();
                   return Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text('+$i',
-                        style:
-                            theme.textTheme.bodySmall?.copyWith(fontSize: 10)),
+                    child: Text(
+                      '+$i',
+                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                    ),
                   );
                 },
               ),
             ),
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
           ),
           gridData: FlGridData(
             show: true,
             drawVerticalLine: false,
-            getDrawingHorizontalLine: (value) => FlLine(
-              color: gridColor,
-              strokeWidth: 1,
-            ),
+            getDrawingHorizontalLine: (value) =>
+                FlLine(color: gridColor, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           barTouchData: BarTouchData(

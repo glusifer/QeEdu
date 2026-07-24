@@ -152,7 +152,10 @@ void main() {
         deriver.deriveGrade(
           isCorrect: true,
           responseMs: 5000,
-          beforeState: const ReviewSnapshot(srsState: SrsState.review, consecutiveCorrect: 2),
+          beforeState: const ReviewSnapshot(
+            srsState: SrsState.review,
+            consecutiveCorrect: 2,
+          ),
         ),
         Grade.easy,
       );

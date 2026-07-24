@@ -20,11 +20,21 @@ class DueTiles extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _buildTile(context, 'Due now', dueNow.toString(), Icons.schedule),
+          child: _buildTile(
+            context,
+            'Due now',
+            dueNow.toString(),
+            Icons.schedule,
+          ),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: _buildTile(context, 'New', newAvailable.toString(), Icons.fiber_new),
+          child: _buildTile(
+            context,
+            'New',
+            newAvailable.toString(),
+            Icons.fiber_new,
+          ),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -41,7 +51,14 @@ class DueTiles extends StatelessWidget {
     );
   }
 
-  Widget _buildTile(BuildContext context, String label, String value, IconData icon, {Color? color, VoidCallback? onTap}) {
+  Widget _buildTile(
+    BuildContext context,
+    String label,
+    String value,
+    IconData icon, {
+    Color? color,
+    VoidCallback? onTap,
+  }) {
     final theme = Theme.of(context);
     final cardColor = color ?? theme.colorScheme.primary;
 

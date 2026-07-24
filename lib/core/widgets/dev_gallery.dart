@@ -22,7 +22,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
         children: [
           const QeSectionHeader(title: 'Panels & Tiles'),
           const QePanel(
-            child: Text('This is a QePanel. It has a custom background color and small border radius.'),
+            child: Text(
+              'This is a QePanel. It has a custom background color and small border radius.',
+            ),
           ),
           const SizedBox(height: QeSpace.md),
           const QeStatTile(
@@ -46,10 +48,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 label: 'Primary',
                 onPressed: () => QeSnack.show(context, 'Primary clicked'),
               ),
-              QeSecondaryButton(
-                label: 'Secondary',
-                onPressed: () {},
-              ),
+              QeSecondaryButton(label: 'Secondary', onPressed: () {}),
             ],
           ),
           const SizedBox(height: QeSpace.md),
@@ -64,13 +63,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
           const SizedBox(height: QeSpace.xl),
           const QeSectionHeader(title: 'Inputs'),
-          const QeTextField(
-            label: 'Standard Input',
-          ),
+          const QeTextField(label: 'Standard Input'),
           const SizedBox(height: QeSpace.md),
-          QeTextField.numeric(
-            label: 'Numeric Input',
-          ),
+          QeTextField.numeric(label: 'Numeric Input'),
           const SizedBox(height: QeSpace.md),
           QeSegmented<int>(
             segments: [
@@ -86,12 +81,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
           const SizedBox(height: QeSpace.xl),
           const QeDividerCategory(label: 'States & Indicators'),
           const SizedBox(height: QeSpace.lg),
-          const Center(
-            child: QeProgressRing(
-              progress: 0.75,
-              valueText: '75%',
-            ),
-          ),
+          const Center(child: QeProgressRing(progress: 0.75, valueText: '75%')),
           const SizedBox(height: QeSpace.md),
           const Row(
             mainAxisAlignment: MainAxisAlignment.center,

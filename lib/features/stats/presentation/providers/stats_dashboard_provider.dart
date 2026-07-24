@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
+import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 
 /// Provider for the stats repository.
 final statsRepositoryProvider = Provider<StatsRepository>((ref) {
   final db = ref.watch(dbProvider);
-  return StatsRepository(db);
+  return StatsRepository(db, ref.watch(clockProvider));
 });
 
 /// Dashboard state for S-40.
@@ -46,28 +47,30 @@ class StatsDashboardState {
 
 class StatsDashboardNotifier extends StateNotifier<StatsDashboardState> {
   final StatsRepository repo;
+  final Clock clock;
 
-  StatsDashboardNotifier(this.repo) : super(const StatsDashboardState()) {
+  StatsDashboardNotifier(this.repo, this.clock)
+    : super(const StatsDashboardState()) {
     _load();
   }
 
   Future<void> _load() async {
-    final todayKey = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    final todayKey = dateKey(clock.now());
 
     final results = await Future.wait([
-      repo.getReviewsToday(todayKey),          // 0
-      repo.getLifetimeReviews(),               // 1
-      repo.getAccuracy(7),                     // 2
-      repo.getAccuracy(30),                    // 3
-      repo.getStreakCurrent(),                  // 4
-      repo.getStreakBest(),                     // 5
-      repo.getTimeStudiedMs(7),                // 6
-      repo.getMasteredCount(),                 // 7
-      repo.getWeakCount(),                     // 8
-      repo.getXpToday(todayKey),               // 9
-      repo.getLifetimeXp(),                    // 10
-      repo.getActivityData(14),                // 11
-      repo.getDueForecast(14),                 // 12
+      repo.getReviewsToday(todayKey), // 0
+      repo.getLifetimeReviews(), // 1
+      repo.getAccuracy(7), // 2
+      repo.getAccuracy(30), // 3
+      repo.getStreakCurrent(), // 4
+      repo.getStreakBest(), // 5
+      repo.getTimeStudiedMs(7), // 6
+      repo.getMasteredCount(), // 7
+      repo.getWeakCount(), // 8
+      repo.getXpToday(todayKey), // 9
+      repo.getLifetimeXp(), // 10
+      repo.getActivityData(14), // 11
+      repo.getDueForecast(14), // 12
     ]);
 
     state = StatsDashboardState(
@@ -91,6 +94,6 @@ class StatsDashboardNotifier extends StateNotifier<StatsDashboardState> {
 
 final statsDashboardProvider =
     StateNotifierProvider<StatsDashboardNotifier, StatsDashboardState>((ref) {
-  final repo = ref.watch(statsRepositoryProvider);
-  return StatsDashboardNotifier(repo);
-});
+      final repo = ref.watch(statsRepositoryProvider);
+      return StatsDashboardNotifier(repo, ref.watch(clockProvider));
+    });

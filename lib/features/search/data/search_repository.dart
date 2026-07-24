@@ -23,22 +23,31 @@ class SearchRepository {
   String sanitizeQuery(String input) {
     // Strip FTS operators: " * ( ) :
     final sanitized = input.replaceAll(RegExp(r'["*():]'), ' ');
-    final terms = sanitized.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    final terms = sanitized
+        .split(RegExp(r'\s+'))
+        .where((s) => s.isNotEmpty)
+        .toList();
     if (terms.isEmpty) return '';
     return terms.map((t) => '$t*').join(' AND ');
   }
 
-  Future<List<SearchResult>> search(String query, {int limit = 50, int offset = 0, int? packId}) async {
+  Future<List<SearchResult>> search(
+    String query, {
+    int limit = 50,
+    int offset = 0,
+    int? packId,
+  }) async {
     final sanitized = sanitizeQuery(query);
     if (sanitized.isEmpty) return [];
 
     final q = sanitized.replaceAll("'", "''"); // escape single quotes for SQL
-    
-    // Snippet indexes matching FTS columns: 
+
+    // Snippet indexes matching FTS columns:
     // stem=0, options_text=1, explanation=2, tags=3
     final packFilter = packId != null ? 'AND q.pack_id = $packId' : '';
-    
-    final sql = '''
+
+    final sql =
+        '''
       SELECT 
         q.id as q_id, q.pack_id, q.topic_id, q.question_uid, q.content_hash, 
         q.qtype, q.stem, q.options_json, q.correct_json, q.explanation, 
@@ -54,7 +63,7 @@ class SearchRepository {
     ''';
 
     final rows = await _db.customSelect(sql).get();
-    
+
     return rows.map((row) {
       final qData = {
         'id': row.read<int>('q_id'),
@@ -74,7 +83,7 @@ class SearchRepository {
         'media_json': row.read<String>('media_json'),
         'is_active': row.read<bool>('is_active'),
       };
-      
+
       final question = _db.questions.map(qData);
 
       return SearchResult(

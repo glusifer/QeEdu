@@ -19,8 +19,10 @@ class QeRadii {
 
   /// 5px - panels, buttons, inputs, chips, segmented controls
   static const Radius rSmall = Radius.circular(5);
+
   /// 10px - bottom sheets (top corners), dialogs
   static const Radius rMedium = Radius.circular(10);
+
   /// Stadium/circular - progress rings, avatar, flame chip
   static const Radius rRound = Radius.circular(9999);
 }
@@ -32,8 +34,10 @@ class QeBorderRadius {
   static const BorderRadius small = BorderRadius.all(QeRadii.rSmall);
   static const BorderRadius medium = BorderRadius.all(QeRadii.rMedium);
   static const BorderRadius round = BorderRadius.all(QeRadii.rRound);
-  
-  static const BorderRadius mediumTop = BorderRadius.vertical(top: QeRadii.rMedium);
+
+  static const BorderRadius mediumTop = BorderRadius.vertical(
+    top: QeRadii.rMedium,
+  );
 }
 
 /// Animation duration tokens
@@ -47,7 +51,9 @@ class QeDurations {
   static const Duration normal = Duration(milliseconds: 300);
   static const Duration slow = Duration(milliseconds: 350);
   static const Duration slower = Duration(milliseconds: 400);
-  static const Duration extraSlow = Duration(milliseconds: 1200); // Skeleton pulse
+  static const Duration extraSlow = Duration(
+    milliseconds: 1200,
+  ); // Skeleton pulse
   static const Duration oneShot = Duration(milliseconds: 1800); // Confetti
 
   // Reduced motion durations

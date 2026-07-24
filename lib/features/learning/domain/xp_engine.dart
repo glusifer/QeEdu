@@ -7,25 +7,26 @@ class XpEngine {
     required bool wasNew,
     required bool isWeak,
     required bool isNowCorrect, // Usually equivalent to grade != Grade.again
-    required bool isCuringWeakness, // Passed if the logic determines weakness is cured
+    required bool
+    isCuringWeakness, // Passed if the logic determines weakness is cured
   }) {
     int xp = 0;
-    
+
     if (grade == Grade.again) {
       xp += 2;
     } else {
       // good, easy, hard
       xp += 10;
-      
+
       if (wasNew) {
         xp += 2;
       }
-      
+
       if (isCuringWeakness) {
         xp += 5;
       }
     }
-    
+
     return xp;
   }
 
@@ -37,15 +38,15 @@ class XpEngine {
     required int currentStreak,
   }) {
     int total = baseAnswerXpTotal;
-    
+
     if (isQueueExhausted) {
       total += 20;
     }
-    
+
     if (isDailyGoalCrossedInSession) {
       total += 30;
     }
-    
+
     // Multiplier
     double multiplier = 1.0;
     if (currentStreak >= 30) {
@@ -53,7 +54,7 @@ class XpEngine {
     } else if (currentStreak >= 7) {
       multiplier = 1.1;
     }
-    
+
     return (total * multiplier).floor();
   }
 

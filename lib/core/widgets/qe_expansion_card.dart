@@ -44,8 +44,8 @@ class _QeExpansionCardState extends State<QeExpansionCard> {
         children: [
           InkWell(
             onTap: _toggleExpanded,
-            borderRadius: _isExpanded 
-                ? const BorderRadius.vertical(top: QeRadii.rSmall) 
+            borderRadius: _isExpanded
+                ? const BorderRadius.vertical(top: QeRadii.rSmall)
                 : QeBorderRadius.small,
             child: Padding(
               padding: const EdgeInsets.all(QeSpace.lg),
@@ -77,7 +77,9 @@ class _QeExpansionCardState extends State<QeExpansionCard> {
               ),
               child: widget.child,
             ),
-            crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+            crossFadeState: _isExpanded
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
             duration: QeDurations.fast, // 200 ms
           ),
         ],

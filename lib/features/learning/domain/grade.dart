@@ -1,6 +1,1 @@
-enum Grade {
-  again,
-  hard,
-  good,
-  easy,
-}
+enum Grade { again, hard, good, easy }

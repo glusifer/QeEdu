@@ -20,7 +20,8 @@ class GradeDeriver {
       return Grade.hard;
     }
 
-    if (responseMs <= config.fastThresholdMs && beforeState.consecutiveCorrect >= 2) {
+    if (responseMs <= config.fastThresholdMs &&
+        beforeState.consecutiveCorrect >= 2) {
       return Grade.easy;
     }
 

@@ -1,17 +1,19 @@
 import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 
 /// Repository for all statistics queries (ST-1 through ST-15).
 /// All metrics compute on demand via SQL aggregates; only daily_stats is precomputed.
 class StatsRepository {
   final QeDatabase db;
-  const StatsRepository(this.db);
+  final Clock clock;
+  const StatsRepository(this.db, this.clock);
 
   // ── ST-1: Reviews today / total ──
   Future<int> getReviewsToday(String dateKey) async {
-    final row = await (db.select(db.dailyStats)
-          ..where((t) => t.dateKey.equals(dateKey)))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.dailyStats,
+    )..where((t) => t.dateKey.equals(dateKey))).getSingleOrNull();
     return row?.reviewsDone ?? 0;
   }
 
@@ -24,7 +26,7 @@ class StatsRepository {
 
   // ── ST-2: Accuracy (window days) ──
   Future<double?> getAccuracy(int windowDays) async {
-    final cutoff = DateTime.now().subtract(Duration(days: windowDays));
+    final cutoff = clock.now().subtract(Duration(days: windowDays));
     final cutoffKey =
         '${cutoff.year}-${cutoff.month.toString().padLeft(2, '0')}-${cutoff.day.toString().padLeft(2, '0')}';
 
@@ -45,22 +47,22 @@ class StatsRepository {
 
   // ── ST-4: Streak current / best ──
   Future<int> getStreakCurrent() async {
-    final row = await (db.select(db.appMeta)
-          ..where((t) => t.key.equals('streak_current')))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.appMeta,
+    )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
     return int.tryParse(row?.value ?? '0') ?? 0;
   }
 
   Future<int> getStreakBest() async {
-    final row = await (db.select(db.appMeta)
-          ..where((t) => t.key.equals('streak_best')))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.appMeta,
+    )..where((t) => t.key.equals('streak_best'))).getSingleOrNull();
     return int.tryParse(row?.value ?? '0') ?? 0;
   }
 
   // ── ST-5: Time studied (window days) ──
   Future<int> getTimeStudiedMs(int windowDays) async {
-    final cutoff = DateTime.now().subtract(Duration(days: windowDays));
+    final cutoff = clock.now().subtract(Duration(days: windowDays));
     final cutoffKey =
         '${cutoff.year}-${cutoff.month.toString().padLeft(2, '0')}-${cutoff.day.toString().padLeft(2, '0')}';
 
@@ -78,9 +80,11 @@ class StatsRepository {
     final exp = db.reviewStates.questionId.count();
     final query = db.selectOnly(db.reviewStates)
       ..addColumns([exp])
-      ..where(db.reviewStates.intervalDays.isBiggerOrEqualValue(30) &
-          db.reviewStates.consecutiveCorrect.isBiggerOrEqualValue(4) &
-          db.reviewStates.isSuspended.equals(false));
+      ..where(
+        db.reviewStates.intervalDays.isBiggerOrEqualValue(30) &
+            db.reviewStates.consecutiveCorrect.isBiggerOrEqualValue(4) &
+            db.reviewStates.isSuspended.equals(false),
+      );
 
     final result = await query.getSingle();
     return result.read(exp) ?? 0;
@@ -91,8 +95,10 @@ class StatsRepository {
     final exp = db.reviewStates.questionId.count();
     final query = db.selectOnly(db.reviewStates)
       ..addColumns([exp])
-      ..where(db.reviewStates.isWeak.equals(true) &
-          db.reviewStates.isSuspended.equals(false));
+      ..where(
+        db.reviewStates.isWeak.equals(true) &
+            db.reviewStates.isSuspended.equals(false),
+      );
 
     final result = await query.getSingle();
     return result.read(exp) ?? 0;
@@ -101,7 +107,7 @@ class StatsRepository {
   // ── ST-8: Activity chart (last N days) ──
   /// Returns a list of daily stat summaries for the last [days] days.
   Future<List<DailyStatSummary>> getActivityData(int days) async {
-    final now = DateTime.now();
+    final now = clock.now();
     final result = <DailyStatSummary>[];
 
     for (int i = days - 1; i >= 0; i--) {
@@ -109,16 +115,18 @@ class StatsRepository {
       final key =
           '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-      final row = await (db.select(db.dailyStats)
-            ..where((t) => t.dateKey.equals(key)))
-          .getSingleOrNull();
+      final row = await (db.select(
+        db.dailyStats,
+      )..where((t) => t.dateKey.equals(key))).getSingleOrNull();
 
-      result.add(DailyStatSummary(
-        dateKey: key,
-        reviewsDone: row?.reviewsDone ?? 0,
-        goalMet: row?.goalMet ?? false,
-        xpEarned: row?.xpEarned ?? 0,
-      ));
+      result.add(
+        DailyStatSummary(
+          dateKey: key,
+          reviewsDone: row?.reviewsDone ?? 0,
+          goalMet: row?.goalMet ?? false,
+          xpEarned: row?.xpEarned ?? 0,
+        ),
+      );
     }
 
     return result;
@@ -127,37 +135,52 @@ class StatsRepository {
   // ── ST-9: Due forecast (next N days) ──
   /// Returns forecast of due cards per day for the next [days] days.
   Future<List<ForecastDay>> getDueForecast(int days) async {
-    final now = DateTime.now();
+    final now = clock.now();
     final result = <ForecastDay>[];
 
     for (int i = 0; i < days; i++) {
-      final date = DateTime(now.year, now.month, now.day).add(Duration(days: i));
+      final date = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).add(Duration(days: i));
       final startMs = date.millisecondsSinceEpoch;
-      final endMs = date.add(const Duration(days: 1)).millisecondsSinceEpoch - 1;
+      final endMs =
+          date.add(const Duration(days: 1)).millisecondsSinceEpoch - 1;
 
       final countExp = db.reviewStates.questionId.count();
       final query = db.selectOnly(db.reviewStates)
         ..addColumns([countExp])
-        ..where(db.reviewStates.isSuspended.equals(false) &
-            db.reviewStates.srsState.isIn(['review', 'learning', 'relearning']));
+        ..where(
+          db.reviewStates.isSuspended.equals(false) &
+              db.reviewStates.srsState.isIn([
+                'review',
+                'learning',
+                'relearning',
+              ]),
+        );
 
       if (i == 0) {
         // Day 0 includes overdue (dueAt <= end of today)
         query.where(db.reviewStates.dueAt.isSmallerOrEqualValue(endMs));
       } else {
         // Future days: dueAt within that day
-        query.where(db.reviewStates.dueAt.isBiggerOrEqualValue(startMs) &
-            db.reviewStates.dueAt.isSmallerOrEqualValue(endMs));
+        query.where(
+          db.reviewStates.dueAt.isBiggerOrEqualValue(startMs) &
+              db.reviewStates.dueAt.isSmallerOrEqualValue(endMs),
+        );
       }
 
       final row = await query.getSingle();
       final count = row.read(countExp) ?? 0;
 
-      result.add(ForecastDay(
-        dateKey:
-            '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
-        dueCount: count,
-      ));
+      result.add(
+        ForecastDay(
+          dateKey:
+              '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+          dueCount: count,
+        ),
+      );
     }
 
     return result;
@@ -165,9 +188,9 @@ class StatsRepository {
 
   // ── ST-15: XP today ──
   Future<int> getXpToday(String dateKey) async {
-    final row = await (db.select(db.dailyStats)
-          ..where((t) => t.dateKey.equals(dateKey)))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.dailyStats,
+    )..where((t) => t.dateKey.equals(dateKey))).getSingleOrNull();
     return row?.xpEarned ?? 0;
   }
 
@@ -181,28 +204,33 @@ class StatsRepository {
   // ── ST-3: Retention rate (mature / young) over window ──
   /// Returns mature (interval >= 7d) and young (< 7d) retention rates.
   Future<RetentionData> getRetention(int windowDays) async {
-    final cutoffMs = DateTime.now()
+    final cutoffMs = clock
+        .now()
         .subtract(Duration(days: windowDays))
         .millisecondsSinceEpoch;
 
     // Mature retention: scheduled reviews of review-state cards with interval >= 7
-    final matureRows = await (db.select(db.reviewLog)
-          ..where((r) =>
-              r.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
-              r.reviewKind.equals('scheduled') &
-              r.intervalBefore.isBiggerOrEqualValue(7)))
-        .get();
+    final matureRows =
+        await (db.select(db.reviewLog)..where(
+              (r) =>
+                  r.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+                  r.reviewKind.equals('scheduled') &
+                  r.intervalBefore.isBiggerOrEqualValue(7),
+            ))
+            .get();
 
     final matureCorrect = matureRows.where((r) => r.wasCorrect).length;
     final matureTotal = matureRows.length;
 
     // Young retention: scheduled reviews with interval < 7
-    final youngRows = await (db.select(db.reviewLog)
-          ..where((r) =>
-              r.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
-              r.reviewKind.equals('scheduled') &
-              r.intervalBefore.isSmallerThanValue(7)))
-        .get();
+    final youngRows =
+        await (db.select(db.reviewLog)..where(
+              (r) =>
+                  r.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+                  r.reviewKind.equals('scheduled') &
+                  r.intervalBefore.isSmallerThanValue(7),
+            ))
+            .get();
 
     final youngCorrect = youngRows.where((r) => r.wasCorrect).length;
     final youngTotal = youngRows.length;
@@ -217,14 +245,15 @@ class StatsRepository {
 
   // ── ST-10: Topic accuracy (90 day window, min 5 reviews) ──
   Future<List<TopicAccuracy>> getTopicAccuracy() async {
-    final cutoffMs = DateTime.now()
+    final cutoffMs = clock
+        .now()
         .subtract(const Duration(days: 90))
         .millisecondsSinceEpoch;
 
     // Join review_log → questions → topics to get per-topic stats
-    final rows = await (db.select(db.reviewLog)
-          ..where((r) => r.reviewedAt.isBiggerOrEqualValue(cutoffMs)))
-        .get();
+    final rows = await (db.select(
+      db.reviewLog,
+    )..where((r) => r.reviewedAt.isBiggerOrEqualValue(cutoffMs))).get();
 
     // Build a map: topicId → {correct, total}
     final Map<int, _TopicAcc> topicMap = {};
@@ -233,9 +262,9 @@ class StatsRepository {
     for (final row in rows) {
       // Get question to determine topic
       if (!questionCache.containsKey(row.questionId)) {
-        final q = await (db.select(db.questions)
-              ..where((t) => t.id.equals(row.questionId)))
-            .getSingleOrNull();
+        final q = await (db.select(
+          db.questions,
+        )..where((t) => t.id.equals(row.questionId))).getSingleOrNull();
         if (q != null) questionCache[row.questionId] = q;
       }
       final q = questionCache[row.questionId];
@@ -250,18 +279,20 @@ class StatsRepository {
     final results = <TopicAccuracy>[];
     for (final entry in topicMap.entries) {
       if (entry.value.total < 5) continue;
-      final topic = await (db.select(db.topics)
-            ..where((t) => t.id.equals(entry.key)))
-          .getSingleOrNull();
+      final topic = await (db.select(
+        db.topics,
+      )..where((t) => t.id.equals(entry.key))).getSingleOrNull();
       if (topic == null) continue;
 
-      results.add(TopicAccuracy(
-        topicId: entry.key,
-        topicName: topic.name,
-        accuracy: entry.value.correct / entry.value.total,
-        reviewCount: entry.value.total,
-        weakCount: 0, // Could be enriched later
-      ));
+      results.add(
+        TopicAccuracy(
+          topicId: entry.key,
+          topicName: topic.name,
+          accuracy: entry.value.correct / entry.value.total,
+          reviewCount: entry.value.total,
+          weakCount: 0, // Could be enriched later
+        ),
+      );
     }
 
     // Sort ascending by accuracy (weakest first)
@@ -271,15 +302,18 @@ class StatsRepository {
 
   // ── ST-11: Learning velocity (mastered per ISO week) ──
   Future<List<WeeklyVelocity>> getLearningVelocity(int weeks) async {
-    final cutoffMs = DateTime.now()
+    final cutoffMs = clock
+        .now()
         .subtract(Duration(days: weeks * 7))
         .millisecondsSinceEpoch;
 
-    final rows = await (db.select(db.reviewLog)
-          ..where((r) =>
-              r.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
-              r.intervalAfter.isBiggerOrEqualValue(30)))
-        .get();
+    final rows =
+        await (db.select(db.reviewLog)..where(
+              (r) =>
+                  r.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+                  r.intervalAfter.isBiggerOrEqualValue(30),
+            ))
+            .get();
 
     // Track first mastery per question
     final Map<int, int> firstMasteryMs = {};
@@ -308,7 +342,7 @@ class StatsRepository {
 
   // ── ST-12: New cards/day (30 days) ──
   Future<List<DailyStatSummary>> getNewPerDay(int days) async {
-    final now = DateTime.now();
+    final now = clock.now();
     final result = <DailyStatSummary>[];
 
     for (int i = days - 1; i >= 0; i--) {
@@ -316,16 +350,19 @@ class StatsRepository {
       final key =
           '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-      final row = await (db.select(db.dailyStats)
-            ..where((t) => t.dateKey.equals(key)))
-          .getSingleOrNull();
+      final row = await (db.select(
+        db.dailyStats,
+      )..where((t) => t.dateKey.equals(key))).getSingleOrNull();
 
-      result.add(DailyStatSummary(
-        dateKey: key,
-        reviewsDone: row?.newSeen ?? 0, // reusing reviewsDone field for newSeen
-        goalMet: row?.goalMet ?? false,
-        xpEarned: row?.xpEarned ?? 0,
-      ));
+      result.add(
+        DailyStatSummary(
+          dateKey: key,
+          reviewsDone:
+              row?.newSeen ?? 0, // reusing reviewsDone field for newSeen
+          goalMet: row?.goalMet ?? false,
+          xpEarned: row?.xpEarned ?? 0,
+        ),
+      );
     }
 
     return result;
@@ -333,7 +370,7 @@ class StatsRepository {
 
   // ── ST-13: Heatmap (26 weeks = 182 days) ──
   Future<List<HeatmapDay>> getHeatmapData() async {
-    final now = DateTime.now();
+    final now = clock.now();
     final result = <HeatmapDay>[];
 
     for (int i = 181; i >= 0; i--) {
@@ -341,15 +378,17 @@ class StatsRepository {
       final key =
           '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-      final row = await (db.select(db.dailyStats)
-            ..where((t) => t.dateKey.equals(key)))
-          .getSingleOrNull();
+      final row = await (db.select(
+        db.dailyStats,
+      )..where((t) => t.dateKey.equals(key))).getSingleOrNull();
 
-      result.add(HeatmapDay(
-        dateKey: key,
-        weekday: date.weekday,
-        reviewsDone: row?.reviewsDone ?? 0,
-      ));
+      result.add(
+        HeatmapDay(
+          dateKey: key,
+          weekday: date.weekday,
+          reviewsDone: row?.reviewsDone ?? 0,
+        ),
+      );
     }
 
     return result;
@@ -453,4 +492,3 @@ class HeatmapDay {
     return 4;
   }
 }
-

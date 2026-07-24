@@ -12,7 +12,8 @@ class QuestionWithTopic {
 }
 
 @DriftAccessor(tables: [Questions, ReviewStates, Topics])
-class QuestionsDao extends DatabaseAccessor<QeDatabase> with _$QuestionsDaoMixin {
+class QuestionsDao extends DatabaseAccessor<QeDatabase>
+    with _$QuestionsDaoMixin {
   QuestionsDao(super.db);
 
   Stream<List<Question>> watchQuestionsForPack(int packId) {

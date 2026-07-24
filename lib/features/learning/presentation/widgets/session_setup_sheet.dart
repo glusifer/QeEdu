@@ -26,10 +26,12 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     String title = widget.mode == 'weak' ? 'Weak Practice' : 'Custom Practice';
-    String scopeText = widget.mode == 'weak' ? 'All weak questions' : 'Selected pack/topic';
-    
+    String scopeText = widget.mode == 'weak'
+        ? 'All weak questions'
+        : 'Selected pack/topic';
+
     return SafeArea(
       child: Padding(
         padding: EdgeInsetsDirectional.only(
@@ -49,15 +51,22 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Session Size', style: theme.textTheme.titleMedium),
+                  child: Text(
+                    'Session Size',
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
                 IconButton(
-                  onPressed: _sessionSize > 5 ? () => setState(() => _sessionSize -= 5) : null,
+                  onPressed: _sessionSize > 5
+                      ? () => setState(() => _sessionSize -= 5)
+                      : null,
                   icon: const Icon(Icons.remove_circle_outline),
                 ),
                 Text('$_sessionSize', style: theme.textTheme.titleMedium),
                 IconButton(
-                  onPressed: _sessionSize < 100 ? () => setState(() => _sessionSize += 5) : null,
+                  onPressed: _sessionSize < 100
+                      ? () => setState(() => _sessionSize += 5)
+                      : null,
                   icon: const Icon(Icons.add_circle_outline),
                 ),
               ],
@@ -76,13 +85,16 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
               onPressed: () {
                 // Pop the sheet and push session with parameters
                 context.pop();
-                context.push('/session', extra: {
-                  'mode': widget.mode,
-                  'limit': _sessionSize,
-                  'packId': widget.packId,
-                  'topicId': widget.topicId,
-                  'includeNew': _includeNew,
-                });
+                context.push(
+                  '/session',
+                  extra: {
+                    'mode': widget.mode,
+                    'limit': _sessionSize,
+                    'packId': widget.packId,
+                    'topicId': widget.topicId,
+                    'includeNew': _includeNew,
+                  },
+                );
               },
               child: Text(context.l10n.startPractice),
             ),

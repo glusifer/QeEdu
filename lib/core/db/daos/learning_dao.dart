@@ -4,61 +4,88 @@ import '../tables.dart';
 
 part 'learning_dao.g.dart';
 
-@DriftAccessor(tables: [Questions, ReviewStates, Topics, Packs, Sessions, ReviewLog, DailyStats])
+@DriftAccessor(
+  tables: [
+    Questions,
+    ReviewStates,
+    Topics,
+    Packs,
+    Sessions,
+    ReviewLog,
+    DailyStats,
+  ],
+)
 class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
   LearningDao(super.db);
 
   // We need custom queries here for building the queue.
 
   Future<List<Question>> getDueLearningCards(int nowMs, int limit) async {
-    final query = select(questions).join([
-      innerJoin(reviewStates, reviewStates.questionId.equalsExp(questions.id)),
-    ])
-      ..where(reviewStates.srsState.isIn(['learning', 'relearning']))
-      ..where(reviewStates.dueAt.isSmallerOrEqualValue(nowMs))
-      ..where(reviewStates.isSuspended.equals(false))
-      ..orderBy([OrderingTerm.asc(reviewStates.dueAt)])
-      ..limit(limit);
+    final query =
+        select(questions).join([
+            innerJoin(
+              reviewStates,
+              reviewStates.questionId.equalsExp(questions.id),
+            ),
+          ])
+          ..where(reviewStates.srsState.isIn(['learning', 'relearning']))
+          ..where(reviewStates.dueAt.isSmallerOrEqualValue(nowMs))
+          ..where(reviewStates.isSuspended.equals(false))
+          ..orderBy([OrderingTerm.asc(reviewStates.dueAt)])
+          ..limit(limit);
 
     final results = await query.get();
     return results.map((row) => row.readTable(questions)).toList();
   }
 
   Future<List<Question>> getDueReviewCards(int endOfTodayMs, int limit) async {
-    final query = select(questions).join([
-      innerJoin(reviewStates, reviewStates.questionId.equalsExp(questions.id)),
-    ])
-      ..where(reviewStates.srsState.equals('review'))
-      ..where(reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs))
-      ..where(reviewStates.isSuspended.equals(false))
-      // Drift can't easily order by custom 'overdue days' derived column in pure dart API simply, 
-      // but ordering by dueAt ASC naturally puts the most overdue items first!
-      ..orderBy([
-        OrderingTerm.desc(reviewStates.isWeak),
-        OrderingTerm.asc(reviewStates.dueAt),
-      ])
-      ..limit(limit);
+    final query =
+        select(questions).join([
+            innerJoin(
+              reviewStates,
+              reviewStates.questionId.equalsExp(questions.id),
+            ),
+          ])
+          ..where(reviewStates.srsState.equals('review'))
+          ..where(reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs))
+          ..where(reviewStates.isSuspended.equals(false))
+          // Drift can't easily order by custom 'overdue days' derived column in pure dart API simply,
+          // but ordering by dueAt ASC naturally puts the most overdue items first!
+          ..orderBy([
+            OrderingTerm.desc(reviewStates.isWeak),
+            OrderingTerm.asc(reviewStates.dueAt),
+          ])
+          ..limit(limit);
 
     final results = await query.get();
     return results.map((row) => row.readTable(questions)).toList();
   }
 
-  Future<List<Question>> getWeakPracticeCards(int limit, List<int> excludeIds, {int? topicId}) async {
-    final query = select(questions).join([
-      innerJoin(reviewStates, reviewStates.questionId.equalsExp(questions.id)),
-    ])
-      ..where(reviewStates.isWeak.equals(true))
-      ..where(reviewStates.isSuspended.equals(false));
-      
+  Future<List<Question>> getWeakPracticeCards(
+    int limit,
+    List<int> excludeIds, {
+    int? topicId,
+  }) async {
+    final query =
+        select(questions).join([
+            innerJoin(
+              reviewStates,
+              reviewStates.questionId.equalsExp(questions.id),
+            ),
+          ])
+          ..where(reviewStates.isWeak.equals(true))
+          ..where(reviewStates.isSuspended.equals(false));
+
     if (excludeIds.isNotEmpty) {
       query.where(questions.id.isNotIn(excludeIds));
     }
     if (topicId != null) {
       query.where(questions.topicId.equals(topicId));
     }
-    
-    query..orderBy([OrderingTerm.desc(reviewStates.lapses)])
-         ..limit(limit);
+
+    query
+      ..orderBy([OrderingTerm.desc(reviewStates.lapses)])
+      ..limit(limit);
 
     final results = await query.get();
     return results.map((row) => row.readTable(questions)).toList();
@@ -66,19 +93,23 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
 
   Future<List<Question>> getNewCards(int limit) async {
     // Need to order by pack importedAt ASC, topic sortOrder, question ID
-    final query = select(questions).join([
-      innerJoin(reviewStates, reviewStates.questionId.equalsExp(questions.id)),
-      innerJoin(topics, topics.id.equalsExp(questions.topicId)),
-      innerJoin(packs, packs.id.equalsExp(questions.packId)),
-    ])
-      ..where(reviewStates.srsState.equals('fresh'))
-      ..where(reviewStates.isSuspended.equals(false))
-      ..orderBy([
-        OrderingTerm.asc(packs.importedAt),
-        OrderingTerm.asc(topics.sortOrder),
-        OrderingTerm.asc(questions.id),
-      ])
-      ..limit(limit);
+    final query =
+        select(questions).join([
+            innerJoin(
+              reviewStates,
+              reviewStates.questionId.equalsExp(questions.id),
+            ),
+            innerJoin(topics, topics.id.equalsExp(questions.topicId)),
+            innerJoin(packs, packs.id.equalsExp(questions.packId)),
+          ])
+          ..where(reviewStates.srsState.equals('fresh'))
+          ..where(reviewStates.isSuspended.equals(false))
+          ..orderBy([
+            OrderingTerm.asc(packs.importedAt),
+            OrderingTerm.asc(topics.sortOrder),
+            OrderingTerm.asc(questions.id),
+          ])
+          ..limit(limit);
 
     final results = await query.get();
     return results.map((row) => row.readTable(questions)).toList();
@@ -90,7 +121,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
       ..addColumns([countExp])
       ..where(reviewLog.wasNew.equals(true))
       ..where(reviewLog.reviewedAt.isBiggerOrEqualValue(startOfTodayMs));
-      
+
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
   }
@@ -99,9 +130,9 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     final countExp = reviewStates.questionId.count();
     final query = selectOnly(reviewStates)..addColumns([countExp]);
     query.where(
-        reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs) & 
-        reviewStates.isSuspended.equals(false) & 
-        reviewStates.srsState.isIn(['learning', 'review'])
+      reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs) &
+          reviewStates.isSuspended.equals(false) &
+          reviewStates.srsState.isIn(['learning', 'review']),
     );
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
@@ -111,8 +142,8 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     final countExp = reviewStates.questionId.count();
     final query = selectOnly(reviewStates)..addColumns([countExp]);
     query.where(
-        reviewStates.srsState.equals('fresh') & 
-        reviewStates.isSuspended.equals(false)
+      reviewStates.srsState.equals('fresh') &
+          reviewStates.isSuspended.equals(false),
     );
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
@@ -122,25 +153,72 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     final countExp = reviewStates.questionId.count();
     final query = selectOnly(reviewStates)..addColumns([countExp]);
     query.where(
-        reviewStates.isWeak.equals(true) & 
-        reviewStates.isSuspended.equals(false)
+      reviewStates.isWeak.equals(true) & reviewStates.isSuspended.equals(false),
     );
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
   }
 
-  Future<List<Question>> getCustomPracticeCards(int limit, {int? packId, int? topicId}) async {
-    final query = select(questions);
-    
-    if (packId != null) {
-      query.where((q) => q.packId.equals(packId));
+  Future<int> getWeakCountForIds(List<int> questionIds) async {
+    if (questionIds.isEmpty) return 0;
+    final countExp = reviewStates.questionId.count();
+    final query = selectOnly(reviewStates)..addColumns([countExp]);
+    query.where(
+      reviewStates.questionId.isIn(questionIds) &
+          reviewStates.isWeak.equals(true),
+    );
+    final result = await query.getSingle();
+    return result.read(countExp) ?? 0;
+  }
+
+  Future<List<Question>> getCustomPracticeCards(
+    int limit,
+    int remainingNew, {
+    int? packId,
+    int? topicId,
+  }) async {
+    // 1. Fetch non-fresh cards
+    final qReviewed =
+        select(questions).join([
+            innerJoin(
+              reviewStates,
+              reviewStates.questionId.equalsExp(questions.id),
+            ),
+          ])
+          ..where(reviewStates.srsState.isNotIn(['fresh']))
+          ..where(reviewStates.isSuspended.equals(false));
+
+    if (packId != null) qReviewed.where(questions.packId.equals(packId));
+    if (topicId != null) qReviewed.where(questions.topicId.equals(topicId));
+    qReviewed.limit(limit);
+
+    final reviewedRows = await qReviewed.get();
+    final result = reviewedRows.map((r) => r.readTable(questions)).toList();
+
+    // 2. Fetch new cards if room allows
+    if (result.length < limit && remainingNew > 0) {
+      final takeNew = (limit - result.length < remainingNew)
+          ? (limit - result.length)
+          : remainingNew;
+
+      final qNew =
+          select(questions).join([
+              innerJoin(
+                reviewStates,
+                reviewStates.questionId.equalsExp(questions.id),
+              ),
+            ])
+            ..where(reviewStates.srsState.equals('fresh'))
+            ..where(reviewStates.isSuspended.equals(false));
+
+      if (packId != null) qNew.where(questions.packId.equals(packId));
+      if (topicId != null) qNew.where(questions.topicId.equals(topicId));
+      qNew.limit(takeNew);
+
+      final newRows = await qNew.get();
+      result.addAll(newRows.map((r) => r.readTable(questions)));
     }
-    if (topicId != null) {
-      query.where((q) => q.topicId.equals(topicId));
-    }
-    
-    query.limit(limit);
-    return await query.get();
+    return result;
   }
 
   Future<void> recordAnswerStats({
@@ -151,19 +229,25 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     required int xpEarned,
   }) async {
     await transaction(() async {
-      final stat = await (select(dailyStats)..where((t) => t.dateKey.equals(dateKey))).getSingleOrNull();
-      
+      final stat = await (select(
+        dailyStats,
+      )..where((t) => t.dateKey.equals(dateKey))).getSingleOrNull();
+
       if (stat == null) {
-        await into(dailyStats).insert(DailyStatsCompanion.insert(
-          dateKey: dateKey,
-          reviewsDone: const Value(1),
-          correctDone: Value(isCorrect ? 1 : 0),
-          newSeen: Value(wasNew ? 1 : 0),
-          timeMs: Value(responseMs),
-          xpEarned: Value(xpEarned),
-        ));
+        await into(dailyStats).insert(
+          DailyStatsCompanion.insert(
+            dateKey: dateKey,
+            reviewsDone: const Value(1),
+            correctDone: Value(isCorrect ? 1 : 0),
+            newSeen: Value(wasNew ? 1 : 0),
+            timeMs: Value(responseMs),
+            xpEarned: Value(xpEarned),
+          ),
+        );
       } else {
-        await (update(dailyStats)..where((t) => t.dateKey.equals(dateKey))).write(
+        await (update(
+          dailyStats,
+        )..where((t) => t.dateKey.equals(dateKey))).write(
           DailyStatsCompanion(
             reviewsDone: Value(stat.reviewsDone + 1),
             correctDone: Value(stat.correctDone + (isCorrect ? 1 : 0)),
@@ -174,5 +258,27 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
         );
       }
     });
+  }
+
+  Future<Session?> getActiveSession() async {
+    final query = select(sessions)
+      ..where((t) => t.state.equals('active'))
+      ..orderBy([(t) => OrderingTerm.desc(t.startedAt)])
+      ..limit(1);
+    return await query.getSingleOrNull();
+  }
+
+  Future<void> abandonStaleSessions(int olderThanMs, int nowMs) async {
+    await (update(sessions)..where(
+          (t) =>
+              t.state.equals('active') &
+              t.startedAt.isSmallerThanValue(olderThanMs),
+        ))
+        .write(
+          SessionsCompanion(
+            state: const Value('abandoned'),
+            endedAt: Value(nowMs),
+          ),
+        );
   }
 }

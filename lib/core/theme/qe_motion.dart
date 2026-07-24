@@ -4,11 +4,7 @@ import 'qe_tokens.dart';
 /// Helper to handle animations respecting the user's reduce-motion preference.
 /// All widgets should use this instead of MediaQuery directly.
 class QeMotion extends InheritedWidget {
-  const QeMotion({
-    super.key,
-    required this.reduceMotion,
-    required super.child,
-  });
+  const QeMotion({super.key, required this.reduceMotion, required super.child});
 
   /// True if reduce-motion is enabled (via OS or app settings)
   final bool reduceMotion;
@@ -26,7 +22,8 @@ class QeMotion extends InheritedWidget {
     if (reduceMotion) {
       switch (type) {
         case QeAnimationType.listEntrance:
-        case QeAnimationType.routeTransition: // Special handling usually, but mapped
+        case QeAnimationType
+            .routeTransition: // Special handling usually, but mapped
         case QeAnimationType.streakPulse:
         case QeAnimationType.confetti:
           return Duration.zero; // Skipped entirely
@@ -57,22 +54,29 @@ class QeMotion extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(QeMotion oldWidget) => reduceMotion != oldWidget.reduceMotion;
+  bool updateShouldNotify(QeMotion oldWidget) =>
+      reduceMotion != oldWidget.reduceMotion;
 }
 
 enum QeAnimationType {
   /// MO-1: List entrance (Home cards, Library, Stats tiles)
   listEntrance,
+
   /// MO-2: Answer reveal (option recolor, explanation slide up)
   answerReveal,
+
   /// MO-3 & MO-7: Question->question or Route transitions
   routeTransition,
+
   /// MO-4: Progress ring/bars
   progressRing,
+
   /// MO-5: Streak day-complete pulse
   streakPulse,
+
   /// MO-6: Celebration confetti
   confetti,
+
   /// MO-8: Expansion (QeExpansionCard, report sections)
   expansion,
 }

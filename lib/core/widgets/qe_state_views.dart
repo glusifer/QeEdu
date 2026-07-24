@@ -79,14 +79,19 @@ class _QeStateBase extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: QeSpace.xxl, horizontal: QeSpace.lg),
+        padding: const EdgeInsets.symmetric(
+          vertical: QeSpace.xxl,
+          horizontal: QeSpace.lg,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               icon,
               size: 64,
-              color: Theme.of(context).colorScheme.primary.withAlpha(102), // 40% alpha
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withAlpha(102), // 40% alpha
             ),
             const SizedBox(height: QeSpace.md),
             Text(
@@ -98,16 +103,13 @@ class _QeStateBase extends StatelessWidget {
             Text(
               hint,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
             if (buttonLabel != null && onButtonPressed != null) ...[
               const SizedBox(height: QeSpace.lg),
-              QePrimaryButton(
-                label: buttonLabel!,
-                onPressed: onButtonPressed,
-              ),
+              QePrimaryButton(label: buttonLabel!, onPressed: onButtonPressed),
             ],
           ],
         ),

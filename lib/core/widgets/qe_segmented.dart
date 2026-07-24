@@ -21,9 +21,7 @@ class QeSegmented<T> extends StatelessWidget {
       selected: selected,
       onSelectionChanged: onSelectionChanged,
       style: SegmentedButton.styleFrom(
-        shape: const RoundedRectangleBorder(
-          borderRadius: QeBorderRadius.small,
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: QeBorderRadius.small),
         selectedBackgroundColor: context.qeColors.qePanelPressed,
       ),
     );

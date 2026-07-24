@@ -24,13 +24,9 @@ class PacksDao extends DatabaseAccessor<QeDatabase> with _$PacksDaoMixin {
     return (delete(packs)..where((t) => t.id.equals(id))).go();
   }
 
-  Future<void> renamePack(int id, String newTitle) async {
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
+  Future<void> renamePack(int id, String newTitle, {required int nowMs}) async {
     await (update(packs)..where((t) => t.id.equals(id))).write(
-      PacksCompanion(
-        title: Value(newTitle),
-        updatedAt: Value(nowMs),
-      ),
+      PacksCompanion(title: Value(newTitle), updatedAt: Value(nowMs)),
     );
   }
 }

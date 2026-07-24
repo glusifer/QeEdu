@@ -10,16 +10,18 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/db/qe_database.dart';
+import '../../../core/utils/clock.dart';
 
 class BackupService {
   final QeDatabase _db;
+  final Clock _clock;
 
-  BackupService(this._db);
+  BackupService(this._db, this._clock);
 
   /// Creates a .qebackup ZIP in a temporary directory and returns the path.
   Future<String> createBackupArchive() async {
     final tempDir = await getTemporaryDirectory();
-    final backupId = DateTime.now().millisecondsSinceEpoch;
+    final backupId = _clock.now().millisecondsSinceEpoch;
     final workDir = Directory(p.join(tempDir.path, 'backup_$backupId'));
     await workDir.create();
 
@@ -42,7 +44,7 @@ class BackupService {
         'format': 1,
         'appVersion': '1.1.0',
         'schemaVersion': _db.schemaVersion,
-        'createdAt': DateTime.now().toIso8601String(),
+        'createdAt': _clock.now().toIso8601String(),
       };
       final manifestFile = File(p.join(workDir.path, 'manifest.json'));
       await manifestFile.writeAsString(jsonEncode(manifest));
@@ -57,10 +59,14 @@ class BackupService {
       await encoder.close();
 
       // Update last backup timestamp
-      await _db.into(_db.appMeta).insertOnConflictUpdate(
+      await _db
+          .into(_db.appMeta)
+          .insertOnConflictUpdate(
             AppMetaCompanion(
               key: const drift.Value('backup_last_at'),
-              value: drift.Value(DateTime.now().millisecondsSinceEpoch.toString()),
+              value: drift.Value(
+                _clock.now().millisecondsSinceEpoch.toString(),
+              ),
             ),
           );
 
@@ -76,10 +82,9 @@ class BackupService {
   Future<void> saveBackup(String zipPath) async {
     if (Platform.isAndroid || Platform.isIOS) {
       // ignore: deprecated_member_use
-      await Share.shareXFiles(
-        [XFile(zipPath, mimeType: 'application/zip')],
-        subject: 'QeEdu Backup',
-      );
+      await Share.shareXFiles([
+        XFile(zipPath, mimeType: 'application/zip'),
+      ], subject: 'QeEdu Backup');
     } else {
       final outputFile = await FilePicker.platform.saveFile(
         dialogTitle: 'Save Backup',

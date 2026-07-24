@@ -46,8 +46,8 @@ class TopicsScreen extends ConsumerWidget {
               final accuracyColor = topic.accuracy >= 0.8
                   ? Colors.green
                   : topic.accuracy >= 0.6
-                      ? Colors.orange
-                      : Colors.red;
+                  ? Colors.orange
+                  : Colors.red;
 
               return QePanel(
                 child: Row(
@@ -74,15 +74,21 @@ class TopicsScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(topic.topicName,
-                              style: theme.textTheme.titleSmall),
-                          Text('${topic.reviewCount} reviews',
-                              style: theme.textTheme.bodySmall),
+                          Text(
+                            topic.topicName,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          Text(
+                            '${topic.reviewCount} reviews',
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right,
-                        color: theme.colorScheme.onSurfaceVariant),
+                    Icon(
+                      Icons.chevron_right,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ],
                 ),
               );

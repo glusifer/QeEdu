@@ -1,3 +1,4 @@
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/learning/domain/fnv_hash.dart';
 import 'package:qe_edu/features/learning/domain/grade.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
@@ -7,10 +8,7 @@ class QeSREngine {
   final SrsConfig config;
   final bool useGentleSteps;
 
-  const QeSREngine({
-    required this.config,
-    this.useGentleSteps = false,
-  });
+  const QeSREngine({required this.config, this.useGentleSteps = false});
 
   ReviewSnapshot processAnswer({
     required ReviewSnapshot state,
@@ -19,7 +17,7 @@ class QeSREngine {
     required String questionUid,
   }) {
     final isCorrect = grade != Grade.again;
-    
+
     // Create base copy with updated basic stats
     var next = state.copyWith(
       consecutiveCorrect: isCorrect ? state.consecutiveCorrect + 1 : 0,
@@ -33,10 +31,21 @@ class QeSREngine {
       );
     }
 
-    if (next.srsState == SrsState.learning || next.srsState == SrsState.relearning) {
-      return _processLearningPhase(state: next, grade: grade, now: now, isRelearning: next.srsState == SrsState.relearning);
+    if (next.srsState == SrsState.learning ||
+        next.srsState == SrsState.relearning) {
+      return _processLearningPhase(
+        state: next,
+        grade: grade,
+        now: now,
+        isRelearning: next.srsState == SrsState.relearning,
+      );
     } else {
-      return _processReviewPhase(state: next, grade: grade, now: now, questionUid: questionUid);
+      return _processReviewPhase(
+        state: next,
+        grade: grade,
+        now: now,
+        questionUid: questionUid,
+      );
     }
   }
 
@@ -47,23 +56,21 @@ class QeSREngine {
     required bool isRelearning,
   }) {
     final steps = _getSteps(isRelearning);
-    
+
     if (grade == Grade.again) {
       return state.copyWith(
         learningStep: 0,
         dueAt: now.millisecondsSinceEpoch, // Ready soon in same session
       );
     }
-    
+
     if (grade == Grade.hard) {
       // Repeat current step
       final delayMins = steps[state.learningStep];
       final delayMs = delayMins * 60 * 1000;
-      return state.copyWith(
-        dueAt: now.millisecondsSinceEpoch + delayMs,
-      );
+      return state.copyWith(dueAt: now.millisecondsSinceEpoch + delayMs);
     }
-    
+
     if (grade == Grade.good) {
       final nextStep = state.learningStep + 1;
       if (nextStep < steps.length) {
@@ -71,54 +78,59 @@ class QeSREngine {
         final delayMins = steps[nextStep];
         final delayMs = delayMins * 60 * 1000;
         int dueTime = now.millisecondsSinceEpoch + delayMs;
-        
-        // If the step is >= 1 day (1440 mins), snap to tomorrow at 04:00
+
         if (delayMins >= 1440) {
-          dueTime = _dueFrom(now, 1);
+          dueTime = dueFrom(now, 1);
         }
-        
-        return state.copyWith(
-          learningStep: nextStep,
-          dueAt: dueTime,
-        );
+
+        return state.copyWith(learningStep: nextStep, dueAt: dueTime);
       } else {
         // Graduate
-        final rawInterval = isRelearning 
-            ? _round((state.intervalBeforeLapse ?? 1) * config.lapseIntervalFactor)
+        final rawInterval = isRelearning
+            ? _round(
+                (state.intervalBeforeLapse ?? 1) * config.lapseIntervalFactor,
+              )
             : config.graduatingIntervalDays;
-            
+
         final interval = rawInterval.clamp(1, config.maxIntervalDays).toInt();
-        
+
         return state.copyWith(
           srsState: SrsState.review,
           intervalDays: interval,
           repetitions: isRelearning ? state.repetitions + 1 : 1,
-          dueAt: _dueFrom(now, interval),
+          dueAt: dueFrom(now, interval),
         );
       }
     }
-    
+
     if (grade == Grade.easy) {
       // Graduate immediately
-      final rawInterval = isRelearning 
-          ? _round((state.intervalBeforeLapse ?? 1) * config.lapseIntervalFactor)
+      final rawInterval = isRelearning
+          ? _round(
+              (state.intervalBeforeLapse ?? 1) * config.lapseIntervalFactor,
+            )
           : config.easyGraduateIntervalDays;
-          
+
       // Min 2 days for relearning easy graduation per spec implies we should at least check this
       final minInterval = isRelearning ? 2 : 1;
-      final interval = rawInterval.clamp(minInterval, config.maxIntervalDays).toInt();
-      
-      final ease = (state.ease + config.easeBonusEasy).clamp(config.minEase, config.maxEase);
-      
+      final interval = rawInterval
+          .clamp(minInterval, config.maxIntervalDays)
+          .toInt();
+
+      final ease = (state.ease + config.easeBonusEasy).clamp(
+        config.minEase,
+        config.maxEase,
+      );
+
       return state.copyWith(
         srsState: SrsState.review,
         intervalDays: interval,
         repetitions: isRelearning ? state.repetitions + 1 : 1,
         ease: ease,
-        dueAt: _dueFrom(now, interval),
+        dueAt: dueFrom(now, interval),
       );
     }
-    
+
     return state;
   }
 
@@ -156,13 +168,22 @@ class QeSREngine {
 
     if (grade == Grade.hard) {
       ease -= 0.15;
-      rawInterval = _max(state.intervalDays + 1, _round(effectiveInterval * config.hardIntervalFactor));
+      rawInterval = _max(
+        state.intervalDays + 1,
+        _round(effectiveInterval * config.hardIntervalFactor),
+      );
     } else if (grade == Grade.good) {
       // No ease change
-      rawInterval = _max(state.intervalDays + 1, _round(effectiveInterval * ease));
+      rawInterval = _max(
+        state.intervalDays + 1,
+        _round(effectiveInterval * ease),
+      );
     } else if (grade == Grade.easy) {
       ease += 0.15;
-      rawInterval = _max(state.intervalDays + 2, _round(effectiveInterval * ease * config.easyBonus));
+      rawInterval = _max(
+        state.intervalDays + 2,
+        _round(effectiveInterval * ease * config.easyBonus),
+      );
     }
 
     ease = ease.clamp(config.minEase, config.maxEase);
@@ -181,12 +202,14 @@ class QeSREngine {
       ease: ease,
       intervalDays: interval,
       repetitions: state.repetitions + 1,
-      dueAt: _dueFrom(now, interval),
+      dueAt: dueFrom(now, interval),
     );
   }
 
   List<int> _getSteps(bool isRelearning) {
-    final preset = useGentleSteps ? config.learningStepsGentle : config.learningStepsStandard;
+    final preset = useGentleSteps
+        ? config.learningStepsGentle
+        : config.learningStepsStandard;
     if (isRelearning) {
       // Relearning uses only sub-day steps
       return preset.where((m) => m < 1440).toList();
@@ -204,12 +227,6 @@ class QeSREngine {
   }
 
   int _max(int a, int b) => a > b ? a : b;
-
-  int _dueFrom(DateTime today, int daysAdded) {
-    // Return local day + n days at 04:00 local, converted to UTC ms
-    final target = DateTime(today.year, today.month, today.day + daysAdded, 4, 0, 0);
-    return target.millisecondsSinceEpoch;
-  }
 
   int _daysBetween(DateTime from, DateTime to) {
     final fromDay = DateTime(from.year, from.month, from.day);

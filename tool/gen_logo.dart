@@ -2,7 +2,8 @@ import 'dart:io';
 import 'dart:convert';
 
 void main() {
-  const base64Png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const base64Png =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
   final bytes = base64Decode(base64Png);
   final dir = Directory('assets/images');
   if (!dir.existsSync()) {

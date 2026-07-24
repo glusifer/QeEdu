@@ -66,22 +66,23 @@ class PackDetailScreen extends ConsumerWidget {
                           if (pack.certification.isNotEmpty)
                             Chip(
                               label: Text(pack.certification),
-                              backgroundColor: theme.colorScheme.tertiaryContainer,
-                              labelStyle: TextStyle(color: theme.colorScheme.onTertiaryContainer),
+                              backgroundColor:
+                                  theme.colorScheme.tertiaryContainer,
+                              labelStyle: TextStyle(
+                                color: theme.colorScheme.onTertiaryContainer,
+                              ),
                             ),
                           if (pack.author.isNotEmpty)
                             Chip(
                               label: Text(pack.author),
-                              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                              backgroundColor:
+                                  theme.colorScheme.surfaceContainerHighest,
                             ),
                         ],
                       ),
                       const SizedBox(height: 16),
                       if (pack.overview.isNotEmpty) ...[
-                        Text(
-                          pack.overview,
-                          style: theme.textTheme.bodyLarge,
-                        ),
+                        Text(pack.overview, style: theme.textTheme.bodyLarge),
                         const SizedBox(height: 24),
                       ],
                       Row(
@@ -92,7 +93,10 @@ class PackDetailScreen extends ConsumerWidget {
                                 showModalBottomSheet<void>(
                                   context: context,
                                   isScrollControlled: true,
-                                  builder: (context) => SessionSetupSheet(mode: 'custom', packId: pack.id),
+                                  builder: (context) => SessionSetupSheet(
+                                    mode: 'custom',
+                                    packId: pack.id,
+                                  ),
                                 );
                               },
                               icon: const Icon(Icons.play_arrow),
@@ -103,7 +107,9 @@ class PackDetailScreen extends ConsumerWidget {
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: () {
-                                context.push('/${QeRoutes.library}/${pack.id}/questions');
+                                context.push(
+                                  '/${QeRoutes.library}/${pack.id}/questions',
+                                );
                               },
                               icon: const Icon(Icons.list),
                               label: const Text('Browse Questions'),
@@ -134,42 +140,44 @@ class PackDetailScreen extends ConsumerWidget {
                     );
                   }
                   return SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final stats = chapterStats[index];
-                        return Card(
-                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: () {
-                              context.push('/${QeRoutes.library}/$packId/chapter/${stats.topic.id}');
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(16.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    stats.topic.name,
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final stats = chapterStats[index];
+                      return Card(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () {
+                            context.push(
+                              '/${QeRoutes.library}/$packId/chapter/${stats.topic.id}',
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  stats.topic.name,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    '${stats.totalQuestions} Qs • ${stats.masteryPercent.toStringAsFixed(0)}% Mastered • ${stats.weakQuestions} Weak',
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '${stats.totalQuestions} Qs • ${stats.masteryPercent.toStringAsFixed(0)}% Mastered • ${stats.weakQuestions} Weak',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
-                        );
-                      },
-                      childCount: chapterStats.length,
-                    ),
+                        ),
+                      );
+                    }, childCount: chapterStats.length),
                   );
                 },
                 loading: () => const SliverToBoxAdapter(
@@ -195,14 +203,24 @@ class PackDetailScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref, int id, String title) async {
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    int id,
+    String title,
+  ) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(context.l10n.deletePack),
-        content: Text('Are you sure you want to delete "$title"? This will remove all associated questions and progress.'),
+        content: Text(
+          'Are you sure you want to delete "$title"? This will remove all associated questions and progress.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.l10n.cancel),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),

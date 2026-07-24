@@ -15,13 +15,13 @@ void main() {
       expect(pack.findings, isEmpty);
       expect(pack.metadata!.packId, 'cswip31-welding-inspection');
       expect(pack.questions.length, 3);
-      
+
       final q1 = pack.questions[0];
       expect(q1.id, 'q0001');
       expect(q1.type, 'single');
       expect(q1.options.length, 4);
       expect(q1.correctIndices, [0]);
-      
+
       final q2 = pack.questions[1];
       expect(q2.id, 'q0002');
       expect(q2.type, 'multi');
@@ -80,12 +80,12 @@ q3,single,Q,A,B,A,Ch2,Summary 2,Point 2,Why 2
       final pack = await parser.parseString(csv);
       expect(pack.hasErrors, isFalse);
       expect(pack.metadata!.overview, 'This is a book overview');
-      
+
       expect(pack.chapterIntros.length, 2);
       expect(pack.chapterIntros['Ch1']!.summary, 'Summary 1');
       expect(pack.chapterIntros['Ch1']!.keyPoints, 'Point 1');
       expect(pack.chapterIntros['Ch1']!.whyEssential, 'Why 1');
-      
+
       expect(pack.chapterIntros['Ch2']!.summary, 'Summary 2');
     });
 
@@ -140,7 +140,7 @@ id,type,question,option_a,option_b,correct
       final parser = PackCsvParser();
       final pack = await parser.parseString(sb.toString());
       stopwatch.stop();
-      
+
       if (pack.hasErrors) {
         debugPrint('Errors: ${pack.findings}');
       }

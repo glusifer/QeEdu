@@ -24,7 +24,10 @@ abstract final class NotificationPlanner {
       }
       return NotificationContent('Ready to learn?', body);
     }
-    return const NotificationContent('Ready to learn?', 'Time to learn something new');
+    return const NotificationContent(
+      'Ready to learn?',
+      'Time to learn something new',
+    );
   }
 
   /// N-2 streak-at-risk. Returns null when ineligible (§15.2: streak < 3 or
@@ -37,7 +40,9 @@ abstract final class NotificationPlanner {
   }) {
     if (currentStreak < 3) return null;
     if (goalMetToday) return null;
-    final remaining = dailyGoal > reviewsDoneToday ? dailyGoal - reviewsDoneToday : 0;
+    final remaining = dailyGoal > reviewsDoneToday
+        ? dailyGoal - reviewsDoneToday
+        : 0;
     return NotificationContent(
       'Streak at risk!',
       'Day $currentStreak of your streak — $remaining reviews to keep it',
@@ -45,6 +50,8 @@ abstract final class NotificationPlanner {
   }
 
   /// N-3 weekly summary (static copy at schedule time).
-  static NotificationContent weeklySummary() =>
-      const NotificationContent('Weekly Summary', 'Check out how you did this week!');
+  static NotificationContent weeklySummary() => const NotificationContent(
+    'Weekly Summary',
+    'Check out how you did this week!',
+  );
 }

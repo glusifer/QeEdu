@@ -1,7 +1,4 @@
-enum FindingSeverity {
-  error,
-  warning,
-}
+enum FindingSeverity { error, warning }
 
 enum FindingCode {
   // Errors
@@ -26,7 +23,7 @@ enum FindingCode {
   e020(FindingSeverity.error, 'E-020', 'Malformed CSV row'),
   e021(FindingSeverity.error, 'E-021', 'File exceeds limits'),
   e022(FindingSeverity.error, 'E-022', 'Unreadable file/encoding'),
-  
+
   // Warnings
   w001(FindingSeverity.warning, 'W-001', 'Semicolon delimiter assumed'),
   w002(FindingSeverity.warning, 'W-002', 'Unknown metadata key'),
@@ -38,8 +35,16 @@ enum FindingCode {
   w105(FindingSeverity.warning, 'W-105', 'Missing explanation'),
   w106(FindingSeverity.warning, 'W-106', 'Image deferred'),
   w107(FindingSeverity.warning, 'W-107', 'Audio/Video deferred'),
-  w210(FindingSeverity.warning, 'W-210', 'Conflicting chapter intro data on subsequent rows'),
-  w211(FindingSeverity.warning, 'W-211', 'overview metadata present in qe-csv/1 (ignored)');
+  w210(
+    FindingSeverity.warning,
+    'W-210',
+    'Conflicting chapter intro data on subsequent rows',
+  ),
+  w211(
+    FindingSeverity.warning,
+    'W-211',
+    'overview metadata present in qe-csv/1 (ignored)',
+  );
 
   final FindingSeverity severity;
   final String code;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'settings_service.dart';
 
 /// Provider for the initialized SharedPreferences instance.
@@ -28,7 +29,9 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   }
 }
 
-final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
 
 /// Notifier for ReduceMotion to allow reactive UI updates.
 class ReduceMotionNotifier extends Notifier<bool> {
@@ -43,7 +46,9 @@ class ReduceMotionNotifier extends Notifier<bool> {
   }
 }
 
-final reduceMotionProvider = NotifierProvider<ReduceMotionNotifier, bool>(ReduceMotionNotifier.new);
+final reduceMotionProvider = NotifierProvider<ReduceMotionNotifier, bool>(
+  ReduceMotionNotifier.new,
+);
 
 /// Notifier for Onboarding completion status.
 class OnboardingNotifier extends Notifier<bool> {
@@ -58,7 +63,9 @@ class OnboardingNotifier extends Notifier<bool> {
   }
 }
 
-final onboardingProvider = NotifierProvider<OnboardingNotifier, bool>(OnboardingNotifier.new);
+final onboardingProvider = NotifierProvider<OnboardingNotifier, bool>(
+  OnboardingNotifier.new,
+);
 
 class DailyGoalNotifier extends Notifier<int> {
   @override
@@ -70,7 +77,9 @@ class DailyGoalNotifier extends Notifier<int> {
   }
 }
 
-final dailyGoalProvider = NotifierProvider<DailyGoalNotifier, int>(DailyGoalNotifier.new);
+final dailyGoalProvider = NotifierProvider<DailyGoalNotifier, int>(
+  DailyGoalNotifier.new,
+);
 
 class NotificationsEnabledNotifier extends Notifier<bool> {
   @override
@@ -81,7 +90,11 @@ class NotificationsEnabledNotifier extends Notifier<bool> {
     state = value;
   }
 }
-final notificationsEnabledProvider = NotifierProvider<NotificationsEnabledNotifier, bool>(NotificationsEnabledNotifier.new);
+
+final notificationsEnabledProvider =
+    NotifierProvider<NotificationsEnabledNotifier, bool>(
+      NotificationsEnabledNotifier.new,
+    );
 
 class NotificationTimeNotifier extends Notifier<String> {
   @override
@@ -92,7 +105,11 @@ class NotificationTimeNotifier extends Notifier<String> {
     state = value;
   }
 }
-final notificationTimeProvider = NotifierProvider<NotificationTimeNotifier, String>(NotificationTimeNotifier.new);
+
+final notificationTimeProvider =
+    NotifierProvider<NotificationTimeNotifier, String>(
+      NotificationTimeNotifier.new,
+    );
 
 class StreakAtRiskEnabledNotifier extends Notifier<bool> {
   @override
@@ -103,7 +120,11 @@ class StreakAtRiskEnabledNotifier extends Notifier<bool> {
     state = value;
   }
 }
-final streakAtRiskEnabledProvider = NotifierProvider<StreakAtRiskEnabledNotifier, bool>(StreakAtRiskEnabledNotifier.new);
+
+final streakAtRiskEnabledProvider =
+    NotifierProvider<StreakAtRiskEnabledNotifier, bool>(
+      StreakAtRiskEnabledNotifier.new,
+    );
 
 class WeeklySummaryEnabledNotifier extends Notifier<bool> {
   @override
@@ -114,7 +135,11 @@ class WeeklySummaryEnabledNotifier extends Notifier<bool> {
     state = value;
   }
 }
-final weeklySummaryEnabledProvider = NotifierProvider<WeeklySummaryEnabledNotifier, bool>(WeeklySummaryEnabledNotifier.new);
+
+final weeklySummaryEnabledProvider =
+    NotifierProvider<WeeklySummaryEnabledNotifier, bool>(
+      WeeklySummaryEnabledNotifier.new,
+    );
 
 class SettingsRevisionNotifier extends Notifier<int> {
   @override
@@ -122,14 +147,45 @@ class SettingsRevisionNotifier extends Notifier<int> {
 
   void bump() => state = state + 1;
 }
-final settingsRevisionProvider = NotifierProvider<SettingsRevisionNotifier, int>(SettingsRevisionNotifier.new);
+
+final settingsRevisionProvider =
+    NotifierProvider<SettingsRevisionNotifier, int>(
+      SettingsRevisionNotifier.new,
+    );
 
 // Advanced configs
-final dailyNewLimitProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).dailyNewLimit);
-final sessionSizeProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).sessionSize);
-final hesitationThresholdSecProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).hesitationThresholdSec);
-final fastThresholdSecProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).fastThresholdSec);
-final maxIntervalDaysProvider = StateProvider<int>((ref) => ref.watch(settingsServiceProvider).maxIntervalDays);
-final weakInjectionPctProvider = StateProvider<double>((ref) => ref.watch(settingsServiceProvider).weakInjectionPct);
-final gentleStepsProvider = StateProvider<bool>((ref) => ref.watch(settingsServiceProvider).gentleSteps);
+final dailyNewLimitProvider = StateProvider<int>(
+  (ref) => ref.watch(settingsServiceProvider).dailyNewLimit,
+);
+final sessionSizeProvider = StateProvider<int>(
+  (ref) => ref.watch(settingsServiceProvider).sessionSize,
+);
+final hesitationThresholdSecProvider = StateProvider<int>(
+  (ref) => ref.watch(settingsServiceProvider).hesitationThresholdSec,
+);
+final fastThresholdSecProvider = StateProvider<int>(
+  (ref) => ref.watch(settingsServiceProvider).fastThresholdSec,
+);
+final maxIntervalDaysProvider = StateProvider<int>(
+  (ref) => ref.watch(settingsServiceProvider).maxIntervalDays,
+);
+final weakInjectionPctProvider = StateProvider<double>(
+  (ref) => ref.watch(settingsServiceProvider).weakInjectionPct,
+);
+final gentleStepsProvider = StateProvider<bool>(
+  (ref) => ref.watch(settingsServiceProvider).gentleSteps,
+);
 
+/// Provides the SrsConfig populated from user settings.
+final srsConfigProvider = Provider<SrsConfig>((ref) {
+  final prefs = ref.watch(settingsServiceProvider);
+  return SrsConfig(
+    dailyGoalReviews: prefs.dailyGoal,
+    dailyNewLimit: prefs.dailyNewLimit,
+    sessionSize: prefs.sessionSize,
+    hesitationThresholdMs: prefs.hesitationThresholdSec * 1000,
+    fastThresholdMs: prefs.fastThresholdSec * 1000,
+    maxIntervalDays: prefs.maxIntervalDays,
+    weakInjectionPct: (prefs.weakInjectionPct * 100).toInt(),
+  );
+});

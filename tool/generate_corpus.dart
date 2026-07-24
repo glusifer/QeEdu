@@ -21,20 +21,24 @@ void main(List<String> args) async {
   sink.writeln('# version: 1');
   sink.writeln('# language: en');
   sink.writeln('# author: QA Generator');
-  sink.writeln('# description: 50,000 auto-generated questions for performance testing.');
-  sink.writeln('id,type,question,option_a,option_b,option_c,option_d,option_e,option_f,correct,explanation,topic,subtopic,difficulty,tags,reference,image,audio,video');
+  sink.writeln(
+    '# description: 50,000 auto-generated questions for performance testing.',
+  );
+  sink.writeln(
+    'id,type,question,option_a,option_b,option_c,option_d,option_e,option_f,correct,explanation,topic,subtopic,difficulty,tags,reference,image,audio,video',
+  );
 
   for (int i = 1; i <= size; i++) {
     final id = 'q${i.toString().padLeft(6, '0')}';
     final topic = 'Topic ${(i % 20) + 1}'; // 20 topics
     final subtopic = 'Subtopic ${(i % 100) + 1}'; // 100 subtopics
-    
+
     // Mix types: 80% single, 10% multi, 10% truefalse
     String type;
     String question;
     String optA, optB, optC, optD, optE, optF;
     String correct;
-    
+
     final r = i % 10;
     if (r == 8) {
       type = 'multi';
@@ -68,12 +72,15 @@ void main(List<String> args) async {
       final correctOpt = String.fromCharCode('A'.codeUnitAt(0) + (i % 4));
       correct = correctOpt;
     }
-    
-    final explanation = 'Explanation for question $i. This provides context on why $correct is the right answer.';
+
+    final explanation =
+        'Explanation for question $i. This provides context on why $correct is the right answer.';
     final tags = 'qa;test${i % 10}';
     final difficulty = (i % 5) + 1;
-    
-    sink.writeln('$id,$type,"$question","$optA","$optB","$optC","$optD","$optE","$optF",$correct,"$explanation",$topic,$subtopic,$difficulty,$tags,,,,');
+
+    sink.writeln(
+      '$id,$type,"$question","$optA","$optB","$optC","$optD","$optE","$optF",$correct,"$explanation",$topic,$subtopic,$difficulty,$tags,,,,',
+    );
   }
 
   await sink.flush();

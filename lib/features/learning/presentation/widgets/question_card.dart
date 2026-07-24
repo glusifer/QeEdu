@@ -58,7 +58,7 @@ class _QuestionCardState extends State<QuestionCard> {
       } else {
         _correctIndices = [];
       }
-      
+
       _shuffledIndices = List.generate(_options.length, (i) => i);
       _shuffledIndices.shuffle();
     } catch (e) {
@@ -69,7 +69,8 @@ class _QuestionCardState extends State<QuestionCard> {
   }
 
   void _handleOptionTap(int index) {
-    if (widget.question.qtype == 'single' || widget.question.qtype == 'truefalse') {
+    if (widget.question.qtype == 'single' ||
+        widget.question.qtype == 'truefalse') {
       setState(() {
         _selectedIndices.clear();
         _selectedIndices.add(index);
@@ -89,19 +90,22 @@ class _QuestionCardState extends State<QuestionCard> {
 
   void _reveal() {
     if (_selectedIndices.isEmpty) return;
-    
+
     bool isCorrect = false;
     if (widget.question.qtype == 'multi') {
-      isCorrect = _selectedIndices.length == _correctIndices.length &&
-                  _selectedIndices.containsAll(_correctIndices);
+      isCorrect =
+          _selectedIndices.length == _correctIndices.length &&
+          _selectedIndices.containsAll(_correctIndices);
     } else {
-      isCorrect = _correctIndices.isNotEmpty && _correctIndices.contains(_selectedIndices.first);
+      isCorrect =
+          _correctIndices.isNotEmpty &&
+          _correctIndices.contains(_selectedIndices.first);
     }
-    
+
     setState(() {
       _wasCorrect = isCorrect;
     });
-    
+
     widget.onReveal(isCorrect);
   }
 
@@ -120,7 +124,9 @@ class _QuestionCardState extends State<QuestionCard> {
         const SizedBox(height: 24),
         ...List.generate(_options.length, (uiIndex) {
           final realIndex = _shuffledIndices[uiIndex];
-          final letter = String.fromCharCode(65 + uiIndex); // 'A', 'B', 'C', etc.
+          final letter = String.fromCharCode(
+            65 + uiIndex,
+          ); // 'A', 'B', 'C', etc.
           return QeOptionTile(
             text: _options[realIndex],
             label: letter,
@@ -141,20 +147,28 @@ class _QuestionCardState extends State<QuestionCard> {
         if (widget.isRevealed) ...[
           const SizedBox(height: 16),
           QePanel(
-            color: (_wasCorrect == false) ? theme.colorScheme.errorContainer : null,
+            color: (_wasCorrect == false)
+                ? theme.colorScheme.errorContainer
+                : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     if (_wasCorrect == false) ...[
-                      Icon(Icons.error_outline, color: theme.colorScheme.error, size: 20),
+                      Icon(
+                        Icons.error_outline,
+                        color: theme.colorScheme.error,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                     ],
                     Text(
                       'Explanation',
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: (_wasCorrect == false) ? theme.colorScheme.error : null,
+                        color: (_wasCorrect == false)
+                            ? theme.colorScheme.error
+                            : null,
                       ),
                     ),
                   ],
@@ -165,7 +179,9 @@ class _QuestionCardState extends State<QuestionCard> {
                       ? widget.question.explanation
                       : 'No explanation provided.',
                   style: TextStyle(
-                    color: (_wasCorrect == false) ? theme.colorScheme.onErrorContainer : null,
+                    color: (_wasCorrect == false)
+                        ? theme.colorScheme.onErrorContainer
+                        : null,
                   ),
                 ),
               ],
@@ -176,7 +192,7 @@ class _QuestionCardState extends State<QuestionCard> {
             onPressed: widget.onNext,
             child: Text(context.l10n.next),
           ),
-        ]
+        ],
       ],
     );
   }

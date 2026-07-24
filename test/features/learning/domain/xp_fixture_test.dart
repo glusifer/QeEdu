@@ -115,7 +115,7 @@ void main() {
       // 250 * 3 * 2 = 1500
       expect(XpEngine.calculateLevel(1500), 3);
     });
-    
+
     test('Level stays at 2 for 1499 XP', () {
       expect(XpEngine.calculateLevel(1499), 2);
     });

@@ -45,13 +45,16 @@ class SessionScreen extends ConsumerWidget {
   }
 
   void _goToSummary(BuildContext context, SessionState state) {
-    context.pushReplacementNamed(QeRoutes.sessionSummary, extra: {
-      'totalQuestions': state.answeredCount,
-      'correctAnswers': state.correctCount,
-      'finalXp': state.finalXp,
-      'currentStreak': state.streakAtStart,
-      'previousXp': state.xpTotalBefore,
-    });
+    context.pushReplacementNamed(
+      QeRoutes.sessionSummary,
+      extra: {
+        'totalQuestions': state.answeredCount,
+        'correctAnswers': state.correctCount,
+        'finalXp': state.finalXp,
+        'currentStreak': state.streakAtStart,
+        'previousXp': state.xpTotalBefore,
+      },
+    );
   }
 
   @override
@@ -69,9 +72,7 @@ class SessionScreen extends ConsumerWidget {
     });
 
     if (state.status == SessionStatus.loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (state.status == SessionStatus.finished) {
@@ -131,8 +132,10 @@ class SessionScreen extends ConsumerWidget {
                 children: [
                   LinearProgressIndicator(value: progress),
                   const SizedBox(height: 4),
-                  Text('${state.currentIndex + 1} / ${state.queue.length}',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    '${state.currentIndex + 1} / ${state.queue.length}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),

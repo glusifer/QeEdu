@@ -71,7 +71,11 @@ class _AchievementSheetState extends State<AchievementSheet> {
                   color: Colors.amber.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.emoji_events, size: 48, color: Colors.amber),
+                child: const Icon(
+                  Icons.emoji_events,
+                  size: 48,
+                  color: Colors.amber,
+                ),
               ),
             ],
           ),

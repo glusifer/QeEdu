@@ -22,7 +22,8 @@ class Packs extends Table {
 @DataClassName('Topic')
 class Topics extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get packId => integer().references(Packs, #id, onDelete: KeyAction.cascade)();
+  IntColumn get packId =>
+      integer().references(Packs, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text()();
   IntColumn get sortOrder => integer()();
   TextColumn get summary => text().withDefault(const Constant(''))();
@@ -32,15 +33,17 @@ class Topics extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {packId, name}
-      ];
+    {packId, name},
+  ];
 }
 
 @DataClassName('Question')
 class Questions extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get packId => integer().references(Packs, #id, onDelete: KeyAction.cascade)();
-  IntColumn get topicId => integer().references(Topics, #id, onDelete: KeyAction.cascade)();
+  IntColumn get packId =>
+      integer().references(Packs, #id, onDelete: KeyAction.cascade)();
+  IntColumn get topicId =>
+      integer().references(Topics, #id, onDelete: KeyAction.cascade)();
   TextColumn get questionUid => text()();
   TextColumn get contentHash => text()();
   TextColumn get qtype => text()();
@@ -58,7 +61,8 @@ class Questions extends Table {
 
 @DataClassName('ReviewState')
 class ReviewStates extends Table {
-  IntColumn get questionId => integer().references(Questions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get questionId =>
+      integer().references(Questions, #id, onDelete: KeyAction.cascade)();
   TextColumn get srsState => text()();
   IntColumn get learningStep => integer().withDefault(const Constant(0))();
   RealColumn get ease => real().withDefault(const Constant(2.5))();
@@ -66,7 +70,8 @@ class ReviewStates extends Table {
   IntColumn get dueAt => integer().nullable()();
   IntColumn get repetitions => integer().withDefault(const Constant(0))();
   IntColumn get lapses => integer().withDefault(const Constant(0))();
-  IntColumn get consecutiveCorrect => integer().withDefault(const Constant(0))();
+  IntColumn get consecutiveCorrect =>
+      integer().withDefault(const Constant(0))();
   BoolColumn get isWeak => boolean().withDefault(const Constant(false))();
   IntColumn get weakSetAt => integer().nullable()();
   BoolColumn get isSuspended => boolean().withDefault(const Constant(false))();
@@ -123,7 +128,8 @@ class DailyStats extends Table {
   BoolColumn get goalMet => boolean().withDefault(const Constant(false))();
   IntColumn get goalValue => integer().nullable()();
   IntColumn get streakAfter => integer().nullable()();
-  BoolColumn get freezeConsumed => boolean().withDefault(const Constant(false))();
+  BoolColumn get freezeConsumed =>
+      boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {dateKey};

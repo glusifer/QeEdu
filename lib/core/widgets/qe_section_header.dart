@@ -25,10 +25,7 @@ class QeSectionHeader extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           if (actionLabel != null && onAction != null)
-            TextButton(
-              onPressed: onAction,
-              child: Text(actionLabel!),
-            ),
+            TextButton(onPressed: onAction, child: Text(actionLabel!)),
         ],
       ),
     );

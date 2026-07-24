@@ -5,11 +5,7 @@ class QeBadgeChip extends StatelessWidget {
   final String label;
   final String count;
 
-  const QeBadgeChip({
-    super.key,
-    required this.label,
-    required this.count,
-  });
+  const QeBadgeChip({super.key, required this.label, required this.count});
 
   @override
   Widget build(BuildContext context) {
@@ -18,19 +14,25 @@ class QeBadgeChip extends StatelessWidget {
         color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: QeBorderRadius.small,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: QeSpace.sm, vertical: QeSpace.xs),
+      padding: const EdgeInsets.symmetric(
+        horizontal: QeSpace.sm,
+        vertical: QeSpace.xs,
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
-                ),
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
+            ),
           ),
           const SizedBox(width: QeSpace.sm),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: QeSpace.xs, vertical: 2),
+            padding: const EdgeInsets.symmetric(
+              horizontal: QeSpace.xs,
+              vertical: 2,
+            ),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primary,
               borderRadius: QeBorderRadius.small,
@@ -38,8 +40,8 @@ class QeBadgeChip extends StatelessWidget {
             child: Text(
               count,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onPrimary,
-                  ),
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
             ),
           ),
         ],

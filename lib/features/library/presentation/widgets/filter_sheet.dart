@@ -46,7 +46,10 @@ class _FilterSheetState extends State<FilterSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Filter Questions', style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Filter Questions',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               TextButton(
                 onPressed: () {
                   setState(() {
@@ -73,7 +76,10 @@ class _FilterSheetState extends State<FilterSheet> {
             }).toList(),
           ),
           const SizedBox(height: 16),
-          const Text('Question Type', style: TextStyle(fontWeight: FontWeight.bold)),
+          const Text(
+            'Question Type',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           Wrap(
             spacing: 8,
             children: widget.availableTypes.map((t) {

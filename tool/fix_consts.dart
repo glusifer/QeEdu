@@ -17,7 +17,7 @@ void main() {
     final file = File(path);
     if (!file.existsSync()) continue;
     var content = file.readAsStringSync();
-    
+
     bool changed = false;
 
     // Fix `const [ ... Text(context.l10n...) ]` -> `[ ... Text(context.l10n...) ]`
@@ -28,12 +28,14 @@ void main() {
     }
 
     // Fix `const SomeWidget( child: Text(context.l10n...) )` -> `SomeWidget(...)`
-    final regex2 = RegExp(r'const\s+([A-Za-z0-9_]+\([^;]*context\.l10n[^;]*\))');
+    final regex2 = RegExp(
+      r'const\s+([A-Za-z0-9_]+\([^;]*context\.l10n[^;]*\))',
+    );
     if (regex2.hasMatch(content)) {
       content = content.replaceAllMapped(regex2, (match) => match.group(1)!);
       changed = true;
     }
-    
+
     // Fallback for tricky nested ones, just match `const` before `Center` or `SnackBar`
     final regex3 = RegExp(r'const\s+(Center\(\s*child:\s*Text\(context\.l10n)');
     if (regex3.hasMatch(content)) {
@@ -41,7 +43,9 @@ void main() {
       changed = true;
     }
 
-    final regex4 = RegExp(r'const\s+(SnackBar\(\s*content:\s*Text\(context\.l10n)');
+    final regex4 = RegExp(
+      r'const\s+(SnackBar\(\s*content:\s*Text\(context\.l10n)',
+    );
     if (regex4.hasMatch(content)) {
       content = content.replaceAllMapped(regex4, (match) => match.group(1)!);
       changed = true;

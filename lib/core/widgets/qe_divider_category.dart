@@ -4,10 +4,7 @@ import '../theme/qe_tokens.dart';
 class QeDividerCategory extends StatelessWidget {
   final String label;
 
-  const QeDividerCategory({
-    super.key,
-    required this.label,
-  });
+  const QeDividerCategory({super.key, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +20,8 @@ class QeDividerCategory extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-              ),
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ),
         const SizedBox(width: QeSpace.sm),
         Container(

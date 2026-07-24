@@ -13,17 +13,18 @@ class ContentHash {
   static String generate(ParsedQuestion question) {
     final stemNorm = _normalize(question.question);
     final typeNorm = question.type.toLowerCase();
-    
+
     // Normalize options and join with \x1f (unit separator)
     final optionsNorm = question.options.map(_normalize).join('\x1f');
-    
+
     // Correct indices joined by comma
     final correctNorm = question.correctIndices.join(',');
-    
+
     final explanationNorm = _normalize(question.explanation);
 
-    final payload = '$stemNorm|$typeNorm|$optionsNorm|$correctNorm|$explanationNorm';
-    
+    final payload =
+        '$stemNorm|$typeNorm|$optionsNorm|$correctNorm|$explanationNorm';
+
     return sha256.convert(utf8.encode(payload)).toString();
   }
 }

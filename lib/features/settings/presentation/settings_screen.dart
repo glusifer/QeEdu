@@ -11,12 +11,16 @@ import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/backup/data/restore_flow.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   /// Persists a learning tunable and rebuilds srsConfigProvider consumers.
-  Future<void> _applyLearning(WidgetRef ref, Future<void> Function() write) async {
+  Future<void> _applyLearning(
+    WidgetRef ref,
+    Future<void> Function() write,
+  ) async {
     await write();
     ref.read(settingsRevisionProvider.notifier).state++;
   }
@@ -51,7 +55,14 @@ class SettingsScreen extends ConsumerWidget {
                   title: Text(context.l10n.setDailyGoal),
                   content: DropdownButton<int>(
                     value: dailyGoal,
-                    items: [10, 20, 30, 50, 100].map((v) => DropdownMenuItem(value: v, child: Text('$v reviews'))).toList(),
+                    items: [10, 20, 30, 50, 100]
+                        .map(
+                          (v) => DropdownMenuItem(
+                            value: v,
+                            child: Text('$v reviews'),
+                          ),
+                        )
+                        .toList(),
                     onChanged: (v) => Navigator.of(c).pop(v),
                   ),
                 ),
@@ -68,7 +79,8 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.dailyNewLimit,
             options: const [0, 5, 10, 15, 20, 30, 50],
             suffix: '/day',
-            onChanged: (v) => _applyLearning(ref, () => settings.setDailyNewLimit(v)),
+            onChanged: (v) =>
+                _applyLearning(ref, () => settings.setDailyNewLimit(v)),
           ),
           _IntPickerTile(
             icon: Icons.format_list_numbered,
@@ -76,7 +88,8 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.sessionSize,
             options: const [5, 10, 20, 30, 50, 100],
             suffix: ' questions',
-            onChanged: (v) => _applyLearning(ref, () => settings.setSessionSize(v)),
+            onChanged: (v) =>
+                _applyLearning(ref, () => settings.setSessionSize(v)),
           ),
           _IntPickerTile(
             icon: Icons.hourglass_bottom,
@@ -84,7 +97,10 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.hesitationThresholdSec,
             options: const [10, 15, 20, 25, 30, 45, 60],
             suffix: ' s',
-            onChanged: (v) => _applyLearning(ref, () => settings.setHesitationThresholdSec(v)),
+            onChanged: (v) => _applyLearning(
+              ref,
+              () => settings.setHesitationThresholdSec(v),
+            ),
           ),
           _IntPickerTile(
             icon: Icons.bolt,
@@ -92,7 +108,8 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.fastThresholdSec,
             options: const [3, 4, 5, 6, 8, 10, 15],
             suffix: ' s',
-            onChanged: (v) => _applyLearning(ref, () => settings.setFastThresholdSec(v)),
+            onChanged: (v) =>
+                _applyLearning(ref, () => settings.setFastThresholdSec(v)),
           ),
           _IntPickerTile(
             icon: Icons.calendar_month,
@@ -100,7 +117,8 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.maxIntervalDays,
             options: const [30, 90, 180, 365, 545, 730],
             suffix: ' days',
-            onChanged: (v) => _applyLearning(ref, () => settings.setMaxIntervalDays(v)),
+            onChanged: (v) =>
+                _applyLearning(ref, () => settings.setMaxIntervalDays(v)),
           ),
           _IntPickerTile(
             icon: Icons.error_outline,
@@ -108,14 +126,18 @@ class SettingsScreen extends ConsumerWidget {
             value: (settings.weakInjectionPct * 100).toInt(),
             options: const [0, 10, 20, 30, 40],
             suffix: ' %',
-            onChanged: (v) => _applyLearning(ref, () => settings.setWeakInjectionPct(v / 100.0)),
+            onChanged: (v) => _applyLearning(
+              ref,
+              () => settings.setWeakInjectionPct(v / 100.0),
+            ),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.stairs),
             title: Text(context.l10n.gentleLearningSteps),
             subtitle: Text(context.l10n.fewerRepetitionsBeforeGraduation),
             value: settings.gentleSteps,
-            onChanged: (v) => _applyLearning(ref, () => settings.setGentleSteps(v)),
+            onChanged: (v) =>
+                _applyLearning(ref, () => settings.setGentleSteps(v)),
           ),
 
           const QeDividerCategory(label: 'Notifications'),
@@ -125,21 +147,33 @@ class SettingsScreen extends ConsumerWidget {
             value: notificationsEnabled,
             onChanged: (value) async {
               if (value) {
-                final granted = await ref.read(notificationEngineProvider).requestPermission();
+                final granted = await ref
+                    .read(notificationEngineProvider)
+                    .requestPermission();
                 if (granted) {
                   if (context.mounted) {
-                    await ref.read(notificationsEnabledProvider.notifier).update(true);
-                    await ref.read(notificationEngineProvider).scheduleAllEnabled();
+                    await ref
+                        .read(notificationsEnabledProvider.notifier)
+                        .update(true);
+                    await ref
+                        .read(notificationEngineProvider)
+                        .scheduleAllEnabled();
                   }
                 } else {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.l10n.notificationPermissionDenied)),
+                      SnackBar(
+                        content: Text(
+                          context.l10n.notificationPermissionDenied,
+                        ),
+                      ),
                     );
                   }
                 }
               } else {
-                await ref.read(notificationsEnabledProvider.notifier).update(false);
+                await ref
+                    .read(notificationsEnabledProvider.notifier)
+                    .update(false);
                 await ref.read(notificationEngineProvider).scheduleAllEnabled();
               }
             },
@@ -159,9 +193,14 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 );
                 if (time != null) {
-                  final formatted = '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
-                  await ref.read(notificationTimeProvider.notifier).updateTime(formatted);
-                  await ref.read(notificationEngineProvider).scheduleAllEnabled();
+                  final formatted =
+                      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+                  await ref
+                      .read(notificationTimeProvider.notifier)
+                      .updateTime(formatted);
+                  await ref
+                      .read(notificationEngineProvider)
+                      .scheduleAllEnabled();
                 }
               },
             ),
@@ -170,7 +209,9 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(context.l10n.alertWhenYouMightLoseYourStreak),
               value: streakAtRiskEnabled,
               onChanged: (value) async {
-                await ref.read(streakAtRiskEnabledProvider.notifier).update(value);
+                await ref
+                    .read(streakAtRiskEnabledProvider.notifier)
+                    .update(value);
                 await ref.read(notificationEngineProvider).scheduleAllEnabled();
               },
             ),
@@ -179,7 +220,9 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(context.l10n.progressReportEverySunday),
               value: weeklySummaryEnabled,
               onChanged: (value) async {
-                await ref.read(weeklySummaryEnabledProvider.notifier).update(value);
+                await ref
+                    .read(weeklySummaryEnabledProvider.notifier)
+                    .update(value);
                 await ref.read(notificationEngineProvider).scheduleAllEnabled();
               },
             ),
@@ -196,9 +239,18 @@ class SettingsScreen extends ConsumerWidget {
                 }
               },
               items: [
-                DropdownMenuItem(value: ThemeMode.system, child: Text(context.l10n.system)),
-                DropdownMenuItem(value: ThemeMode.light, child: Text(context.l10n.light)),
-                DropdownMenuItem(value: ThemeMode.dark, child: Text(context.l10n.dark)),
+                DropdownMenuItem(
+                  value: ThemeMode.system,
+                  child: Text(context.l10n.system),
+                ),
+                DropdownMenuItem(
+                  value: ThemeMode.light,
+                  child: Text(context.l10n.light),
+                ),
+                DropdownMenuItem(
+                  value: ThemeMode.dark,
+                  child: Text(context.l10n.dark),
+                ),
               ],
             ),
           ),
@@ -214,19 +266,30 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.backup),
             title: Text(context.l10n.createBackup),
-            subtitle: Text(context.l10n.saveYourProgressAndSettingsToAQebackupFile),
+            subtitle: Text(
+              context.l10n.saveYourProgressAndSettingsToAQebackupFile,
+            ),
             onTap: () async {
               try {
                 final db = ref.read(dbProvider);
-                final backupService = BackupService(db);
+                final backupService = BackupService(
+                  db,
+                  ref.read(clockProvider),
+                );
                 final path = await backupService.createBackupArchive();
                 await backupService.saveBackup(path);
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.backupSavedSuccessfully)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(context.l10n.backupSavedSuccessfully),
+                    ),
+                  );
                 }
               } catch (e) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Backup failed: $e')));
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('Backup failed: $e')));
                 }
               }
             },
@@ -234,16 +297,28 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: Icon(Icons.restore),
             title: Text(context.l10n.restoreBackup),
-            subtitle: Text(context.l10n.restoreProgressFromAQebackupFileRequiresRestart),
+            subtitle: Text(
+              context.l10n.restoreProgressFromAQebackupFileRequiresRestart,
+            ),
             onTap: () async {
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (c) => AlertDialog(
                   title: Text(context.l10n.restoreBackup2),
-                  content: Text(context.l10n.thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed),
+                  content: Text(
+                    context
+                        .l10n
+                        .thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed,
+                  ),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.l10n.cancel)),
-                    FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.l10n.restore)),
+                    TextButton(
+                      onPressed: () => Navigator.pop(c, false),
+                      child: Text(context.l10n.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(c, true),
+                      child: Text(context.l10n.restore),
+                    ),
                   ],
                 ),
               );
@@ -252,23 +327,33 @@ class SettingsScreen extends ConsumerWidget {
 
               try {
                 final db = ref.read(dbProvider);
-                final success = await RestoreFlow.pickAndRestore(db);
+                final success = await RestoreFlow.pickAndRestore(
+                  db,
+                  ref.read(clockProvider),
+                );
                 if (success && context.mounted) {
                   await showDialog<void>(
                     context: context,
                     barrierDismissible: false,
                     builder: (c) => AlertDialog(
                       title: Text(context.l10n.restoreSuccessful),
-                      content: Text(context.l10n.pleaseRestartTheAppToApplyTheRestoredData),
+                      content: Text(
+                        context.l10n.pleaseRestartTheAppToApplyTheRestoredData,
+                      ),
                       actions: [
-                        FilledButton(onPressed: () => exit(0), child: Text(context.l10n.exitApp)),
+                        FilledButton(
+                          onPressed: () => exit(0),
+                          child: Text(context.l10n.exitApp),
+                        ),
                       ],
                     ),
                   );
                 }
               } catch (e) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Restore failed: $e')));
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('Restore failed: $e')));
                 }
               }
             },

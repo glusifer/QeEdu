@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:intl/intl.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 
 class HomeState {
   final int streakCurrent;
@@ -13,6 +15,8 @@ class HomeState {
   final int newAvailableCount;
   final int weakCount;
   final bool freezeConsumed;
+  final int? activeSessionId;
+  final String? activeSessionMode;
   final bool isLoading;
 
   const HomeState({
@@ -25,6 +29,8 @@ class HomeState {
     this.newAvailableCount = 0,
     this.weakCount = 0,
     this.freezeConsumed = false,
+    this.activeSessionId,
+    this.activeSessionMode,
     this.isLoading = true,
   });
 
@@ -38,6 +44,8 @@ class HomeState {
     int? newAvailableCount,
     int? weakCount,
     bool? freezeConsumed,
+    int? activeSessionId,
+    String? activeSessionMode,
     bool? isLoading,
   }) {
     return HomeState(
@@ -50,6 +58,8 @@ class HomeState {
       newAvailableCount: newAvailableCount ?? this.newAvailableCount,
       weakCount: weakCount ?? this.weakCount,
       freezeConsumed: freezeConsumed ?? this.freezeConsumed,
+      activeSessionId: activeSessionId ?? this.activeSessionId,
+      activeSessionMode: activeSessionMode ?? this.activeSessionMode,
       isLoading: isLoading ?? this.isLoading,
     );
   }
@@ -58,26 +68,44 @@ class HomeState {
 class HomeStateNotifier extends StateNotifier<HomeState> {
   final QeDatabase db;
   final int dailyGoalSetting;
+  final Clock clock;
 
-  HomeStateNotifier(this.db, this.dailyGoalSetting) : super(HomeState(dailyGoal: dailyGoalSetting)) {
+  HomeStateNotifier(this.db, this.dailyGoalSetting, this.clock)
+    : super(HomeState(dailyGoal: dailyGoalSetting)) {
     _init();
   }
 
   Future<void> _init() async {
-    final now = DateTime.now();
-    final todayStr = DateFormat('yyyy-MM-dd').format(now);
-    final endOfTodayMs = DateTime(now.year, now.month, now.day, 23, 59, 59, 999).millisecondsSinceEpoch;
+    final now = clock.now();
+    final twelveHoursAgo = now
+        .subtract(const Duration(hours: 12))
+        .millisecondsSinceEpoch;
+    await db.learningDao.abandonStaleSessions(
+      twelveHoursAgo,
+      now.millisecondsSinceEpoch,
+    );
+
+    final todayStr = dateKey(now);
+    final endOfTodayMs = logicalDayEnd(now).millisecondsSinceEpoch;
+
+    final activeSession = await db.learningDao.getActiveSession();
 
     // Daily Stats
-    final dailyRow = await (db.select(db.dailyStats)..where((t) => t.dateKey.equals(todayStr))).getSingleOrNull();
+    final dailyRow = await (db.select(
+      db.dailyStats,
+    )..where((t) => t.dateKey.equals(todayStr))).getSingleOrNull();
     final reviewsDone = dailyRow?.reviewsDone ?? 0;
     final xpEarned = dailyRow?.xpEarned ?? 0;
 
     // Meta stats (streak)
-    final streakRow = await (db.select(db.appMeta)..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
+    final streakRow = await (db.select(
+      db.appMeta,
+    )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
     final streakCurrent = int.tryParse(streakRow?.value ?? '0') ?? 0;
 
-    final freezeRow = await (db.select(db.appMeta)..where((t) => t.key.equals('freeze_count'))).getSingleOrNull();
+    final freezeRow = await (db.select(
+      db.appMeta,
+    )..where((t) => t.key.equals('freeze_count'))).getSingleOrNull();
     final freezesOwned = int.tryParse(freezeRow?.value ?? '0') ?? 0;
 
     // Counts
@@ -86,9 +114,11 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     final weakCount = await db.learningDao.getWeakCount();
 
     // Check yesterday's freeze consumed
-    final yesterday = now.subtract(const Duration(days: 1));
-    final yesterdayStr = DateFormat('yyyy-MM-dd').format(yesterday);
-    final yesterdayRow = await (db.select(db.dailyStats)..where((t) => t.dateKey.equals(yesterdayStr))).getSingleOrNull();
+    final yesterday = logicalDayStart(now).subtract(const Duration(days: 1));
+    final yesterdayStr = dateKey(yesterday);
+    final yesterdayRow = await (db.select(
+      db.dailyStats,
+    )..where((t) => t.dateKey.equals(yesterdayStr))).getSingleOrNull();
     final freezeConsumed = yesterdayRow?.freezeConsumed ?? false;
 
     state = state.copyWith(
@@ -100,15 +130,20 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
       newAvailableCount: newCount,
       weakCount: weakCount,
       freezeConsumed: freezeConsumed,
+      activeSessionId: activeSession?.id,
+      activeSessionMode: activeSession?.mode,
       isLoading: false,
     );
   }
 }
 
-final homeStateProvider = StateNotifierProvider<HomeStateNotifier, HomeState>((ref) {
+final homeStateProvider = StateNotifierProvider<HomeStateNotifier, HomeState>((
+  ref,
+) {
   final db = ref.watch(dbProvider);
   final prefs = ref.watch(sharedPreferencesProvider);
   final dailyGoal = prefs.getInt('dailyGoalReviews') ?? 20;
+  final clock = ref.watch(clockProvider);
 
-  return HomeStateNotifier(db, dailyGoal);
+  return HomeStateNotifier(db, dailyGoal, clock);
 });

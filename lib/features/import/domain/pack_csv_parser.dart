@@ -7,20 +7,20 @@ import 'validation_finding.dart';
 class PackCsvParser {
   static const int _maxFileSize = 25 * 1024 * 1024; // 25 MB
   static const int _maxRows = 50000;
-  
+
   final PackValidator _validator = PackValidator();
   final List<ParsedQuestion> _questions = [];
   final Map<String, ParsedChapterIntro> _chapterIntros = {};
   ParsedMetadata? _metadata;
   String _schema = 'qe-csv/1';
-  
+
   Future<ParsedPack> parseString(String csvContent) async {
     // Basic limit
     if (utf8.encode(csvContent).length > _maxFileSize) {
       _validator.addError(FindingCode.e021, custom: 'Exceeds 25 MB');
       return _buildResult();
     }
-    
+
     // Sanitize markdown fences if pasted directly from LLM
     String sanitizedContent = csvContent.trim();
     if (sanitizedContent.startsWith('```')) {
@@ -29,7 +29,9 @@ class PackCsvParser {
         sanitizedContent = sanitizedContent.substring(firstNewline + 1);
       }
       if (sanitizedContent.endsWith('```')) {
-        sanitizedContent = sanitizedContent.substring(0, sanitizedContent.length - 3).trimRight();
+        sanitizedContent = sanitizedContent
+            .substring(0, sanitizedContent.length - 3)
+            .trimRight();
       }
     }
 
@@ -43,76 +45,84 @@ class PackCsvParser {
         break;
       }
     }
-    
+
     if (headerLine == null || headerLine.trim().isEmpty) {
       _validator.addError(FindingCode.e008);
       return _buildResult();
     }
-    
+
     if (headerLine.contains(';') && !headerLine.contains(',')) {
       delimiter = ';';
       _validator.addWarning(FindingCode.w001);
     }
-    
+
     // Replace \r\n with \n to simplify
     final normalizedContent = sanitizedContent.replaceAll('\r\n', '\n');
-    final List<List<dynamic>> rows = Csv(lineDelimiter: '\n', fieldDelimiter: ',').decode(normalizedContent);
+    final List<List<dynamic>> rows = Csv(
+      lineDelimiter: '\n',
+      fieldDelimiter: ',',
+    ).decode(normalizedContent);
     // Re-run with correct delimiter
-    final finalRows = delimiter == ';' ? Csv(lineDelimiter: '\n', fieldDelimiter: ';').decode(normalizedContent) : rows;
+    final finalRows = delimiter == ';'
+        ? Csv(
+            lineDelimiter: '\n',
+            fieldDelimiter: ';',
+          ).decode(normalizedContent)
+        : rows;
 
     if (finalRows.isEmpty) {
       _validator.addError(FindingCode.e008);
       return _buildResult();
     }
-    
+
     if (finalRows.length > _maxRows) {
       _validator.addError(FindingCode.e021, custom: 'Exceeds 50k rows');
       return _buildResult();
     }
 
     _processRows(finalRows, delimiter);
-    
+
     return _buildResult();
   }
-  
+
   void _processRows(List<List<dynamic>> rows, String delimiter) {
     bool headerFound = false;
     List<String> headers = [];
     int physicalLine = 0;
-    
+
     final Map<String, String> metaDict = {};
-    
+
     for (int i = 0; i < rows.length; i++) {
       final row = rows[i];
       // Approximate physical line by counting newlines in previous rows if we wanted to be perfectly precise,
       // but for simplicity, we map row index to line number. If fields have newlines, row index != line number.
       // We will just use row index + 1 for now.
       physicalLine = i + 1;
-      
+
       if (!headerFound) {
         if (row.isNotEmpty && row.first.toString().startsWith('#')) {
           _parseMetaLine(row.join(delimiter), metaDict, physicalLine);
           continue;
         }
-        
+
         // This must be the header
         headerFound = true;
         headers = row.map((e) => e.toString().trim().toLowerCase()).toList();
-        
+
         _validateMetadata(metaDict);
         _validateHeaders(headers, physicalLine);
         continue;
       }
-      
+
       // Data row
       if (row.length == 1 && row.first.toString().startsWith('#')) {
         _validator.addError(FindingCode.e003, row: physicalLine);
         continue;
       }
-      
+
       _parseDataRow(row, headers, physicalLine);
     }
-    
+
     if (!headerFound) {
       _validator.addError(FindingCode.e008);
     }
@@ -153,19 +163,36 @@ class PackCsvParser {
 
     final versionStr = metaDict['version'];
     int version = 1;
-    if (versionStr == null || int.tryParse(versionStr) == null || int.parse(versionStr) <= 0) {
+    if (versionStr == null ||
+        int.tryParse(versionStr) == null ||
+        int.parse(versionStr) <= 0) {
       _validator.addError(FindingCode.e006, value: versionStr);
     } else {
       version = int.parse(versionStr);
     }
 
     final language = metaDict['language'];
-    if (language == null || !RegExp(r'^[a-z]{2,3}(-[A-Za-z0-9-]+)?$').hasMatch(language)) {
+    if (language == null ||
+        !RegExp(r'^[a-z]{2,3}(-[A-Za-z0-9-]+)?$').hasMatch(language)) {
       _validator.addError(FindingCode.e007, value: language);
     }
 
     // Warn unknown keys
-    const knownKeys = {'schema', 'pack_id', 'title', 'version', 'language', 'certification', 'author', 'description', 'license', 'source', 'created', 'updated', 'overview'};
+    const knownKeys = {
+      'schema',
+      'pack_id',
+      'title',
+      'version',
+      'language',
+      'certification',
+      'author',
+      'description',
+      'license',
+      'source',
+      'created',
+      'updated',
+      'overview',
+    };
     for (final key in metaDict.keys) {
       if (!knownKeys.contains(key)) {
         _validator.addWarning(FindingCode.w002, col: key);
@@ -187,13 +214,43 @@ class PackCsvParser {
   }
 
   void _validateHeaders(List<String> headers, int rowNum) {
-    const required = {'id', 'type', 'question', 'option_a', 'option_b', 'correct'};
+    const required = {
+      'id',
+      'type',
+      'question',
+      'option_a',
+      'option_b',
+      'correct',
+    };
     final missing = required.difference(headers.toSet());
     for (final req in missing) {
       _validator.addError(FindingCode.e010, custom: 'Missing: $req');
     }
-    
-    const known = {'id', 'type', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'option_f', 'correct', 'explanation', 'topic', 'subtopic', 'difficulty', 'tags', 'reference', 'image', 'audio', 'video', 'chapter_summary', 'chapter_key_points', 'chapter_why'};
+
+    const known = {
+      'id',
+      'type',
+      'question',
+      'option_a',
+      'option_b',
+      'option_c',
+      'option_d',
+      'option_e',
+      'option_f',
+      'correct',
+      'explanation',
+      'topic',
+      'subtopic',
+      'difficulty',
+      'tags',
+      'reference',
+      'image',
+      'audio',
+      'video',
+      'chapter_summary',
+      'chapter_key_points',
+      'chapter_why',
+    };
     for (final h in headers) {
       if (h.isNotEmpty && !known.contains(h)) {
         _validator.addWarning(FindingCode.w003, col: h);
@@ -236,7 +293,14 @@ class PackCsvParser {
       _validator.addError(FindingCode.e013, row: rowNum);
     }
 
-    final optionKeys = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'option_f'];
+    final optionKeys = [
+      'option_a',
+      'option_b',
+      'option_c',
+      'option_d',
+      'option_e',
+      'option_f',
+    ];
     final options = <String>[];
     bool gapFound = false;
     for (int i = 0; i < optionKeys.length; i++) {
@@ -265,11 +329,17 @@ class PackCsvParser {
     final correctRaw = (map['correct'] ?? '').toLowerCase();
     final correctIndices = <int>[];
     if (type == 'truefalse') {
-      if (correctRaw == 'a' || correctRaw == 'true') correctIndices.add(0);
-      else if (correctRaw == 'b' || correctRaw == 'false') correctIndices.add(1);
-      else _validator.addError(FindingCode.e016, row: rowNum, value: correctRaw);
+      if (correctRaw == 'a' || correctRaw == 'true')
+        correctIndices.add(0);
+      else if (correctRaw == 'b' || correctRaw == 'false')
+        correctIndices.add(1);
+      else
+        _validator.addError(FindingCode.e016, row: rowNum, value: correctRaw);
     } else {
-      final parts = correctRaw.split(';').map((e) => e.trim()).where((e) => e.isNotEmpty);
+      final parts = correctRaw
+          .split(';')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty);
       for (final p in parts) {
         if (p.length == 1) {
           int index = p.codeUnitAt(0) - 'a'.codeUnitAt(0);
@@ -311,7 +381,12 @@ class PackCsvParser {
     }
 
     final tagsStr = map['tags'] ?? '';
-    var tags = tagsStr.split(';').map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet().toList();
+    var tags = tagsStr
+        .split(';')
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList();
     if (tags.length > 20) {
       _validator.addWarning(FindingCode.w103, row: rowNum);
       tags = tags.sublist(0, 20);
@@ -319,24 +394,26 @@ class PackCsvParser {
 
     final image = map['image'] ?? '';
     if (image.isNotEmpty) {
-      if (image.startsWith('http://') || image.startsWith('https://') || !image.contains(' ')) {
+      if (image.startsWith('http://') ||
+          image.startsWith('https://') ||
+          !image.contains(' ')) {
         _validator.addWarning(FindingCode.w106, row: rowNum);
       } else {
         _validator.addError(FindingCode.e019, row: rowNum, value: image);
       }
     }
-    
+
     if ((map['audio'] ?? '').isNotEmpty || (map['video'] ?? '').isNotEmpty) {
       _validator.addWarning(FindingCode.w107, row: rowNum);
     }
 
     final topic = (map['topic'] ?? '').isEmpty ? 'General' : map['topic']!;
-    
+
     if (_schema == 'qe-csv/2') {
       final sum = map['chapter_summary'] ?? '';
       final kp = map['chapter_key_points'] ?? '';
       final why = map['chapter_why'] ?? '';
-      
+
       if (sum.isNotEmpty || kp.isNotEmpty || why.isNotEmpty) {
         if (_chapterIntros.containsKey(topic)) {
           final existing = _chapterIntros[topic]!;
@@ -358,20 +435,22 @@ class PackCsvParser {
     }
 
     if (!_validator.hasErrors) {
-      _questions.add(ParsedQuestion(
-        id: id,
-        type: type,
-        question: question,
-        options: options,
-        correctIndices: correctIndices,
-        explanation: explanation,
-        topic: topic,
-        subtopic: map['subtopic'] ?? '',
-        difficulty: difficulty,
-        tags: tags,
-        reference: map['reference'] ?? '',
-        mediaJson: image.isNotEmpty ? '["$image"]' : '[]',
-      ));
+      _questions.add(
+        ParsedQuestion(
+          id: id,
+          type: type,
+          question: question,
+          options: options,
+          correctIndices: correctIndices,
+          explanation: explanation,
+          topic: topic,
+          subtopic: map['subtopic'] ?? '',
+          difficulty: difficulty,
+          tags: tags,
+          reference: map['reference'] ?? '',
+          mediaJson: image.isNotEmpty ? '["$image"]' : '[]',
+        ),
+      );
     }
   }
 

@@ -18,7 +18,10 @@ class QuestionRow extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
-      title: Text(q.questionUid, style: const TextStyle(fontWeight: FontWeight.bold)),
+      title: Text(
+        q.questionUid,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
       subtitle: Text('${t.name} • ${q.qtype}'),
       trailing: const Icon(Icons.chevron_right),
       isThreeLine: false,

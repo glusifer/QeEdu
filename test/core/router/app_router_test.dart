@@ -11,8 +11,12 @@ import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 
 class MockNotificationEngine implements NotificationEngine {
+  @override
+  Clock get clock => const SystemClock();
+
   @override
   Future<void> init(Future<void> Function(String) onDeepLink) async {}
 
@@ -32,11 +36,15 @@ class MockStreakEngine implements StreakEngine {
 }
 
 void main() {
-  testWidgets('AppShell shows NavigationBar on narrow screens', (WidgetTester tester) async {
+  testWidgets('AppShell shows NavigationBar on narrow screens', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'onboarding_completed': true});
     final prefs = await SharedPreferences.getInstance();
     final mockNotificationEngine = MockNotificationEngine();
-    final mockDb = QeDatabase.forTesting(DatabaseConnection(NativeDatabase.memory()));
+    final mockDb = QeDatabase.forTesting(
+      DatabaseConnection(NativeDatabase.memory()),
+    );
 
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1.0;
@@ -63,7 +71,9 @@ void main() {
     await mockDb.close();
   });
 
-  testWidgets('AppShell shows NavigationRail on wide screens (>= 840)', (WidgetTester tester) async {
+  testWidgets('AppShell shows NavigationRail on wide screens (>= 840)', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'onboarding_completed': true});
     final prefs = await SharedPreferences.getInstance();
     final mockNotificationEngine = MockNotificationEngine();
@@ -89,8 +99,10 @@ void main() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
-  
-  testWidgets('Router redirects to onboarding if not completed', (WidgetTester tester) async {
+
+  testWidgets('Router redirects to onboarding if not completed', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'onboarding_completed': false});
     final prefs = await SharedPreferences.getInstance();
     final mockNotificationEngine = MockNotificationEngine();
