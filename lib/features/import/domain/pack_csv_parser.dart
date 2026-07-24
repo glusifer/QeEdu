@@ -3,6 +3,7 @@ import 'package:csv/csv.dart';
 import 'parsed_pack.dart';
 import 'pack_validator.dart';
 import 'validation_finding.dart';
+import 'package:qe_edu/features/learning/domain/qtypes.dart';
 
 class PackCsvParser {
   static const int _maxFileSize = 25 * 1024 * 1024; // 25 MB
@@ -281,11 +282,15 @@ class PackCsvParser {
 
     String type = (map['type'] ?? '').toLowerCase();
     if (type.isEmpty) {
-      type = 'single';
+      type = QTypes.single;
       _validator.addWarning(FindingCode.w101, row: rowNum);
-    } else if (!['single', 'multi', 'truefalse'].contains(type)) {
+    } else if (![
+      QTypes.single,
+      QTypes.multi,
+      QTypes.truefalse,
+    ].contains(type)) {
       _validator.addWarning(FindingCode.w101, row: rowNum, value: type);
-      type = 'single';
+      type = QTypes.single;
     }
 
     final question = map['question'] ?? '';
@@ -316,7 +321,7 @@ class PackCsvParser {
       }
     }
 
-    if (type == 'truefalse') {
+    if (type == QTypes.truefalse) {
       if (options.isNotEmpty) {
         _validator.addWarning(FindingCode.w104, row: rowNum);
       }
@@ -328,7 +333,7 @@ class PackCsvParser {
 
     final correctRaw = (map['correct'] ?? '').toLowerCase();
     final correctIndices = <int>[];
-    if (type == 'truefalse') {
+    if (type == QTypes.truefalse) {
       if (correctRaw == 'a' || correctRaw == 'true')
         correctIndices.add(0);
       else if (correctRaw == 'b' || correctRaw == 'false')
@@ -354,7 +359,7 @@ class PackCsvParser {
       }
     }
 
-    if (type == 'single' || type == 'truefalse') {
+    if (type == QTypes.single || type == QTypes.truefalse) {
       if (correctIndices.length != 1) {
         _validator.addError(FindingCode.e017, row: rowNum);
       }

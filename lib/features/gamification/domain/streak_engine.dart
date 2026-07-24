@@ -181,12 +181,11 @@ class StreakEngine {
         int freezeCount = int.tryParse(freezeCountRow?.value ?? '0') ?? 0;
 
         for (int i = 0; i < missedDays; i++) {
+          final missingDay = lastOpenDate.add(Duration(days: i + 1));
+          final missingKey = dateKey(missingDay);
+
           if (freezeCount > 0) {
             freezeCount--;
-            // Insert freeze consumed row for the missing day
-            final missingDay = lastOpenDate.add(Duration(days: i + 1));
-            final missingKey = dateKey(missingDay);
-
             await db
                 .into(db.dailyStats)
                 .insertOnConflictUpdate(
@@ -203,7 +202,16 @@ class StreakEngine {
                 .insertOnConflictUpdate(
                   const AppMetaEntry(key: 'streak_current', value: '0'),
                 );
-            break;
+            // Insert 0-activity daily_stats row to prevent heatmap holes
+            await db
+                .into(db.dailyStats)
+                .insertOnConflictUpdate(
+                  DailyStatsCompanion.insert(
+                    dateKey: missingKey,
+                    goalMet: const Value(false),
+                    freezeConsumed: const Value(false),
+                  ),
+                );
           }
         }
         await db

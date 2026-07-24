@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
+import 'package:qe_edu/features/notifications/domain/notification_planner.dart';
 
 class NotificationEngine {
   final FlutterLocalNotificationsPlugin _plugin;
@@ -100,31 +101,23 @@ class NotificationEngine {
         ? await _learningDao.getNewCards(remainingNew)
         : [];
 
-    if (dueCount == 0 && newAvailable.isEmpty) {
-      // Suppressed
-      return;
-    }
+    final weakCount = await _db
+        .customSelect(
+          'SELECT COUNT(*) FROM questions WHERE id IN (SELECT question_id FROM review_states WHERE is_weak = 1 AND due_at <= $nowMs)',
+        )
+        .get()
+        .then((v) => v.first.read<int>('COUNT(*)'));
 
-    String title = 'Ready to learn?';
-    String body = '';
+    final content = NotificationPlanner.dailyReminder(
+      dueCount: dueCount,
+      newAvailableCount: newAvailable.length,
+      weakDueCount: weakCount,
+    );
 
-    if (dueCount > 0) {
-      int estMin = (dueCount * 20 / 60).ceil();
-      body = '$dueCount questions ready · ~$estMin min';
+    if (content == null) return; // Suppressed (§15.2)
 
-      // Weak nudge
-      final weakCount = await _db
-          .customSelect(
-            'SELECT COUNT(*) FROM questions WHERE id IN (SELECT question_id FROM review_states WHERE is_weak = 1 AND due_at <= $nowMs)',
-          )
-          .get()
-          .then((v) => v.first.read<int>('COUNT(*)'));
-      if (weakCount >= 10) {
-        body += ' (including $weakCount weak)';
-      }
-    } else {
-      body = 'Time to learn something new';
-    }
+    final title = content.title;
+    final body = content.body;
 
     // Parse time setting (e.g. "19:00")
     final timeParts = _settings.notificationTime.split(':');
@@ -157,27 +150,26 @@ class NotificationEngine {
     )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
     int currentStreak = int.tryParse(currentStreakRow?.value ?? '0') ?? 0;
 
-    if (currentStreak < 3) return;
-
     final todayKey = dateKey(clock.now());
     final stat = await (_db.select(
       _db.dailyStats,
     )..where((t) => t.dateKey.equals(todayKey))).getSingleOrNull();
 
-    if (stat != null && stat.goalMet) return; // Goal already met today
+    final content = NotificationPlanner.streakAtRisk(
+      currentStreak: currentStreak,
+      goalMetToday: stat?.goalMet ?? false,
+      reviewsDoneToday: stat?.reviewsDone ?? 0,
+      dailyGoal: _settings.dailyGoal,
+    );
 
-    int reviewsDone = stat?.reviewsDone ?? 0;
-    int goal = _settings.dailyGoal;
-    int remaining = goal > reviewsDone ? goal - reviewsDone : 0;
+    if (content == null) return;
 
-    // We can't perfectly predict "app not opened since 21:00" natively just using flutter_local_notifications without background execution,
-    // but we schedule it for 21:30. The app cancels/reschedules on open.
     var scheduleTime = _nextInstanceOfTime(21, 30);
 
     await _plugin.zonedSchedule(
       1002,
-      'Streak at risk!',
-      'Day $currentStreak of your streak — $remaining reviews to keep it',
+      content.title,
+      content.body,
       scheduleTime,
       const NotificationDetails(
         android: AndroidNotificationDetails(
@@ -195,12 +187,12 @@ class NotificationEngine {
   Future<void> _scheduleWeeklySummary() async {
     // Sun 18:00
     var scheduleTime = _nextInstanceOfSundayTime(18, 0);
+    final content = NotificationPlanner.weeklySummary();
 
-    // Simplistic snapshot. Real accuracy might differ by Sunday, but local notifications are static at schedule time.
     await _plugin.zonedSchedule(
       1003,
-      'Weekly Summary',
-      'Check out how you did this week!',
+      content.title,
+      content.body,
       scheduleTime,
       const NotificationDetails(
         android: AndroidNotificationDetails(

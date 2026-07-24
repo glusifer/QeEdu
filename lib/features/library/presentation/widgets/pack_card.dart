@@ -110,7 +110,13 @@ class PackCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Text('Imported: $dateStr', style: theme.textTheme.bodySmall),
+                  Flexible(
+                    child: Text(
+                      'Imported: $dateStr',
+                      style: theme.textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
             ],

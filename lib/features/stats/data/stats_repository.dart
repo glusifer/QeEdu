@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 
 /// Repository for all statistics queries (ST-1 through ST-15).
 /// All metrics compute on demand via SQL aggregates; only daily_stats is precomputed.
@@ -27,8 +28,7 @@ class StatsRepository {
   // ── ST-2: Accuracy (window days) ──
   Future<double?> getAccuracy(int windowDays) async {
     final cutoff = clock.now().subtract(Duration(days: windowDays));
-    final cutoffKey =
-        '${cutoff.year}-${cutoff.month.toString().padLeft(2, '0')}-${cutoff.day.toString().padLeft(2, '0')}';
+    final cutoffKey = dateKey(cutoff);
 
     final correctExp = db.dailyStats.correctDone.sum();
     final reviewsExp = db.dailyStats.reviewsDone.sum();
@@ -63,8 +63,7 @@ class StatsRepository {
   // ── ST-5: Time studied (window days) ──
   Future<int> getTimeStudiedMs(int windowDays) async {
     final cutoff = clock.now().subtract(Duration(days: windowDays));
-    final cutoffKey =
-        '${cutoff.year}-${cutoff.month.toString().padLeft(2, '0')}-${cutoff.day.toString().padLeft(2, '0')}';
+    final cutoffKey = dateKey(cutoff);
 
     final exp = db.dailyStats.timeMs.sum();
     final query = db.selectOnly(db.dailyStats)
@@ -112,8 +111,7 @@ class StatsRepository {
 
     for (int i = days - 1; i >= 0; i--) {
       final date = now.subtract(Duration(days: i));
-      final key =
-          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      final key = dateKey(date);
 
       final row = await (db.select(
         db.dailyStats,
@@ -174,13 +172,7 @@ class StatsRepository {
       final row = await query.getSingle();
       final count = row.read(countExp) ?? 0;
 
-      result.add(
-        ForecastDay(
-          dateKey:
-              '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
-          dueCount: count,
-        ),
-      );
+      result.add(ForecastDay(dateKey: dateKey(date), dueCount: count));
     }
 
     return result;
@@ -347,8 +339,7 @@ class StatsRepository {
 
     for (int i = days - 1; i >= 0; i--) {
       final date = now.subtract(Duration(days: i));
-      final key =
-          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      final key = dateKey(date);
 
       final row = await (db.select(
         db.dailyStats,
@@ -375,8 +366,7 @@ class StatsRepository {
 
     for (int i = 181; i >= 0; i--) {
       final date = now.subtract(Duration(days: i));
-      final key =
-          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      final key = dateKey(date);
 
       final row = await (db.select(
         db.dailyStats,

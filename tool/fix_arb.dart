@@ -3,7 +3,8 @@ import 'dart:convert';
 
 void main() {
   final arbFile = File('lib/l10n/app_en.arb');
-  final Map<String, dynamic> arbMap = jsonDecode(arbFile.readAsStringSync()) as Map<String, dynamic>;
+  final Map<String, dynamic> arbMap =
+      jsonDecode(arbFile.readAsStringSync()) as Map<String, dynamic>;
 
   final dir = Directory('lib');
   final regex = RegExp(r'context\.l10n\.([a-zA-Z0-9_]+)');

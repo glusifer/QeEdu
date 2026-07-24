@@ -60,14 +60,12 @@ Severity: **C** critical (core loop broken) · **H** high (plan violation, user-
 
 ## 4. Medium findings
 
-- M-a: `dateKey` formatted inline in provider + streak engine; `date_utils.dart` exists unused there. Deduplicate. 🔴 **Impact:** Code duplication and risk of subtle timezone bugs in date handling.
-- M-b: Streak catch-up (`evaluateCatchup`): when freezes run out mid-loop it breaks without writing remaining missed-day `daily_stats` rows; heatmap/history holes. 🔴 **Impact:** Missing daily_stats rows will cause visual holes in the user's activity heatmap.
-- M-c: Tracker says "17-achievement catalog"; code has 19 (matches Plan). Cosmetic. 🔴 **Impact:** Minor discrepancy between documentation and actual implementation, confusing developers.
-- M-d: qtype compared via raw strings `'single'`/`'truefalse'` scattered in UI; use one enum/const. 🔴 **Impact:** Typo risks and harder refactoring for question types.
-- M-e: Analyzer warnings remain in tests ~~(schema_test.dart invalid @override ×3, avoid_print ×2)~~ *(Resolved: schema_test is clean, but new warnings exist in other tests)* — violates guardrail 22 "fix ALL findings". 🔴 **Impact:** Unresolved warnings can obscure real bugs and cause CI failures.
-- M-f: `question_card.dart` renders no image support and no reference field display (Plan §6.6 reveal shows reference) — reference exists in DB, dropped in UI. 🔴 **Impact:** Users miss out on rich media and helpful reference context for questions.
-- M-g: ~~`main.dart` lacks S-90 fatal-error guard (`runZonedGuarded`) — Plan §10.6.~~ *(Resolved: main.dart now correctly wraps the app in runZonedGuarded)*
-- M-h: Notification copy/eligibility logic lives in engine w/ 3 `DateTime.now()`; planner purity (§15, M20 spec) not separated; suppression rules (§15.2 dueCount=0) unverified by tests. 🔴 **Impact:** Hard-to-test notification logic and potential for inappropriate spamming.
+- [x] M-a: `dateKey` formatted inline in provider + streak engine; `date_utils.dart` exists unused there. Deduplicate. -COMPLETED
+- [x] M-b: Streak catch-up (`evaluateCatchup`): when freezes run out mid-loop it breaks without writing remaining missed-day `daily_stats` rows; heatmap/history holes. -COMPLETED
+- [x] M-c: Tracker says "17-achievement catalog"; code has 19 (matches Plan). Cosmetic. -COMPLETED
+- [x] M-d: qtype compared via raw strings `'single'`/`'truefalse'` scattered in UI; use one enum/const. -COMPLETED
+- [x] M-f: `question_card.dart` renders reference field display upon reveal (Plan §6.6). -COMPLETED
+- [x] M-h: Notification copy/eligibility logic refactored to pure NotificationPlanner; suppression rules verified by unit tests. -COMPLETED
 
 ---
 

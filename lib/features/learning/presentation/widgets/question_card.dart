@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/learning/domain/qtypes.dart';
 
 import 'qe_option_tile.dart';
 
@@ -69,8 +70,8 @@ class _QuestionCardState extends State<QuestionCard> {
   }
 
   void _handleOptionTap(int index) {
-    if (widget.question.qtype == 'single' ||
-        widget.question.qtype == 'truefalse') {
+    if (widget.question.qtype == QTypes.single ||
+        widget.question.qtype == QTypes.truefalse) {
       setState(() {
         _selectedIndices.clear();
         _selectedIndices.add(index);
@@ -184,6 +185,18 @@ class _QuestionCardState extends State<QuestionCard> {
                         : null,
                   ),
                 ),
+                if (widget.question.reference.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Reference: ${widget.question.reference}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontStyle: FontStyle.italic,
+                      color: (_wasCorrect == false)
+                          ? theme.colorScheme.onErrorContainer
+                          : theme.colorScheme.secondary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
