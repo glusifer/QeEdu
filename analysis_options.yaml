@@ -3,6 +3,9 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   plugins:
     - custom_lint
+  exclude:
+    - "tool/**"
+    - "test_driver/**"
   errors:
     invalid_annotation_target: ignore
   language:

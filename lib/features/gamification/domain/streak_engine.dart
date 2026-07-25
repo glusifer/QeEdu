@@ -1,9 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/features/learning/domain/srs_config.dart';
-
 import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
+import 'package:qe_edu/features/learning/domain/srs_config.dart';
 
 class StreakEngine {
   final QeDatabase db;
@@ -87,7 +86,7 @@ class StreakEngine {
       final bestStreakRow = await (db.select(
         db.appMeta,
       )..where((t) => t.key.equals('streak_best'))).getSingleOrNull();
-      int bestStreak = int.tryParse(bestStreakRow?.value ?? '0') ?? 0;
+      final int bestStreak = int.tryParse(bestStreakRow?.value ?? '0') ?? 0;
       if (currentStreak > bestStreak) {
         await db
             .into(db.appMeta)

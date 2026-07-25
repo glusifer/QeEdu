@@ -18,7 +18,7 @@ void main() {
     ) {
       final args = match.group(1)!;
       if (args.contains('left:') || args.contains('right:')) {
-        String newArgs = args
+        final String newArgs = args
             .replaceAll('left:', 'start:')
             .replaceAll('right:', 'end:');
         changed = true;

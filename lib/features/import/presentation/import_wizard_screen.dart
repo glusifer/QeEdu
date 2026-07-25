@@ -9,11 +9,11 @@ import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/services/file_picker_service.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
-import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 enum ImportStep {
   pick,
@@ -346,8 +346,8 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
               Text(context.l10n.parsingAndValidating),
             ],
           ),

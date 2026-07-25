@@ -2,9 +2,9 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
-import 'package:qe_edu/core/utils/clock.dart';
 
 void main() {
   late QeDatabase db;

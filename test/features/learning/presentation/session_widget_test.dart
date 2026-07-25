@@ -361,10 +361,10 @@ void main() {
         isActive: true,
       );
 
-      final reviewItem = QuestionReviewItem(
+      const reviewItem = QuestionReviewItem(
         question: q1,
         isCorrect: false,
-        selectedIndices: const [1], // User selected 'Vessel Code' (wrong)
+        selectedIndices: [1], // User selected 'Vessel Code' (wrong)
         responseMs: 2500,
       );
 
@@ -379,7 +379,7 @@ void main() {
             theme: QeTheme.lightTheme,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: SessionSummaryScreen(
+            home: const SessionSummaryScreen(
               totalQuestions: 1,
               correctAnswers: 0,
               finalXp: 10,

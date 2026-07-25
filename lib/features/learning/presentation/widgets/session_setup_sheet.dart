@@ -40,8 +40,10 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    String title = widget.mode == 'weak' ? 'Weak Practice' : 'Custom Practice';
-    String scopeText = widget.mode == 'weak'
+    final String title = widget.mode == 'weak'
+        ? 'Weak Practice'
+        : 'Custom Practice';
+    final String scopeText = widget.mode == 'weak'
         ? 'All weak questions'
         : 'Selected pack/topic';
 

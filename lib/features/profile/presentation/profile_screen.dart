@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
-import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -110,14 +110,16 @@ class ProfileScreen extends ConsumerWidget {
                 FutureBuilder(
                   future: db.select(db.packs).get(),
                   builder: (context, snapshot) {
-                    if (!snapshot.hasData)
+                    if (!snapshot.hasData) {
                       return const CircularProgressIndicator();
+                    }
                     final packs = snapshot.data as List<Pack>;
                     final activePacks = packs
                         .where((p) => !p.isArchived)
                         .toList();
-                    if (activePacks.isEmpty)
+                    if (activePacks.isEmpty) {
                       return Text(context.l10n.noActivePacks);
+                    }
                     return Column(
                       children: activePacks
                           .map(

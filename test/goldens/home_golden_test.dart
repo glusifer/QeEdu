@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/features/home/presentation/home_screen.dart';
 import 'package:qe_edu/features/home/presentation/providers/home_state_provider.dart';
-import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 
@@ -56,11 +56,11 @@ class HomeStateNotifierMock extends StateNotifier<HomeState>
   HomeStateNotifierMock(super.state);
 
   @override
-  get clock => throw UnimplementedError();
+  Never get clock => throw UnimplementedError();
 
   @override
-  get dailyGoalSetting => throw UnimplementedError();
+  Never get dailyGoalSetting => throw UnimplementedError();
 
   @override
-  get db => throw UnimplementedError();
+  Never get db => throw UnimplementedError();
 }

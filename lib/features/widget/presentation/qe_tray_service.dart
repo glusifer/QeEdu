@@ -25,12 +25,11 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tray_manager/tray_manager.dart';
-import 'package:window_manager/window_manager.dart';
-
 import 'package:qe_edu/core/router/app_router.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/features/home/presentation/providers/home_state_provider.dart';
+import 'package:tray_manager/tray_manager.dart';
+import 'package:window_manager/window_manager.dart';
 
 /// Windows system-tray service for F9-12.
 ///

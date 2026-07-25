@@ -6,9 +6,9 @@ import 'package:qe_edu/core/settings/settings_providers.dart'
 import 'package:qe_edu/core/settings/settings_service.dart';
 import 'package:qe_edu/features/learning/domain/grade.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
-import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/learning_providers.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
+import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -130,7 +130,7 @@ void main() {
         final config = container.read(srsConfigProvider);
         final deriver = GradeDeriver(config);
 
-        final beforeState = ReviewSnapshot(
+        const beforeState = ReviewSnapshot(
           srsState: SrsState.review,
           ease: 2.5,
           intervalDays: 1,

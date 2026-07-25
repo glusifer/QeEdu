@@ -1,4 +1,5 @@
 /// Utility functions for date manipulation according to qeEdu requirements.
+library;
 
 /// Computes the logical start of the day, which begins at 04:00 AM local time.
 DateTime logicalDayStart(DateTime now) {

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
+import 'package:qe_edu/features/stats/data/stats_repository.dart';
 
 /// Provider for the stats repository.
 final statsRepositoryProvider = Provider<StatsRepository>((ref) {

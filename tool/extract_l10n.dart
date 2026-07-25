@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'dart:convert';
+import 'dart:io';
 
 void main() async {
   final libDir = Directory('lib');
@@ -65,13 +65,13 @@ void main() async {
       needsImport = true;
 
       // We removed const from the match since we use Text(context.l10n.key)
-      return "Text(context.l10n.$finalKey)";
+      return 'Text(context.l10n.$finalKey)';
     });
 
     if (changed) {
       // Very naive import insertion
       if (needsImport &&
-          !content.contains("package:qe_edu/core/utils/l10n_extension.dart")) {
+          !content.contains('package:qe_edu/core/utils/l10n_extension.dart')) {
         // Find last import
         final lastImport = content.lastIndexOf(
           RegExp(r"^import\s+'.+';$", multiLine: true),
@@ -79,13 +79,10 @@ void main() async {
         if (lastImport != -1) {
           final endOfImport = content.indexOf('\n', lastImport) + 1;
           content =
-              content.substring(0, endOfImport) +
-              "import 'package:qe_edu/core/utils/l10n_extension.dart';\n" +
-              content.substring(endOfImport);
+              "${content.substring(0, endOfImport)}import 'package:qe_edu/core/utils/l10n_extension.dart';\n${content.substring(endOfImport)}";
         } else {
           content =
-              "import 'package:qe_edu/core/utils/l10n_extension.dart';\n\n" +
-              content;
+              "import 'package:qe_edu/core/utils/l10n_extension.dart';\n\n$content";
         }
       }
       file.writeAsStringSync(content);
@@ -93,6 +90,6 @@ void main() async {
     }
   }
 
-  arbFile.writeAsStringSync(JsonEncoder.withIndent('  ').convert(arb));
+  arbFile.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(arb));
   print('Extracted strings from $extractedCount files.');
 }

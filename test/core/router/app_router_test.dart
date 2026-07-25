@@ -6,12 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/app.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:qe_edu/core/utils/clock.dart';
 
 class MockNotificationEngine implements NotificationEngine {
   @override

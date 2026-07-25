@@ -132,19 +132,19 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             const SizedBox(height: 24),
 
             // ── ST-8 Activity chart ──
-            QeSectionHeader(title: 'Activity (14 days)'),
+            const QeSectionHeader(title: 'Activity (14 days)'),
             const SizedBox(height: 8),
             QePanel(child: ActivityChart(data: state.activityData)),
             const SizedBox(height: 24),
 
             // ── ST-9 Forecast chart ──
-            QeSectionHeader(title: 'Due forecast (14 days)'),
+            const QeSectionHeader(title: 'Due forecast (14 days)'),
             const SizedBox(height: 8),
             QePanel(child: ForecastChart(data: state.forecastData)),
             const SizedBox(height: 24),
 
             // ── Deep Dives ──
-            QeSectionHeader(title: 'Deep Dives'),
+            const QeSectionHeader(title: 'Deep Dives'),
             const SizedBox(height: 8),
             _DeepDiveTile(
               title: 'Retention',

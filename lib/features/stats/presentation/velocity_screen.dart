@@ -2,10 +2,10 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
-import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// S-43: Time & Velocity screen showing ST-11 (Learning Velocity) and ST-12 (New cards/day).
 class VelocityScreen extends ConsumerWidget {
@@ -136,8 +136,9 @@ class _NewCardsChart extends StatelessWidget {
                   final i = value.toInt();
                   if (i < 0 || i >= data.length) return const SizedBox.shrink();
                   // Show every 7th label for 30 days
-                  if (i % 7 != 0 && i != data.length - 1)
+                  if (i % 7 != 0 && i != data.length - 1) {
                     return const SizedBox.shrink();
+                  }
                   final key = data[i].dateKey;
                   final parts = key.split('-');
                   return Padding(

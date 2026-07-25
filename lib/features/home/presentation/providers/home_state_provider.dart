@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
-import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 
 class HomeState {
   final int streakCurrent;
@@ -17,6 +17,7 @@ class HomeState {
   final int? activeSessionId;
   final String? activeSessionMode;
   final bool isLoading;
+  final bool hasAnyPacks;
 
   const HomeState({
     this.streakCurrent = 0,
@@ -31,6 +32,7 @@ class HomeState {
     this.activeSessionId,
     this.activeSessionMode,
     this.isLoading = true,
+    this.hasAnyPacks = true,
   });
 
   HomeState copyWith({
@@ -46,6 +48,7 @@ class HomeState {
     int? activeSessionId,
     String? activeSessionMode,
     bool? isLoading,
+    bool? hasAnyPacks,
   }) {
     return HomeState(
       streakCurrent: streakCurrent ?? this.streakCurrent,
@@ -60,6 +63,7 @@ class HomeState {
       activeSessionId: activeSessionId ?? this.activeSessionId,
       activeSessionMode: activeSessionMode ?? this.activeSessionMode,
       isLoading: isLoading ?? this.isLoading,
+      hasAnyPacks: hasAnyPacks ?? this.hasAnyPacks,
     );
   }
 }
@@ -120,6 +124,9 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     )..where((t) => t.dateKey.equals(yesterdayStr))).getSingleOrNull();
     final freezeConsumed = yesterdayRow?.freezeConsumed ?? false;
 
+    final existingPacks = await (db.select(db.packsDao.packs)..limit(1)).get();
+    final hasAnyPacks = existingPacks.isNotEmpty;
+
     state = state.copyWith(
       streakCurrent: streakCurrent,
       hasArmedFreeze: freezesOwned > 0 && !(dailyRow?.goalMet ?? false),
@@ -132,6 +139,7 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
       activeSessionId: activeSession?.id,
       activeSessionMode: activeSession?.mode,
       isLoading: false,
+      hasAnyPacks: hasAnyPacks,
     );
   }
 }

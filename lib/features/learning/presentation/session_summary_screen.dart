@@ -1,16 +1,17 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/presentation/achievement_sheet.dart';
 import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
-import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// S-31. Displays the STORED session outcome and full question review
 class SessionSummaryScreen extends ConsumerStatefulWidget {
@@ -248,7 +249,7 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                         selected: _filter == 'incorrect',
                         onSelected: (_) =>
                             setState(() => _filter = 'incorrect'),
-                        selectedColor: Colors.red.withOpacity(0.2),
+                        selectedColor: Colors.red.withValues(alpha: 0.2),
                       ),
                       const SizedBox(width: 8),
                       FilterChip(
@@ -257,7 +258,7 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                         ),
                         selected: _filter == 'correct',
                         onSelected: (_) => setState(() => _filter = 'correct'),
-                        selectedColor: Colors.green.withOpacity(0.2),
+                        selectedColor: Colors.green.withValues(alpha: 0.2),
                       ),
                     ],
                   ),
@@ -269,7 +270,7 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: filteredResponses.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 16),
+                  separatorBuilder: (_, _) => const SizedBox(height: 16),
                   itemBuilder: (context, index) {
                     final item = filteredResponses[index];
                     return _QuestionReviewCard(item: item);
@@ -348,7 +349,7 @@ class _QuestionReviewCard extends StatelessWidget {
             Widget? trailingWidget;
 
             if (isUserSelected && item.isCorrect) {
-              bgColor = Colors.green.withOpacity(0.12);
+              bgColor = Colors.green.withValues(alpha: 0.12);
               borderColor = Colors.green;
               trailingWidget = const Text(
                 '✅ Your Answer',
@@ -359,7 +360,7 @@ class _QuestionReviewCard extends StatelessWidget {
                 ),
               );
             } else if (isUserSelected && !item.isCorrect) {
-              bgColor = Colors.red.withOpacity(0.12);
+              bgColor = Colors.red.withValues(alpha: 0.12);
               borderColor = Colors.red;
               trailingWidget = const Text(
                 '❌ Your Answer',
@@ -370,7 +371,7 @@ class _QuestionReviewCard extends StatelessWidget {
                 ),
               );
             } else if (isCorrectOption) {
-              bgColor = Colors.green.withOpacity(0.08);
+              bgColor = Colors.green.withValues(alpha: 0.08);
               borderColor = Colors.green.shade300;
               trailingWidget = const Text(
                 '✅ Correct Answer',
@@ -395,7 +396,7 @@ class _QuestionReviewCard extends StatelessWidget {
                   Expanded(
                     child: Text(options[i], style: theme.textTheme.bodyMedium),
                   ),
-                  if (trailingWidget != null) trailingWidget,
+                  ?trailingWidget,
                 ],
               ),
             );

@@ -1,9 +1,11 @@
 import 'dart:convert';
+
 import 'package:csv/csv.dart';
-import 'parsed_pack.dart';
-import 'pack_validator.dart';
-import 'validation_finding.dart';
 import 'package:qe_edu/features/learning/domain/qtypes.dart';
+
+import 'pack_validator.dart';
+import 'parsed_pack.dart';
+import 'validation_finding.dart';
 
 class PackCsvParser {
   static const int _maxFileSize = 25 * 1024 * 1024; // 25 MB
@@ -334,12 +336,13 @@ class PackCsvParser {
     final correctRaw = (map['correct'] ?? '').toLowerCase();
     final correctIndices = <int>[];
     if (type == QTypes.truefalse) {
-      if (correctRaw == 'a' || correctRaw == 'true')
+      if (correctRaw == 'a' || correctRaw == 'true') {
         correctIndices.add(0);
-      else if (correctRaw == 'b' || correctRaw == 'false')
+      } else if (correctRaw == 'b' || correctRaw == 'false') {
         correctIndices.add(1);
-      else
+      } else {
         _validator.addError(FindingCode.e016, row: rowNum, value: correctRaw);
+      }
     } else {
       final parts = correctRaw
           .split(';')
@@ -347,7 +350,7 @@ class PackCsvParser {
           .where((e) => e.isNotEmpty);
       for (final p in parts) {
         if (p.length == 1) {
-          int index = p.codeUnitAt(0) - 'a'.codeUnitAt(0);
+          final int index = p.codeUnitAt(0) - 'a'.codeUnitAt(0);
           if (index >= 0 && index < options.length) {
             correctIndices.add(index);
           } else {

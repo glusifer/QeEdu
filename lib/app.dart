@@ -4,11 +4,10 @@ import 'package:qe_edu/core/router/app_router.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_motion.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
-import 'package:qe_edu/l10n/app_localizations.dart';
-
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
+import 'package:qe_edu/l10n/app_localizations.dart';
 
 /// The root widget of the qeEdu application.
 class QeApp extends ConsumerStatefulWidget {

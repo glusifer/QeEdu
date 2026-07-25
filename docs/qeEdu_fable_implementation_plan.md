@@ -102,14 +102,14 @@ Legend:
   - [x] (Same edit location as 2.3's provider cleanup — do together; optionally introduce `srsEngineProvider`/`queueBuilderProvider` in `learning_providers.dart` so the family body stops constructing collaborators)
   - [x] Test: engine built from provider container with gentle=true uses the 2-step ladder (assert learning-step schedule difference)
 
-[ ] **2.5 Analyzer zero-warning burn-down (FR-M4) — CI gate prerequisite**
+[x] **2.5 Analyzer zero-warning burn-down (FR-M4) — CI gate prerequisite**
   Context: 10 warnings + ~135 infos; CI runs `flutter analyze --fatal-infos`.
-  - [ ] `dart fix --apply`, then manual fixes: remove 5 unused imports; `achievements_screen.dart:20` unused `theme`; `notification_engine.dart:102` explicit `<Question>[]`
-  - [ ] `home_screen.dart:52`: replace `false ? emptyState : content` with a real condition — `homeState` already implies pack knowledge; simplest correct: add `hasAnyPacks` to `HomeState` (COUNT on packs in `_init`) and branch on it. Empty state buttons (Import / Try sample) already exist in the dead branch — they become live.
-  - [ ] `settings_screen.dart:25`: stop writing `settingsRevisionProvider.notifier.state` from the widget — add `void bumpSettingsRevision(WidgetRef ref) => ref.read(settingsRevisionProvider.notifier).update((s) => s + 1);` in `settings_providers.dart` and call that (or convert the StateProvider to a Notifier with a `bump()`)
-  - [ ] `Radio` deprecations (FR-L7): migrate `_IntPickerTile` dialog to `RadioGroup`
-  - [ ] Delete `patrol_test/test_bundle.dart` + its analysis exclusion (FR-M10) — patrol regenerates bundles; the referenced `integration_test/screenshot_tabs_test.dart` does not exist
-  - [ ] Verification: `flutter analyze --fatal-infos` exits 0 locally, then in CI (closes 2.1)
+  - [x] `dart fix --apply`, then manual fixes: remove 5 unused imports; `achievements_screen.dart:20` unused `theme`; `notification_engine.dart:102` explicit `<Question>[]`
+  - [x] `home_screen.dart:52`: replace `false ? emptyState : content` with a real condition — `homeState` already implies pack knowledge; simplest correct: add `hasAnyPacks` to `HomeState` (COUNT on packs in `_init`) and branch on it. Empty state buttons (Import / Try sample) already exist in the dead branch — they become live.
+  - [x] `settings_screen.dart:25`: stop writing `settingsRevisionProvider.notifier.state` from the widget — add `void bumpSettingsRevision(WidgetRef ref) => ref.read(settingsRevisionProvider.notifier).update((s) => s + 1);` in `settings_providers.dart` and call that (or convert the StateProvider to a Notifier with a `bump()`)
+  - [x] `Radio` deprecations (FR-L7): migrate `_IntPickerTile` dialog to `RadioGroup`
+  - [x] Delete `patrol_test/test_bundle.dart` + its analysis exclusion (FR-M10) — patrol regenerates bundles; the referenced `integration_test/screenshot_tabs_test.dart` does not exist
+  - [x] Verification: `flutter analyze --fatal-infos` exits 0 locally, then in CI (closes 2.1)
 
 ---
 

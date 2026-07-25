@@ -27,11 +27,6 @@ void main() {
         ),
       );
 
-      final labels = tester.allWidgets
-          .whereType<Semantics>()
-          .map((e) => e.properties.label)
-          .toList();
-      print('Semantics labels: $labels');
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));

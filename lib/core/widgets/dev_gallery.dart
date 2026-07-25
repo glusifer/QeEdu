@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
-import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class GalleryScreen extends StatefulWidget {
   const GalleryScreen({super.key});
@@ -16,7 +15,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: QeAppBar(title: 'QE Dev Gallery'),
+      appBar: const QeAppBar(title: 'QE Dev Gallery'),
       body: ListView(
         padding: const EdgeInsets.all(QeSpace.lg),
         children: [
@@ -69,8 +68,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
           const SizedBox(height: QeSpace.md),
           QeSegmented<int>(
             segments: [
-              ButtonSegment(value: 0, label: Text('One')),
-              ButtonSegment(value: 1, label: Text('Two')),
+              const ButtonSegment(value: 0, label: Text('One')),
+              const ButtonSegment(value: 1, label: Text('Two')),
             ],
             selected: {_segmentedValue},
             onSelectionChanged: (val) {

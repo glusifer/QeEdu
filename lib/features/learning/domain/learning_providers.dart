@@ -11,7 +11,7 @@ final srsConfigProvider = Provider<SrsConfig>((ref) {
   ref.watch(settingsRevisionProvider);
   final s = ref.watch(settingsServiceProvider);
 
-  var hSec = s.hesitationThresholdSec;
+  final hSec = s.hesitationThresholdSec;
   var fSec = s.fastThresholdSec;
   if (fSec >= hSec) {
     fSec = hSec > 1 ? hSec - 1 : 1;

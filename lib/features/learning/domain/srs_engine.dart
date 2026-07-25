@@ -196,7 +196,7 @@ class QeSREngine {
     // Fuzz
     int fuzzedInterval = rawInterval;
     if (rawInterval >= 3) {
-      final hash = fnv1a32("$questionUid|$rawInterval");
+      final hash = fnv1a32('$questionUid|$rawInterval');
       final f = ((hash % 2001) - 1000) / 1000.0;
       fuzzedInterval = rawInterval + _round(rawInterval * config.fuzzPct * f);
     }

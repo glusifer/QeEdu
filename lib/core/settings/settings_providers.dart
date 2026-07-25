@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'settings_service.dart';
 
 /// Provider for the initialized SharedPreferences instance.

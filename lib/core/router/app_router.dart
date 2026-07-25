@@ -4,27 +4,27 @@ import 'package:go_router/go_router.dart';
 import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
 
+import '../../features/gamification/presentation/achievements_screen.dart'
+    as qe_achievements;
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/import/presentation/import_wizard_screen.dart';
 import '../../features/learning/presentation/session_screen.dart';
 import '../../features/learning/presentation/session_summary_screen.dart';
+import '../../features/library/presentation/ai_prompt_screen.dart';
+import '../../features/library/presentation/chapter_detail_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/library/presentation/pack_detail_screen.dart';
-import '../../features/library/presentation/chapter_detail_screen.dart';
-import '../../features/library/presentation/ai_prompt_screen.dart';
 import '../../features/library/presentation/question_browser_screen.dart';
 // Screens
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
-import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/settings/presentation/about_screen.dart';
-import '../../features/stats/presentation/stats_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/stats/presentation/heatmap_screen.dart';
 import '../../features/stats/presentation/retention_screen.dart';
+import '../../features/stats/presentation/stats_screen.dart';
 import '../../features/stats/presentation/topics_screen.dart';
 import '../../features/stats/presentation/velocity_screen.dart';
-import '../../features/stats/presentation/heatmap_screen.dart';
-import '../../features/gamification/presentation/achievements_screen.dart'
-    as qe_achievements;
 import '../settings/settings_providers.dart';
 import 'app_shell.dart';
 import 'routes.dart';
@@ -34,7 +34,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 class _GoRouterRefreshListenable extends ChangeNotifier {
   _GoRouterRefreshListenable(Ref ref) {
-    ref.listen<bool>(onboardingProvider, (_, __) {
+    ref.listen<bool>(onboardingProvider, (_, _) {
       notifyListeners();
     });
   }

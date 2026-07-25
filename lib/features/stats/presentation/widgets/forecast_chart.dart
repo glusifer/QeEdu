@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/features/stats/data/stats_repository.dart';
 
 /// ST-9: Due forecast chart showing predicted due cards per day for 14 days.
 /// Day 0 includes overdue cards.

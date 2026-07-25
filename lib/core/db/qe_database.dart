@@ -57,6 +57,7 @@ class QeDatabase extends _$QeDatabase {
         }
         if (from < 3) {
           // Schema v3: Add ON DELETE CASCADE to review_states.question_id
+          // ignore: experimental_member_use
           await m.alterTable(TableMigration(reviewStates));
         }
         if (from < 4) {

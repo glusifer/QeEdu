@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'dart:convert';
+import 'dart:io';
 
 void main() {
   final arbFile = File('lib/l10n/app_en.arb');

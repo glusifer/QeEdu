@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
 
 /// The engine that evaluates achievement triggers per §14.8.
 class AchievementEngine {

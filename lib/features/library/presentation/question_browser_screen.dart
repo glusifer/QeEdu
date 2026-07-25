@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/library/presentation/widgets/filter_sheet.dart';
 import 'package:qe_edu/features/library/presentation/widgets/question_preview_sheet.dart';
 import 'package:qe_edu/features/library/presentation/widgets/question_row.dart';
-import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class QuestionBrowserScreen extends ConsumerStatefulWidget {
   final int packId;
@@ -59,10 +59,12 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
           }
 
           final questions = allQuestions.where((q) {
-            if (_selectedTopic != null && q.topic.name != _selectedTopic)
+            if (_selectedTopic != null && q.topic.name != _selectedTopic) {
               return false;
-            if (_selectedType != null && q.question.qtype != _selectedType)
+            }
+            if (_selectedType != null && q.question.qtype != _selectedType) {
               return false;
+            }
             return true;
           }).toList();
 

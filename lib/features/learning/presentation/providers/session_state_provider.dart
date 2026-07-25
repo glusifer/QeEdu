@@ -3,21 +3,20 @@ import 'dart:async' show unawaited;
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/features/learning/domain/grade.dart';
-import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
-import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
-import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
-import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
+import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/question_review_item.dart';
+import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
+import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/domain/weakness.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
-import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 // F9-12: Trigger Android home-screen widget refresh after session ends.
 import 'package:qe_edu/features/widget/data/android_widget_updater.dart';
@@ -222,19 +221,17 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
       final xpTotalBefore = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
 
-      if (_sessionId == null) {
-        _sessionId = await db
-            .into(db.sessions)
-            .insert(
-              SessionsCompanion.insert(
-                startedAt: now.millisecondsSinceEpoch,
-                mode: args.mode,
-                state: 'active',
-                queueJson: '[${queue.map((q) => q.id).join(',')}]',
-                plannedCount: Value(queue.length),
-              ),
-            );
-      }
+      _sessionId ??= await db
+          .into(db.sessions)
+          .insert(
+            SessionsCompanion.insert(
+              startedAt: now.millisecondsSinceEpoch,
+              mode: args.mode,
+              state: 'active',
+              queueJson: '[${queue.map((q) => q.id).join(',')}]',
+              plannedCount: Value(queue.length),
+            ),
+          );
 
       state = state.copyWith(
         status: SessionStatus.answering,
@@ -424,12 +421,10 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
             ),
           );
 
-      if (streakEngine != null) {
-        goalNewlyMet = await streakEngine.evaluateGoalAfterReview(
-          keyForDate,
-          now.millisecondsSinceEpoch,
-        );
-      }
+      goalNewlyMet = await streakEngine.evaluateGoalAfterReview(
+        keyForDate,
+        now.millisecondsSinceEpoch,
+      );
 
       if (goalNewlyMet) {
         await db.learningDao.recordAnswerStats(
@@ -482,7 +477,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     });
 
     // Advance queue or repeat if failed/stepped
-    List<Question> updatedQueue = List.from(state.queue);
+    final List<Question> updatedQueue = List.from(state.queue);
 
     if (!args.disableSrsRepeats) {
       if (newSnapshot.srsState == SrsState.learning ||
@@ -562,7 +557,8 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
             final xpTotalRow = await (db.select(
               db.appMeta,
             )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
-            int currentTotalXp = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
+            final int currentTotalXp =
+                int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
             await db
                 .into(db.appMeta)
                 .insertOnConflictUpdate(

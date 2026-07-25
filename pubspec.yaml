@@ -57,6 +57,7 @@ dev_dependencies:
   patrol: ^4.7.1
 
 
+  test_api: any
 flutter:
   generate: true
   uses-material-design: true

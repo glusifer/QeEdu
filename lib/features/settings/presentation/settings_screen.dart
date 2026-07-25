@@ -6,12 +6,12 @@ import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
+import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/backup/data/restore_flow.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
-import 'package:qe_edu/core/utils/l10n_extension.dart';
-import 'package:qe_edu/core/utils/clock.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -22,7 +22,7 @@ class SettingsScreen extends ConsumerWidget {
     Future<void> Function() write,
   ) async {
     await write();
-    ref.read(settingsRevisionProvider.notifier).state++;
+    ref.read(settingsRevisionProvider.notifier).bump();
   }
 
   @override
@@ -38,7 +38,7 @@ class SettingsScreen extends ConsumerWidget {
     final weeklySummaryEnabled = ref.watch(weeklySummaryEnabledProvider);
 
     return Scaffold(
-      appBar: QeAppBar(title: 'Settings'),
+      appBar: const QeAppBar(title: 'Settings'),
       body: ListView(
         children: [
           const QeDividerCategory(label: 'Account & Progression'),
@@ -72,7 +72,7 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
-          QeDividerCategory(label: 'Learning'),
+          const QeDividerCategory(label: 'Learning'),
           _IntPickerTile(
             icon: Icons.fiber_new,
             title: 'New questions per day',
@@ -228,7 +228,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
 
-          QeDividerCategory(label: 'Appearance'),
+          const QeDividerCategory(label: 'Appearance'),
           ListTile(
             title: Text(context.l10n.themeMode),
             trailing: DropdownButton<ThemeMode>(
@@ -262,7 +262,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
 
-          QeDividerCategory(label: 'System & Data'),
+          const QeDividerCategory(label: 'System & Data'),
           ListTile(
             leading: const Icon(Icons.backup),
             title: Text(context.l10n.createBackup),
@@ -295,7 +295,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           ListTile(
-            leading: Icon(Icons.restore),
+            leading: const Icon(Icons.restore),
             title: Text(context.l10n.restoreBackup),
             subtitle: Text(
               context.l10n.restoreProgressFromAQebackupFileRequiresRestart,
@@ -359,7 +359,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           ListTile(
-            leading: Icon(Icons.replay),
+            leading: const Icon(Icons.replay),
             title: Text(context.l10n.replayOnboarding),
             subtitle: Text(context.l10n.viewTheIntroductoryScreensAgain),
             onTap: () {
@@ -367,7 +367,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           ListTile(
-            leading: Icon(Icons.info),
+            leading: const Icon(Icons.info),
             title: Text(context.l10n.about),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/profile/settings/about'),

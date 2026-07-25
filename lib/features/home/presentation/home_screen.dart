@@ -5,13 +5,13 @@ import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/home/presentation/providers/home_state_provider.dart';
 import 'package:qe_edu/features/home/presentation/widgets/continue_list.dart';
 import 'package:qe_edu/features/home/presentation/widgets/daily_goal_card.dart';
 import 'package:qe_edu/features/home/presentation/widgets/due_tiles.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
-import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -48,7 +48,7 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: false
+        child: !homeState.hasAnyPacks
             ? Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

@@ -2,14 +2,14 @@ import 'dart:io';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:qe_edu/core/db/daos/learning_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_service.dart';
-import 'package:qe_edu/core/db/daos/learning_dao.dart';
-import 'package:timezone/data/latest_all.dart' as tz;
-import 'package:timezone/timezone.dart' as tz;
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/notifications/domain/notification_planner.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 class NotificationEngine {
   final FlutterLocalNotificationsPlugin _plugin;
@@ -99,7 +99,7 @@ class NotificationEngine {
 
     final newAvailable = remainingNew > 0
         ? await _learningDao.getNewCards(remainingNew)
-        : [];
+        : <Question>[];
 
     final weakCount = await _db
         .customSelect(
@@ -124,7 +124,7 @@ class NotificationEngine {
     final hour = int.tryParse(timeParts[0]) ?? 19;
     final minute = int.tryParse(timeParts[1]) ?? 0;
 
-    var scheduleTime = _nextInstanceOfTime(hour, minute);
+    final scheduleTime = _nextInstanceOfTime(hour, minute);
 
     await _plugin.zonedSchedule(
       1001,
@@ -148,7 +148,7 @@ class NotificationEngine {
     final currentStreakRow = await (_db.select(
       _db.appMeta,
     )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
-    int currentStreak = int.tryParse(currentStreakRow?.value ?? '0') ?? 0;
+    final int currentStreak = int.tryParse(currentStreakRow?.value ?? '0') ?? 0;
 
     final todayKey = dateKey(clock.now());
     final stat = await (_db.select(
@@ -164,7 +164,7 @@ class NotificationEngine {
 
     if (content == null) return;
 
-    var scheduleTime = _nextInstanceOfTime(21, 30);
+    final scheduleTime = _nextInstanceOfTime(21, 30);
 
     await _plugin.zonedSchedule(
       1002,
@@ -186,7 +186,7 @@ class NotificationEngine {
 
   Future<void> _scheduleWeeklySummary() async {
     // Sun 18:00
-    var scheduleTime = _nextInstanceOfSundayTime(18, 0);
+    final scheduleTime = _nextInstanceOfSundayTime(18, 0);
     final content = NotificationPlanner.weeklySummary();
 
     await _plugin.zonedSchedule(

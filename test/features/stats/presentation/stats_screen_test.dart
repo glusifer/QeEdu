@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:qe_edu/features/stats/presentation/stats_screen.dart';
-import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
+import 'package:qe_edu/features/stats/presentation/stats_screen.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 
 void main() {
@@ -61,8 +61,8 @@ class StatsDashboardNotifierMock extends StateNotifier<StatsDashboardState>
   StatsDashboardNotifierMock(super.state);
 
   @override
-  get clock => throw UnimplementedError();
+  Never get clock => throw UnimplementedError();
 
   @override
-  get repo => throw UnimplementedError();
+  Never get repo => throw UnimplementedError();
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
-import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// S-44: Heatmap grid (P2 feature) showing 26 weeks of activity.
 class HeatmapScreen extends ConsumerWidget {

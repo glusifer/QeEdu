@@ -1,6 +1,6 @@
 import 'package:qe_edu/features/learning/domain/grade.dart';
-import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
+import 'package:qe_edu/features/learning/domain/srs_config.dart';
 
 class GradeDeriver {
   final SrsConfig config;

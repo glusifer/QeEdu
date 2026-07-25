@@ -2,9 +2,9 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/features/library/domain/chapter_stats.dart';
-import 'package:qe_edu/features/library/domain/chapter_detail_stats.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/features/library/domain/chapter_detail_stats.dart';
+import 'package:qe_edu/features/library/domain/chapter_stats.dart';
 
 final libraryRepositoryProvider = Provider<LibraryRepository>((ref) {
   final db = ref.watch(dbProvider);

@@ -27,7 +27,7 @@ void main() {
   });
 
   Widget buildTabWrapper({required Widget screen, required int selectedIndex}) {
-    final destinations = const [
+    const destinations = [
       NavigationDestination(
         icon: Icon(Icons.home_outlined),
         selectedIcon: Icon(Icons.home_filled),
