@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>🎓 QeEdu</h1>
+  <h1>🎓 QE Edu</h1>
   <p><strong>An offline-first, highly opinionated spaced-repetition application for rigorous engineering certification prep.</strong></p>
 
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
