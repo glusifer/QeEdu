@@ -3,6 +3,7 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
+import 'package:qe_edu/features/library/data/library_repository.dart';
 
 class HomeState {
   final int streakCurrent;
@@ -127,6 +128,8 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     final existingPacks = await (db.select(db.packsDao.packs)..limit(1)).get();
     final hasAnyPacks = existingPacks.isNotEmpty;
 
+    if (!mounted) return;
+
     state = state.copyWith(
       streakCurrent: streakCurrent,
       hasArmedFreeze: freezesOwned > 0 && !(dailyRow?.goalMet ?? false),
@@ -142,12 +145,15 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
       hasAnyPacks: hasAnyPacks,
     );
   }
+
+  Future<void> refresh() => _init();
 }
 
 final homeStateProvider = StateNotifierProvider<HomeStateNotifier, HomeState>((
   ref,
 ) {
   ref.watch(settingsRevisionProvider);
+  ref.watch(packsStreamProvider);
   final settings = ref.watch(settingsServiceProvider);
   final db = ref.watch(dbProvider);
   final clock = ref.watch(clockProvider);

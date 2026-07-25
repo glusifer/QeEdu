@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:drift/native.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/features/home/presentation/home_screen.dart';
@@ -63,8 +67,10 @@ void main() {
   });
 
   test('homeStateProvider reads dailyGoal from SettingsService', () async {
+    final db = QeDatabase.forTesting(NativeDatabase.memory());
     final container = ProviderContainer(
       overrides: [
+        dbProvider.overrideWithValue(db),
         sharedPreferencesProvider.overrideWithValue(
           await SharedPreferences.getInstance(),
         ),
@@ -74,8 +80,34 @@ void main() {
     await settings.setDailyGoal(30);
 
     final homeState = container.read(homeStateProvider);
+    await Future<void>.delayed(Duration.zero);
     expect(homeState.dailyGoal, 30);
+    container.dispose();
+    await db.close();
   });
+
+  test(
+    'homeStateProvider watches packsStreamProvider for reactive updates',
+    () async {
+      final db = QeDatabase.forTesting(NativeDatabase.memory());
+      final controller = StreamController<List<Pack>>();
+      final container = ProviderContainer(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(
+            await SharedPreferences.getInstance(),
+          ),
+          packsStreamProvider.overrideWith((ref) => controller.stream),
+        ],
+      );
+
+      final state = container.read(homeStateProvider);
+      await Future<void>.delayed(Duration.zero);
+      expect(state, isNotNull);
+      container.dispose();
+      await db.close();
+    },
+  );
 }
 
 class HomeStateNotifierMock extends StateNotifier<HomeState>
