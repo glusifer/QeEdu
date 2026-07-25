@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/app.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
+import 'package:qe_edu/core/settings/settings_service.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:qe_edu/features/widget/presentation/qe_tray_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';

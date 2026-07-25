@@ -373,6 +373,8 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       }
     }
 
+    bool goalNewlyMet = false;
+
     // Write to DB transactionally
     await db.transaction(() async {
       // C4: Use Companion for partial update to preserve flags like isSuspended
@@ -421,7 +423,6 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
             ),
           );
 
-      bool goalNewlyMet = false;
       if (streakEngine != null) {
         goalNewlyMet = await streakEngine.evaluateGoalAfterReview(
           keyForDate,
