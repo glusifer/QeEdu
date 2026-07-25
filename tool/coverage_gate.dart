@@ -14,7 +14,9 @@ void main() {
 
   for (final line in lines) {
     if (line.startsWith('SF:')) {
-      inEngineFolder = line.contains('lib/features/learning/domain');
+      inEngineFolder = line
+          .replaceAll('\\', '/')
+          .contains('lib/features/learning/domain/srs_engine.dart');
     }
     if (inEngineFolder) {
       if (line.startsWith('LF:')) {

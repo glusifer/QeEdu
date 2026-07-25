@@ -141,10 +141,15 @@ class QeSREngine {
     required String questionUid,
   }) {
     if (grade == Grade.again) {
-      // Enter relearning
+      // Enter relearning & apply SM-2 lapse ease penalty (EF -0.20, clamped [minEase, maxEase])
+      final ease = (state.ease + config.easePenaltyAgain).clamp(
+        config.minEase,
+        config.maxEase,
+      );
       return state.copyWith(
         srsState: SrsState.relearning,
         learningStep: 0,
+        ease: ease,
         lapses: state.lapses + 1,
         repetitions: 0,
         consecutiveCorrect: 0,
@@ -167,7 +172,7 @@ class QeSREngine {
     int rawInterval = effectiveInterval;
 
     if (grade == Grade.hard) {
-      ease -= 0.15;
+      ease += config.easePenaltyHard;
       rawInterval = _max(
         state.intervalDays + 1,
         _round(effectiveInterval * config.hardIntervalFactor),
@@ -179,7 +184,7 @@ class QeSREngine {
         _round(effectiveInterval * ease),
       );
     } else if (grade == Grade.easy) {
-      ease += 0.15;
+      ease += config.easeBonusEasy;
       rawInterval = _max(
         state.intervalDays + 2,
         _round(effectiveInterval * ease * config.easyBonus),

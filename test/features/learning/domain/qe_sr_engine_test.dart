@@ -96,7 +96,7 @@ void main() {
       expect(result.ease, 2.5);
     });
 
-    test('review -> again enters relearning', () {
+    test('review -> again enters relearning and applies SM-2 ease penalty', () {
       const state = ReviewSnapshot(
         srsState: SrsState.review,
         intervalDays: 100,
@@ -119,6 +119,217 @@ void main() {
       expect(result.repetitions, 0);
       expect(result.consecutiveCorrect, 0);
       expect(result.intervalBeforeLapse, 100);
+      expect(result.ease, closeTo(2.30, 0.001)); // 2.50 + (-0.20)
+    });
+
+    test('review -> again clamps ease to minEase floor (1.30)', () {
+      const state = ReviewSnapshot(
+        srsState: SrsState.review,
+        intervalDays: 10,
+        ease: 1.40,
+        repetitions: 2,
+      );
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      final result = engine.processAnswer(
+        state: state,
+        grade: Grade.again,
+        now: now,
+        questionUid: 'test6',
+      );
+
+      // 1.40 + (-0.20) = 1.20, clamped to minEase (1.30)
+      expect(result.ease, closeTo(1.30, 0.001));
+    });
+
+    test('learning -> hard repeats current step delay', () {
+      const state = ReviewSnapshot(
+        srsState: SrsState.learning,
+        learningStep: 1,
+      );
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      final result = engine.processAnswer(
+        state: state,
+        grade: Grade.hard,
+        now: now,
+        questionUid: 'test_hard_learning',
+      );
+
+      // Step 1 delay is 10 min
+      expect(result.dueAt, now.millisecondsSinceEpoch + 10 * 60 * 1000);
+    });
+
+    test('learning -> good on step 1 advances to day step (1440m)', () {
+      const state = ReviewSnapshot(
+        srsState: SrsState.learning,
+        learningStep: 1,
+      );
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      final result = engine.processAnswer(
+        state: state,
+        grade: Grade.good,
+        now: now,
+        questionUid: 'test_good_step2',
+      );
+
+      expect(result.learningStep, 2);
+      expect(result.dueAt, isNotNull);
+    });
+
+    test('learning -> good on final step graduates to review', () {
+      const state = ReviewSnapshot(
+        srsState: SrsState.learning,
+        learningStep: 2,
+      );
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      final result = engine.processAnswer(
+        state: state,
+        grade: Grade.good,
+        now: now,
+        questionUid: 'test_grad',
+      );
+
+      expect(result.srsState, SrsState.review);
+      expect(result.intervalDays, 1);
+      expect(result.repetitions, 1);
+    });
+
+    test('relearning -> good graduates with lapseIntervalFactor', () {
+      const state = ReviewSnapshot(
+        srsState: SrsState.relearning,
+        learningStep: 1,
+        intervalBeforeLapse: 10,
+        repetitions: 3,
+      );
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      final result = engine.processAnswer(
+        state: state,
+        grade: Grade.good,
+        now: now,
+        questionUid: 'test_relearning_grad',
+      );
+
+      expect(result.srsState, SrsState.review);
+      expect(result.repetitions, 4);
+    });
+
+    test('relearning -> easy graduates with min 2 days interval', () {
+      const state = ReviewSnapshot(
+        srsState: SrsState.relearning,
+        learningStep: 0,
+        intervalBeforeLapse: 1,
+        repetitions: 2,
+        ease: 2.3,
+      );
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      final result = engine.processAnswer(
+        state: state,
+        grade: Grade.easy,
+        now: now,
+        questionUid: 'test_relearn_easy',
+      );
+
+      expect(result.srsState, SrsState.review);
+      expect(result.intervalDays, greaterThanOrEqualTo(2));
+      expect(result.ease, closeTo(2.45, 0.001));
+    });
+
+    test('review -> hard decreases ease by easePenaltyHard (-0.15)', () {
+      const state = ReviewSnapshot(
+        srsState: SrsState.review,
+        intervalDays: 10,
+        ease: 2.5,
+      );
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      final result = engine.processAnswer(
+        state: state,
+        grade: Grade.hard,
+        now: now,
+        questionUid: 'test_review_hard',
+      );
+
+      expect(result.srsState, SrsState.review);
+      expect(result.ease, closeTo(2.35, 0.001));
+      expect(result.intervalDays, greaterThanOrEqualTo(11));
+    });
+
+    test('review -> easy increases ease by easeBonusEasy (+0.15)', () {
+      const state = ReviewSnapshot(
+        srsState: SrsState.review,
+        intervalDays: 10,
+        ease: 2.5,
+      );
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      final result = engine.processAnswer(
+        state: state,
+        grade: Grade.easy,
+        now: now,
+        questionUid: 'test_review_easy',
+      );
+
+      expect(result.srsState, SrsState.review);
+      expect(result.ease, closeTo(2.65, 0.001));
+      expect(result.intervalDays, greaterThanOrEqualTo(12));
+    });
+
+    test('review -> overdue credit increases effective interval', () {
+      final pastDue = DateTime(2023, 1, 1, 12, 0);
+      final now = DateTime(2023, 1, 11, 12, 0); // 10 days late
+
+      final state = ReviewSnapshot(
+        srsState: SrsState.review,
+        intervalDays: 10,
+        dueAt: pastDue.millisecondsSinceEpoch,
+        ease: 2.5,
+      );
+
+      final result = engine.processAnswer(
+        state: state,
+        grade: Grade.good,
+        now: now,
+        questionUid: 'test_overdue',
+      );
+
+      // effectiveInterval = 10 + 10/2 = 15 -> rawInterval = 15 * 2.5 = 37 or 38
+      expect(result.intervalDays, greaterThan(25));
+    });
+
+    test('useGentleSteps = true filters relearning sub-day steps', () {
+      const gentleEngine = QeSREngine(config: config, useGentleSteps: true);
+      const state = ReviewSnapshot(srsState: SrsState.fresh);
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      final result = gentleEngine.processAnswer(
+        state: state,
+        grade: Grade.good,
+        now: now,
+        questionUid: 'test_gentle',
+      );
+      expect(result.srsState, SrsState.learning);
+    });
+
+    test('review -> fuzzing handles negative offsets', () {
+      final now = DateTime(2023, 1, 1, 12, 0);
+      for (var i = 0; i < 50; i++) {
+        const state = ReviewSnapshot(
+          srsState: SrsState.review,
+          intervalDays: 10,
+          ease: 2.5,
+        );
+        engine.processAnswer(
+          state: state,
+          grade: Grade.good,
+          now: now,
+          questionUid: 'neg_fuzz_$i',
+        );
+      }
     });
   });
 

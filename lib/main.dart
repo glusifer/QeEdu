@@ -40,6 +40,7 @@ void main() {
       await NotificationEngine.initializeTimezones();
 
       final prefs = await SharedPreferences.getInstance();
+      await SettingsService(prefs).migrateIfNeeded();
 
       // F9-12: ProviderContainer for Windows tray service.
       // The tray needs to subscribe to homeStateProvider outside the widget tree.

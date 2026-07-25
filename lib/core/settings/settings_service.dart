@@ -93,13 +93,35 @@ class SettingsService {
       await _prefs.setInt(_kSessionSize, value);
 
   int get hesitationThresholdSec =>
-      _prefs.getInt(_kHesitationThresholdSec) ?? 5;
-  Future<void> setHesitationThresholdSec(int value) async =>
-      await _prefs.setInt(_kHesitationThresholdSec, value);
+      _prefs.getInt(_kHesitationThresholdSec) ?? 25;
 
-  int get fastThresholdSec => _prefs.getInt(_kFastThresholdSec) ?? 10;
-  Future<void> setFastThresholdSec(int value) async =>
-      await _prefs.setInt(_kFastThresholdSec, value);
+  Future<void> setHesitationThresholdSec(int value) async {
+    await _prefs.setInt(_kHesitationThresholdSec, value);
+    if (fastThresholdSec >= value) {
+      await _prefs.setInt(_kFastThresholdSec, value > 1 ? value - 1 : 1);
+    }
+  }
+
+  int get fastThresholdSec => _prefs.getInt(_kFastThresholdSec) ?? 6;
+
+  Future<void> setFastThresholdSec(int value) async {
+    var effectiveFast = value;
+    final currentHesitation = hesitationThresholdSec;
+    if (effectiveFast >= currentHesitation) {
+      effectiveFast = currentHesitation > 1 ? currentHesitation - 1 : 1;
+    }
+    await _prefs.setInt(_kFastThresholdSec, effectiveFast);
+  }
+
+  /// One-time migration for inverted threshold keys (FR-C1).
+  Future<void> migrateIfNeeded() async {
+    final rawH = _prefs.getInt(_kHesitationThresholdSec);
+    final rawF = _prefs.getInt(_kFastThresholdSec);
+    if (rawH != null && rawF != null && rawH < rawF) {
+      await _prefs.remove(_kHesitationThresholdSec);
+      await _prefs.remove(_kFastThresholdSec);
+    }
+  }
 
   int get maxIntervalDays => _prefs.getInt(_kMaxIntervalDays) ?? 36500;
   Future<void> setMaxIntervalDays(int value) async =>

@@ -10,12 +10,23 @@ import 'package:qe_edu/features/learning/domain/srs_config.dart';
 final srsConfigProvider = Provider<SrsConfig>((ref) {
   ref.watch(settingsRevisionProvider);
   final s = ref.watch(settingsServiceProvider);
+
+  var hSec = s.hesitationThresholdSec;
+  var fSec = s.fastThresholdSec;
+  if (fSec >= hSec) {
+    fSec = hSec > 1 ? hSec - 1 : 1;
+  }
+  assert(
+    fSec < hSec,
+    'fastThresholdSec must be strictly less than hesitationThresholdSec',
+  );
+
   return SrsConfig(
     dailyGoalReviews: s.dailyGoal,
     dailyNewLimit: s.dailyNewLimit,
     sessionSize: s.sessionSize,
-    hesitationThresholdMs: s.hesitationThresholdSec * 1000,
-    fastThresholdMs: s.fastThresholdSec * 1000,
+    hesitationThresholdMs: hSec * 1000,
+    fastThresholdMs: fSec * 1000,
     maxIntervalDays: s.maxIntervalDays,
     weakInjectionPct: (s.weakInjectionPct * 100).round(),
   );

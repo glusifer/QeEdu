@@ -115,7 +115,7 @@ class SettingsScreen extends ConsumerWidget {
             icon: Icons.calendar_month,
             title: 'Maximum interval',
             value: settings.maxIntervalDays,
-            options: const [30, 90, 180, 365, 545, 730],
+            options: const [30, 90, 180, 365, 730, 36500],
             suffix: ' days',
             onChanged: (v) =>
                 _applyLearning(ref, () => settings.setMaxIntervalDays(v)),

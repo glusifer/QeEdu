@@ -327,12 +327,25 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     recentAccuracy.add(isCorrect);
 
     final detector = WeaknessDetector(config);
-    final isNowWeak = detector.isWeak(
+    final wasWeak = oldStateRow?.isWeak ?? false;
+    final detectorWeak = detector.isWeak(
       currentState: newSnapshot,
       recentAccuracy: recentAccuracy,
     );
-    final wasWeak = oldStateRow?.isWeak ?? false;
-    final cured = wasWeak && !isNowWeak;
+
+    bool isNowWeak;
+    if (isCorrect && newSnapshot.consecutiveCorrect >= config.weakCureStreak) {
+      // 1. Cure rule wins over detection (3 consecutive correct clears weak flag)
+      isNowWeak = false;
+    } else if (detectorWeak) {
+      // 2. Fresh detection sets weak flag
+      isNowWeak = true;
+    } else {
+      // 3. Carry-over preserves existing flag (including manual flags)
+      isNowWeak = wasWeak;
+    }
+
+    final cured = wasWeak && !isNowWeak && isCorrect;
 
     final wasNew = oldSnapshot.srsState == SrsState.fresh;
     final answerXp = XpEngine.calculateAnswerXp(
