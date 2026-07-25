@@ -75,11 +75,11 @@ Legend:
 **Objectives:** working CI; achievements all reachable; Home consistent with settings.
 **Dependencies:** 2.2 should land after Phase 1 so CI's first green run locks the fixes. **Priority:** P0/P1. **Complexity:** ~1–2 sessions.
 
-[ ] **2.1 Arm CI — fix branch filter (FR-H1)**
+[x] **2.1 Arm CI — fix branch filter (FR-H1)**
   Context: `.github/workflows/ci.yaml` and `release.yml` trigger on `branches: [main]`; the repository branch is `master`. CI has never run; `--fatal-infos` would currently fail anyway (see 2.5).
-  - [ ] Both workflows: `branches: [master, main]`
-  - [ ] Trigger one manual run (`workflow_dispatch`) — expected to fail on infos; that failure is the burn-down driver for 2.5
-  - [ ] Verification: after 2.5 lands, a push to master runs analyze→test→coverage-gate→builds green
+  - [x] Both workflows: `branches: [master, main]`
+  - [x] Trigger one manual run (`workflow_dispatch`) — expected to fail on infos; that failure is the burn-down driver for 2.5
+  - [x] Verification: after 2.5 lands, a push to master runs analyze→test→coverage-gate→builds green
 
 [ ] **2.2 Home reads the real daily goal (FR-H2)**
   Context: `lib/features/home/presentation/providers/home_state_provider.dart:145` reads `prefs.getInt('dailyGoalReviews')` — a key nothing writes; `SettingsService` uses `'daily_goal'`.
