@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/app.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
+import 'package:qe_edu/features/widget/presentation/qe_tray_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -21,7 +22,7 @@ void main() {
           size: Size(1100, 750),
           minimumSize: Size(800, 600),
           center: true,
-          title: 'QeEdu',
+          title: 'QE Edu',
         );
         unawaited(
           windowManager.waitUntilReadyToShow(windowOptions, () async {
@@ -40,11 +41,17 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
 
+      // F9-12: ProviderContainer for Windows tray service.
+      // The tray needs to subscribe to homeStateProvider outside the widget tree.
+      final container = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
+
+      // F9-12: Initialize Windows system-tray badge (no-op on non-Windows).
+      await QeTrayService.instance.init(container);
+
       runApp(
-        ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-          child: const QeApp(),
-        ),
+        UncontrolledProviderScope(container: container, child: const QeApp()),
       );
     },
     (error, stack) {

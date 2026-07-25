@@ -78,13 +78,52 @@ class SessionScreen extends ConsumerWidget {
     }
 
     if (state.status == SessionStatus.finished) {
-      // Empty-queue start (nothing due): no summary to show.
+      // Empty-queue start (nothing due): allow launching extra practice or returning home.
       return Scaffold(
         appBar: AppBar(title: Text(context.l10n.allCaughtUp)),
         body: Center(
-          child: FilledButton(
-            onPressed: () => context.pop(),
-            child: Text(context.l10n.backToHome),
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.check_circle_outline,
+                  size: 64,
+                  color: Colors.green,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'No scheduled reviews',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'You have completed all scheduled SRS reviews.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: () {
+                    context.pushReplacement(
+                      '/session',
+                      extra: {
+                        'mode': 'custom',
+                        'limit': 20,
+                        'includeNew': true,
+                      },
+                    );
+                  },
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('Start Extra Practice'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () => context.pop(),
+                  child: Text(context.l10n.backToHome),
+                ),
+              ],
+            ),
           ),
         ),
       );

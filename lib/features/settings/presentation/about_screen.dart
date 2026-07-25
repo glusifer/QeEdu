@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
-import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
@@ -34,21 +34,26 @@ class _AboutScreenState extends State<AboutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const QeAppBar(title: 'About qeEdu'),
+      appBar: const QeAppBar(title: 'About QE Edu'),
       body: ListView(
         padding: const EdgeInsets.all(QeSpace.lg),
         children: [
+          // App logo — uses the official brand asset
           Center(
-            child: Icon(
-              Icons.school,
-              size: 80,
-              color: Theme.of(context).colorScheme.primary,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset(
+                'assets/images/logo.png',
+                width: 100,
+                height: 100,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
           const SizedBox(height: QeSpace.md),
           Center(
             child: Text(
-              'qeEdu',
+              'QE Edu',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
           ),
@@ -71,9 +76,17 @@ class _AboutScreenState extends State<AboutScreen> {
             onTap: () {
               showLicensePage(
                 context: context,
-                applicationName: 'qeEdu',
+                applicationName: 'QE Edu',
                 applicationVersion: _version,
-                applicationIcon: const Icon(Icons.school, size: 40),
+                applicationIcon: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.contain,
+                  ),
+                ),
               );
             },
           ),

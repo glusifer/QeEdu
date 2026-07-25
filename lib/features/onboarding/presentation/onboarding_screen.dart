@@ -16,7 +16,7 @@ class OnboardingScreen extends ConsumerWidget {
           children: [
             const QeEmptyState(
               title: 'Onboarding',
-              hint: 'Welcome to qeEdu!',
+              hint: 'Welcome to QE Edu!',
               icon: Icons.waving_hand,
             ),
             const SizedBox(height: 24),

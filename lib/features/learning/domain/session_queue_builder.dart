@@ -61,6 +61,17 @@ class SessionQueueBuilder {
       }
     }
 
+    // 5. Extra practice fallback: If daily queue is still empty (e.g. daily goal met & no cards due),
+    // pull extra practice cards so the user can practice as much as they want!
+    if (queue.isEmpty) {
+      final extraCards = await db.learningDao.getCustomPracticeCards(
+        config.sessionSize,
+        config.dailyNewLimit,
+        includeNew: true,
+      );
+      queue.addAll(extraCards);
+    }
+
     // Truncate just in case
     if (queue.length > config.sessionSize) {
       queue.removeRange(config.sessionSize, queue.length);

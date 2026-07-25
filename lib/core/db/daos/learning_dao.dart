@@ -178,7 +178,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     int? topicId,
     bool includeNew = false,
   }) async {
-    // 1. Fetch non-fresh cards
+    // 1. Fetch reviewed cards
     final qReviewed =
         select(questions).join([
             innerJoin(
@@ -196,8 +196,14 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     final reviewedRows = await qReviewed.get();
     final result = reviewedRows.map((r) => r.readTable(questions)).toList();
 
-    // 2. Fetch new cards if room allows or if includeNew is explicitly enabled
-    final effectiveMaxNew = includeNew ? (limit - result.length) : remainingNew;
+    // 2. Fetch new cards if room allows.
+    // For explicit custom/chapter practice (or when includeNew is requested),
+    // do not restrict new cards by the dailyNewLimit cap.
+    final bool allowUnlimitedNew =
+        includeNew || packId != null || topicId != null;
+    final effectiveMaxNew = allowUnlimitedNew
+        ? (limit - result.length)
+        : remainingNew;
 
     if (result.length < limit && effectiveMaxNew > 0) {
       final takeNew = (limit - result.length < effectiveMaxNew)
@@ -222,9 +228,10 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
       result.addAll(newRows.map((r) => r.readTable(questions)));
     }
 
-    // 3. Fallback: If result is still empty and a specific pack/topic is requested,
-    // fetch any non-suspended cards in that pack/topic so the practice session can run.
-    if (result.isEmpty && (packId != null || topicId != null)) {
+    // 3. Fallback: If result is still below limit, fetch ANY non-suspended cards
+    // (excluding cards already in result) so practice can always run.
+    if (result.length < limit) {
+      final existingIds = result.map((q) => q.id).toList();
       final qAny = select(questions).join([
         innerJoin(
           reviewStates,
@@ -232,9 +239,12 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
         ),
       ])..where(reviewStates.isSuspended.equals(false));
 
+      if (existingIds.isNotEmpty) {
+        qAny.where(questions.id.isNotIn(existingIds));
+      }
       if (packId != null) qAny.where(questions.packId.equals(packId));
       if (topicId != null) qAny.where(questions.topicId.equals(topicId));
-      qAny.limit(limit);
+      qAny.limit(limit - result.length);
 
       final anyRows = await qAny.get();
       result.addAll(anyRows.map((r) => r.readTable(questions)));

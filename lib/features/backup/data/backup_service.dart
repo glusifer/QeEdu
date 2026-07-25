@@ -84,7 +84,7 @@ class BackupService {
       // ignore: deprecated_member_use
       await Share.shareXFiles([
         XFile(zipPath, mimeType: 'application/zip'),
-      ], subject: 'QeEdu Backup');
+      ], subject: 'QE Edu Backup');
     } else {
       final outputFile = await FilePicker.platform.saveFile(
         dialogTitle: 'Save Backup',

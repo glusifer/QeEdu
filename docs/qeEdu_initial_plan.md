@@ -83,7 +83,7 @@ Goal: turn the library into a two-level **book → chapter** experience. A pack 
 - [ ] F9-9 — Audio playback in questions (`audio` column §12.5); TTS read-aloud for accessibility
 - [ ] F9-10 — Multi-profile support on one device: per-profile DB files, profile switcher on splash (lifts NG12)
 - [ ] F9-11 — Trainer/org dashboard: shareable progress export (opt-in file-based first, sync-based later); class-level weak-topic aggregation
-- [ ] F9-12 — Android home-screen widget + Windows tray badge: streak, due count, one-tap Daily Session
+- [x] F9-12 — Android home-screen widget + Windows tray badge: streak, due count, one-tap Daily Session
 - [x] F9-13 — Additional UI locales (ru, es, de) on M27 ARB pipeline; RTL locale (ar) validation
 - [ ] F9-14 — Semantic search: on-device embeddings over stems/explanations, hybrid rank with FTS5 (lifts NG11)
 
@@ -1173,7 +1173,7 @@ Layer contents: **data** = repositories + DTO↔domain mapping (imports core/db)
 
 ## 10.4 Approved dependency list (complete; additions require plan update)
 
-`flutter_riverpod`, `go_router`, `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider`, `path`, `shared_preferences`, `csv`, `file_picker`, `share_plus`, `archive`, `crypto`, `fl_chart`, `flutter_local_notifications`, `timezone`, `flutter_timezone`, `url_launcher`, `package_info_plus`, `intl`, `flutter_localizations` (SDK), `equatable`. Dev: `drift_dev`, `build_runner`, `flutter_lints`, `riverpod_lint`, `custom_lint`, `mocktail`, `integration_test` (SDK), `flutter_native_splash`, `flutter_launcher_icons`, `msix`.
+`flutter_riverpod`, `go_router`, `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider`, `path`, `shared_preferences`, `csv`, `file_picker`, `share_plus`, `archive`, `crypto`, `fl_chart`, `flutter_local_notifications`, `timezone`, `flutter_timezone`, `url_launcher`, `package_info_plus`, `intl`, `flutter_localizations` (SDK), `equatable`, `window_manager`, `desktop_drop`, `confetti`, `logger`, `sqlite3`. **F9-12 additions:** `tray_manager` (Windows system-tray badge, MIT license). Dev: `drift_dev`, `build_runner`, `flutter_lints`, `riverpod_lint`, `custom_lint`, `mocktail`, `integration_test` (SDK), `flutter_native_splash`, `flutter_launcher_icons`, `msix`, `patrol`.
 Use latest stable of each at M0; commit `pubspec.lock`; upgrades only as dedicated commits.
 
 ## 10.5 Data flow & state flow (normative pattern)

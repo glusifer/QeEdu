@@ -79,11 +79,16 @@ class DailyGoalCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: (queueSize > 0 || goalMet)
-                  ? () {
-                      context.push('/session');
-                    }
-                  : null,
+              onPressed: () {
+                if (queueSize > 0) {
+                  context.push('/session');
+                } else {
+                  context.push(
+                    '/session',
+                    extra: {'mode': 'custom', 'limit': 20, 'includeNew': true},
+                  );
+                }
+              },
               child: Text(ctaText),
             ),
           ),

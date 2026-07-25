@@ -84,7 +84,7 @@ class _QeAppState extends ConsumerState<QeApp> {
     return QeMotion(
       reduceMotion: reduceMotion,
       child: MaterialApp.router(
-        title: 'qeEdu',
+        title: 'QE Edu',
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         debugShowCheckedModeBanner: false,

@@ -29,16 +29,19 @@ Wait for my response before proceeding with the generation.
 - If more than 1 output was required, provide guidance on how to merge the data sequentially.
 
 **If I select Option 2 (File Generation):**
-- Provide your output as a downloadable `.csv` file. 
-- If your system cannot generate `.csv` files, provide a downloadable `.txt` file containing the raw CSV data.
-- If the data is too large for a single file, split it into multiple files chapter-by-chapter.
-- In your final output, give brief guidance on how to download the file (and rename it to `.csv` if it's a `.txt` file) and import it into the application.
+- Provide your output as a single downloadable `.txt` file containing the raw CSV data (e.g. `study_pack.txt`).
+- In your final output, provide clear instructions on how to rename the `.txt` file to `.csv` before importing into the application.
+- **FILE SPLIT RULE (5–10 Chapters per File):** If the material is too large to generate in a single `.txt` file due to output limit/token constraints, split the output into multiple `.txt` files grouped by **5 to 10 chapters per file** (e.g. `study_pack_part1_ch01-10.txt`, `study_pack_part2_ch11-20.txt`).
+- **MERGING & RENAMING INSTRUCTIONS:** In your final response, provide explicit step-by-step instructions on:
+  1. How to rename `.txt` file(s) to `.csv`.
+  2. If split across multiple files, how to merge them into one single `.csv` file before importing (e.g., using text editor copy-paste, Windows PowerShell/Command Prompt `copy *.txt combined.csv` or Mac/Linux `cat *.txt > combined.csv`, ensuring the `#` metadata and CSV header row appear only once at the top of the combined file).
 
 **Final Output Report Rule:**
 - In your final output, regardless of the method chosen, you MUST provide a short summary report detailing how many questions were generated for each chapter, and the total number of questions.
 
 **Output Rules — CSV Format:**
 - Output ONLY the CSV data exactly matching the following schema. Do not add conversational filler inside the data.
+- **CRITICAL Option Length & Complexity Balance:** All four options (`option_a`, `option_b`, `option_c`, `option_d`) MUST be of uniform length, detail level, and grammatical complexity. Never make `option_a` (the correct answer) visibly longer, more detailed, or more qualified than the distractors (`option_b`, `option_c`, `option_d`). Distractors must match the correct option in length and technical detail so learners cannot guess the correct answer simply by picking the longest option.
 - First, these metadata lines (fill values from the material):
   `# schema: qe-csv/2`
   `# pack_id: <short-lowercase-hyphenated-id>`

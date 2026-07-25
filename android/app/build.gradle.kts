@@ -55,4 +55,11 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // F9-12: Glance API for home-screen widget composable UI
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.glance:glance-material3:1.1.1")
+    // F9-12: WorkManager for periodic widget data refresh (30-min cadence)
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // F9-12: App Startup — WorkManager initialisation
+    implementation("androidx.startup:startup-runtime:1.1.1")
 }
