@@ -60,13 +60,13 @@ Legend:
   - [x] Widget test (`test/features/learning/presentation/session_widget_test.dart`): answer one question, invoke close→Leave; expect navigation lands on the previous route and **no** summary route was pushed
   - [x] Verification: manual — leave after 1 answer on device: straight back to Home, no summary flash
 
-[ ] **1.6 Award daily-goal +30 at the crossing answer, not at finish (FR-H5)**
+[x] **1.6 Award daily-goal +30 at the crossing answer, not at finish (FR-H5)**
   Context: currently `isGoalCrossed` is only evaluated in the finish branch of `answer()`; abandoning after crossing loses the bonus for the whole day. Spec §13.11.2: +30 once/day at the answer that crosses the goal.
-  - [ ] `StreakEngine.evaluateGoalAfterReview` (`lib/features/gamification/domain/streak_engine.dart`): return `Future<bool>` (true when the goal transitioned to met in this call)
-  - [ ] In the same call, when newly met: add 30 to `daily_stats.xpEarned` and to `app_meta.xp_total` (it runs inside the answer transaction already)
-  - [ ] `session_state_provider.answer()`: add the returned 30 to `baseXpEarnedInSession`/session row so the UI total matches; **remove** `isDailyGoalCrossedInSession` from the finish-time `XpEngine.calculateSessionXp` call (keep completion +20 + multiplier)
-  - [ ] Adjust `XpEngine.calculateSessionXp` signature/callers accordingly (parameter can remain with default false, or be removed — prefer removal + update `xp_engine_test.dart`/`xp_fixture_test.dart` from spec)
-  - [ ] Test: fixture crossing goal at answer N then abandoning → daily_stats/xp_total include +30 exactly once; second session same day gets no second bonus
+  - [x] `StreakEngine.evaluateGoalAfterReview` (`lib/features/gamification/domain/streak_engine.dart`): return `Future<bool>` (true when the goal transitioned to met in this call)
+  - [x] In the same call, when newly met: add 30 to `daily_stats.xpEarned` and to `app_meta.xp_total` (it runs inside the answer transaction already)
+  - [x] `session_state_provider.answer()`: add the returned 30 to `baseXpEarnedInSession`/session row so the UI total matches; **remove** `isDailyGoalCrossedInSession` from the finish-time `XpEngine.calculateSessionXp` call (keep completion +20 + multiplier)
+  - [x] Adjust `XpEngine.calculateSessionXp` signature/callers accordingly (parameter can remain with default false, or be removed — prefer removal + update `xp_engine_test.dart`/`xp_fixture_test.dart` from spec)
+  - [x] Test: fixture crossing goal at answer N then abandoning → daily_stats/xp_total include +30 exactly once; second session same day gets no second bonus
 
 ---
 

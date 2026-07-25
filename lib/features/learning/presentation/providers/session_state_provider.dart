@@ -421,10 +421,29 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
             ),
           );
 
-      await streakEngine.evaluateGoalAfterReview(
-        keyForDate,
-        now.millisecondsSinceEpoch,
-      );
+      bool goalNewlyMet = false;
+      if (streakEngine != null) {
+        goalNewlyMet = await streakEngine.evaluateGoalAfterReview(
+          keyForDate,
+          now.millisecondsSinceEpoch,
+        );
+      }
+
+      if (goalNewlyMet) {
+        await db.learningDao.recordAnswerStats(
+          dateKey: keyForDate,
+          isCorrect: false,
+          wasNew: false,
+          responseMs: 0,
+          xpEarned: 30,
+        );
+        currentTotalXp += 30;
+        await db
+            .into(db.appMeta)
+            .insertOnConflictUpdate(
+              AppMetaEntry(key: 'xp_total', value: currentTotalXp.toString()),
+            );
+      }
 
       await db
           .into(db.reviewLog)
@@ -472,7 +491,8 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     final updatedResponses = List<QuestionReviewItem>.from(state.userResponses)
       ..add(reviewItem);
 
-    final newBaseXp = state.baseXpEarnedInSession + answerXp;
+    final newBaseXp =
+        state.baseXpEarnedInSession + answerXp + (goalNewlyMet ? 30 : 0);
     final nextIndex = state.currentIndex + 1;
     final newAnsweredCount = state.answeredCount + 1;
     final newCorrectCount = state.correctCount + (isCorrect ? 1 : 0);
@@ -495,22 +515,15 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       int finalSessionXp = newBaseXp;
 
       if (_sessionId != null) {
-        final stat = await (db.select(
-          db.dailyStats,
-        )..where((t) => t.dateKey.equals(keyForDate))).getSingleOrNull();
-        final isGoalMetNow = stat?.goalMet ?? false;
-
         final streakRow = await (db.select(
           db.appMeta,
         )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
         final currentStreak = int.tryParse(streakRow?.value ?? '0') ?? 0;
 
-        final isGoalCrossed = !state.wasGoalMetAtStart && isGoalMetNow;
-
         finalSessionXp = XpEngine.calculateSessionXp(
           baseAnswerXpTotal: newBaseXp,
           isQueueExhausted: true,
-          isDailyGoalCrossedInSession: isGoalCrossed,
+          isDailyGoalCrossedInSession: false,
           currentStreak: currentStreak,
         );
 

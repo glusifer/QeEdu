@@ -97,7 +97,7 @@ void main() {
   });
 
   group('evaluateGoalAfterReview', () {
-    test('does not increment if goal already met', () async {
+    test('returns false if goal already met', () async {
       await db
           .into(db.dailyStats)
           .insert(
@@ -108,39 +108,44 @@ void main() {
             ),
           );
 
-      await engine.evaluateGoalAfterReview(
+      final newlyMet = await engine.evaluateGoalAfterReview(
         '2023-01-01',
         DateTime(2023, 1, 1).millisecondsSinceEpoch,
       );
+      expect(newlyMet, isFalse);
     });
 
-    test('increments streak when daily goal is reached', () async {
-      await db
-          .into(db.appMeta)
-          .insert(const AppMetaEntry(key: 'streak_current', value: '2'));
-      await db
-          .into(db.appMeta)
-          .insert(const AppMetaEntry(key: 'xp_total', value: '100'));
-      await db
-          .into(db.dailyStats)
-          .insert(
-            const DailyStatsCompanion(
-              dateKey: Value('2023-01-01'),
-              goalMet: Value(false),
-              reviewsDone: Value(20), // meets goal
-              xpEarned: Value(50),
-            ),
-          );
+    test(
+      'returns true and increments streak when daily goal is reached',
+      () async {
+        await db
+            .into(db.appMeta)
+            .insert(const AppMetaEntry(key: 'streak_current', value: '2'));
+        await db
+            .into(db.appMeta)
+            .insert(const AppMetaEntry(key: 'xp_total', value: '100'));
+        await db
+            .into(db.dailyStats)
+            .insert(
+              const DailyStatsCompanion(
+                dateKey: Value('2023-01-01'),
+                goalMet: Value(false),
+                reviewsDone: Value(20), // meets goal
+                xpEarned: Value(50),
+              ),
+            );
 
-      await engine.evaluateGoalAfterReview(
-        '2023-01-01',
-        DateTime(2023, 1, 1).millisecondsSinceEpoch,
-      );
+        final newlyMet = await engine.evaluateGoalAfterReview(
+          '2023-01-01',
+          DateTime(2023, 1, 1).millisecondsSinceEpoch,
+        );
+        expect(newlyMet, isTrue);
 
-      final currentStreak = await (db.select(
-        db.appMeta,
-      )..where((t) => t.key.equals('streak_current'))).getSingle();
-      expect(currentStreak.value, '3');
-    });
+        final currentStreak = await (db.select(
+          db.appMeta,
+        )..where((t) => t.key.equals('streak_current'))).getSingle();
+        expect(currentStreak.value, '3');
+      },
+    );
   });
 }

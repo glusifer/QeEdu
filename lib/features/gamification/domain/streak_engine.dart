@@ -17,16 +17,16 @@ class StreakEngine {
   });
 
   /// Evaluates and updates the daily goal after a review.
-  /// Should be called inside the review write transaction if possible.
-  Future<void> evaluateGoalAfterReview(String dateKey, int nowMs) async {
+  /// Returns [true] if the daily goal was newly met on this review.
+  Future<bool> evaluateGoalAfterReview(String dateKey, int nowMs) async {
     // 1. Get current stats for today
     final stat = await (db.select(
       db.dailyStats,
     )..where((t) => t.dateKey.equals(dateKey))).getSingleOrNull();
-    if (stat == null) return;
+    if (stat == null) return false;
 
-    // If already met today, nothing to do for streak increment, but we might want to check for crossing bonus.
-    if (stat.goalMet) return;
+    // If already met today, nothing to do for streak increment
+    if (stat.goalMet) return false;
 
     final reviewsDone = stat.reviewsDone;
 
@@ -130,7 +130,9 @@ class StreakEngine {
 
         await achievementEngine!.evaluateStreak(currentStreak, goalMetDays);
       }
+      return true;
     }
+    return false;
   }
 
   /// Catch-up evaluation for freezes on app startup
