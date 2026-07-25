@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
-import 'package:intl/intl.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 
@@ -140,10 +139,10 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
 final homeStateProvider = StateNotifierProvider<HomeStateNotifier, HomeState>((
   ref,
 ) {
+  ref.watch(settingsRevisionProvider);
+  final settings = ref.watch(settingsServiceProvider);
   final db = ref.watch(dbProvider);
-  final prefs = ref.watch(sharedPreferencesProvider);
-  final dailyGoal = prefs.getInt('dailyGoalReviews') ?? 20;
   final clock = ref.watch(clockProvider);
 
-  return HomeStateNotifier(db, dailyGoal, clock);
+  return HomeStateNotifier(db, settings.dailyGoal, clock);
 });

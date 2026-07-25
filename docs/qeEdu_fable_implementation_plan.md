@@ -81,11 +81,11 @@ Legend:
   - [x] Trigger one manual run (`workflow_dispatch`) — expected to fail on infos; that failure is the burn-down driver for 2.5
   - [x] Verification: after 2.5 lands, a push to master runs analyze→test→coverage-gate→builds green
 
-[ ] **2.2 Home reads the real daily goal (FR-H2)**
+[x] **2.2 Home reads the real daily goal (FR-H2)**
   Context: `lib/features/home/presentation/providers/home_state_provider.dart:145` reads `prefs.getInt('dailyGoalReviews')` — a key nothing writes; `SettingsService` uses `'daily_goal'`.
-  - [ ] Replace with `ref.watch(settingsServiceProvider).dailyGoal` and `ref.watch(settingsRevisionProvider)` (pattern identical to `srsConfigProvider` in `learning_providers.dart`); remove the raw `sharedPreferencesProvider` access and the unused `intl` import
-  - [ ] Widget test (`test/features/home/presentation/home_screen_test.dart`): set goal 30 via `SettingsService`, pump Home → ring shows `x/30`
-  - [ ] Verification: change goal in Settings → Home ring updates without restart
+  - [x] Replace with `ref.watch(settingsServiceProvider).dailyGoal` and `ref.watch(settingsRevisionProvider)` (pattern identical to `srsConfigProvider` in `learning_providers.dart`); remove the raw `sharedPreferencesProvider` access and the unused `intl` import
+  - [x] Widget test (`test/features/home/presentation/home_screen_test.dart`): set goal 30 via `SettingsService`, pump Home → ring shows `x/30`
+  - [x] Verification: change goal in Settings → Home ring updates without restart
 
 [ ] **2.3 Wire all achievements (FR-H6)**
   Context: only `evaluateSessionFinish` and `evaluateImport` are called. `evaluateStreak` is gated behind `StreakEngine.achievementEngine` which is null in the answer path (session provider hand-builds `StreakEngine(db, config)` at `session_state_provider.dart:663`); `evaluateVolumeMetrics` and `evaluateUiInteraction` have zero call sites. Dead: streak_7/30/100, goal_50, reviews_100/1000/10000, xp_10000, mastered_50/500, comeback_25, explorer.
