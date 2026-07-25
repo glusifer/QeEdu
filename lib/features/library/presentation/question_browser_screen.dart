@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/library/presentation/widgets/filter_sheet.dart';
 import 'package:qe_edu/features/library/presentation/widgets/question_preview_sheet.dart';
@@ -21,6 +22,16 @@ class QuestionBrowserScreen extends ConsumerStatefulWidget {
 class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
   String? _selectedTopic;
   String? _selectedType;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(achievementEngineProvider).evaluateUiInteraction('browser');
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

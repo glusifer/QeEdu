@@ -4,16 +4,32 @@ import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 import 'package:qe_edu/features/stats/presentation/widgets/activity_chart.dart';
 import 'package:qe_edu/features/stats/presentation/widgets/forecast_chart.dart';
 
 /// S-40: Stats dashboard screen with metric tiles + charts.
-class StatsScreen extends ConsumerWidget {
+class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends ConsumerState<StatsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(achievementEngineProvider).evaluateUiInteraction('stats');
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(statsDashboardProvider);
     if (state.isLoading) {
       return const Scaffold(

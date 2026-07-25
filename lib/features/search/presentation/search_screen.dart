@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/search/data/search_repository.dart';
 import 'package:qe_edu/features/search/presentation/widgets/highlight_text_builder.dart';
 
@@ -24,6 +25,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _searchController = TextEditingController();
   String _query = '';
   Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(achievementEngineProvider).evaluateUiInteraction('search');
+      }
+    });
+  }
 
   @override
   void dispose() {

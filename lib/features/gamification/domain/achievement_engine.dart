@@ -113,10 +113,15 @@ class AchievementEngine {
     if (newProgress > def.target) newProgress = def.target;
     // For explorer, progress is bits, but target is 3 interactions (7 = 1|2|4).
     if (code == 'explorer') {
-      if (newProgress == 7)
-        newProgress = 3; // Hacky way to set to target for explorer
-      else
-        return; // Don't unlock yet
+      int count = 0;
+      if ((progress & 1) != 0) count++;
+      if ((progress & 2) != 0) count++;
+      if ((progress & 4) != 0) count++;
+      if (count < 3) {
+        newProgress = progress; // Store bitmask until target (3) met
+      } else {
+        newProgress = 3;
+      }
     }
 
     if (row == null) {

@@ -18,6 +18,7 @@ import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/domain/weakness.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/features/stats/data/stats_repository.dart';
 // F9-12: Trigger Android home-screen widget refresh after session ends.
 import 'package:qe_edu/features/widget/data/android_widget_updater.dart';
 
@@ -446,6 +447,22 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
             );
       }
 
+      if (cured) {
+        final weakCuresRow = await (db.select(
+          db.appMeta,
+        )..where((t) => t.key.equals('weak_cures_total'))).getSingleOrNull();
+        int weakCures = int.tryParse(weakCuresRow?.value ?? '0') ?? 0;
+        weakCures++;
+        await db
+            .into(db.appMeta)
+            .insertOnConflictUpdate(
+              AppMetaEntry(
+                key: 'weak_cures_total',
+                value: weakCures.toString(),
+              ),
+            );
+      }
+
       await db
           .into(db.reviewLog)
           .insert(
@@ -586,6 +603,21 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
           correctCount,
           isBefore0900,
         );
+
+        final statsRepo = StatsRepository(db, clock);
+        final lifetimeReviews = await statsRepo.getLifetimeReviews();
+        final masteredCount = await statsRepo.getMasteredCount();
+        final weakCuresRow = await (db.select(
+          db.appMeta,
+        )..where((t) => t.key.equals('weak_cures_total'))).getSingleOrNull();
+        final weakCures = int.tryParse(weakCuresRow?.value ?? '0') ?? 0;
+
+        await achievementEngine.evaluateVolumeMetrics(
+          lifetimeReviews: lifetimeReviews,
+          lifetimeXp: finalSessionXp,
+          masteredCount: masteredCount,
+          weakCures: weakCures,
+        );
       }
       state = state.copyWith(
         status: SessionStatus.finished,
@@ -693,9 +725,12 @@ final sessionStateProvider = StateNotifierProvider.autoDispose
       final db = ref.watch(dbProvider);
       final config = ref.watch(srsConfigProvider);
       final queueBuilder = SessionQueueBuilder(db: db, config: config);
-      final engine = QeSREngine(config: config);
+      final engine = QeSREngine(
+        config: config,
+        useGentleSteps: ref.watch(gentleStepsProvider),
+      );
       final gradeDeriver = GradeDeriver(config);
-      final streakEngine = StreakEngine(db: db, config: config);
+      final streakEngine = ref.watch(streakEngineProvider);
 
       return SessionStateNotifier(
         db: db,

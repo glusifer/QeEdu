@@ -87,20 +87,20 @@ Legend:
   - [x] Widget test (`test/features/home/presentation/home_screen_test.dart`): set goal 30 via `SettingsService`, pump Home → ring shows `x/30`
   - [x] Verification: change goal in Settings → Home ring updates without restart
 
-[ ] **2.3 Wire all achievements (FR-H6)**
+[x] **2.3 Wire all achievements (FR-H6)**
   Context: only `evaluateSessionFinish` and `evaluateImport` are called. `evaluateStreak` is gated behind `StreakEngine.achievementEngine` which is null in the answer path (session provider hand-builds `StreakEngine(db, config)` at `session_state_provider.dart:663`); `evaluateVolumeMetrics` and `evaluateUiInteraction` have zero call sites. Dead: streak_7/30/100, goal_50, reviews_100/1000/10000, xp_10000, mastered_50/500, comeback_25, explorer.
-  - [ ] `sessionStateProvider` family: replace hand-built `StreakEngine(...)` with `ref.watch(streakEngineProvider)` (from `lib/features/gamification/domain/gamification_providers.dart`, which injects `achievementEngineProvider`)
-  - [ ] At session finish (after `evaluateSessionFinish`): call `achievementEngine.evaluateVolumeMetrics(lifetimeReviews: …, lifetimeXp: …, masteredCount: …, weakCures: …)` — lifetimeReviews = SUM(daily_stats.reviewsDone) (add a small DAO helper), lifetimeXp = `app_meta.xp_total`, masteredCount = existing mastered query in `StatsRepository`/DAO, weakCures = new `app_meta` counter `weak_cures_total` incremented in the answer transaction when `cured` (Phase 1.4)
-  - [ ] `evaluateUiInteraction('search'|'browser'|'stats')`: call once per screen visit from `SearchScreen`, `QuestionBrowserScreen`, `StatsScreen` (initState/first-build guard)
-  - [ ] Integrity test: table-driven test enumerating `AchievementCatalog.all` codes against a hand-maintained map code→trigger-mechanism; fails if a catalog code is absent from the map (forces future wiring)
-  - [ ] Fixture test: simulate goal met → `streak_7` progress row advances
-  - [ ] Verification: fresh DB, finish a goal-meeting session → Achievements screen shows progress on streak/volume rows
+  - [x] `sessionStateProvider` family: replace hand-built `StreakEngine(...)` with `ref.watch(streakEngineProvider)` (from `lib/features/gamification/domain/gamification_providers.dart`, which injects `achievementEngineProvider`)
+  - [x] At session finish (after `evaluateSessionFinish`): call `achievementEngine.evaluateVolumeMetrics(lifetimeReviews: …, lifetimeXp: …, masteredCount: …, weakCures: …)` — lifetimeReviews = SUM(daily_stats.reviewsDone) (add a small DAO helper), lifetimeXp = `app_meta.xp_total`, masteredCount = existing mastered query in `StatsRepository`/DAO, weakCures = new `app_meta` counter `weak_cures_total` incremented in the answer transaction when `cured` (Phase 1.4)
+  - [x] `evaluateUiInteraction('search'|'browser'|'stats')`: call once per screen visit from `SearchScreen`, `QuestionBrowserScreen`, `StatsScreen` (initState/first-build guard)
+  - [x] Integrity test: table-driven test enumerating `AchievementCatalog.all` codes against a hand-maintained map code→trigger-mechanism; fails if a catalog code is absent from the map (forces future wiring)
+  - [x] Fixture test: simulate goal met → `streak_7` progress row advances
+  - [x] Verification: fresh DB, finish a goal-meeting session → Achievements screen shows progress on streak/volume rows
 
-[ ] **2.4 Wire the Gentle-steps setting into the engine (FR-M2)**
+[x] **2.4 Wire the Gentle-steps setting into the engine (FR-M2)**
   Context: `gentleStepsProvider` exists (`learning_providers.dart`) but `QeSREngine` is constructed without `useGentleSteps` → the Settings toggle does nothing.
-  - [ ] In `sessionStateProvider`: `QeSREngine(config: config, useGentleSteps: ref.watch(gentleStepsProvider))`
-  - [ ] (Same edit location as 2.3's provider cleanup — do together; optionally introduce `srsEngineProvider`/`queueBuilderProvider` in `learning_providers.dart` so the family body stops constructing collaborators)
-  - [ ] Test: engine built from provider container with gentle=true uses the 2-step ladder (assert learning-step schedule difference)
+  - [x] In `sessionStateProvider`: `QeSREngine(config: config, useGentleSteps: ref.watch(gentleStepsProvider))`
+  - [x] (Same edit location as 2.3's provider cleanup — do together; optionally introduce `srsEngineProvider`/`queueBuilderProvider` in `learning_providers.dart` so the family body stops constructing collaborators)
+  - [x] Test: engine built from provider container with gentle=true uses the 2-step ladder (assert learning-step schedule difference)
 
 [ ] **2.5 Analyzer zero-warning burn-down (FR-M4) — CI gate prerequisite**
   Context: 10 warnings + ~135 infos; CI runs `flutter analyze --fatal-infos`.
