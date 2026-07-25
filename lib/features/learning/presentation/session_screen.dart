@@ -77,6 +77,10 @@ class SessionScreen extends ConsumerWidget {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    if (state.status == SessionStatus.abandoned) {
+      return const Scaffold(body: SizedBox.shrink());
+    }
+
     if (state.status == SessionStatus.finished) {
       // Empty-queue start (nothing due): allow launching extra practice or returning home.
       return Scaffold(

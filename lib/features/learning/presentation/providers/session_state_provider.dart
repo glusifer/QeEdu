@@ -21,7 +21,7 @@ import 'package:qe_edu/core/utils/clock.dart';
 // F9-12: Trigger Android home-screen widget refresh after session ends.
 import 'package:qe_edu/features/widget/data/android_widget_updater.dart';
 
-enum SessionStatus { loading, answering, revealed, finished }
+enum SessionStatus { loading, answering, revealed, finished, abandoned }
 
 class SessionState {
   final SessionStatus status;
@@ -612,7 +612,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         ),
       );
     }
-    state = state.copyWith(status: SessionStatus.finished);
+    state = state.copyWith(status: SessionStatus.abandoned);
     // F9-12: Widget refresh on abandon so due counts stay accurate.
     unawaited(AndroidWidgetUpdater.refresh());
   }

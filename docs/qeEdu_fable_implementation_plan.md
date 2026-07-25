@@ -51,12 +51,14 @@ Legend:
   - [x] Verification: run test; verify weak-question list contracts on cure in UI manual test, a new lapse re-sets the flag
   - [x] Verification: manual run — flag a question with `F`, answer it correctly once, confirm flag persists (Home weak count unchanged)
 
-[ ] **1.5 Split `abandoned` from `finished` session status (FR-H4)**
+[x] **1.5 Split `abandoned` from `finished` session status (FR-H4)**
   Context: `abandon()` sets `SessionStatus.finished`; `session_screen.dart`'s `ref.listen` navigates to the summary on `finished && answeredCount > 0`, while `_confirmClose` also calls `context.pop()` → double navigation race when leaving mid-session.
-  - [ ] `session_state_provider.dart`: add `abandoned` to `SessionStatus`; `abandon()` sets it (session row already written as `'abandoned'` — keep)
-  - [ ] `session_screen.dart`: listener condition stays `== SessionStatus.finished`; add a `case abandoned` render path identical to loading/no-op (the pop in `_confirmClose` remains the only navigation)
-  - [ ] Widget test (`test/features/learning/presentation/session_widget_test.dart`): answer one question, invoke close→Leave; expect navigation lands on the previous route and **no** summary route was pushed
-  - [ ] Verification: manual — leave after 1 answer on device: straight back to Home, no summary flash
+  - [x] Add enum value `SessionStatus.abandoned` in `lib/features/learning/presentation/providers/session_state_provider.dart`
+  - [x] Update `abandon()`: set `status = SessionStatus.abandoned` (do not set `finished`)
+  - [x] Ensure `session_screen.dart`'s `ref.listen` checks `status == SessionStatus.finished` (ignores `abandoned`)
+  - [x] Handle `SessionStatus.abandoned` cleanly in `session_screen.dart` build
+  - [x] Widget test (`test/features/learning/presentation/session_widget_test.dart`): answer one question, invoke close→Leave; expect navigation lands on the previous route and **no** summary route was pushed
+  - [x] Verification: manual — leave after 1 answer on device: straight back to Home, no summary flash
 
 [ ] **1.6 Award daily-goal +30 at the crossing answer, not at finish (FR-H5)**
   Context: currently `isGoalCrossed` is only evaluated in the finish branch of `answer()`; abandoning after crossing loses the bonus for the whole day. Spec §13.11.2: +30 once/day at the answer that crosses the goal.

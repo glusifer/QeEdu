@@ -439,4 +439,47 @@ void main() {
       expect(find.text('Review Questions & Answers'), findsNothing);
     },
   );
+
+  testWidgets(
+    'abandoning session sets status to SessionStatus.abandoned without redirecting to summary',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          notificationEngineProvider.overrideWithValue(
+            MockNotificationEngine(),
+          ),
+          streakEngineProvider.overrideWithValue(MockStreakEngine()),
+        ],
+      );
+
+      const args = SessionArgs(mode: 'daily');
+      final notifier = container.read(sessionStateProvider(args).notifier);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: QeTheme.lightTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(body: SessionScreen(args: args)),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      // Call abandon
+      await notifier.abandon();
+      await tester.pump();
+
+      // Verify status is abandoned
+      final state = container.read(sessionStateProvider(args));
+      expect(state.status, SessionStatus.abandoned);
+      // Verify no summary screen was pushed
+      expect(find.text('Session Complete!'), findsNothing);
+    },
+  );
 }
