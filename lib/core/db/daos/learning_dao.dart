@@ -171,6 +171,14 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     return result.read(countExp) ?? 0;
   }
 
+  Future<void> ensureReviewStatesExist() async {
+    await customStatement('''
+      INSERT INTO review_states (question_id, srs_state)
+      SELECT id, 'fresh' FROM questions 
+      WHERE id NOT IN (SELECT question_id FROM review_states)
+    ''');
+  }
+
   Future<List<Question>> getCustomPracticeCards(
     int limit,
     int remainingNew, {
@@ -178,6 +186,8 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     int? topicId,
     bool includeNew = false,
   }) async {
+    await ensureReviewStatesExist();
+
     // 1. Fetch reviewed cards
     final qReviewed =
         select(questions).join([
@@ -228,8 +238,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
       result.addAll(newRows.map((r) => r.readTable(questions)));
     }
 
-    // 3. Fallback: If result is still below limit, fetch ANY non-suspended cards
-    // (excluding cards already in result) so practice can always run.
+    // 3. Fallback A: Fetch ANY non-suspended cards (excluding cards already in result)
     if (result.length < limit) {
       final existingIds = result.map((q) => q.id).toList();
       final qAny = select(questions).join([
@@ -248,6 +257,40 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
 
       final anyRows = await qAny.get();
       result.addAll(anyRows.map((r) => r.readTable(questions)));
+    }
+
+    // 4. Fallback B (Unlimited Practice Guarantee):
+    // If result is empty or still below limit, pull non-suspended cards in scope (even if in result)
+    // so the user can always practice as much as they want!
+    if (result.length < limit) {
+      final qAllInScope = select(questions).join([
+        innerJoin(
+          reviewStates,
+          reviewStates.questionId.equalsExp(questions.id),
+        ),
+      ])..where(reviewStates.isSuspended.equals(false));
+
+      if (packId != null) qAllInScope.where(questions.packId.equals(packId));
+      if (topicId != null) qAllInScope.where(questions.topicId.equals(topicId));
+      qAllInScope.limit(limit);
+
+      final allInScopeRows = await qAllInScope.get();
+      final pool = allInScopeRows.map((r) => r.readTable(questions)).toList();
+
+      if (pool.isNotEmpty) {
+        if (result.isEmpty) {
+          result.addAll(pool);
+        } else {
+          int poolIndex = 0;
+          while (result.length < limit) {
+            result.add(pool[poolIndex % pool.length]);
+            poolIndex++;
+            if (poolIndex >= pool.length && result.length >= pool.length) {
+              break;
+            }
+          }
+        }
+      }
     }
 
     return result;

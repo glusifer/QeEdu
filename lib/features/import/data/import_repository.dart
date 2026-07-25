@@ -129,6 +129,8 @@ class ImportRepository {
           onProgress(processed, pack.questions.length);
         }
       }
+
+      await _db.learningDao.ensureReviewStatesExist();
     });
   }
 }

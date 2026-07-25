@@ -9,6 +9,7 @@ class SessionQueueBuilder {
   const SessionQueueBuilder({required this.db, required this.config});
 
   Future<List<Question>> buildDailyQueue(DateTime now) async {
+    await db.learningDao.ensureReviewStatesExist();
     final nowMs = now.millisecondsSinceEpoch;
     final endOfToday = logicalDayEnd(now);
     final startOfToday = logicalDayStart(now);
