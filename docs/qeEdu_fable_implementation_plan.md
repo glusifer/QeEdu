@@ -143,19 +143,19 @@ Legend:
   - [x] `docs/qeEdu_initial_plan.md`: changelog entry v1.4.0 documenting shipped-but-undocumented features — single-run mode (`disableSrsRepeats`: SRS grading unchanged, in-session repeats suppressed), Q&A review summary (S-31 extension, filters all/correct/incorrect), per-answer response capture (`QuestionReviewItem`), session metric chips, real-time chapter stats, 5 UI locales (supersedes L10N-1 "en only" and F9-13), logical-day model (supersedes §13.6.3 note), Phase 8.5 tracker check-off to match code
   - [x] Mark this audit + tracker as governing docs going forward (link both)
 
-[ ] **3.7 Minimal logging facade + fatal screen (FR-M9)**
-  - [ ] `lib/core/logging/qe_log.dart`: static ring buffer (200 entries, `add(level, msg, [error, stack])`), debugPrint sink in debug builds; wire `main.dart` zone handler + `FlutterError.onError` to it
-  - [ ] Minimal fatal screen: if bootstrap (`NotificationEngine.initializeTimezones`/prefs/db open) throws, `runApp` a plain MaterialApp showing "qeEdu failed to start", the error code, and a Copy-details button (`Clipboard.setData` of the ring buffer)
-  - [ ] Remove the unused `logger` package from `pubspec.yaml` (or adopt it as the sink — pick one; recommendation: remove, keep zero-dep facade)
-  - [ ] Test: QeLog ring rotation at 200; fatal widget renders given an error
+[x] **3.7 Minimal logging facade + fatal screen (FR-M9)**
+  - [x] `lib/core/logging/qe_log.dart`: static ring buffer (200 entries, `add(level, msg, [error, stack])`), debugPrint sink in debug builds; wire `main.dart` zone handler + `FlutterError.onError` to it
+  - [x] Minimal fatal screen: if bootstrap (`NotificationEngine.initializeTimezones`/prefs/db open) throws, `runApp` a plain MaterialApp showing "qeEdu failed to start", the error code, and a Copy-details button (`Clipboard.setData` of the ring buffer)
+  - [x] Remove the unused `logger` package from `pubspec.yaml` (or adopt it as the sink — pick one; recommendation: remove, keep zero-dep facade)
+  - [x] Test: QeLog ring rotation at 200; fatal widget renders given an error
 
-[ ] **3.8 Metric-chip colors via tokens (FR-L6)**
-  - [ ] `session_screen.dart` `_MetricChip` call sites: replace 6 hex literals with `context.qeColors.qeSuccess/qeWarning` (+ `.withValues(alpha: …)` containers) and scheme colors
-  - [ ] Golden refresh for session screen if golden exists
+[x] **3.8 Metric-chip colors via tokens (FR-L6)**
+  - [x] `session_screen.dart` `_MetricChip` call sites: replace 6 hex literals with `context.qeColors.qeSuccess/qeWarning` (+ `.withValues(alpha: …)` containers) and scheme colors
+  - [x] Golden refresh for session screen if golden exists
 
-[ ] **3.9 Emit `learning` review-kind (FR-L2)**
-  - [ ] `answer()` kind derivation: if `oldSnapshot.srsState` ∈ {fresh, learning, relearning} → `'learning'`; else due→`'scheduled'`/not-due→`'extra'`; non-daily modes: keep `'extra'` except learning-state answers may stay `'learning'` (they are real acquisition work) — document choice inline
-  - [ ] Confirm `StatsRepository.getRetention` mature/young filters still select `'scheduled'` only (unchanged semantics); add a log-kind distribution assertion to the stats fixture test
+[x] **3.9 Emit `learning` review-kind (FR-L2)**
+  - [x] `answer()` kind derivation: if `oldSnapshot.srsState` ∈ {fresh, learning, relearning} → `'learning'`; else due→`'scheduled'`/not-due→`'extra'`; non-daily modes: keep `'extra'` except learning-state answers may stay `'learning'` (they are real acquisition work) — document choice inline
+  - [x] Confirm `StatsRepository.getRetention` mature/young filters still select `'scheduled'` only (unchanged semantics); add a log-kind distribution assertion to the stats fixture test
 
 ---
 

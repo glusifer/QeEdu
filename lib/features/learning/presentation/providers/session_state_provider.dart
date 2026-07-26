@@ -353,20 +353,24 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     );
     final keyForDate = dateKey(now);
 
-    String reviewKind = 'scheduled';
-    if (args.mode != 'daily') {
-      reviewKind = 'extra';
+    // FR-L2: Emit 'learning' review-kind for cards in acquisition phases (fresh, learning, relearning).
+    // In non-daily modes, answers stay 'learning' if in acquisition phases (real acquisition work),
+    // otherwise non-daily reviews emit 'extra'.
+    String reviewKind;
+    final isAcquisitionState =
+        oldSnapshot.srsState == SrsState.fresh ||
+        oldSnapshot.srsState == SrsState.learning ||
+        oldSnapshot.srsState == SrsState.relearning;
+
+    if (isAcquisitionState) {
+      reviewKind = 'learning';
+    } else if (args.mode == 'daily') {
+      final isDue =
+          oldSnapshot.dueAt != null &&
+          oldSnapshot.dueAt! <= now.millisecondsSinceEpoch;
+      reviewKind = isDue ? 'scheduled' : 'extra';
     } else {
-      bool isDue = false;
-      if (wasNew) {
-        isDue = true;
-      } else if (oldSnapshot.dueAt != null &&
-          oldSnapshot.dueAt! <= now.millisecondsSinceEpoch) {
-        isDue = true;
-      }
-      if (!isDue) {
-        reviewKind = 'extra';
-      }
+      reviewKind = 'extra';
     }
 
     bool goalNewlyMet = false;

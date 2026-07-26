@@ -26,10 +26,16 @@ class MockStreakEngine implements StreakEngine {
   Future<void> evaluateCatchup(DateTime now) async {}
 
   @override
+  Future<bool> evaluateGoalAfterReview(String dateKey, int nowMs) async => false;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class MockAchievementEngine implements AchievementEngine {
+  @override
+  Future<void> evaluateAfterReview(int sessionId, bool wasCorrect) async {}
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -206,4 +212,33 @@ void main() {
       expect(notifier.state.queue, isEmpty);
     },
   );
+
+  test('Session state notifier emits learning reviewKind for fresh card answer', () async {
+    await seedPackAndQuestions(1);
+    final clock = TestClock(DateTime(2026, 1, 1));
+    const config = SrsConfig();
+    final queueBuilder = SessionQueueBuilder(db: db, config: config);
+    final engine = QeSREngine(config: config);
+
+    final notifier = SessionStateNotifier(
+      db: db,
+      config: config,
+      queueBuilder: queueBuilder,
+      engine: engine,
+      gradeDeriver: const GradeDeriver(config),
+      streakEngine: MockStreakEngine(),
+      achievementEngine: MockAchievementEngine(),
+      args: const SessionArgs(mode: 'daily'),
+      clock: clock,
+    );
+
+    await pumpEventQueue();
+
+    notifier.reveal(true, selectedIndices: [0]);
+    await notifier.answer();
+
+    final logs = await db.select(db.reviewLog).get();
+    expect(logs.length, equals(1));
+    expect(logs.first.reviewKind, equals('learning'));
+  });
 }
