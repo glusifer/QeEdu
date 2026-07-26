@@ -146,4 +146,70 @@ void main() {
     final dueCount = await database.learningDao.getDueCount(nowMs);
     expect(dueCount, equals(1));
   });
+
+  test('getWeakPracticeCards orders by lapses DESC, lastReviewedAt ASC', () async {
+    final packId = await database.packsDao.insertPack(
+      PacksCompanion.insert(
+        packUid: 'p-weak-order',
+        title: 'Pack',
+        schemaVersion: 1,
+        questionCount: 0,
+        importedAt: 0,
+        updatedAt: 0,
+      ),
+    );
+    final topicId = await database.into(database.topics).insert(
+      TopicsCompanion.insert(packId: packId, name: 'Topic', sortOrder: 1),
+    );
+    final q1 = await database.questionsDao.insertQuestion(
+      QuestionsCompanion.insert(
+        packId: packId,
+        topicId: topicId,
+        questionUid: 'q-newer',
+        contentHash: 'h1',
+        qtype: 'mcq',
+        stem: 'q1',
+        optionsJson: '[]',
+        correctJson: '[]',
+      ),
+    );
+    final q2 = await database.questionsDao.insertQuestion(
+      QuestionsCompanion.insert(
+        packId: packId,
+        topicId: topicId,
+        questionUid: 'q-older',
+        contentHash: 'h2',
+        qtype: 'mcq',
+        stem: 'q2',
+        optionsJson: '[]',
+        correctJson: '[]',
+      ),
+    );
+
+    // q1: newer review time
+    await database.into(database.reviewStates).insert(
+      ReviewStatesCompanion.insert(
+        questionId: Value(q1),
+        srsState: 'review',
+        isWeak: const Value(true),
+        lapses: const Value(2),
+        lastReviewedAt: const Value(2000),
+      ),
+    );
+    // q2: older review time (same lapses=2)
+    await database.into(database.reviewStates).insert(
+      ReviewStatesCompanion.insert(
+        questionId: Value(q2),
+        srsState: 'review',
+        isWeak: const Value(true),
+        lapses: const Value(2),
+        lastReviewedAt: const Value(1000),
+      ),
+    );
+
+    final weakCards = await database.learningDao.getWeakPracticeCards(10, []);
+    expect(weakCards.length, equals(2));
+    expect(weakCards[0].id, equals(q2)); // older lastReviewedAt comes first
+    expect(weakCards[1].id, equals(q1));
+  });
 }

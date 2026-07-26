@@ -83,8 +83,13 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
       query.where(questions.topicId.equals(topicId));
     }
 
+    // Note: Plan accuracy-window primary key sorting is deferred (requires subquery).
+    // Uses lapses DESC as primary key and lastReviewedAt ASC as secondary tie-breaker.
     query
-      ..orderBy([OrderingTerm.desc(reviewStates.lapses)])
+      ..orderBy([
+        OrderingTerm.desc(reviewStates.lapses),
+        OrderingTerm.asc(reviewStates.lastReviewedAt),
+      ])
       ..limit(limit);
 
     final results = await query.get();
