@@ -57,7 +57,7 @@ void main() {
           correctIndices: [0],
           topic: 'General',
           difficulty: 3,
-          tags: const [],
+          tags: [],
         ),
       ],
       findings: [

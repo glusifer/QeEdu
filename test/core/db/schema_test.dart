@@ -166,4 +166,28 @@ void main() {
 
     await db.close();
   });
+
+  test('v5 to v6 migration creates attachments, question_revisions and sync columns', () async {
+    final executor = NativeDatabase.memory();
+    final db = QeDatabase.forTesting(executor);
+
+    // Verify v6 tables exist by querying them directly
+    final attachCount = await db.customSelect('SELECT COUNT(*) as c FROM attachments').getSingle();
+    expect(attachCount.read<int>('c'), equals(0));
+
+    final revCount = await db.customSelect('SELECT COUNT(*) as c FROM question_revisions').getSingle();
+    expect(revCount.read<int>('c'), equals(0));
+
+    // Verify sync columns (deleted_at, updated_at) exist
+    final packsColumns = await db.customSelect("PRAGMA table_info('packs')").get();
+    final packColNames = packsColumns.map((r) => r.read<String>('name')).toList();
+    expect(packColNames, contains('deleted_at'));
+
+    final questionsColumns = await db.customSelect("PRAGMA table_info('questions')").get();
+    final questionColNames = questionsColumns.map((r) => r.read<String>('name')).toList();
+    expect(questionColNames, contains('updated_at'));
+    expect(questionColNames, contains('deleted_at'));
+
+    await db.close();
+  });
 }

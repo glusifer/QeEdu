@@ -30,6 +30,8 @@ part 'qe_database.g.dart';
     AppMeta,
     ImportBatches,
     StagedQuestions,
+    Attachments,
+    QuestionRevisions,
   ],
   daos: [PacksDao, QuestionsDao, SessionsDao, LearningDao],
 )
@@ -38,7 +40,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration {
@@ -87,6 +89,16 @@ class QeDatabase extends _$QeDatabase {
           await customStatement(
             'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_hash ON staged_questions(batch_id, content_hash);',
           );
+        }
+        if (from < 6) {
+          // Schema v6: IMP-6 dormant schema for media, revisions, sync
+          await m.createTable(attachments);
+          await m.createTable(questionRevisions);
+          await m.addColumn(packs, packs.deletedAt);
+          await m.addColumn(topics, topics.updatedAt);
+          await m.addColumn(topics, topics.deletedAt);
+          await m.addColumn(questions, questions.updatedAt);
+          await m.addColumn(questions, questions.deletedAt);
         }
       },
       beforeOpen: (details) async {

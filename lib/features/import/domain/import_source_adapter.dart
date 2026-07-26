@@ -1,5 +1,5 @@
-import 'parsed_pack.dart';
 import 'pack_csv_parser.dart';
+import 'parsed_pack.dart';
 
 abstract interface class ImportSourceAdapter {
   String get sourceType;

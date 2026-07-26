@@ -16,6 +16,7 @@ class Packs extends Table {
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   IntColumn get importedAt => integer()();
   IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
   TextColumn get overview => text().withDefault(const Constant(''))();
 }
 
@@ -30,6 +31,8 @@ class Topics extends Table {
   TextColumn get keyPoints => text().withDefault(const Constant(''))();
   TextColumn get whyEssential => text().withDefault(const Constant(''))();
   BoolColumn get introSeen => boolean().withDefault(const Constant(false))();
+  IntColumn get updatedAt => integer().nullable()();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   List<Set<Column>> get uniqueKeys => [
@@ -57,6 +60,8 @@ class Questions extends Table {
   TextColumn get tags => text().withDefault(const Constant(''))();
   TextColumn get mediaJson => text().withDefault(const Constant('[]'))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  IntColumn get updatedAt => integer().nullable()();
+  IntColumn get deletedAt => integer().nullable()();
 }
 
 @DataClassName('ReviewState')
@@ -178,4 +183,26 @@ class StagedQuestions extends Table {
   TextColumn get contentHash => text()();
   TextColumn get validationJson => text()();
   TextColumn get action => text()(); // add|update|remove|unchanged|skip
+}
+
+@DataClassName('Attachment')
+class Attachments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get questionId =>
+      integer().references(Questions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get kind => text()(); // image|audio|pdf
+  TextColumn get path => text()();
+  TextColumn get hash => text()();
+  IntColumn get bytes => integer()();
+}
+
+@DataClassName('QuestionRevision')
+class QuestionRevisions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get questionId =>
+      integer().references(Questions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get rev => integer()();
+  TextColumn get contentJson => text()();
+  IntColumn get sourceBatchId => integer().nullable()();
+  IntColumn get createdAt => integer()();
 }

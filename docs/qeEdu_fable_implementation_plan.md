@@ -196,10 +196,10 @@ Legend:
   - [x] Tests: each adapter stages the sample content to identical staging rows as the legacy path (golden-fixture equality)
   - Acceptance: adding a hypothetical JSON adapter requires only a new adapter class (prove with a 20-line test-only adapter)
 
-[ ] **IMP-6 Dormant schema for media, revisions, sync (migration v6)**
-  - [ ] Tables: `Attachments` (id, questionId FK, kind [image|audio|pdf], path, hash, bytes INTEGER), `QuestionRevisions` (questionId FK, rev, contentJson, sourceBatchId, createdAt); add `updatedAt` + `deletedAt` (tombstone) columns to packs/topics/questions (sync groundwork, feature #47)
-  - [ ] No UI; adapters may stage attachment refs (stored, unrendered — mirrors the QE-CSV reserved-columns approach)
-  - [ ] Schema tests only
+[x] **IMP-6 Dormant schema for media, revisions, sync (migration v6)**
+  - [x] Tables: `Attachments` (id, questionId FK, kind [image|audio|pdf], path, hash, bytes INTEGER), `QuestionRevisions` (questionId FK, rev, contentJson, sourceBatchId, createdAt); add `updatedAt` + `deletedAt` (tombstone) columns to packs/topics/questions (sync groundwork, feature #47)
+  - [x] No UI; adapters may stage attachment refs (stored, unrendered — mirrors the QE-CSV reserved-columns approach)
+  - [x] Schema tests only
   - Acceptance: F9-2 (media), F9-3 (editor), F9-5 (sync) are unblocked at the schema level; plan Phase 9 entries annotated "depends: IMP-6"
 
 ---

@@ -171,6 +171,17 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _overviewMeta = const VerificationMeta(
     'overview',
   );
@@ -199,6 +210,7 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
     isArchived,
     importedAt,
     updatedAt,
+    deletedAt,
     overview,
   ];
   @override
@@ -318,6 +330,12 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
     if (data.containsKey('overview')) {
       context.handle(
         _overviewMeta,
@@ -389,6 +407,10 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
         DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
       )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
       overview: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}overview'],
@@ -417,6 +439,7 @@ class Pack extends DataClass implements Insertable<Pack> {
   final bool isArchived;
   final int importedAt;
   final int updatedAt;
+  final int? deletedAt;
   final String overview;
   const Pack({
     required this.id,
@@ -433,6 +456,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     required this.isArchived,
     required this.importedAt,
     required this.updatedAt,
+    this.deletedAt,
     required this.overview,
   });
   @override
@@ -452,6 +476,9 @@ class Pack extends DataClass implements Insertable<Pack> {
     map['is_archived'] = Variable<bool>(isArchived);
     map['imported_at'] = Variable<int>(importedAt);
     map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
     map['overview'] = Variable<String>(overview);
     return map;
   }
@@ -472,6 +499,9 @@ class Pack extends DataClass implements Insertable<Pack> {
       isArchived: Value(isArchived),
       importedAt: Value(importedAt),
       updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
       overview: Value(overview),
     );
   }
@@ -496,6 +526,7 @@ class Pack extends DataClass implements Insertable<Pack> {
       isArchived: serializer.fromJson<bool>(json['isArchived']),
       importedAt: serializer.fromJson<int>(json['importedAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
       overview: serializer.fromJson<String>(json['overview']),
     );
   }
@@ -517,6 +548,7 @@ class Pack extends DataClass implements Insertable<Pack> {
       'isArchived': serializer.toJson<bool>(isArchived),
       'importedAt': serializer.toJson<int>(importedAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
       'overview': serializer.toJson<String>(overview),
     };
   }
@@ -536,6 +568,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     bool? isArchived,
     int? importedAt,
     int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
     String? overview,
   }) => Pack(
     id: id ?? this.id,
@@ -552,6 +585,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     isArchived: isArchived ?? this.isArchived,
     importedAt: importedAt ?? this.importedAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     overview: overview ?? this.overview,
   );
   Pack copyWithCompanion(PacksCompanion data) {
@@ -584,6 +618,7 @@ class Pack extends DataClass implements Insertable<Pack> {
           ? data.importedAt.value
           : this.importedAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       overview: data.overview.present ? data.overview.value : this.overview,
     );
   }
@@ -605,6 +640,7 @@ class Pack extends DataClass implements Insertable<Pack> {
           ..write('isArchived: $isArchived, ')
           ..write('importedAt: $importedAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('overview: $overview')
           ..write(')'))
         .toString();
@@ -626,6 +662,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     isArchived,
     importedAt,
     updatedAt,
+    deletedAt,
     overview,
   );
   @override
@@ -646,6 +683,7 @@ class Pack extends DataClass implements Insertable<Pack> {
           other.isArchived == this.isArchived &&
           other.importedAt == this.importedAt &&
           other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
           other.overview == this.overview);
 }
 
@@ -664,6 +702,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
   final Value<bool> isArchived;
   final Value<int> importedAt;
   final Value<int> updatedAt;
+  final Value<int?> deletedAt;
   final Value<String> overview;
   const PacksCompanion({
     this.id = const Value.absent(),
@@ -680,6 +719,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     this.isArchived = const Value.absent(),
     this.importedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.overview = const Value.absent(),
   });
   PacksCompanion.insert({
@@ -697,6 +737,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     this.isArchived = const Value.absent(),
     required int importedAt,
     required int updatedAt,
+    this.deletedAt = const Value.absent(),
     this.overview = const Value.absent(),
   }) : packUid = Value(packUid),
        title = Value(title),
@@ -719,6 +760,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     Expression<bool>? isArchived,
     Expression<int>? importedAt,
     Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
     Expression<String>? overview,
   }) {
     return RawValuesInsertable({
@@ -736,6 +778,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
       if (isArchived != null) 'is_archived': isArchived,
       if (importedAt != null) 'imported_at': importedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (overview != null) 'overview': overview,
     });
   }
@@ -755,6 +798,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     Value<bool>? isArchived,
     Value<int>? importedAt,
     Value<int>? updatedAt,
+    Value<int?>? deletedAt,
     Value<String>? overview,
   }) {
     return PacksCompanion(
@@ -772,6 +816,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
       isArchived: isArchived ?? this.isArchived,
       importedAt: importedAt ?? this.importedAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
       overview: overview ?? this.overview,
     );
   }
@@ -821,6 +866,9 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(updatedAt.value);
     }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
     if (overview.present) {
       map['overview'] = Variable<String>(overview.value);
     }
@@ -844,6 +892,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
           ..write('isArchived: $isArchived, ')
           ..write('importedAt: $importedAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('overview: $overview')
           ..write(')'))
         .toString();
@@ -951,6 +1000,28 @@ class $TopicsTable extends Topics with TableInfo<$TopicsTable, Topic> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -961,6 +1032,8 @@ class $TopicsTable extends Topics with TableInfo<$TopicsTable, Topic> {
     keyPoints,
     whyEssential,
     introSeen,
+    updatedAt,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1028,6 +1101,18 @@ class $TopicsTable extends Topics with TableInfo<$TopicsTable, Topic> {
         introSeen.isAcceptableOrUnknown(data['intro_seen']!, _introSeenMeta),
       );
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -1073,6 +1158,14 @@ class $TopicsTable extends Topics with TableInfo<$TopicsTable, Topic> {
         DriftSqlType.bool,
         data['${effectivePrefix}intro_seen'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
@@ -1091,6 +1184,8 @@ class Topic extends DataClass implements Insertable<Topic> {
   final String keyPoints;
   final String whyEssential;
   final bool introSeen;
+  final int? updatedAt;
+  final int? deletedAt;
   const Topic({
     required this.id,
     required this.packId,
@@ -1100,6 +1195,8 @@ class Topic extends DataClass implements Insertable<Topic> {
     required this.keyPoints,
     required this.whyEssential,
     required this.introSeen,
+    this.updatedAt,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1112,6 +1209,12 @@ class Topic extends DataClass implements Insertable<Topic> {
     map['key_points'] = Variable<String>(keyPoints);
     map['why_essential'] = Variable<String>(whyEssential);
     map['intro_seen'] = Variable<bool>(introSeen);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<int>(updatedAt);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
     return map;
   }
 
@@ -1125,6 +1228,12 @@ class Topic extends DataClass implements Insertable<Topic> {
       keyPoints: Value(keyPoints),
       whyEssential: Value(whyEssential),
       introSeen: Value(introSeen),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
@@ -1142,6 +1251,8 @@ class Topic extends DataClass implements Insertable<Topic> {
       keyPoints: serializer.fromJson<String>(json['keyPoints']),
       whyEssential: serializer.fromJson<String>(json['whyEssential']),
       introSeen: serializer.fromJson<bool>(json['introSeen']),
+      updatedAt: serializer.fromJson<int?>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
     );
   }
   @override
@@ -1156,6 +1267,8 @@ class Topic extends DataClass implements Insertable<Topic> {
       'keyPoints': serializer.toJson<String>(keyPoints),
       'whyEssential': serializer.toJson<String>(whyEssential),
       'introSeen': serializer.toJson<bool>(introSeen),
+      'updatedAt': serializer.toJson<int?>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
     };
   }
 
@@ -1168,6 +1281,8 @@ class Topic extends DataClass implements Insertable<Topic> {
     String? keyPoints,
     String? whyEssential,
     bool? introSeen,
+    Value<int?> updatedAt = const Value.absent(),
+    Value<int?> deletedAt = const Value.absent(),
   }) => Topic(
     id: id ?? this.id,
     packId: packId ?? this.packId,
@@ -1177,6 +1292,8 @@ class Topic extends DataClass implements Insertable<Topic> {
     keyPoints: keyPoints ?? this.keyPoints,
     whyEssential: whyEssential ?? this.whyEssential,
     introSeen: introSeen ?? this.introSeen,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   Topic copyWithCompanion(TopicsCompanion data) {
     return Topic(
@@ -1190,6 +1307,8 @@ class Topic extends DataClass implements Insertable<Topic> {
           ? data.whyEssential.value
           : this.whyEssential,
       introSeen: data.introSeen.present ? data.introSeen.value : this.introSeen,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -1203,7 +1322,9 @@ class Topic extends DataClass implements Insertable<Topic> {
           ..write('summary: $summary, ')
           ..write('keyPoints: $keyPoints, ')
           ..write('whyEssential: $whyEssential, ')
-          ..write('introSeen: $introSeen')
+          ..write('introSeen: $introSeen, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -1218,6 +1339,8 @@ class Topic extends DataClass implements Insertable<Topic> {
     keyPoints,
     whyEssential,
     introSeen,
+    updatedAt,
+    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -1230,7 +1353,9 @@ class Topic extends DataClass implements Insertable<Topic> {
           other.summary == this.summary &&
           other.keyPoints == this.keyPoints &&
           other.whyEssential == this.whyEssential &&
-          other.introSeen == this.introSeen);
+          other.introSeen == this.introSeen &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
 }
 
 class TopicsCompanion extends UpdateCompanion<Topic> {
@@ -1242,6 +1367,8 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
   final Value<String> keyPoints;
   final Value<String> whyEssential;
   final Value<bool> introSeen;
+  final Value<int?> updatedAt;
+  final Value<int?> deletedAt;
   const TopicsCompanion({
     this.id = const Value.absent(),
     this.packId = const Value.absent(),
@@ -1251,6 +1378,8 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
     this.keyPoints = const Value.absent(),
     this.whyEssential = const Value.absent(),
     this.introSeen = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
   });
   TopicsCompanion.insert({
     this.id = const Value.absent(),
@@ -1261,6 +1390,8 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
     this.keyPoints = const Value.absent(),
     this.whyEssential = const Value.absent(),
     this.introSeen = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
   }) : packId = Value(packId),
        name = Value(name),
        sortOrder = Value(sortOrder);
@@ -1273,6 +1404,8 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
     Expression<String>? keyPoints,
     Expression<String>? whyEssential,
     Expression<bool>? introSeen,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1283,6 +1416,8 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
       if (keyPoints != null) 'key_points': keyPoints,
       if (whyEssential != null) 'why_essential': whyEssential,
       if (introSeen != null) 'intro_seen': introSeen,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
     });
   }
 
@@ -1295,6 +1430,8 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
     Value<String>? keyPoints,
     Value<String>? whyEssential,
     Value<bool>? introSeen,
+    Value<int?>? updatedAt,
+    Value<int?>? deletedAt,
   }) {
     return TopicsCompanion(
       id: id ?? this.id,
@@ -1305,6 +1442,8 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
       keyPoints: keyPoints ?? this.keyPoints,
       whyEssential: whyEssential ?? this.whyEssential,
       introSeen: introSeen ?? this.introSeen,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
     );
   }
 
@@ -1335,6 +1474,12 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
     if (introSeen.present) {
       map['intro_seen'] = Variable<bool>(introSeen.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
     return map;
   }
 
@@ -1348,7 +1493,9 @@ class TopicsCompanion extends UpdateCompanion<Topic> {
           ..write('summary: $summary, ')
           ..write('keyPoints: $keyPoints, ')
           ..write('whyEssential: $whyEssential, ')
-          ..write('introSeen: $introSeen')
+          ..write('introSeen: $introSeen, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -1546,6 +1693,28 @@ class $QuestionsTable extends Questions
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1564,6 +1733,8 @@ class $QuestionsTable extends Questions
     tags,
     mediaJson,
     isActive,
+    updatedAt,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1701,6 +1872,18 @@ class $QuestionsTable extends Questions
         isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
       );
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -1774,6 +1957,14 @@ class $QuestionsTable extends Questions
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
@@ -1800,6 +1991,8 @@ class Question extends DataClass implements Insertable<Question> {
   final String tags;
   final String mediaJson;
   final bool isActive;
+  final int? updatedAt;
+  final int? deletedAt;
   const Question({
     required this.id,
     required this.packId,
@@ -1817,6 +2010,8 @@ class Question extends DataClass implements Insertable<Question> {
     required this.tags,
     required this.mediaJson,
     required this.isActive,
+    this.updatedAt,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1837,6 +2032,12 @@ class Question extends DataClass implements Insertable<Question> {
     map['tags'] = Variable<String>(tags);
     map['media_json'] = Variable<String>(mediaJson);
     map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<int>(updatedAt);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
     return map;
   }
 
@@ -1858,6 +2059,12 @@ class Question extends DataClass implements Insertable<Question> {
       tags: Value(tags),
       mediaJson: Value(mediaJson),
       isActive: Value(isActive),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
@@ -1883,6 +2090,8 @@ class Question extends DataClass implements Insertable<Question> {
       tags: serializer.fromJson<String>(json['tags']),
       mediaJson: serializer.fromJson<String>(json['mediaJson']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      updatedAt: serializer.fromJson<int?>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
     );
   }
   @override
@@ -1905,6 +2114,8 @@ class Question extends DataClass implements Insertable<Question> {
       'tags': serializer.toJson<String>(tags),
       'mediaJson': serializer.toJson<String>(mediaJson),
       'isActive': serializer.toJson<bool>(isActive),
+      'updatedAt': serializer.toJson<int?>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
     };
   }
 
@@ -1925,6 +2136,8 @@ class Question extends DataClass implements Insertable<Question> {
     String? tags,
     String? mediaJson,
     bool? isActive,
+    Value<int?> updatedAt = const Value.absent(),
+    Value<int?> deletedAt = const Value.absent(),
   }) => Question(
     id: id ?? this.id,
     packId: packId ?? this.packId,
@@ -1942,6 +2155,8 @@ class Question extends DataClass implements Insertable<Question> {
     tags: tags ?? this.tags,
     mediaJson: mediaJson ?? this.mediaJson,
     isActive: isActive ?? this.isActive,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   Question copyWithCompanion(QuestionsCompanion data) {
     return Question(
@@ -1973,6 +2188,8 @@ class Question extends DataClass implements Insertable<Question> {
       tags: data.tags.present ? data.tags.value : this.tags,
       mediaJson: data.mediaJson.present ? data.mediaJson.value : this.mediaJson,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -1994,7 +2211,9 @@ class Question extends DataClass implements Insertable<Question> {
           ..write('difficulty: $difficulty, ')
           ..write('tags: $tags, ')
           ..write('mediaJson: $mediaJson, ')
-          ..write('isActive: $isActive')
+          ..write('isActive: $isActive, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -2017,6 +2236,8 @@ class Question extends DataClass implements Insertable<Question> {
     tags,
     mediaJson,
     isActive,
+    updatedAt,
+    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -2037,7 +2258,9 @@ class Question extends DataClass implements Insertable<Question> {
           other.difficulty == this.difficulty &&
           other.tags == this.tags &&
           other.mediaJson == this.mediaJson &&
-          other.isActive == this.isActive);
+          other.isActive == this.isActive &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
 }
 
 class QuestionsCompanion extends UpdateCompanion<Question> {
@@ -2057,6 +2280,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
   final Value<String> tags;
   final Value<String> mediaJson;
   final Value<bool> isActive;
+  final Value<int?> updatedAt;
+  final Value<int?> deletedAt;
   const QuestionsCompanion({
     this.id = const Value.absent(),
     this.packId = const Value.absent(),
@@ -2074,6 +2299,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.tags = const Value.absent(),
     this.mediaJson = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
   });
   QuestionsCompanion.insert({
     this.id = const Value.absent(),
@@ -2092,6 +2319,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.tags = const Value.absent(),
     this.mediaJson = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
   }) : packId = Value(packId),
        topicId = Value(topicId),
        questionUid = Value(questionUid),
@@ -2117,6 +2346,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Expression<String>? tags,
     Expression<String>? mediaJson,
     Expression<bool>? isActive,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2135,6 +2366,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       if (tags != null) 'tags': tags,
       if (mediaJson != null) 'media_json': mediaJson,
       if (isActive != null) 'is_active': isActive,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
     });
   }
 
@@ -2155,6 +2388,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Value<String>? tags,
     Value<String>? mediaJson,
     Value<bool>? isActive,
+    Value<int?>? updatedAt,
+    Value<int?>? deletedAt,
   }) {
     return QuestionsCompanion(
       id: id ?? this.id,
@@ -2173,6 +2408,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       tags: tags ?? this.tags,
       mediaJson: mediaJson ?? this.mediaJson,
       isActive: isActive ?? this.isActive,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
     );
   }
 
@@ -2227,6 +2464,12 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
     return map;
   }
 
@@ -2248,7 +2491,9 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
           ..write('difficulty: $difficulty, ')
           ..write('tags: $tags, ')
           ..write('mediaJson: $mediaJson, ')
-          ..write('isActive: $isActive')
+          ..write('isActive: $isActive, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -6828,6 +7073,819 @@ class StagedQuestionsCompanion extends UpdateCompanion<StagedQuestion> {
   }
 }
 
+class $AttachmentsTable extends Attachments
+    with TableInfo<$AttachmentsTable, Attachment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AttachmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<int> questionId = GeneratedColumn<int>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES questions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hashMeta = const VerificationMeta('hash');
+  @override
+  late final GeneratedColumn<String> hash = GeneratedColumn<String>(
+    'hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<int> bytes = GeneratedColumn<int>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    questionId,
+    kind,
+    path,
+    hash,
+    bytes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'attachments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Attachment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('hash')) {
+      context.handle(
+        _hashMeta,
+        hash.isAcceptableOrUnknown(data['hash']!, _hashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hashMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Attachment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Attachment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}question_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      hash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hash'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bytes'],
+      )!,
+    );
+  }
+
+  @override
+  $AttachmentsTable createAlias(String alias) {
+    return $AttachmentsTable(attachedDatabase, alias);
+  }
+}
+
+class Attachment extends DataClass implements Insertable<Attachment> {
+  final int id;
+  final int questionId;
+  final String kind;
+  final String path;
+  final String hash;
+  final int bytes;
+  const Attachment({
+    required this.id,
+    required this.questionId,
+    required this.kind,
+    required this.path,
+    required this.hash,
+    required this.bytes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['question_id'] = Variable<int>(questionId);
+    map['kind'] = Variable<String>(kind);
+    map['path'] = Variable<String>(path);
+    map['hash'] = Variable<String>(hash);
+    map['bytes'] = Variable<int>(bytes);
+    return map;
+  }
+
+  AttachmentsCompanion toCompanion(bool nullToAbsent) {
+    return AttachmentsCompanion(
+      id: Value(id),
+      questionId: Value(questionId),
+      kind: Value(kind),
+      path: Value(path),
+      hash: Value(hash),
+      bytes: Value(bytes),
+    );
+  }
+
+  factory Attachment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Attachment(
+      id: serializer.fromJson<int>(json['id']),
+      questionId: serializer.fromJson<int>(json['questionId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      path: serializer.fromJson<String>(json['path']),
+      hash: serializer.fromJson<String>(json['hash']),
+      bytes: serializer.fromJson<int>(json['bytes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'questionId': serializer.toJson<int>(questionId),
+      'kind': serializer.toJson<String>(kind),
+      'path': serializer.toJson<String>(path),
+      'hash': serializer.toJson<String>(hash),
+      'bytes': serializer.toJson<int>(bytes),
+    };
+  }
+
+  Attachment copyWith({
+    int? id,
+    int? questionId,
+    String? kind,
+    String? path,
+    String? hash,
+    int? bytes,
+  }) => Attachment(
+    id: id ?? this.id,
+    questionId: questionId ?? this.questionId,
+    kind: kind ?? this.kind,
+    path: path ?? this.path,
+    hash: hash ?? this.hash,
+    bytes: bytes ?? this.bytes,
+  );
+  Attachment copyWithCompanion(AttachmentsCompanion data) {
+    return Attachment(
+      id: data.id.present ? data.id.value : this.id,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      path: data.path.present ? data.path.value : this.path,
+      hash: data.hash.present ? data.hash.value : this.hash,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Attachment(')
+          ..write('id: $id, ')
+          ..write('questionId: $questionId, ')
+          ..write('kind: $kind, ')
+          ..write('path: $path, ')
+          ..write('hash: $hash, ')
+          ..write('bytes: $bytes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, questionId, kind, path, hash, bytes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Attachment &&
+          other.id == this.id &&
+          other.questionId == this.questionId &&
+          other.kind == this.kind &&
+          other.path == this.path &&
+          other.hash == this.hash &&
+          other.bytes == this.bytes);
+}
+
+class AttachmentsCompanion extends UpdateCompanion<Attachment> {
+  final Value<int> id;
+  final Value<int> questionId;
+  final Value<String> kind;
+  final Value<String> path;
+  final Value<String> hash;
+  final Value<int> bytes;
+  const AttachmentsCompanion({
+    this.id = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.path = const Value.absent(),
+    this.hash = const Value.absent(),
+    this.bytes = const Value.absent(),
+  });
+  AttachmentsCompanion.insert({
+    this.id = const Value.absent(),
+    required int questionId,
+    required String kind,
+    required String path,
+    required String hash,
+    required int bytes,
+  }) : questionId = Value(questionId),
+       kind = Value(kind),
+       path = Value(path),
+       hash = Value(hash),
+       bytes = Value(bytes);
+  static Insertable<Attachment> custom({
+    Expression<int>? id,
+    Expression<int>? questionId,
+    Expression<String>? kind,
+    Expression<String>? path,
+    Expression<String>? hash,
+    Expression<int>? bytes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (questionId != null) 'question_id': questionId,
+      if (kind != null) 'kind': kind,
+      if (path != null) 'path': path,
+      if (hash != null) 'hash': hash,
+      if (bytes != null) 'bytes': bytes,
+    });
+  }
+
+  AttachmentsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? questionId,
+    Value<String>? kind,
+    Value<String>? path,
+    Value<String>? hash,
+    Value<int>? bytes,
+  }) {
+    return AttachmentsCompanion(
+      id: id ?? this.id,
+      questionId: questionId ?? this.questionId,
+      kind: kind ?? this.kind,
+      path: path ?? this.path,
+      hash: hash ?? this.hash,
+      bytes: bytes ?? this.bytes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<int>(questionId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (hash.present) {
+      map['hash'] = Variable<String>(hash.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<int>(bytes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttachmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('questionId: $questionId, ')
+          ..write('kind: $kind, ')
+          ..write('path: $path, ')
+          ..write('hash: $hash, ')
+          ..write('bytes: $bytes')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QuestionRevisionsTable extends QuestionRevisions
+    with TableInfo<$QuestionRevisionsTable, QuestionRevision> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestionRevisionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<int> questionId = GeneratedColumn<int>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES questions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentJsonMeta = const VerificationMeta(
+    'contentJson',
+  );
+  @override
+  late final GeneratedColumn<String> contentJson = GeneratedColumn<String>(
+    'content_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceBatchIdMeta = const VerificationMeta(
+    'sourceBatchId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceBatchId = GeneratedColumn<int>(
+    'source_batch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    questionId,
+    rev,
+    contentJson,
+    sourceBatchId,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'question_revisions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestionRevision> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revMeta);
+    }
+    if (data.containsKey('content_json')) {
+      context.handle(
+        _contentJsonMeta,
+        contentJson.isAcceptableOrUnknown(
+          data['content_json']!,
+          _contentJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentJsonMeta);
+    }
+    if (data.containsKey('source_batch_id')) {
+      context.handle(
+        _sourceBatchIdMeta,
+        sourceBatchId.isAcceptableOrUnknown(
+          data['source_batch_id']!,
+          _sourceBatchIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuestionRevision map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestionRevision(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}question_id'],
+      )!,
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      contentJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_json'],
+      )!,
+      sourceBatchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_batch_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $QuestionRevisionsTable createAlias(String alias) {
+    return $QuestionRevisionsTable(attachedDatabase, alias);
+  }
+}
+
+class QuestionRevision extends DataClass
+    implements Insertable<QuestionRevision> {
+  final int id;
+  final int questionId;
+  final int rev;
+  final String contentJson;
+  final int? sourceBatchId;
+  final int createdAt;
+  const QuestionRevision({
+    required this.id,
+    required this.questionId,
+    required this.rev,
+    required this.contentJson,
+    this.sourceBatchId,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['question_id'] = Variable<int>(questionId);
+    map['rev'] = Variable<int>(rev);
+    map['content_json'] = Variable<String>(contentJson);
+    if (!nullToAbsent || sourceBatchId != null) {
+      map['source_batch_id'] = Variable<int>(sourceBatchId);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  QuestionRevisionsCompanion toCompanion(bool nullToAbsent) {
+    return QuestionRevisionsCompanion(
+      id: Value(id),
+      questionId: Value(questionId),
+      rev: Value(rev),
+      contentJson: Value(contentJson),
+      sourceBatchId: sourceBatchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceBatchId),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory QuestionRevision.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestionRevision(
+      id: serializer.fromJson<int>(json['id']),
+      questionId: serializer.fromJson<int>(json['questionId']),
+      rev: serializer.fromJson<int>(json['rev']),
+      contentJson: serializer.fromJson<String>(json['contentJson']),
+      sourceBatchId: serializer.fromJson<int?>(json['sourceBatchId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'questionId': serializer.toJson<int>(questionId),
+      'rev': serializer.toJson<int>(rev),
+      'contentJson': serializer.toJson<String>(contentJson),
+      'sourceBatchId': serializer.toJson<int?>(sourceBatchId),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  QuestionRevision copyWith({
+    int? id,
+    int? questionId,
+    int? rev,
+    String? contentJson,
+    Value<int?> sourceBatchId = const Value.absent(),
+    int? createdAt,
+  }) => QuestionRevision(
+    id: id ?? this.id,
+    questionId: questionId ?? this.questionId,
+    rev: rev ?? this.rev,
+    contentJson: contentJson ?? this.contentJson,
+    sourceBatchId: sourceBatchId.present
+        ? sourceBatchId.value
+        : this.sourceBatchId,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  QuestionRevision copyWithCompanion(QuestionRevisionsCompanion data) {
+    return QuestionRevision(
+      id: data.id.present ? data.id.value : this.id,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      contentJson: data.contentJson.present
+          ? data.contentJson.value
+          : this.contentJson,
+      sourceBatchId: data.sourceBatchId.present
+          ? data.sourceBatchId.value
+          : this.sourceBatchId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionRevision(')
+          ..write('id: $id, ')
+          ..write('questionId: $questionId, ')
+          ..write('rev: $rev, ')
+          ..write('contentJson: $contentJson, ')
+          ..write('sourceBatchId: $sourceBatchId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, questionId, rev, contentJson, sourceBatchId, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestionRevision &&
+          other.id == this.id &&
+          other.questionId == this.questionId &&
+          other.rev == this.rev &&
+          other.contentJson == this.contentJson &&
+          other.sourceBatchId == this.sourceBatchId &&
+          other.createdAt == this.createdAt);
+}
+
+class QuestionRevisionsCompanion extends UpdateCompanion<QuestionRevision> {
+  final Value<int> id;
+  final Value<int> questionId;
+  final Value<int> rev;
+  final Value<String> contentJson;
+  final Value<int?> sourceBatchId;
+  final Value<int> createdAt;
+  const QuestionRevisionsCompanion({
+    this.id = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.contentJson = const Value.absent(),
+    this.sourceBatchId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  QuestionRevisionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int questionId,
+    required int rev,
+    required String contentJson,
+    this.sourceBatchId = const Value.absent(),
+    required int createdAt,
+  }) : questionId = Value(questionId),
+       rev = Value(rev),
+       contentJson = Value(contentJson),
+       createdAt = Value(createdAt);
+  static Insertable<QuestionRevision> custom({
+    Expression<int>? id,
+    Expression<int>? questionId,
+    Expression<int>? rev,
+    Expression<String>? contentJson,
+    Expression<int>? sourceBatchId,
+    Expression<int>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (questionId != null) 'question_id': questionId,
+      if (rev != null) 'rev': rev,
+      if (contentJson != null) 'content_json': contentJson,
+      if (sourceBatchId != null) 'source_batch_id': sourceBatchId,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  QuestionRevisionsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? questionId,
+    Value<int>? rev,
+    Value<String>? contentJson,
+    Value<int?>? sourceBatchId,
+    Value<int>? createdAt,
+  }) {
+    return QuestionRevisionsCompanion(
+      id: id ?? this.id,
+      questionId: questionId ?? this.questionId,
+      rev: rev ?? this.rev,
+      contentJson: contentJson ?? this.contentJson,
+      sourceBatchId: sourceBatchId ?? this.sourceBatchId,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<int>(questionId.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (contentJson.present) {
+      map['content_json'] = Variable<String>(contentJson.value);
+    }
+    if (sourceBatchId.present) {
+      map['source_batch_id'] = Variable<int>(sourceBatchId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionRevisionsCompanion(')
+          ..write('id: $id, ')
+          ..write('questionId: $questionId, ')
+          ..write('rev: $rev, ')
+          ..write('contentJson: $contentJson, ')
+          ..write('sourceBatchId: $sourceBatchId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$QeDatabase extends GeneratedDatabase {
   _$QeDatabase(QueryExecutor e) : super(e);
   $QeDatabaseManager get managers => $QeDatabaseManager(this);
@@ -6844,6 +7902,9 @@ abstract class _$QeDatabase extends GeneratedDatabase {
   late final $StagedQuestionsTable stagedQuestions = $StagedQuestionsTable(
     this,
   );
+  late final $AttachmentsTable attachments = $AttachmentsTable(this);
+  late final $QuestionRevisionsTable questionRevisions =
+      $QuestionRevisionsTable(this);
   late final PacksDao packsDao = PacksDao(this as QeDatabase);
   late final QuestionsDao questionsDao = QuestionsDao(this as QeDatabase);
   late final SessionsDao sessionsDao = SessionsDao(this as QeDatabase);
@@ -6864,6 +7925,8 @@ abstract class _$QeDatabase extends GeneratedDatabase {
     appMeta,
     importBatches,
     stagedQuestions,
+    attachments,
+    questionRevisions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6902,6 +7965,20 @@ abstract class _$QeDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('staged_questions', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'questions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('attachments', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'questions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('question_revisions', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -6921,6 +7998,7 @@ typedef $$PacksTableCreateCompanionBuilder =
       Value<bool> isArchived,
       required int importedAt,
       required int updatedAt,
+      Value<int?> deletedAt,
       Value<String> overview,
     });
 typedef $$PacksTableUpdateCompanionBuilder =
@@ -6939,6 +8017,7 @@ typedef $$PacksTableUpdateCompanionBuilder =
       Value<bool> isArchived,
       Value<int> importedAt,
       Value<int> updatedAt,
+      Value<int?> deletedAt,
       Value<String> overview,
     });
 
@@ -7059,6 +8138,11 @@ class $$PacksTableFilterComposer extends Composer<_$QeDatabase, $PacksTable> {
 
   ColumnFilters<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7196,6 +8280,11 @@ class $$PacksTableOrderingComposer extends Composer<_$QeDatabase, $PacksTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get overview => $composableBuilder(
     column: $table.overview,
     builder: (column) => ColumnOrderings(column),
@@ -7266,6 +8355,9 @@ class $$PacksTableAnnotationComposer
 
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   GeneratedColumn<String> get overview =>
       $composableBuilder(column: $table.overview, builder: (column) => column);
@@ -7363,6 +8455,7 @@ class $$PacksTableTableManager
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> importedAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
                 Value<String> overview = const Value.absent(),
               }) => PacksCompanion(
                 id: id,
@@ -7379,6 +8472,7 @@ class $$PacksTableTableManager
                 isArchived: isArchived,
                 importedAt: importedAt,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
                 overview: overview,
               ),
           createCompanionCallback:
@@ -7397,6 +8491,7 @@ class $$PacksTableTableManager
                 Value<bool> isArchived = const Value.absent(),
                 required int importedAt,
                 required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
                 Value<String> overview = const Value.absent(),
               }) => PacksCompanion.insert(
                 id: id,
@@ -7413,6 +8508,7 @@ class $$PacksTableTableManager
                 isArchived: isArchived,
                 importedAt: importedAt,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
                 overview: overview,
               ),
           withReferenceMapper: (p0) => p0
@@ -7486,6 +8582,8 @@ typedef $$TopicsTableCreateCompanionBuilder =
       Value<String> keyPoints,
       Value<String> whyEssential,
       Value<bool> introSeen,
+      Value<int?> updatedAt,
+      Value<int?> deletedAt,
     });
 typedef $$TopicsTableUpdateCompanionBuilder =
     TopicsCompanion Function({
@@ -7497,6 +8595,8 @@ typedef $$TopicsTableUpdateCompanionBuilder =
       Value<String> keyPoints,
       Value<String> whyEssential,
       Value<bool> introSeen,
+      Value<int?> updatedAt,
+      Value<int?> deletedAt,
     });
 
 final class $$TopicsTableReferences
@@ -7579,6 +8679,16 @@ class $$TopicsTableFilterComposer extends Composer<_$QeDatabase, $TopicsTable> {
 
   ColumnFilters<bool> get introSeen => $composableBuilder(
     column: $table.introSeen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7675,6 +8785,16 @@ class $$TopicsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PacksTableOrderingComposer get packId {
     final $$PacksTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7730,6 +8850,12 @@ class $$TopicsTableAnnotationComposer
 
   GeneratedColumn<bool> get introSeen =>
       $composableBuilder(column: $table.introSeen, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   $$PacksTableAnnotationComposer get packId {
     final $$PacksTableAnnotationComposer composer = $composerBuilder(
@@ -7816,6 +8942,8 @@ class $$TopicsTableTableManager
                 Value<String> keyPoints = const Value.absent(),
                 Value<String> whyEssential = const Value.absent(),
                 Value<bool> introSeen = const Value.absent(),
+                Value<int?> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
               }) => TopicsCompanion(
                 id: id,
                 packId: packId,
@@ -7825,6 +8953,8 @@ class $$TopicsTableTableManager
                 keyPoints: keyPoints,
                 whyEssential: whyEssential,
                 introSeen: introSeen,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
               ),
           createCompanionCallback:
               ({
@@ -7836,6 +8966,8 @@ class $$TopicsTableTableManager
                 Value<String> keyPoints = const Value.absent(),
                 Value<String> whyEssential = const Value.absent(),
                 Value<bool> introSeen = const Value.absent(),
+                Value<int?> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
               }) => TopicsCompanion.insert(
                 id: id,
                 packId: packId,
@@ -7845,6 +8977,8 @@ class $$TopicsTableTableManager
                 keyPoints: keyPoints,
                 whyEssential: whyEssential,
                 introSeen: introSeen,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -7941,6 +9075,8 @@ typedef $$QuestionsTableCreateCompanionBuilder =
       Value<String> tags,
       Value<String> mediaJson,
       Value<bool> isActive,
+      Value<int?> updatedAt,
+      Value<int?> deletedAt,
     });
 typedef $$QuestionsTableUpdateCompanionBuilder =
     QuestionsCompanion Function({
@@ -7960,6 +9096,8 @@ typedef $$QuestionsTableUpdateCompanionBuilder =
       Value<String> tags,
       Value<String> mediaJson,
       Value<bool> isActive,
+      Value<int?> updatedAt,
+      Value<int?> deletedAt,
     });
 
 final class $$QuestionsTableReferences
@@ -8018,6 +9156,47 @@ final class $$QuestionsTableReferences
     ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_reviewStatesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AttachmentsTable, List<Attachment>>
+  _attachmentsRefsTable(_$QeDatabase db) => MultiTypedResultKey.fromTable(
+    db.attachments,
+    aliasName: $_aliasNameGenerator(db.questions.id, db.attachments.questionId),
+  );
+
+  $$AttachmentsTableProcessedTableManager get attachmentsRefs {
+    final manager = $$AttachmentsTableTableManager(
+      $_db,
+      $_db.attachments,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_attachmentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$QuestionRevisionsTable, List<QuestionRevision>>
+  _questionRevisionsRefsTable(_$QeDatabase db) => MultiTypedResultKey.fromTable(
+    db.questionRevisions,
+    aliasName: $_aliasNameGenerator(
+      db.questions.id,
+      db.questionRevisions.questionId,
+    ),
+  );
+
+  $$QuestionRevisionsTableProcessedTableManager get questionRevisionsRefs {
+    final manager = $$QuestionRevisionsTableTableManager(
+      $_db,
+      $_db.questionRevisions,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _questionRevisionsRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -8103,6 +9282,16 @@ class $$QuestionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$PacksTableFilterComposer get packId {
     final $$PacksTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -8165,6 +9354,56 @@ class $$QuestionsTableFilterComposer
           }) => $$ReviewStatesTableFilterComposer(
             $db: $db,
             $table: $db.reviewStates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> attachmentsRefs(
+    Expression<bool> Function($$AttachmentsTableFilterComposer f) f,
+  ) {
+    final $$AttachmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attachments,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttachmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.attachments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> questionRevisionsRefs(
+    Expression<bool> Function($$QuestionRevisionsTableFilterComposer f) f,
+  ) {
+    final $$QuestionRevisionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questionRevisions,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionRevisionsTableFilterComposer(
+            $db: $db,
+            $table: $db.questionRevisions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8251,6 +9490,16 @@ class $$QuestionsTableOrderingComposer
 
   ColumnOrderings<bool> get isActive => $composableBuilder(
     column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8364,6 +9613,12 @@ class $$QuestionsTableAnnotationComposer
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
 
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
   $$PacksTableAnnotationComposer get packId {
     final $$PacksTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -8434,6 +9689,57 @@ class $$QuestionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> attachmentsRefs<T extends Object>(
+    Expression<T> Function($$AttachmentsTableAnnotationComposer a) f,
+  ) {
+    final $$AttachmentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attachments,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttachmentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.attachments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> questionRevisionsRefs<T extends Object>(
+    Expression<T> Function($$QuestionRevisionsTableAnnotationComposer a) f,
+  ) {
+    final $$QuestionRevisionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.questionRevisions,
+          getReferencedColumn: (t) => t.questionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuestionRevisionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.questionRevisions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$QuestionsTableTableManager
@@ -8453,6 +9759,8 @@ class $$QuestionsTableTableManager
             bool packId,
             bool topicId,
             bool reviewStatesRefs,
+            bool attachmentsRefs,
+            bool questionRevisionsRefs,
           })
         > {
   $$QuestionsTableTableManager(_$QeDatabase db, $QuestionsTable table)
@@ -8484,6 +9792,8 @@ class $$QuestionsTableTableManager
                 Value<String> tags = const Value.absent(),
                 Value<String> mediaJson = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<int?> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
               }) => QuestionsCompanion(
                 id: id,
                 packId: packId,
@@ -8501,6 +9811,8 @@ class $$QuestionsTableTableManager
                 tags: tags,
                 mediaJson: mediaJson,
                 isActive: isActive,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
               ),
           createCompanionCallback:
               ({
@@ -8520,6 +9832,8 @@ class $$QuestionsTableTableManager
                 Value<String> tags = const Value.absent(),
                 Value<String> mediaJson = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<int?> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
               }) => QuestionsCompanion.insert(
                 id: id,
                 packId: packId,
@@ -8537,6 +9851,8 @@ class $$QuestionsTableTableManager
                 tags: tags,
                 mediaJson: mediaJson,
                 isActive: isActive,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -8547,11 +9863,19 @@ class $$QuestionsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({packId = false, topicId = false, reviewStatesRefs = false}) {
+              ({
+                packId = false,
+                topicId = false,
+                reviewStatesRefs = false,
+                attachmentsRefs = false,
+                questionRevisionsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (reviewStatesRefs) db.reviewStates,
+                    if (attachmentsRefs) db.attachments,
+                    if (questionRevisionsRefs) db.questionRevisions,
                   ],
                   addJoins:
                       <
@@ -8621,6 +9945,48 @@ class $$QuestionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (attachmentsRefs)
+                        await $_getPrefetchedData<
+                          Question,
+                          $QuestionsTable,
+                          Attachment
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuestionsTableReferences
+                              ._attachmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attachmentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.questionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (questionRevisionsRefs)
+                        await $_getPrefetchedData<
+                          Question,
+                          $QuestionsTable,
+                          QuestionRevision
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuestionsTableReferences
+                              ._questionRevisionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).questionRevisionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.questionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8641,7 +10007,13 @@ typedef $$QuestionsTableProcessedTableManager =
       $$QuestionsTableUpdateCompanionBuilder,
       (Question, $$QuestionsTableReferences),
       Question,
-      PrefetchHooks Function({bool packId, bool topicId, bool reviewStatesRefs})
+      PrefetchHooks Function({
+        bool packId,
+        bool topicId,
+        bool reviewStatesRefs,
+        bool attachmentsRefs,
+        bool questionRevisionsRefs,
+      })
     >;
 typedef $$ReviewStatesTableCreateCompanionBuilder =
     ReviewStatesCompanion Function({
@@ -11246,6 +12618,690 @@ typedef $$StagedQuestionsTableProcessedTableManager =
       StagedQuestion,
       PrefetchHooks Function({bool batchId})
     >;
+typedef $$AttachmentsTableCreateCompanionBuilder =
+    AttachmentsCompanion Function({
+      Value<int> id,
+      required int questionId,
+      required String kind,
+      required String path,
+      required String hash,
+      required int bytes,
+    });
+typedef $$AttachmentsTableUpdateCompanionBuilder =
+    AttachmentsCompanion Function({
+      Value<int> id,
+      Value<int> questionId,
+      Value<String> kind,
+      Value<String> path,
+      Value<String> hash,
+      Value<int> bytes,
+    });
+
+final class $$AttachmentsTableReferences
+    extends BaseReferences<_$QeDatabase, $AttachmentsTable, Attachment> {
+  $$AttachmentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $QuestionsTable _questionIdTable(_$QeDatabase db) =>
+      db.questions.createAlias(
+        $_aliasNameGenerator(db.attachments.questionId, db.questions.id),
+      );
+
+  $$QuestionsTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<int>('question_id')!;
+
+    final manager = $$QuestionsTableTableManager(
+      $_db,
+      $_db.questions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AttachmentsTableFilterComposer
+    extends Composer<_$QeDatabase, $AttachmentsTable> {
+  $$AttachmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuestionsTableFilterComposer get questionId {
+    final $$QuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttachmentsTableOrderingComposer
+    extends Composer<_$QeDatabase, $AttachmentsTable> {
+  $$AttachmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuestionsTableOrderingComposer get questionId {
+    final $$QuestionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttachmentsTableAnnotationComposer
+    extends Composer<_$QeDatabase, $AttachmentsTable> {
+  $$AttachmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get hash =>
+      $composableBuilder(column: $table.hash, builder: (column) => column);
+
+  GeneratedColumn<int> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  $$QuestionsTableAnnotationComposer get questionId {
+    final $$QuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttachmentsTableTableManager
+    extends
+        RootTableManager<
+          _$QeDatabase,
+          $AttachmentsTable,
+          Attachment,
+          $$AttachmentsTableFilterComposer,
+          $$AttachmentsTableOrderingComposer,
+          $$AttachmentsTableAnnotationComposer,
+          $$AttachmentsTableCreateCompanionBuilder,
+          $$AttachmentsTableUpdateCompanionBuilder,
+          (Attachment, $$AttachmentsTableReferences),
+          Attachment,
+          PrefetchHooks Function({bool questionId})
+        > {
+  $$AttachmentsTableTableManager(_$QeDatabase db, $AttachmentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AttachmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AttachmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AttachmentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> questionId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<String> hash = const Value.absent(),
+                Value<int> bytes = const Value.absent(),
+              }) => AttachmentsCompanion(
+                id: id,
+                questionId: questionId,
+                kind: kind,
+                path: path,
+                hash: hash,
+                bytes: bytes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int questionId,
+                required String kind,
+                required String path,
+                required String hash,
+                required int bytes,
+              }) => AttachmentsCompanion.insert(
+                id: id,
+                questionId: questionId,
+                kind: kind,
+                path: path,
+                hash: hash,
+                bytes: bytes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AttachmentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({questionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (questionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.questionId,
+                                referencedTable: $$AttachmentsTableReferences
+                                    ._questionIdTable(db),
+                                referencedColumn: $$AttachmentsTableReferences
+                                    ._questionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AttachmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$QeDatabase,
+      $AttachmentsTable,
+      Attachment,
+      $$AttachmentsTableFilterComposer,
+      $$AttachmentsTableOrderingComposer,
+      $$AttachmentsTableAnnotationComposer,
+      $$AttachmentsTableCreateCompanionBuilder,
+      $$AttachmentsTableUpdateCompanionBuilder,
+      (Attachment, $$AttachmentsTableReferences),
+      Attachment,
+      PrefetchHooks Function({bool questionId})
+    >;
+typedef $$QuestionRevisionsTableCreateCompanionBuilder =
+    QuestionRevisionsCompanion Function({
+      Value<int> id,
+      required int questionId,
+      required int rev,
+      required String contentJson,
+      Value<int?> sourceBatchId,
+      required int createdAt,
+    });
+typedef $$QuestionRevisionsTableUpdateCompanionBuilder =
+    QuestionRevisionsCompanion Function({
+      Value<int> id,
+      Value<int> questionId,
+      Value<int> rev,
+      Value<String> contentJson,
+      Value<int?> sourceBatchId,
+      Value<int> createdAt,
+    });
+
+final class $$QuestionRevisionsTableReferences
+    extends
+        BaseReferences<
+          _$QeDatabase,
+          $QuestionRevisionsTable,
+          QuestionRevision
+        > {
+  $$QuestionRevisionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $QuestionsTable _questionIdTable(_$QeDatabase db) =>
+      db.questions.createAlias(
+        $_aliasNameGenerator(db.questionRevisions.questionId, db.questions.id),
+      );
+
+  $$QuestionsTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<int>('question_id')!;
+
+    final manager = $$QuestionsTableTableManager(
+      $_db,
+      $_db.questions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$QuestionRevisionsTableFilterComposer
+    extends Composer<_$QeDatabase, $QuestionRevisionsTable> {
+  $$QuestionRevisionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentJson => $composableBuilder(
+    column: $table.contentJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sourceBatchId => $composableBuilder(
+    column: $table.sourceBatchId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuestionsTableFilterComposer get questionId {
+    final $$QuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionRevisionsTableOrderingComposer
+    extends Composer<_$QeDatabase, $QuestionRevisionsTable> {
+  $$QuestionRevisionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentJson => $composableBuilder(
+    column: $table.contentJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sourceBatchId => $composableBuilder(
+    column: $table.sourceBatchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuestionsTableOrderingComposer get questionId {
+    final $$QuestionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionRevisionsTableAnnotationComposer
+    extends Composer<_$QeDatabase, $QuestionRevisionsTable> {
+  $$QuestionRevisionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get rev =>
+      $composableBuilder(column: $table.rev, builder: (column) => column);
+
+  GeneratedColumn<String> get contentJson => $composableBuilder(
+    column: $table.contentJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sourceBatchId => $composableBuilder(
+    column: $table.sourceBatchId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$QuestionsTableAnnotationComposer get questionId {
+    final $$QuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionRevisionsTableTableManager
+    extends
+        RootTableManager<
+          _$QeDatabase,
+          $QuestionRevisionsTable,
+          QuestionRevision,
+          $$QuestionRevisionsTableFilterComposer,
+          $$QuestionRevisionsTableOrderingComposer,
+          $$QuestionRevisionsTableAnnotationComposer,
+          $$QuestionRevisionsTableCreateCompanionBuilder,
+          $$QuestionRevisionsTableUpdateCompanionBuilder,
+          (QuestionRevision, $$QuestionRevisionsTableReferences),
+          QuestionRevision,
+          PrefetchHooks Function({bool questionId})
+        > {
+  $$QuestionRevisionsTableTableManager(
+    _$QeDatabase db,
+    $QuestionRevisionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuestionRevisionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuestionRevisionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuestionRevisionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> questionId = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                Value<String> contentJson = const Value.absent(),
+                Value<int?> sourceBatchId = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+              }) => QuestionRevisionsCompanion(
+                id: id,
+                questionId: questionId,
+                rev: rev,
+                contentJson: contentJson,
+                sourceBatchId: sourceBatchId,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int questionId,
+                required int rev,
+                required String contentJson,
+                Value<int?> sourceBatchId = const Value.absent(),
+                required int createdAt,
+              }) => QuestionRevisionsCompanion.insert(
+                id: id,
+                questionId: questionId,
+                rev: rev,
+                contentJson: contentJson,
+                sourceBatchId: sourceBatchId,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$QuestionRevisionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({questionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (questionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.questionId,
+                                referencedTable:
+                                    $$QuestionRevisionsTableReferences
+                                        ._questionIdTable(db),
+                                referencedColumn:
+                                    $$QuestionRevisionsTableReferences
+                                        ._questionIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$QuestionRevisionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$QeDatabase,
+      $QuestionRevisionsTable,
+      QuestionRevision,
+      $$QuestionRevisionsTableFilterComposer,
+      $$QuestionRevisionsTableOrderingComposer,
+      $$QuestionRevisionsTableAnnotationComposer,
+      $$QuestionRevisionsTableCreateCompanionBuilder,
+      $$QuestionRevisionsTableUpdateCompanionBuilder,
+      (QuestionRevision, $$QuestionRevisionsTableReferences),
+      QuestionRevision,
+      PrefetchHooks Function({bool questionId})
+    >;
 
 class $QeDatabaseManager {
   final _$QeDatabase _db;
@@ -11272,4 +13328,8 @@ class $QeDatabaseManager {
       $$ImportBatchesTableTableManager(_db, _db.importBatches);
   $$StagedQuestionsTableTableManager get stagedQuestions =>
       $$StagedQuestionsTableTableManager(_db, _db.stagedQuestions);
+  $$AttachmentsTableTableManager get attachments =>
+      $$AttachmentsTableTableManager(_db, _db.attachments);
+  $$QuestionRevisionsTableTableManager get questionRevisions =>
+      $$QuestionRevisionsTableTableManager(_db, _db.questionRevisions);
 }

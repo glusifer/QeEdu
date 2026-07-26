@@ -1,11 +1,7 @@
-import 'dart:convert';
-
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/import/data/staging_repository.dart';
-import 'package:qe_edu/features/import/domain/content_hash.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 
 class ImportRepository {
@@ -13,6 +9,8 @@ class ImportRepository {
   final Clock _clock;
 
   ImportRepository(this._db, this._clock);
+
+  Clock get clock => _clock;
 
   /// Checks if a pack exists by uid, returning its version string if found, or null.
   Future<int?> getExistingPackVersion(String packUid) async {
