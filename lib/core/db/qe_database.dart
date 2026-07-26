@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -73,12 +74,21 @@ class QeDatabase extends _$QeDatabase {
         await customStatement('PRAGMA foreign_keys = ON;');
         await customStatement('PRAGMA journal_mode=WAL;');
 
-        // Auto-heal missing review states for any imported questions from earlier bugs.
-        await customStatement('''
-          INSERT INTO review_states (question_id, srs_state)
-          SELECT id, 'fresh' FROM questions 
-          WHERE id NOT IN (SELECT question_id FROM review_states)
-        ''');
+        // Auto-heal guard: only run auto-heal if orphaned question rows exist
+        final orphanCheck = await customSelect(
+          'SELECT COUNT(*) as count FROM questions WHERE id NOT IN (SELECT question_id FROM review_states)',
+        ).getSingle();
+        final orphanCount = orphanCheck.read<int>('count');
+        if (orphanCount > 0) {
+          await customStatement('''
+            INSERT INTO review_states (question_id, srs_state)
+            SELECT id, 'fresh' FROM questions 
+            WHERE id NOT IN (SELECT question_id FROM review_states)
+          ''');
+          debugPrint(
+            '[Database] Auto-healed $orphanCount missing review_states',
+          );
+        }
       },
     );
   }
