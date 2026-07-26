@@ -2,12 +2,14 @@ flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   image_path: "assets/images/logo.png"
+  adaptive_icon_background: "#121212"
+  adaptive_icon_foreground: "assets/images/logo.png"
   min_sdk_android: 26 # android min sdk
   web:
     generate: true
     image_path: "assets/images/logo.png"
-    background_color: "#hexcode"
-    theme_color: "#hexcode"
+    background_color: "#121212"
+    theme_color: "#121212"
   windows:
     generate: true
     image_path: "assets/images/logo.png"
