@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:drift/native.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
@@ -105,6 +105,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(state, isNotNull);
       container.dispose();
+      await controller.close();
       await db.close();
     },
   );

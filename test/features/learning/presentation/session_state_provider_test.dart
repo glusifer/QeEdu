@@ -22,6 +22,8 @@ class TestClock implements Clock {
 }
 
 class MockStreakEngine implements StreakEngine {
+  const MockStreakEngine();
+
   @override
   Future<void> evaluateCatchup(DateTime now) async {}
 
@@ -33,8 +35,7 @@ class MockStreakEngine implements StreakEngine {
 }
 
 class MockAchievementEngine implements AchievementEngine {
-  @override
-  Future<void> evaluateAfterReview(int sessionId, bool wasCorrect) async {}
+  const MockAchievementEngine();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -105,7 +106,7 @@ void main() {
     final clock = TestClock(DateTime(2026, 1, 1));
     const config = SrsConfig();
     final queueBuilder = SessionQueueBuilder(db: db, config: config);
-    final engine = QeSREngine(config: config);
+    const engine = QeSREngine(config: config);
 
     final notifier = SessionStateNotifier(
       db: db,
@@ -113,8 +114,8 @@ void main() {
       queueBuilder: queueBuilder,
       engine: engine,
       gradeDeriver: const GradeDeriver(config),
-      streakEngine: MockStreakEngine(),
-      achievementEngine: MockAchievementEngine(),
+      streakEngine: const MockStreakEngine(),
+      achievementEngine: const MockAchievementEngine(),
       args: const SessionArgs(mode: 'daily'),
       clock: clock,
     );
@@ -152,7 +153,7 @@ void main() {
       final clock = TestClock(DateTime(2026, 1, 1));
       const config = SrsConfig();
       final queueBuilder = SessionQueueBuilder(db: db, config: config);
-      final engine = QeSREngine(config: config);
+      const engine = QeSREngine(config: config);
 
       final notifier = SessionStateNotifier(
         db: db,
@@ -160,8 +161,8 @@ void main() {
         queueBuilder: queueBuilder,
         engine: engine,
         gradeDeriver: const GradeDeriver(config),
-        streakEngine: MockStreakEngine(),
-        achievementEngine: MockAchievementEngine(),
+        streakEngine: const MockStreakEngine(),
+        achievementEngine: const MockAchievementEngine(),
         args: SessionArgs(mode: 'daily', resumeSessionId: sessionId),
         clock: clock,
       );
@@ -193,7 +194,7 @@ void main() {
       final clock = TestClock(DateTime(2026, 1, 1));
       const config = SrsConfig();
       final queueBuilder = SessionQueueBuilder(db: db, config: config);
-      final engine = QeSREngine(config: config);
+      const engine = QeSREngine(config: config);
 
       final notifier = SessionStateNotifier(
         db: db,
@@ -201,8 +202,8 @@ void main() {
         queueBuilder: queueBuilder,
         engine: engine,
         gradeDeriver: const GradeDeriver(config),
-        streakEngine: MockStreakEngine(),
-        achievementEngine: MockAchievementEngine(),
+        streakEngine: const MockStreakEngine(),
+        achievementEngine: const MockAchievementEngine(),
         args: SessionArgs(mode: 'daily', resumeSessionId: sessionId),
         clock: clock,
       );
@@ -218,7 +219,7 @@ void main() {
     final clock = TestClock(DateTime(2026, 1, 1));
     const config = SrsConfig();
     final queueBuilder = SessionQueueBuilder(db: db, config: config);
-    final engine = QeSREngine(config: config);
+    const engine = QeSREngine(config: config);
 
     final notifier = SessionStateNotifier(
       db: db,
@@ -226,8 +227,8 @@ void main() {
       queueBuilder: queueBuilder,
       engine: engine,
       gradeDeriver: const GradeDeriver(config),
-      streakEngine: MockStreakEngine(),
-      achievementEngine: MockAchievementEngine(),
+      streakEngine: const MockStreakEngine(),
+      achievementEngine: const MockAchievementEngine(),
       args: const SessionArgs(mode: 'daily'),
       clock: clock,
     );
