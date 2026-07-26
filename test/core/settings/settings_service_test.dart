@@ -23,7 +23,7 @@ void main() {
         expect(service.themeMode, ThemeMode.system);
         expect(service.reduceMotion, false);
         expect(service.dailyGoal, 20);
-        expect(service.onboardingCompleted, false);
+        expect(service.onboardingCompleted, true);
         expect(service.hesitationThresholdSec, 25);
         expect(service.fastThresholdSec, 6);
         expect(service.maxIntervalDays, 36500);

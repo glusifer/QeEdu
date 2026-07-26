@@ -42,7 +42,7 @@ class SettingsService {
   }
 
   bool get onboardingCompleted =>
-      _prefs.getBool(_kOnboardingCompleted) ?? false;
+      _prefs.getBool(_kOnboardingCompleted) ?? true;
 
   Future<void> setOnboardingCompleted(bool value) async {
     await _prefs.setBool(_kOnboardingCompleted, value);

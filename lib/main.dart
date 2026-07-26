@@ -45,8 +45,6 @@ void main() {
           );
         }
 
-        await NotificationEngine.initializeTimezones();
-
         final prefs = await SharedPreferences.getInstance();
         await SettingsService(prefs).migrateIfNeeded();
 
@@ -55,15 +53,16 @@ void main() {
           overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
         );
 
-        // F9-12: Initialize Windows system-tray badge (no-op on non-Windows).
-        await QeTrayService.instance.init(container);
-
         runApp(
           UncontrolledProviderScope(
             container: container,
             child: const QeApp(),
           ),
         );
+
+        // Background initializations post-first frame
+        unawaited(NotificationEngine.initializeTimezones());
+        unawaited(QeTrayService.instance.init(container));
       } catch (error, stack) {
         QeLog.error('Bootstrap failure', error, stack);
         runApp(FatalErrorScreen(error: error, stackTrace: stack));
