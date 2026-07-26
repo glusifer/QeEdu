@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/router/routes.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/shortcuts.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
@@ -204,13 +205,8 @@ class SessionScreen extends ConsumerWidget {
                           label: 'Learned',
                           value: state.learnedCount,
                           backgroundColor:
-                              Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFF1B4D2E)
-                              : const Color(0xFFE8F5E9),
-                          foregroundColor:
-                              Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFFA2E8B9)
-                              : const Color(0xFF2E7D32),
+                              context.qeColors.qeSuccess.withValues(alpha: 0.15),
+                          foregroundColor: context.qeColors.qeSuccess,
                         ),
                         const SizedBox(width: 6),
                         _MetricChip(
@@ -218,13 +214,8 @@ class SessionScreen extends ConsumerWidget {
                           label: 'To Repeat',
                           value: state.retryCount,
                           backgroundColor:
-                              Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFF5C3300)
-                              : const Color(0xFFFFF3E0),
-                          foregroundColor:
-                              Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFFFFCC80)
-                              : const Color(0xFFE65100),
+                              context.qeColors.qeWarning.withValues(alpha: 0.15),
+                          foregroundColor: context.qeColors.qeWarning,
                         ),
                       ],
                     ),
