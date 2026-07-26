@@ -32,7 +32,6 @@ dependencies:
   package_info_plus: ">=9.0.0 <11.0.0"
   intl: ^0.20.2
   equatable: ^2.0.7
-  logger: ^2.5.0
   sqlite3: ^2.9.4
   confetti: ^0.8.0
   window_manager: ^0.5.2

@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/app.dart';
+import 'package:qe_edu/core/logging/qe_log.dart';
+import 'package:qe_edu/core/presentation/fatal_error_screen.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/settings/settings_service.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
@@ -17,47 +19,58 @@ void main() {
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-      if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-        await windowManager.ensureInitialized();
-        const windowOptions = WindowOptions(
-          size: Size(1100, 750),
-          minimumSize: Size(800, 600),
-          center: true,
-          title: 'QE Edu',
-        );
-        unawaited(
-          windowManager.waitUntilReadyToShow(windowOptions, () async {
-            await windowManager.show();
-            await windowManager.focus();
-          }),
-        );
-      }
-
       FlutterError.onError = (details) {
         FlutterError.presentError(details);
-        debugPrint('FlutterError: ${details.exceptionAsString()}');
+        QeLog.error(
+          'FlutterError: ${details.exceptionAsString()}',
+          details.exception,
+          details.stack,
+        );
       };
 
-      await NotificationEngine.initializeTimezones();
+      try {
+        if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+          await windowManager.ensureInitialized();
+          const windowOptions = WindowOptions(
+            size: Size(1100, 750),
+            minimumSize: Size(800, 600),
+            center: true,
+            title: 'QE Edu',
+          );
+          unawaited(
+            windowManager.waitUntilReadyToShow(windowOptions, () async {
+              await windowManager.show();
+              await windowManager.focus();
+            }),
+          );
+        }
 
-      final prefs = await SharedPreferences.getInstance();
-      await SettingsService(prefs).migrateIfNeeded();
+        await NotificationEngine.initializeTimezones();
 
-      // F9-12: ProviderContainer for Windows tray service.
-      // The tray needs to subscribe to homeStateProvider outside the widget tree.
-      final container = ProviderContainer(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      );
+        final prefs = await SharedPreferences.getInstance();
+        await SettingsService(prefs).migrateIfNeeded();
 
-      // F9-12: Initialize Windows system-tray badge (no-op on non-Windows).
-      await QeTrayService.instance.init(container);
+        // F9-12: ProviderContainer for Windows tray service.
+        final container = ProviderContainer(
+          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        );
 
-      runApp(
-        UncontrolledProviderScope(container: container, child: const QeApp()),
-      );
+        // F9-12: Initialize Windows system-tray badge (no-op on non-Windows).
+        await QeTrayService.instance.init(container);
+
+        runApp(
+          UncontrolledProviderScope(
+            container: container,
+            child: const QeApp(),
+          ),
+        );
+      } catch (error, stack) {
+        QeLog.error('Bootstrap failure', error, stack);
+        runApp(FatalErrorScreen(error: error, stackTrace: stack));
+      }
     },
     (error, stack) {
-      debugPrint('Uncaught zone error: $error\n$stack');
+      QeLog.error('Uncaught zone error', error, stack);
     },
   );
 }
