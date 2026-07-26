@@ -12,6 +12,7 @@ import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
+import 'package:qe_edu/features/import/data/staging_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 
@@ -29,6 +30,7 @@ class ImportState {
   final ImportStep step;
   final String? filePath;
   final ParsedPack? parsedPack;
+  final int? batchId;
   final double writeProgress;
   final String? errorMsg;
   final String? existingVersion;
@@ -37,6 +39,7 @@ class ImportState {
     this.step = ImportStep.pick,
     this.filePath,
     this.parsedPack,
+    this.batchId,
     this.writeProgress = 0.0,
     this.errorMsg,
     this.existingVersion,
@@ -46,6 +49,7 @@ class ImportState {
     ImportStep? step,
     String? filePath,
     ParsedPack? parsedPack,
+    int? batchId,
     double? writeProgress,
     String? errorMsg,
     String? existingVersion,
@@ -54,6 +58,7 @@ class ImportState {
       step: step ?? this.step,
       filePath: filePath ?? this.filePath,
       parsedPack: parsedPack ?? this.parsedPack,
+      batchId: batchId ?? this.batchId,
       writeProgress: writeProgress ?? this.writeProgress,
       errorMsg: errorMsg,
       existingVersion: existingVersion ?? this.existingVersion,
@@ -93,10 +98,20 @@ class ImportNotifier extends StateNotifier<ImportState> {
         return await parser.parseString(content);
       });
 
+      // Stage parsed pack into persistent DB staging tables
+      final stagingRepo = ref.read(stagingRepositoryProvider);
+      final batchId = await stagingRepo.createBatch(
+        sourceType: 'csv',
+        sourceName: state.filePath ?? 'pasted.csv',
+        packUid: parsed.metadata?.packId ?? 'unknown',
+      );
+      await stagingRepo.stageParsedPack(batchId, parsed);
+
       if (parsed.hasErrors || parsed.metadata == null) {
         state = state.copyWith(
           step: ImportStep.validationReport,
           parsedPack: parsed,
+          batchId: batchId,
         );
         return;
       }
@@ -110,12 +125,14 @@ class ImportNotifier extends StateNotifier<ImportState> {
         state = state.copyWith(
           step: ImportStep.conflict,
           parsedPack: parsed,
+          batchId: batchId,
           existingVersion: existingVersion.toString(),
         );
       } else {
         state = state.copyWith(
           step: ImportStep.validationReport,
           parsedPack: parsed,
+          batchId: batchId,
         );
       }
     } catch (e) {

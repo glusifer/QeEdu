@@ -170,11 +170,11 @@ Legend:
   - [x] Indexes: stagedQuestions(batchId), stagedQuestions(batchId, contentHash); migration v4→v5 additive in `qe_database.dart`; bump `schemaVersion` to 5; regenerate; extend `schema_test.dart` smoke round-trip to the new tables
   - Acceptance: fresh install and v4→v5 upgrade both open; all tests green; no behavior change anywhere
 
-[ ] **IMP-2 Stage-then-read wizard**
-  - [ ] New `lib/features/import/data/staging_repository.dart`: `createBatch(source) → batchId`, `stageParsedPack(batchId, ParsedPack)` (rows → canonicalJson + hash + per-row findings into validationJson), `watchBatch(batchId)`, `batchFindings(batchId)`
-  - [ ] `ImportNotifier` (in `import_wizard_screen.dart` — consider extracting `import_controller.dart` while here): after isolate parse, write into staging and drive the wizard from batch state instead of the in-memory `ParsedPack`
-  - [ ] Validation report + preview steps read from staging queries; UX unchanged
-  - [ ] Tests: staging round-trip for the sample pack; findings persisted per row match parser output
+[x] **IMP-2 Stage-then-read wizard**
+  - [x] New `lib/features/import/data/staging_repository.dart`: `createBatch(source) → batchId`, `stageParsedPack(batchId, ParsedPack)` (rows → canonicalJson + hash + per-row findings into validationJson), `watchBatch(batchId)`, `batchFindings(batchId)`
+  - [x] `ImportNotifier` (in `import_wizard_screen.dart` — consider extracting `import_controller.dart` while here): after isolate parse, write into staging and drive the wizard from batch state instead of the in-memory `ParsedPack`
+  - [x] Validation report + preview steps read from staging queries; UX unchanged
+  - [x] Tests: staging round-trip for the sample pack; findings persisted per row match parser output
   - Acceptance: import J-flow identical to today from the user's perspective; killing the app mid-wizard leaves an inspectable `staged` batch (cleaned by IMP-3's janitor)
 
 [ ] **IMP-3 Diff, chunked commit, resume**
