@@ -177,4 +177,141 @@ class StagingRepository {
 
     return results;
   }
+
+  /// Commits a staged batch in chunks of 500 questions per transaction.
+  /// Updates batch.committedChunks after each chunk and marks batch 'committed' when complete.
+  Future<void> commitBatchChunked({
+    required int batchId,
+    required ParsedPack pack,
+    void Function(int processed, int total)? onProgress,
+  }) async {
+    final batch = await getBatch(batchId);
+    if (batch == null) throw Exception('Batch $batchId not found');
+
+    final meta = pack.metadata;
+    if (meta == null) throw Exception('Cannot commit pack without metadata');
+
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+
+    // Set batch state to committing
+    await (_db.update(_db.importBatches)..where((b) => b.id.equals(batchId)))
+        .write(const ImportBatchesCompanion(state: Value('committing')));
+
+    // 1. Upsert Pack
+    final packId = await _db.into(_db.packs).insert(
+          PacksCompanion.insert(
+            packUid: meta.packId,
+            title: meta.title,
+            certification: Value(meta.certification),
+            version: Value(meta.version),
+            schemaVersion:
+                pack.chapterIntros.isNotEmpty || meta.overview.isNotEmpty
+                    ? 2
+                    : 1,
+            language: Value(meta.language),
+            author: Value(meta.author),
+            description: Value(meta.description),
+            overview: Value(meta.overview),
+            questionCount: pack.questions.length,
+            importedAt: nowMs,
+            updatedAt: nowMs,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+
+    // 2. Discover and Upsert Topics
+    final topicNames = pack.questions.map((q) => q.topic).toSet();
+    final topicIdMap = <String, int>{};
+    int sortOrder = 0;
+    for (final topicName in topicNames) {
+      final intro = pack.chapterIntros[topicName];
+      final tid = await _db.into(_db.topics).insert(
+            TopicsCompanion.insert(
+              packId: packId,
+              name: topicName,
+              sortOrder: sortOrder++,
+              summary:
+                  intro != null ? Value(intro.summary) : const Value.absent(),
+              keyPoints:
+                  intro != null ? Value(intro.keyPoints) : const Value.absent(),
+              whyEssential:
+                  intro != null ? Value(intro.whyEssential) : const Value.absent(),
+            ),
+            mode: InsertMode.insertOrReplace,
+          );
+      topicIdMap[topicName] = tid;
+    }
+
+    final stagedRows = await getStagedQuestions(batchId);
+    int startIndex = batch.committedChunks;
+    const int chunkSize = 500;
+
+    while (startIndex < stagedRows.length) {
+      final endIndex = (startIndex + chunkSize > stagedRows.length)
+          ? stagedRows.length
+          : startIndex + chunkSize;
+
+      final chunk = stagedRows.sublist(startIndex, endIndex);
+
+      await _db.transaction(() async {
+        for (final row in chunk) {
+          if (row.action == 'skip') continue;
+
+          final jsonMap = jsonDecode(row.canonicalJson) as Map<String, dynamic>;
+          final topicName = jsonMap['topic'] as String? ?? '';
+          final tid = topicIdMap[topicName] ?? topicIdMap.values.first;
+
+          final qId = await _db.into(_db.questions).insert(
+                QuestionsCompanion.insert(
+                  packId: packId,
+                  topicId: tid,
+                  questionUid: jsonMap['id'] as String? ?? '',
+                  contentHash: row.contentHash,
+                  qtype: jsonMap['type'] as String? ?? 'mcq',
+                  stem: jsonMap['question'] as String? ?? '',
+                  optionsJson: jsonEncode(jsonMap['options'] ?? []),
+                  correctJson: jsonEncode(jsonMap['correctIndices'] ?? []),
+                  explanation: Value(jsonMap['explanation'] as String? ?? ''),
+                  subtopic: Value(jsonMap['subtopic'] as String? ?? ''),
+                  difficulty: Value(jsonMap['difficulty'] as int? ?? 3),
+                  tags: Value((jsonMap['tags'] as List?)?.join(',') ?? ''),
+                  reference: Value(jsonMap['reference'] as String? ?? ''),
+                  mediaJson: Value(jsonMap['mediaJson'] as String? ?? '[]'),
+                ),
+                mode: InsertMode.insertOrReplace,
+              );
+
+          // Ensure review_state exists for question
+          await _db.into(_db.reviewStates).insert(
+                ReviewStatesCompanion.insert(
+                  questionId: Value(qId),
+                  srsState: 'fresh',
+                ),
+                mode: InsertMode.insertOrIgnore,
+              );
+        }
+
+        await (_db.update(_db.importBatches)
+              ..where((b) => b.id.equals(batchId)))
+            .write(ImportBatchesCompanion(committedChunks: Value(endIndex)));
+      });
+
+      onProgress?.call(endIndex, stagedRows.length);
+      startIndex = endIndex;
+    }
+
+    // Mark completed
+    await (_db.update(_db.importBatches)..where((b) => b.id.equals(batchId)))
+        .write(const ImportBatchesCompanion(state: Value('committed')));
+  }
+
+  /// Cancels any staged/validated batches older than 24 hours.
+  Future<int> runJanitor() async {
+    final cutoff = DateTime.now().millisecondsSinceEpoch - (24 * 60 * 60 * 1000);
+    return (_db.update(_db.importBatches)
+          ..where((b) =>
+              b.state.isIn(['staged', 'validated']) &
+              b.createdAt.isSmallerThanValue(cutoff)))
+        .write(const ImportBatchesCompanion(state: Value('cancelled')));
+  }
 }

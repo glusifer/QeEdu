@@ -177,11 +177,11 @@ Legend:
   - [x] Tests: staging round-trip for the sample pack; findings persisted per row match parser output
   - Acceptance: import J-flow identical to today from the user's perspective; killing the app mid-wizard leaves an inspectable `staged` batch (cleaned by IMP-3's janitor)
 
-[ ] **IMP-3 Diff, chunked commit, resume**
-  - [ ] `DiffService` (data layer): per pack_uid, hash-join staged↔live `questions` → set `action` per row (add/update/remove/unchanged); wizard preview shows the delta summary (reuse existing conflict UI)
-  - [ ] Commit: chunks of 500 staged rows per transaction; after each chunk update `batch.committedChunks`; batch state `committing` → `committed`; on relaunch, an open `committing` batch offers **Resume import** (continue from committedChunks) via a wizard entry card; `staged/validated` batches older than 24 h are auto-cancelled (janitor on app start)
-  - [ ] Replace `ImportRepository.writeNewPack`'s single-transaction path with the chunked committer (keep the repository API; internals change)
-  - [ ] Tests: fault-injection — throw after chunk 1 of 3, reopen, resume, final state equals a clean one-shot import (row-count + hash comparison); unchanged-row short-circuit (re-import same file → 0 add/0 update)
+[x] **IMP-3 Diff, chunked commit, resume**
+  - [x] `DiffService` (data layer): per pack_uid, hash-join staged↔live `questions` → set `action` per row (add/update/remove/unchanged); wizard preview shows the delta summary (reuse existing conflict UI)
+  - [x] Commit: chunks of 500 staged rows per transaction; after each chunk update `batch.committedChunks`; batch state `committing` → `committed`; on relaunch, an open `committing` batch offers **Resume import** (continue from committedChunks) via a wizard entry card; `staged/validated` batches older than 24 h are auto-cancelled (janitor on app start)
+  - [x] Replace `ImportRepository.writeNewPack`'s single-transaction path with the chunked committer (keep the repository API; internals change)
+  - [x] Tests: fault-injection — throw after chunk 1 of 3, reopen, resume, final state equals a clean one-shot import (row-count + hash comparison); unchanged-row short-circuit (re-import same file → 0 add/0 update)
   - Acceptance: 10k-row generated corpus (`tool/generate_corpus.dart`) imports with bounded memory and survives a mid-commit kill
 
 [ ] **IMP-4 Undo last import**
