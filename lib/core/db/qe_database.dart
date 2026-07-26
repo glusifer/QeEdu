@@ -28,6 +28,8 @@ part 'qe_database.g.dart';
     DailyStats,
     Achievements,
     AppMeta,
+    ImportBatches,
+    StagedQuestions,
   ],
   daos: [PacksDao, QuestionsDao, SessionsDao, LearningDao],
 )
@@ -36,7 +38,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -44,6 +46,12 @@ class QeDatabase extends _$QeDatabase {
       onCreate: (m) async {
         await m.createAll();
         await _createFtsObjects(m);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_id ON staged_questions(batch_id);',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_hash ON staged_questions(batch_id, content_hash);',
+        );
       },
       onUpgrade: (m, from, to) async {
         if (from < 2) {
@@ -68,6 +76,17 @@ class QeDatabase extends _$QeDatabase {
           await m.addColumn(topics, topics.keyPoints);
           await m.addColumn(topics, topics.whyEssential);
           await m.addColumn(topics, topics.introSeen);
+        }
+        if (from < 5) {
+          // Schema v5: Phase 4 IMP-1 Import Pipeline v2 staging schema
+          await m.createTable(importBatches);
+          await m.createTable(stagedQuestions);
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_id ON staged_questions(batch_id);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_hash ON staged_questions(batch_id, content_hash);',
+          );
         }
       },
       beforeOpen: (details) async {

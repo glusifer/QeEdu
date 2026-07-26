@@ -5796,6 +5796,1038 @@ class AppMetaCompanion extends UpdateCompanion<AppMetaEntry> {
   }
 }
 
+class $ImportBatchesTable extends ImportBatches
+    with TableInfo<$ImportBatchesTable, ImportBatch> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ImportBatchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sourceTypeMeta = const VerificationMeta(
+    'sourceType',
+  );
+  @override
+  late final GeneratedColumn<String> sourceType = GeneratedColumn<String>(
+    'source_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceNameMeta = const VerificationMeta(
+    'sourceName',
+  );
+  @override
+  late final GeneratedColumn<String> sourceName = GeneratedColumn<String>(
+    'source_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _packUidMeta = const VerificationMeta(
+    'packUid',
+  );
+  @override
+  late final GeneratedColumn<String> packUid = GeneratedColumn<String>(
+    'pack_uid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _committedChunksMeta = const VerificationMeta(
+    'committedChunks',
+  );
+  @override
+  late final GeneratedColumn<int> committedChunks = GeneratedColumn<int>(
+    'committed_chunks',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalsJsonMeta = const VerificationMeta(
+    'totalsJson',
+  );
+  @override
+  late final GeneratedColumn<String> totalsJson = GeneratedColumn<String>(
+    'totals_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _errorSummaryMeta = const VerificationMeta(
+    'errorSummary',
+  );
+  @override
+  late final GeneratedColumn<String> errorSummary = GeneratedColumn<String>(
+    'error_summary',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sourceType,
+    sourceName,
+    packUid,
+    state,
+    createdAt,
+    committedChunks,
+    totalsJson,
+    errorSummary,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'import_batches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ImportBatch> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('source_type')) {
+      context.handle(
+        _sourceTypeMeta,
+        sourceType.isAcceptableOrUnknown(data['source_type']!, _sourceTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceTypeMeta);
+    }
+    if (data.containsKey('source_name')) {
+      context.handle(
+        _sourceNameMeta,
+        sourceName.isAcceptableOrUnknown(data['source_name']!, _sourceNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceNameMeta);
+    }
+    if (data.containsKey('pack_uid')) {
+      context.handle(
+        _packUidMeta,
+        packUid.isAcceptableOrUnknown(data['pack_uid']!, _packUidMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_packUidMeta);
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('committed_chunks')) {
+      context.handle(
+        _committedChunksMeta,
+        committedChunks.isAcceptableOrUnknown(
+          data['committed_chunks']!,
+          _committedChunksMeta,
+        ),
+      );
+    }
+    if (data.containsKey('totals_json')) {
+      context.handle(
+        _totalsJsonMeta,
+        totalsJson.isAcceptableOrUnknown(data['totals_json']!, _totalsJsonMeta),
+      );
+    }
+    if (data.containsKey('error_summary')) {
+      context.handle(
+        _errorSummaryMeta,
+        errorSummary.isAcceptableOrUnknown(
+          data['error_summary']!,
+          _errorSummaryMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ImportBatch map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ImportBatch(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sourceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_type'],
+      )!,
+      sourceName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_name'],
+      )!,
+      packUid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pack_uid'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      committedChunks: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}committed_chunks'],
+      )!,
+      totalsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}totals_json'],
+      ),
+      errorSummary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_summary'],
+      ),
+    );
+  }
+
+  @override
+  $ImportBatchesTable createAlias(String alias) {
+    return $ImportBatchesTable(attachedDatabase, alias);
+  }
+}
+
+class ImportBatch extends DataClass implements Insertable<ImportBatch> {
+  final int id;
+  final String sourceType;
+  final String sourceName;
+  final String packUid;
+  final String state;
+  final int createdAt;
+  final int committedChunks;
+  final String? totalsJson;
+  final String? errorSummary;
+  const ImportBatch({
+    required this.id,
+    required this.sourceType,
+    required this.sourceName,
+    required this.packUid,
+    required this.state,
+    required this.createdAt,
+    required this.committedChunks,
+    this.totalsJson,
+    this.errorSummary,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['source_type'] = Variable<String>(sourceType);
+    map['source_name'] = Variable<String>(sourceName);
+    map['pack_uid'] = Variable<String>(packUid);
+    map['state'] = Variable<String>(state);
+    map['created_at'] = Variable<int>(createdAt);
+    map['committed_chunks'] = Variable<int>(committedChunks);
+    if (!nullToAbsent || totalsJson != null) {
+      map['totals_json'] = Variable<String>(totalsJson);
+    }
+    if (!nullToAbsent || errorSummary != null) {
+      map['error_summary'] = Variable<String>(errorSummary);
+    }
+    return map;
+  }
+
+  ImportBatchesCompanion toCompanion(bool nullToAbsent) {
+    return ImportBatchesCompanion(
+      id: Value(id),
+      sourceType: Value(sourceType),
+      sourceName: Value(sourceName),
+      packUid: Value(packUid),
+      state: Value(state),
+      createdAt: Value(createdAt),
+      committedChunks: Value(committedChunks),
+      totalsJson: totalsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(totalsJson),
+      errorSummary: errorSummary == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorSummary),
+    );
+  }
+
+  factory ImportBatch.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ImportBatch(
+      id: serializer.fromJson<int>(json['id']),
+      sourceType: serializer.fromJson<String>(json['sourceType']),
+      sourceName: serializer.fromJson<String>(json['sourceName']),
+      packUid: serializer.fromJson<String>(json['packUid']),
+      state: serializer.fromJson<String>(json['state']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      committedChunks: serializer.fromJson<int>(json['committedChunks']),
+      totalsJson: serializer.fromJson<String?>(json['totalsJson']),
+      errorSummary: serializer.fromJson<String?>(json['errorSummary']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sourceType': serializer.toJson<String>(sourceType),
+      'sourceName': serializer.toJson<String>(sourceName),
+      'packUid': serializer.toJson<String>(packUid),
+      'state': serializer.toJson<String>(state),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'committedChunks': serializer.toJson<int>(committedChunks),
+      'totalsJson': serializer.toJson<String?>(totalsJson),
+      'errorSummary': serializer.toJson<String?>(errorSummary),
+    };
+  }
+
+  ImportBatch copyWith({
+    int? id,
+    String? sourceType,
+    String? sourceName,
+    String? packUid,
+    String? state,
+    int? createdAt,
+    int? committedChunks,
+    Value<String?> totalsJson = const Value.absent(),
+    Value<String?> errorSummary = const Value.absent(),
+  }) => ImportBatch(
+    id: id ?? this.id,
+    sourceType: sourceType ?? this.sourceType,
+    sourceName: sourceName ?? this.sourceName,
+    packUid: packUid ?? this.packUid,
+    state: state ?? this.state,
+    createdAt: createdAt ?? this.createdAt,
+    committedChunks: committedChunks ?? this.committedChunks,
+    totalsJson: totalsJson.present ? totalsJson.value : this.totalsJson,
+    errorSummary: errorSummary.present ? errorSummary.value : this.errorSummary,
+  );
+  ImportBatch copyWithCompanion(ImportBatchesCompanion data) {
+    return ImportBatch(
+      id: data.id.present ? data.id.value : this.id,
+      sourceType: data.sourceType.present
+          ? data.sourceType.value
+          : this.sourceType,
+      sourceName: data.sourceName.present
+          ? data.sourceName.value
+          : this.sourceName,
+      packUid: data.packUid.present ? data.packUid.value : this.packUid,
+      state: data.state.present ? data.state.value : this.state,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      committedChunks: data.committedChunks.present
+          ? data.committedChunks.value
+          : this.committedChunks,
+      totalsJson: data.totalsJson.present
+          ? data.totalsJson.value
+          : this.totalsJson,
+      errorSummary: data.errorSummary.present
+          ? data.errorSummary.value
+          : this.errorSummary,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImportBatch(')
+          ..write('id: $id, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('packUid: $packUid, ')
+          ..write('state: $state, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('committedChunks: $committedChunks, ')
+          ..write('totalsJson: $totalsJson, ')
+          ..write('errorSummary: $errorSummary')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sourceType,
+    sourceName,
+    packUid,
+    state,
+    createdAt,
+    committedChunks,
+    totalsJson,
+    errorSummary,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ImportBatch &&
+          other.id == this.id &&
+          other.sourceType == this.sourceType &&
+          other.sourceName == this.sourceName &&
+          other.packUid == this.packUid &&
+          other.state == this.state &&
+          other.createdAt == this.createdAt &&
+          other.committedChunks == this.committedChunks &&
+          other.totalsJson == this.totalsJson &&
+          other.errorSummary == this.errorSummary);
+}
+
+class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
+  final Value<int> id;
+  final Value<String> sourceType;
+  final Value<String> sourceName;
+  final Value<String> packUid;
+  final Value<String> state;
+  final Value<int> createdAt;
+  final Value<int> committedChunks;
+  final Value<String?> totalsJson;
+  final Value<String?> errorSummary;
+  const ImportBatchesCompanion({
+    this.id = const Value.absent(),
+    this.sourceType = const Value.absent(),
+    this.sourceName = const Value.absent(),
+    this.packUid = const Value.absent(),
+    this.state = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.committedChunks = const Value.absent(),
+    this.totalsJson = const Value.absent(),
+    this.errorSummary = const Value.absent(),
+  });
+  ImportBatchesCompanion.insert({
+    this.id = const Value.absent(),
+    required String sourceType,
+    required String sourceName,
+    required String packUid,
+    required String state,
+    required int createdAt,
+    this.committedChunks = const Value.absent(),
+    this.totalsJson = const Value.absent(),
+    this.errorSummary = const Value.absent(),
+  }) : sourceType = Value(sourceType),
+       sourceName = Value(sourceName),
+       packUid = Value(packUid),
+       state = Value(state),
+       createdAt = Value(createdAt);
+  static Insertable<ImportBatch> custom({
+    Expression<int>? id,
+    Expression<String>? sourceType,
+    Expression<String>? sourceName,
+    Expression<String>? packUid,
+    Expression<String>? state,
+    Expression<int>? createdAt,
+    Expression<int>? committedChunks,
+    Expression<String>? totalsJson,
+    Expression<String>? errorSummary,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sourceType != null) 'source_type': sourceType,
+      if (sourceName != null) 'source_name': sourceName,
+      if (packUid != null) 'pack_uid': packUid,
+      if (state != null) 'state': state,
+      if (createdAt != null) 'created_at': createdAt,
+      if (committedChunks != null) 'committed_chunks': committedChunks,
+      if (totalsJson != null) 'totals_json': totalsJson,
+      if (errorSummary != null) 'error_summary': errorSummary,
+    });
+  }
+
+  ImportBatchesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? sourceType,
+    Value<String>? sourceName,
+    Value<String>? packUid,
+    Value<String>? state,
+    Value<int>? createdAt,
+    Value<int>? committedChunks,
+    Value<String?>? totalsJson,
+    Value<String?>? errorSummary,
+  }) {
+    return ImportBatchesCompanion(
+      id: id ?? this.id,
+      sourceType: sourceType ?? this.sourceType,
+      sourceName: sourceName ?? this.sourceName,
+      packUid: packUid ?? this.packUid,
+      state: state ?? this.state,
+      createdAt: createdAt ?? this.createdAt,
+      committedChunks: committedChunks ?? this.committedChunks,
+      totalsJson: totalsJson ?? this.totalsJson,
+      errorSummary: errorSummary ?? this.errorSummary,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sourceType.present) {
+      map['source_type'] = Variable<String>(sourceType.value);
+    }
+    if (sourceName.present) {
+      map['source_name'] = Variable<String>(sourceName.value);
+    }
+    if (packUid.present) {
+      map['pack_uid'] = Variable<String>(packUid.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (committedChunks.present) {
+      map['committed_chunks'] = Variable<int>(committedChunks.value);
+    }
+    if (totalsJson.present) {
+      map['totals_json'] = Variable<String>(totalsJson.value);
+    }
+    if (errorSummary.present) {
+      map['error_summary'] = Variable<String>(errorSummary.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImportBatchesCompanion(')
+          ..write('id: $id, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('packUid: $packUid, ')
+          ..write('state: $state, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('committedChunks: $committedChunks, ')
+          ..write('totalsJson: $totalsJson, ')
+          ..write('errorSummary: $errorSummary')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StagedQuestionsTable extends StagedQuestions
+    with TableInfo<$StagedQuestionsTable, StagedQuestion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StagedQuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _batchIdMeta = const VerificationMeta(
+    'batchId',
+  );
+  @override
+  late final GeneratedColumn<int> batchId = GeneratedColumn<int>(
+    'batch_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES import_batches (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _rowNoMeta = const VerificationMeta('rowNo');
+  @override
+  late final GeneratedColumn<int> rowNo = GeneratedColumn<int>(
+    'row_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _canonicalJsonMeta = const VerificationMeta(
+    'canonicalJson',
+  );
+  @override
+  late final GeneratedColumn<String> canonicalJson = GeneratedColumn<String>(
+    'canonical_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta(
+    'contentHash',
+  );
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _validationJsonMeta = const VerificationMeta(
+    'validationJson',
+  );
+  @override
+  late final GeneratedColumn<String> validationJson = GeneratedColumn<String>(
+    'validation_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    batchId,
+    rowNo,
+    canonicalJson,
+    contentHash,
+    validationJson,
+    action,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'staged_questions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StagedQuestion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('batch_id')) {
+      context.handle(
+        _batchIdMeta,
+        batchId.isAcceptableOrUnknown(data['batch_id']!, _batchIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_batchIdMeta);
+    }
+    if (data.containsKey('row_no')) {
+      context.handle(
+        _rowNoMeta,
+        rowNo.isAcceptableOrUnknown(data['row_no']!, _rowNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rowNoMeta);
+    }
+    if (data.containsKey('canonical_json')) {
+      context.handle(
+        _canonicalJsonMeta,
+        canonicalJson.isAcceptableOrUnknown(
+          data['canonical_json']!,
+          _canonicalJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_canonicalJsonMeta);
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+        _contentHashMeta,
+        contentHash.isAcceptableOrUnknown(
+          data['content_hash']!,
+          _contentHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentHashMeta);
+    }
+    if (data.containsKey('validation_json')) {
+      context.handle(
+        _validationJsonMeta,
+        validationJson.isAcceptableOrUnknown(
+          data['validation_json']!,
+          _validationJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_validationJsonMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StagedQuestion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StagedQuestion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      batchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}batch_id'],
+      )!,
+      rowNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}row_no'],
+      )!,
+      canonicalJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}canonical_json'],
+      )!,
+      contentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_hash'],
+      )!,
+      validationJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}validation_json'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      )!,
+    );
+  }
+
+  @override
+  $StagedQuestionsTable createAlias(String alias) {
+    return $StagedQuestionsTable(attachedDatabase, alias);
+  }
+}
+
+class StagedQuestion extends DataClass implements Insertable<StagedQuestion> {
+  final int id;
+  final int batchId;
+  final int rowNo;
+  final String canonicalJson;
+  final String contentHash;
+  final String validationJson;
+  final String action;
+  const StagedQuestion({
+    required this.id,
+    required this.batchId,
+    required this.rowNo,
+    required this.canonicalJson,
+    required this.contentHash,
+    required this.validationJson,
+    required this.action,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['batch_id'] = Variable<int>(batchId);
+    map['row_no'] = Variable<int>(rowNo);
+    map['canonical_json'] = Variable<String>(canonicalJson);
+    map['content_hash'] = Variable<String>(contentHash);
+    map['validation_json'] = Variable<String>(validationJson);
+    map['action'] = Variable<String>(action);
+    return map;
+  }
+
+  StagedQuestionsCompanion toCompanion(bool nullToAbsent) {
+    return StagedQuestionsCompanion(
+      id: Value(id),
+      batchId: Value(batchId),
+      rowNo: Value(rowNo),
+      canonicalJson: Value(canonicalJson),
+      contentHash: Value(contentHash),
+      validationJson: Value(validationJson),
+      action: Value(action),
+    );
+  }
+
+  factory StagedQuestion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StagedQuestion(
+      id: serializer.fromJson<int>(json['id']),
+      batchId: serializer.fromJson<int>(json['batchId']),
+      rowNo: serializer.fromJson<int>(json['rowNo']),
+      canonicalJson: serializer.fromJson<String>(json['canonicalJson']),
+      contentHash: serializer.fromJson<String>(json['contentHash']),
+      validationJson: serializer.fromJson<String>(json['validationJson']),
+      action: serializer.fromJson<String>(json['action']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'batchId': serializer.toJson<int>(batchId),
+      'rowNo': serializer.toJson<int>(rowNo),
+      'canonicalJson': serializer.toJson<String>(canonicalJson),
+      'contentHash': serializer.toJson<String>(contentHash),
+      'validationJson': serializer.toJson<String>(validationJson),
+      'action': serializer.toJson<String>(action),
+    };
+  }
+
+  StagedQuestion copyWith({
+    int? id,
+    int? batchId,
+    int? rowNo,
+    String? canonicalJson,
+    String? contentHash,
+    String? validationJson,
+    String? action,
+  }) => StagedQuestion(
+    id: id ?? this.id,
+    batchId: batchId ?? this.batchId,
+    rowNo: rowNo ?? this.rowNo,
+    canonicalJson: canonicalJson ?? this.canonicalJson,
+    contentHash: contentHash ?? this.contentHash,
+    validationJson: validationJson ?? this.validationJson,
+    action: action ?? this.action,
+  );
+  StagedQuestion copyWithCompanion(StagedQuestionsCompanion data) {
+    return StagedQuestion(
+      id: data.id.present ? data.id.value : this.id,
+      batchId: data.batchId.present ? data.batchId.value : this.batchId,
+      rowNo: data.rowNo.present ? data.rowNo.value : this.rowNo,
+      canonicalJson: data.canonicalJson.present
+          ? data.canonicalJson.value
+          : this.canonicalJson,
+      contentHash: data.contentHash.present
+          ? data.contentHash.value
+          : this.contentHash,
+      validationJson: data.validationJson.present
+          ? data.validationJson.value
+          : this.validationJson,
+      action: data.action.present ? data.action.value : this.action,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StagedQuestion(')
+          ..write('id: $id, ')
+          ..write('batchId: $batchId, ')
+          ..write('rowNo: $rowNo, ')
+          ..write('canonicalJson: $canonicalJson, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('validationJson: $validationJson, ')
+          ..write('action: $action')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    batchId,
+    rowNo,
+    canonicalJson,
+    contentHash,
+    validationJson,
+    action,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StagedQuestion &&
+          other.id == this.id &&
+          other.batchId == this.batchId &&
+          other.rowNo == this.rowNo &&
+          other.canonicalJson == this.canonicalJson &&
+          other.contentHash == this.contentHash &&
+          other.validationJson == this.validationJson &&
+          other.action == this.action);
+}
+
+class StagedQuestionsCompanion extends UpdateCompanion<StagedQuestion> {
+  final Value<int> id;
+  final Value<int> batchId;
+  final Value<int> rowNo;
+  final Value<String> canonicalJson;
+  final Value<String> contentHash;
+  final Value<String> validationJson;
+  final Value<String> action;
+  const StagedQuestionsCompanion({
+    this.id = const Value.absent(),
+    this.batchId = const Value.absent(),
+    this.rowNo = const Value.absent(),
+    this.canonicalJson = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.validationJson = const Value.absent(),
+    this.action = const Value.absent(),
+  });
+  StagedQuestionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int batchId,
+    required int rowNo,
+    required String canonicalJson,
+    required String contentHash,
+    required String validationJson,
+    required String action,
+  }) : batchId = Value(batchId),
+       rowNo = Value(rowNo),
+       canonicalJson = Value(canonicalJson),
+       contentHash = Value(contentHash),
+       validationJson = Value(validationJson),
+       action = Value(action);
+  static Insertable<StagedQuestion> custom({
+    Expression<int>? id,
+    Expression<int>? batchId,
+    Expression<int>? rowNo,
+    Expression<String>? canonicalJson,
+    Expression<String>? contentHash,
+    Expression<String>? validationJson,
+    Expression<String>? action,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (batchId != null) 'batch_id': batchId,
+      if (rowNo != null) 'row_no': rowNo,
+      if (canonicalJson != null) 'canonical_json': canonicalJson,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (validationJson != null) 'validation_json': validationJson,
+      if (action != null) 'action': action,
+    });
+  }
+
+  StagedQuestionsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? batchId,
+    Value<int>? rowNo,
+    Value<String>? canonicalJson,
+    Value<String>? contentHash,
+    Value<String>? validationJson,
+    Value<String>? action,
+  }) {
+    return StagedQuestionsCompanion(
+      id: id ?? this.id,
+      batchId: batchId ?? this.batchId,
+      rowNo: rowNo ?? this.rowNo,
+      canonicalJson: canonicalJson ?? this.canonicalJson,
+      contentHash: contentHash ?? this.contentHash,
+      validationJson: validationJson ?? this.validationJson,
+      action: action ?? this.action,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (batchId.present) {
+      map['batch_id'] = Variable<int>(batchId.value);
+    }
+    if (rowNo.present) {
+      map['row_no'] = Variable<int>(rowNo.value);
+    }
+    if (canonicalJson.present) {
+      map['canonical_json'] = Variable<String>(canonicalJson.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (validationJson.present) {
+      map['validation_json'] = Variable<String>(validationJson.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StagedQuestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('batchId: $batchId, ')
+          ..write('rowNo: $rowNo, ')
+          ..write('canonicalJson: $canonicalJson, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('validationJson: $validationJson, ')
+          ..write('action: $action')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$QeDatabase extends GeneratedDatabase {
   _$QeDatabase(QueryExecutor e) : super(e);
   $QeDatabaseManager get managers => $QeDatabaseManager(this);
@@ -5808,6 +6840,10 @@ abstract class _$QeDatabase extends GeneratedDatabase {
   late final $DailyStatsTable dailyStats = $DailyStatsTable(this);
   late final $AchievementsTable achievements = $AchievementsTable(this);
   late final $AppMetaTable appMeta = $AppMetaTable(this);
+  late final $ImportBatchesTable importBatches = $ImportBatchesTable(this);
+  late final $StagedQuestionsTable stagedQuestions = $StagedQuestionsTable(
+    this,
+  );
   late final PacksDao packsDao = PacksDao(this as QeDatabase);
   late final QuestionsDao questionsDao = QuestionsDao(this as QeDatabase);
   late final SessionsDao sessionsDao = SessionsDao(this as QeDatabase);
@@ -5826,6 +6862,8 @@ abstract class _$QeDatabase extends GeneratedDatabase {
     dailyStats,
     achievements,
     appMeta,
+    importBatches,
+    stagedQuestions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5856,6 +6894,13 @@ abstract class _$QeDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('review_states', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'import_batches',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('staged_questions', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -9443,6 +10488,764 @@ typedef $$AppMetaTableProcessedTableManager =
       AppMetaEntry,
       PrefetchHooks Function()
     >;
+typedef $$ImportBatchesTableCreateCompanionBuilder =
+    ImportBatchesCompanion Function({
+      Value<int> id,
+      required String sourceType,
+      required String sourceName,
+      required String packUid,
+      required String state,
+      required int createdAt,
+      Value<int> committedChunks,
+      Value<String?> totalsJson,
+      Value<String?> errorSummary,
+    });
+typedef $$ImportBatchesTableUpdateCompanionBuilder =
+    ImportBatchesCompanion Function({
+      Value<int> id,
+      Value<String> sourceType,
+      Value<String> sourceName,
+      Value<String> packUid,
+      Value<String> state,
+      Value<int> createdAt,
+      Value<int> committedChunks,
+      Value<String?> totalsJson,
+      Value<String?> errorSummary,
+    });
+
+final class $$ImportBatchesTableReferences
+    extends BaseReferences<_$QeDatabase, $ImportBatchesTable, ImportBatch> {
+  $$ImportBatchesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$StagedQuestionsTable, List<StagedQuestion>>
+  _stagedQuestionsRefsTable(_$QeDatabase db) => MultiTypedResultKey.fromTable(
+    db.stagedQuestions,
+    aliasName: $_aliasNameGenerator(
+      db.importBatches.id,
+      db.stagedQuestions.batchId,
+    ),
+  );
+
+  $$StagedQuestionsTableProcessedTableManager get stagedQuestionsRefs {
+    final manager = $$StagedQuestionsTableTableManager(
+      $_db,
+      $_db.stagedQuestions,
+    ).filter((f) => f.batchId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stagedQuestionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ImportBatchesTableFilterComposer
+    extends Composer<_$QeDatabase, $ImportBatchesTable> {
+  $$ImportBatchesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get packUid => $composableBuilder(
+    column: $table.packUid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get committedChunks => $composableBuilder(
+    column: $table.committedChunks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get totalsJson => $composableBuilder(
+    column: $table.totalsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorSummary => $composableBuilder(
+    column: $table.errorSummary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> stagedQuestionsRefs(
+    Expression<bool> Function($$StagedQuestionsTableFilterComposer f) f,
+  ) {
+    final $$StagedQuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stagedQuestions,
+      getReferencedColumn: (t) => t.batchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StagedQuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.stagedQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ImportBatchesTableOrderingComposer
+    extends Composer<_$QeDatabase, $ImportBatchesTable> {
+  $$ImportBatchesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get packUid => $composableBuilder(
+    column: $table.packUid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get committedChunks => $composableBuilder(
+    column: $table.committedChunks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get totalsJson => $composableBuilder(
+    column: $table.totalsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorSummary => $composableBuilder(
+    column: $table.errorSummary,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ImportBatchesTableAnnotationComposer
+    extends Composer<_$QeDatabase, $ImportBatchesTable> {
+  $$ImportBatchesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get packUid =>
+      $composableBuilder(column: $table.packUid, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get committedChunks => $composableBuilder(
+    column: $table.committedChunks,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get totalsJson => $composableBuilder(
+    column: $table.totalsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get errorSummary => $composableBuilder(
+    column: $table.errorSummary,
+    builder: (column) => column,
+  );
+
+  Expression<T> stagedQuestionsRefs<T extends Object>(
+    Expression<T> Function($$StagedQuestionsTableAnnotationComposer a) f,
+  ) {
+    final $$StagedQuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stagedQuestions,
+      getReferencedColumn: (t) => t.batchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StagedQuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stagedQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ImportBatchesTableTableManager
+    extends
+        RootTableManager<
+          _$QeDatabase,
+          $ImportBatchesTable,
+          ImportBatch,
+          $$ImportBatchesTableFilterComposer,
+          $$ImportBatchesTableOrderingComposer,
+          $$ImportBatchesTableAnnotationComposer,
+          $$ImportBatchesTableCreateCompanionBuilder,
+          $$ImportBatchesTableUpdateCompanionBuilder,
+          (ImportBatch, $$ImportBatchesTableReferences),
+          ImportBatch,
+          PrefetchHooks Function({bool stagedQuestionsRefs})
+        > {
+  $$ImportBatchesTableTableManager(_$QeDatabase db, $ImportBatchesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ImportBatchesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ImportBatchesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ImportBatchesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> sourceType = const Value.absent(),
+                Value<String> sourceName = const Value.absent(),
+                Value<String> packUid = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> committedChunks = const Value.absent(),
+                Value<String?> totalsJson = const Value.absent(),
+                Value<String?> errorSummary = const Value.absent(),
+              }) => ImportBatchesCompanion(
+                id: id,
+                sourceType: sourceType,
+                sourceName: sourceName,
+                packUid: packUid,
+                state: state,
+                createdAt: createdAt,
+                committedChunks: committedChunks,
+                totalsJson: totalsJson,
+                errorSummary: errorSummary,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String sourceType,
+                required String sourceName,
+                required String packUid,
+                required String state,
+                required int createdAt,
+                Value<int> committedChunks = const Value.absent(),
+                Value<String?> totalsJson = const Value.absent(),
+                Value<String?> errorSummary = const Value.absent(),
+              }) => ImportBatchesCompanion.insert(
+                id: id,
+                sourceType: sourceType,
+                sourceName: sourceName,
+                packUid: packUid,
+                state: state,
+                createdAt: createdAt,
+                committedChunks: committedChunks,
+                totalsJson: totalsJson,
+                errorSummary: errorSummary,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ImportBatchesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({stagedQuestionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (stagedQuestionsRefs) db.stagedQuestions,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (stagedQuestionsRefs)
+                    await $_getPrefetchedData<
+                      ImportBatch,
+                      $ImportBatchesTable,
+                      StagedQuestion
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ImportBatchesTableReferences
+                          ._stagedQuestionsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ImportBatchesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).stagedQuestionsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.batchId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ImportBatchesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$QeDatabase,
+      $ImportBatchesTable,
+      ImportBatch,
+      $$ImportBatchesTableFilterComposer,
+      $$ImportBatchesTableOrderingComposer,
+      $$ImportBatchesTableAnnotationComposer,
+      $$ImportBatchesTableCreateCompanionBuilder,
+      $$ImportBatchesTableUpdateCompanionBuilder,
+      (ImportBatch, $$ImportBatchesTableReferences),
+      ImportBatch,
+      PrefetchHooks Function({bool stagedQuestionsRefs})
+    >;
+typedef $$StagedQuestionsTableCreateCompanionBuilder =
+    StagedQuestionsCompanion Function({
+      Value<int> id,
+      required int batchId,
+      required int rowNo,
+      required String canonicalJson,
+      required String contentHash,
+      required String validationJson,
+      required String action,
+    });
+typedef $$StagedQuestionsTableUpdateCompanionBuilder =
+    StagedQuestionsCompanion Function({
+      Value<int> id,
+      Value<int> batchId,
+      Value<int> rowNo,
+      Value<String> canonicalJson,
+      Value<String> contentHash,
+      Value<String> validationJson,
+      Value<String> action,
+    });
+
+final class $$StagedQuestionsTableReferences
+    extends
+        BaseReferences<_$QeDatabase, $StagedQuestionsTable, StagedQuestion> {
+  $$StagedQuestionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ImportBatchesTable _batchIdTable(_$QeDatabase db) =>
+      db.importBatches.createAlias(
+        $_aliasNameGenerator(db.stagedQuestions.batchId, db.importBatches.id),
+      );
+
+  $$ImportBatchesTableProcessedTableManager get batchId {
+    final $_column = $_itemColumn<int>('batch_id')!;
+
+    final manager = $$ImportBatchesTableTableManager(
+      $_db,
+      $_db.importBatches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_batchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StagedQuestionsTableFilterComposer
+    extends Composer<_$QeDatabase, $StagedQuestionsTable> {
+  $$StagedQuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rowNo => $composableBuilder(
+    column: $table.rowNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get canonicalJson => $composableBuilder(
+    column: $table.canonicalJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get validationJson => $composableBuilder(
+    column: $table.validationJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ImportBatchesTableFilterComposer get batchId {
+    final $$ImportBatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchId,
+      referencedTable: $db.importBatches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImportBatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.importBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StagedQuestionsTableOrderingComposer
+    extends Composer<_$QeDatabase, $StagedQuestionsTable> {
+  $$StagedQuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rowNo => $composableBuilder(
+    column: $table.rowNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get canonicalJson => $composableBuilder(
+    column: $table.canonicalJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get validationJson => $composableBuilder(
+    column: $table.validationJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ImportBatchesTableOrderingComposer get batchId {
+    final $$ImportBatchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchId,
+      referencedTable: $db.importBatches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImportBatchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.importBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StagedQuestionsTableAnnotationComposer
+    extends Composer<_$QeDatabase, $StagedQuestionsTable> {
+  $$StagedQuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get rowNo =>
+      $composableBuilder(column: $table.rowNo, builder: (column) => column);
+
+  GeneratedColumn<String> get canonicalJson => $composableBuilder(
+    column: $table.canonicalJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get validationJson => $composableBuilder(
+    column: $table.validationJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  $$ImportBatchesTableAnnotationComposer get batchId {
+    final $$ImportBatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchId,
+      referencedTable: $db.importBatches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImportBatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.importBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StagedQuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$QeDatabase,
+          $StagedQuestionsTable,
+          StagedQuestion,
+          $$StagedQuestionsTableFilterComposer,
+          $$StagedQuestionsTableOrderingComposer,
+          $$StagedQuestionsTableAnnotationComposer,
+          $$StagedQuestionsTableCreateCompanionBuilder,
+          $$StagedQuestionsTableUpdateCompanionBuilder,
+          (StagedQuestion, $$StagedQuestionsTableReferences),
+          StagedQuestion,
+          PrefetchHooks Function({bool batchId})
+        > {
+  $$StagedQuestionsTableTableManager(
+    _$QeDatabase db,
+    $StagedQuestionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StagedQuestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StagedQuestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StagedQuestionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> batchId = const Value.absent(),
+                Value<int> rowNo = const Value.absent(),
+                Value<String> canonicalJson = const Value.absent(),
+                Value<String> contentHash = const Value.absent(),
+                Value<String> validationJson = const Value.absent(),
+                Value<String> action = const Value.absent(),
+              }) => StagedQuestionsCompanion(
+                id: id,
+                batchId: batchId,
+                rowNo: rowNo,
+                canonicalJson: canonicalJson,
+                contentHash: contentHash,
+                validationJson: validationJson,
+                action: action,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int batchId,
+                required int rowNo,
+                required String canonicalJson,
+                required String contentHash,
+                required String validationJson,
+                required String action,
+              }) => StagedQuestionsCompanion.insert(
+                id: id,
+                batchId: batchId,
+                rowNo: rowNo,
+                canonicalJson: canonicalJson,
+                contentHash: contentHash,
+                validationJson: validationJson,
+                action: action,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$StagedQuestionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({batchId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (batchId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.batchId,
+                                referencedTable:
+                                    $$StagedQuestionsTableReferences
+                                        ._batchIdTable(db),
+                                referencedColumn:
+                                    $$StagedQuestionsTableReferences
+                                        ._batchIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StagedQuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$QeDatabase,
+      $StagedQuestionsTable,
+      StagedQuestion,
+      $$StagedQuestionsTableFilterComposer,
+      $$StagedQuestionsTableOrderingComposer,
+      $$StagedQuestionsTableAnnotationComposer,
+      $$StagedQuestionsTableCreateCompanionBuilder,
+      $$StagedQuestionsTableUpdateCompanionBuilder,
+      (StagedQuestion, $$StagedQuestionsTableReferences),
+      StagedQuestion,
+      PrefetchHooks Function({bool batchId})
+    >;
 
 class $QeDatabaseManager {
   final _$QeDatabase _db;
@@ -9465,4 +11268,8 @@ class $QeDatabaseManager {
       $$AchievementsTableTableManager(_db, _db.achievements);
   $$AppMetaTableTableManager get appMeta =>
       $$AppMetaTableTableManager(_db, _db.appMeta);
+  $$ImportBatchesTableTableManager get importBatches =>
+      $$ImportBatchesTableTableManager(_db, _db.importBatches);
+  $$StagedQuestionsTableTableManager get stagedQuestions =>
+      $$StagedQuestionsTableTableManager(_db, _db.stagedQuestions);
 }

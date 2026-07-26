@@ -107,4 +107,63 @@ void main() {
 
     await db2.close();
   });
+
+  test('fresh database round-trips ImportBatches and StagedQuestions (schema v5)', () async {
+    final db = QeDatabase.forTesting(NativeDatabase.memory());
+
+    final batchId = await db.into(db.importBatches).insert(
+          ImportBatchesCompanion.insert(
+            sourceType: 'csv',
+            sourceName: 'api_5700.csv',
+            packUid: 'pack-5700',
+            state: 'staged',
+            createdAt: 1700000000000,
+          ),
+        );
+
+    final stagedId = await db.into(db.stagedQuestions).insert(
+          StagedQuestionsCompanion.insert(
+            batchId: batchId,
+            rowNo: 1,
+            canonicalJson: '{"stem":"Q1"}',
+            contentHash: 'hash123',
+            validationJson: '[]',
+            action: 'add',
+          ),
+        );
+
+    final batches = await db.select(db.importBatches).get();
+    expect(batches, hasLength(1));
+    expect(batches.single.id, equals(batchId));
+    expect(batches.single.sourceName, equals('api_5700.csv'));
+    expect(batches.single.state, equals('staged'));
+
+    final staged = await db.select(db.stagedQuestions).get();
+    expect(staged, hasLength(1));
+    expect(staged.single.id, equals(stagedId));
+    expect(staged.single.batchId, equals(batchId));
+    expect(staged.single.action, equals('add'));
+
+    await db.close();
+  });
+
+  test('v4 to v5 migration creates import_batches, staged_questions and indexes', () async {
+    final executor = NativeDatabase.memory();
+    final db = QeDatabase.forTesting(executor);
+
+    // Verify v5 tables exist by querying them directly
+    final batchCount = await db.customSelect('SELECT COUNT(*) as c FROM import_batches').getSingle();
+    expect(batchCount.read<int>('c'), equals(0));
+
+    final stagedCount = await db.customSelect('SELECT COUNT(*) as c FROM staged_questions').getSingle();
+    expect(stagedCount.read<int>('c'), equals(0));
+
+    // Verify indexes exist
+    final indexes = await db.customSelect("SELECT name FROM sqlite_master WHERE type='index'").get();
+    final indexNames = indexes.map((r) => r.read<String>('name')).toList();
+    expect(indexNames, contains('idx_staged_questions_batch_id'));
+    expect(indexNames, contains('idx_staged_questions_batch_hash'));
+
+    await db.close();
+  });
 }

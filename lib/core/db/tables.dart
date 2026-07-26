@@ -154,3 +154,28 @@ class AppMeta extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+@DataClassName('ImportBatch')
+class ImportBatches extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get sourceType => text()();
+  TextColumn get sourceName => text()();
+  TextColumn get packUid => text()();
+  TextColumn get state => text()(); // staged|validated|previewed|committing|committed|failed|cancelled
+  IntColumn get createdAt => integer()();
+  IntColumn get committedChunks => integer().withDefault(const Constant(0))();
+  TextColumn get totalsJson => text().nullable()();
+  TextColumn get errorSummary => text().nullable()();
+}
+
+@DataClassName('StagedQuestion')
+class StagedQuestions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get batchId =>
+      integer().references(ImportBatches, #id, onDelete: KeyAction.cascade)();
+  IntColumn get rowNo => integer()();
+  TextColumn get canonicalJson => text()();
+  TextColumn get contentHash => text()();
+  TextColumn get validationJson => text()();
+  TextColumn get action => text()(); // add|update|remove|unchanged|skip
+}
