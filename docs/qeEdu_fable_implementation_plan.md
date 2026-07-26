@@ -190,10 +190,10 @@ Legend:
   - [x] Tests: import v2 over v1, undo → questions bit-identical to v1 export; progress preserved
   - Acceptance: single-level undo documented in pack_format.md/user docs
 
-[ ] **IMP-5 Adapter seam**
-  - [ ] `lib/features/import/domain/import_source_adapter.dart`: `abstract interface class ImportSourceAdapter { String get sourceType; Stream<StagedRow> stage(SourceInput input); PackMetadata? metadata; }`
-  - [ ] Port: CSV-file, CSV-paste, AI-paste (current `ai_prompt_screen` flow) to adapters; wizard's pick step selects an adapter; delete the bespoke branches
-  - [ ] Tests: each adapter stages the sample content to identical staging rows as the legacy path (golden-fixture equality)
+[x] **IMP-5 Adapter seam**
+  - [x] `lib/features/import/domain/import_source_adapter.dart`: `abstract interface class ImportSourceAdapter { String get sourceType; Stream<StagedRow> stage(SourceInput input); PackMetadata? metadata; }`
+  - [x] Port: CSV-file, CSV-paste, AI-paste (current `ai_prompt_screen` flow) to adapters; wizard's pick step selects an adapter; delete the bespoke branches
+  - [x] Tests: each adapter stages the sample content to identical staging rows as the legacy path (golden-fixture equality)
   - Acceptance: adding a hypothetical JSON adapter requires only a new adapter class (prove with a 20-line test-only adapter)
 
 [ ] **IMP-6 Dormant schema for media, revisions, sync (migration v6)**
