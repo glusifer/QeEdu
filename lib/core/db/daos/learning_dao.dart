@@ -132,7 +132,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     query.where(
       reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs) &
           reviewStates.isSuspended.equals(false) &
-          reviewStates.srsState.isIn(['learning', 'review']),
+          reviewStates.srsState.isIn(['learning', 'relearning', 'review']),
     );
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;

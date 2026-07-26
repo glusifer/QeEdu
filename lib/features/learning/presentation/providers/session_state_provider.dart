@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -164,20 +165,17 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         initialCorrectCount = sessionRow.correctCount;
         initialQueueLength = sessionRow.plannedCount;
 
-        final qidsStr = sessionRow.queueJson
-            .replaceAll('[', '')
-            .replaceAll(']', '');
-        if (qidsStr.isNotEmpty) {
-          final qids = qidsStr
-              .split(',')
-              .map((s) => int.parse(s.trim()))
-              .toList();
-          final qRows = await (db.select(
-            db.questions,
-          )..where((t) => t.id.isIn(qids))).get();
-          // Maintain queue order
-          final qMap = {for (var q in qRows) q.id: q};
-          queue = qids.map((id) => qMap[id]).whereType<Question>().toList();
+        if (sessionRow.queueJson.isNotEmpty) {
+          final decoded = jsonDecode(sessionRow.queueJson) as List;
+          final qids = decoded.cast<int>();
+          if (qids.isNotEmpty) {
+            final qRows = await (db.select(
+              db.questions,
+            )..where((t) => t.id.isIn(qids))).get();
+            // Maintain queue order
+            final qMap = {for (var q in qRows) q.id: q};
+            queue = qids.map((id) => qMap[id]).whereType<Question>().toList();
+          }
         }
       } else {
         // Fallback if session is missing or abandoned
@@ -228,7 +226,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
               startedAt: now.millisecondsSinceEpoch,
               mode: args.mode,
               state: 'active',
-              queueJson: '[${queue.map((q) => q.id).join(',')}]',
+              queueJson: jsonEncode(queue.map((q) => q.id).toList()),
               plannedCount: Value(queue.length),
             ),
           );
@@ -516,7 +514,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         db.sessions,
       )..where((t) => t.id.equals(_sessionId!))).write(
         SessionsCompanion(
-          queueJson: Value('[${updatedQueue.map((q) => q.id).join(',')}]'),
+          queueJson: Value(jsonEncode(updatedQueue.map((q) => q.id).toList())),
           answeredCount: Value(newAnsweredCount),
           correctCount: Value(newCorrectCount),
           xpEarned: Value(newBaseXp),

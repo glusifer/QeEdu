@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
@@ -104,5 +105,45 @@ void main() {
     expect(journalResult.first.read<String>('journal_mode'), isNotEmpty);
 
     await rawDb.close();
+  });
+
+  test('getDueCount includes relearning state', () async {
+    final packId = await database.packsDao.insertPack(
+      PacksCompanion.insert(
+        packUid: 'p-relearn',
+        title: 'Pack',
+        schemaVersion: 1,
+        questionCount: 0,
+        importedAt: 0,
+        updatedAt: 0,
+      ),
+    );
+    final topicId = await database.into(database.topics).insert(
+      TopicsCompanion.insert(packId: packId, name: 'Topic', sortOrder: 1),
+    );
+    final qId = await database.questionsDao.insertQuestion(
+      QuestionsCompanion.insert(
+        packId: packId,
+        topicId: topicId,
+        questionUid: 'q-relearn',
+        contentHash: 'hash',
+        qtype: 'mcq',
+        stem: 'Relearn stem',
+        optionsJson: '[]',
+        correctJson: '[]',
+      ),
+    );
+
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    await database.into(database.reviewStates).insert(
+      ReviewStatesCompanion.insert(
+        questionId: Value(qId),
+        srsState: 'relearning',
+        dueAt: Value(nowMs - 1000),
+      ),
+    );
+
+    final dueCount = await database.learningDao.getDueCount(nowMs);
+    expect(dueCount, equals(1));
   });
 }

@@ -117,9 +117,9 @@ Legend:
 
 **Objectives:** eliminate fragile edges and undocumented drift. **Priority:** P1/P2. **Complexity:** ~1–2 sessions.
 
-[ ] **3.1 JSON-safe session queue persistence (FR-M5)**
-  - [ ] `session_state_provider.dart` resume path (~163): `(jsonDecode(row.queueJson) as List).cast<int>()`; write path uses `jsonEncode(ids)` (two sites: `_init` insert, per-answer update)
-  - [ ] Test: resume round-trip with an empty and a 25-item queue
+[x] **3.1 JSON-safe session queue persistence (FR-M5)**
+  - [x] `session_state_provider.dart` resume path (~163): `(jsonDecode(row.queueJson) as List).cast<int>()`; write path uses `jsonEncode(ids)` (two sites: `_init` insert, per-answer update)
+  - [x] Test: resume round-trip with an empty and a 25-item queue
 
 [ ] **3.2 Due-count includes relearning (FR-L3)**
   - [ ] `learning_dao.getDueCount`: `isIn(['learning','relearning','review'])`
@@ -206,7 +206,8 @@ Legend:
 
 ## Phase 5 — Structural Refactor & Scale Hardening
 
-**Objectives:** pay down the concentrated debt; verify budgets at target scale. **Dependencies:** Phase 1 complete (never refactor and fix simultaneously). **Priority:** P2. **Complexity:** Large.
+**Objectives:** pay down the concentrated debt; verify budgets at target scale. 
+**Dependencies:** Phase 1 complete (never refactor and fix simultaneously). **Priority:** P2. **Complexity:** Large.
 
 [ ] **5.1 Extract `AnswerProcessor` from the session provider (FR-M3)**
   - [ ] New `lib/features/learning/domain/answer_processor.dart` (pure): input `(Question, ReviewSnapshot old, bool isCorrect, int responseMs, List<bool> recentAccuracy, SrsConfig, DateTime now)` → output record `AnswerOutcome { ReviewSnapshot next; Grade grade; bool newWeak; bool cured; int answerXp; String reviewKind; }` — encapsulates grade derivation, SRS transition, weakness precedence (1.4), XP, kind
