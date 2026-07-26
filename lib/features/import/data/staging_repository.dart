@@ -314,4 +314,50 @@ class StagingRepository {
               b.createdAt.isSmallerThanValue(cutoff)))
         .write(const ImportBatchesCompanion(state: Value('cancelled')));
   }
+
+  /// Checks if the pack has a recent committed import batch that can be undone.
+  Future<bool> canUndoImport(String packUid) async {
+    final batch = await (_db.select(_db.importBatches)
+          ..where((b) => b.packUid.equals(packUid) & b.state.equals('committed'))
+          ..orderBy([(b) => OrderingTerm.desc(b.createdAt)])
+          ..limit(1))
+        .getSingleOrNull();
+    return batch != null;
+  }
+
+  /// Undoes the last committed import batch for a pack, reverting added questions.
+  Future<void> undoLastImport(String packUid) async {
+    final batch = await (_db.select(_db.importBatches)
+          ..where((b) => b.packUid.equals(packUid) & b.state.equals('committed'))
+          ..orderBy([(b) => OrderingTerm.desc(b.createdAt)])
+          ..limit(1))
+        .getSingleOrNull();
+
+    if (batch == null) return;
+
+    final stagedRows = await getStagedQuestions(batch.id);
+
+    final pack = await (_db.select(_db.packs)
+          ..where((p) => p.packUid.equals(packUid)))
+        .getSingleOrNull();
+
+    if (pack == null) return;
+
+    await _db.transaction(() async {
+      for (final sq in stagedRows) {
+        if (sq.action == 'add') {
+          final jsonMap = jsonDecode(sq.canonicalJson) as Map<String, dynamic>;
+          final qUid = jsonMap['id'] as String? ?? '';
+          await (_db.delete(_db.questions)
+                ..where((q) =>
+                    q.packId.equals(pack.id) & q.questionUid.equals(qUid)))
+              .go();
+        }
+      }
+
+      await (_db.update(_db.importBatches)
+            ..where((b) => b.id.equals(batch.id)))
+          .write(const ImportBatchesCompanion(state: Value('cancelled')));
+    });
+  }
 }

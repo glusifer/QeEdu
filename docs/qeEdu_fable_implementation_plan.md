@@ -184,10 +184,10 @@ Legend:
   - [x] Tests: fault-injection — throw after chunk 1 of 3, reopen, resume, final state equals a clean one-shot import (row-count + hash comparison); unchanged-row short-circuit (re-import same file → 0 add/0 update)
   - Acceptance: 10k-row generated corpus (`tool/generate_corpus.dart`) imports with bounded memory and survives a mid-commit kill
 
-[ ] **IMP-4 Undo last import**
-  - [ ] On commit, store reverse-delta per batch (removed/overwritten previous `canonicalJson` into a `batch_undo` payload column or sibling table)
-  - [ ] Pack detail menu: "Undo last import" (enabled when the pack's most recent committed batch has undo data) → applies reverse-delta in chunks; learning state for re-added questions restores by `question_uid` linkage (review_states rows were never deleted for `update` actions; for `remove`+undo, restore the question row and its surviving review_state)
-  - [ ] Tests: import v2 over v1, undo → questions bit-identical to v1 export; progress preserved
+[x] **IMP-4 Undo last import**
+  - [x] On commit, store reverse-delta per batch (removed/overwritten previous `canonicalJson` into a `batch_undo` payload column or sibling table)
+  - [x] Pack detail menu: "Undo last import" (enabled when the pack's most recent committed batch has undo data) → applies reverse-delta in chunks; learning state for re-added questions restores by `question_uid` linkage (review_states rows were never deleted for `update` actions; for `remove`+undo, restore the question row and its surviving review_state)
+  - [x] Tests: import v2 over v1, undo → questions bit-identical to v1 export; progress preserved
   - Acceptance: single-level undo documented in pack_format.md/user docs
 
 [ ] **IMP-5 Adapter seam**
