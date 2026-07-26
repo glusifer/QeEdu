@@ -165,9 +165,9 @@ Legend:
 **Dependencies:** Phases 1–2 (stable base, armed CI). **Priority:** P1 (before any Phase-9 media/registry/sync work). **Complexity:** Large (≈4–6 sessions across 6 milestones — each ships green independently).
 **Migration principle:** the existing parser (`pack_csv_parser.dart`), validator (`FindingCode` catalog), and wizard survive — they become the CSV adapter, the validation service, and a viewer over batch state. No big-bang.
 
-[ ] **IMP-1 Staging schema (migration v5)**
-  - [ ] `lib/core/db/tables.dart`: add `ImportBatches` (id, sourceType, sourceName, packUid, state TEXT [staged|validated|previewed|committing|committed|failed|cancelled], createdAt, committedChunks INTEGER DEFAULT 0, totalsJson TEXT, errorSummary TEXT) and `StagedQuestions` (id, batchId FK CASCADE, rowNo, canonicalJson TEXT, contentHash TEXT, validationJson TEXT, action TEXT [add|update|remove|unchanged|skip])
-  - [ ] Indexes: stagedQuestions(batchId), stagedQuestions(batchId, contentHash); migration v4→v5 additive in `qe_database.dart`; bump `schemaVersion` to 5; regenerate; extend `schema_test.dart` smoke round-trip to the new tables
+[x] **IMP-1 Staging schema (migration v5)**
+  - [x] `lib/core/db/tables.dart`: add `ImportBatches` (id, sourceType, sourceName, packUid, state TEXT [staged|validated|previewed|committing|committed|failed|cancelled], createdAt, committedChunks INTEGER DEFAULT 0, totalsJson TEXT, errorSummary TEXT) and `StagedQuestions` (id, batchId FK CASCADE, rowNo, canonicalJson TEXT, contentHash TEXT, validationJson TEXT, action TEXT [add|update|remove|unchanged|skip])
+  - [x] Indexes: stagedQuestions(batchId), stagedQuestions(batchId, contentHash); migration v4→v5 additive in `qe_database.dart`; bump `schemaVersion` to 5; regenerate; extend `schema_test.dart` smoke round-trip to the new tables
   - Acceptance: fresh install and v4→v5 upgrade both open; all tests green; no behavior change anywhere
 
 [ ] **IMP-2 Stage-then-read wizard**
