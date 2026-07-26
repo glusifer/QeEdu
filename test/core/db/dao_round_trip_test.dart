@@ -212,4 +212,57 @@ void main() {
     expect(weakCards[0].id, equals(q2)); // older lastReviewedAt comes first
     expect(weakCards[1].id, equals(q1));
   });
+
+  test('getCustomPracticeCards respects includeNew and remainingNew cap', () async {
+    final packId = await database.packsDao.insertPack(
+      PacksCompanion.insert(
+        packUid: 'p-custom-new',
+        title: 'Pack',
+        schemaVersion: 1,
+        questionCount: 0,
+        importedAt: 0,
+        updatedAt: 0,
+      ),
+    );
+    final topicId = await database.into(database.topics).insert(
+      TopicsCompanion.insert(packId: packId, name: 'Topic', sortOrder: 1),
+    );
+    final qFresh = await database.questionsDao.insertQuestion(
+      QuestionsCompanion.insert(
+        packId: packId,
+        topicId: topicId,
+        questionUid: 'q-fresh',
+        contentHash: 'hash',
+        qtype: 'mcq',
+        stem: 'fresh stem',
+        optionsJson: '[]',
+        correctJson: '[]',
+      ),
+    );
+    await database.into(database.reviewStates).insert(
+      ReviewStatesCompanion.insert(
+        questionId: Value(qFresh),
+        srsState: 'fresh',
+      ),
+    );
+
+    // Case 1: remainingNew = 0, includeNew = false -> fresh card ignored
+    final resWithoutNew = await database.learningDao.getCustomPracticeCards(
+      10,
+      0,
+      packId: packId,
+      includeNew: false,
+    );
+    expect(resWithoutNew, isEmpty);
+
+    // Case 2: remainingNew = 0, includeNew = true -> fresh card served
+    final resWithNew = await database.learningDao.getCustomPracticeCards(
+      10,
+      0,
+      packId: packId,
+      includeNew: true,
+    );
+    expect(resWithNew.length, equals(1));
+    expect(resWithNew.first.id, equals(qFresh));
+  });
 }

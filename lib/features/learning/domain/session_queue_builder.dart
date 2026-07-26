@@ -50,12 +50,12 @@ class SessionQueueBuilder {
     }
 
     // 4. New intake
-    if (queue.length < config.sessionSize) {
-      final newSeenToday = await db.learningDao.getNewSeenToday(
-        startOfToday.millisecondsSinceEpoch,
-      );
-      final remainingNew = config.dailyNewLimit - newSeenToday;
+    final newSeenToday = await db.learningDao.getNewSeenToday(
+      startOfToday.millisecondsSinceEpoch,
+    );
+    final remainingNew = config.dailyNewLimit - newSeenToday;
 
+    if (queue.length < config.sessionSize) {
       if (remainingNew > 0) {
         final newCards = await db.learningDao.getNewCards(remainingNew);
         queue.addAll(newCards.take(config.sessionSize - queue.length));
@@ -67,8 +67,8 @@ class SessionQueueBuilder {
     if (queue.isEmpty) {
       final extraCards = await db.learningDao.getCustomPracticeCards(
         config.sessionSize,
-        config.dailyNewLimit,
-        includeNew: true,
+        remainingNew,
+        includeNew: false,
       );
       queue.addAll(extraCards);
     }
