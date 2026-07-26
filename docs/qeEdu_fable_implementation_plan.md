@@ -121,27 +121,27 @@ Legend:
   - [x] `session_state_provider.dart` resume path (~163): `(jsonDecode(row.queueJson) as List).cast<int>()`; write path uses `jsonEncode(ids)` (two sites: `_init` insert, per-answer update)
   - [x] Test: resume round-trip with an empty and a 25-item queue
 
-[ ] **3.2 Due-count includes relearning (FR-L3)**
-  - [ ] `learning_dao.getDueCount`: `isIn(['learning','relearning','review'])`
-  - [ ] Test: seed one relearning row due today → count = 1 (extend `dao_round_trip_test.dart`)
+[x] **3.2 Due-count includes relearning (FR-L3)**
+  - [x] `learning_dao.getDueCount`: `isIn(['learning','relearning','review'])`
+  - [x] Test: seed one relearning row due today → count = 1 (extend `dao_round_trip_test.dart`)
 
-[ ] **3.3 Weak-practice ordering secondary key (FR-M6)**
-  - [ ] `learning_dao.getWeakPracticeCards`: orderBy `[lapses DESC, lastReviewedAt ASC]`; comment noting the plan's accuracy-window primary key is deferred (needs subquery)
-  - [ ] Test: two weak rows, equal lapses, different lastReviewedAt → older first
+[x] **3.3 Weak-practice ordering secondary key (FR-M6)**
+  - [x] `learning_dao.getWeakPracticeCards`: orderBy `[lapses DESC, lastReviewedAt ASC]`; comment noting the plan's accuracy-window primary key is deferred (needs subquery)
+  - [x] Test: two weak rows, equal lapses, different lastReviewedAt → older first
 
-[ ] **3.4 Custom-practice new-limit policy (FR-M1) — decision + doc + guard**
+[x] **3.4 Custom-practice new-limit policy (FR-M1) — decision + doc + guard**
   Context: `getCustomPracticeCards` fallback (step 3) and `includeNew: true` can serve fresh cards beyond `dailyNewLimit`.
-  - [ ] Decision (recommended): explicit chapter/pack practice is exempt from the daily-new cap **only when `includeNew` is user-enabled in the setup sheet**; the silent fallback caps at `remainingNew` (change step 3 to filter `srsState != 'fresh'` OR cap fresh portion)
-  - [ ] Amend plan §13.13 (part of 3.6's v1.4.0 entry)
-  - [ ] Test: scope with only fresh cards, remainingNew = 0, includeNew=false → empty result; includeNew=true → served
+  - [x] Decision (recommended): explicit chapter/pack practice is exempt from the daily-new cap **only when `includeNew` is user-enabled in the setup sheet**; the silent fallback caps at `remainingNew` (change step 3 to filter `srsState != 'fresh'` OR cap fresh portion)
+  - [x] Amend plan §13.13 (part of 3.6's v1.4.0 entry)
+  - [x] Test: scope with only fresh cards, remainingNew = 0, includeNew=false → empty result; includeNew=true → served
 
-[ ] **3.5 Auto-heal guard + observability (FR-M8)**
-  - [ ] `qe_database.dart` `beforeOpen`: run the INSERT…SELECT only if `SELECT EXISTS(SELECT 1 FROM questions q WHERE q.id NOT IN (SELECT question_id FROM review_states))`; `debugPrint` healed count when > 0
-  - [ ] Test: orphaned question row healed on open (in-memory DB)
+[x] **3.5 Auto-heal guard + observability (FR-M8)**
+  - [x] `qe_database.dart` `beforeOpen`: run the INSERT…SELECT only if `SELECT EXISTS(SELECT 1 FROM questions q WHERE q.id NOT IN (SELECT question_id FROM review_states))`; `debugPrint` healed count when > 0
+  - [x] Test: orphaned question row healed on open (in-memory DB)
 
-[ ] **3.6 Plan v1.4.0 retro-amendment (FR-M7, FR-H3 decision, FR-M1 decision)**
-  - [ ] `docs/qeEdu_initial_plan.md`: changelog entry v1.4.0 documenting shipped-but-undocumented features — single-run mode (`disableSrsRepeats`: SRS grading unchanged, in-session repeats suppressed), Q&A review summary (S-31 extension, filters all/correct/incorrect), per-answer response capture (`QuestionReviewItem`), session metric chips, real-time chapter stats, 5 UI locales (supersedes L10N-1 "en only" and F9-13), logical-day model (supersedes §13.6.3 note), Phase 8.5 tracker check-off to match code
-  - [ ] Mark this audit + tracker as governing docs going forward (link both)
+[x] **3.6 Plan v1.4.0 retro-amendment (FR-M7, FR-H3 decision, FR-M1 decision)**
+  - [x] `docs/qeEdu_initial_plan.md`: changelog entry v1.4.0 documenting shipped-but-undocumented features — single-run mode (`disableSrsRepeats`: SRS grading unchanged, in-session repeats suppressed), Q&A review summary (S-31 extension, filters all/correct/incorrect), per-answer response capture (`QuestionReviewItem`), session metric chips, real-time chapter stats, 5 UI locales (supersedes L10N-1 "en only" and F9-13), logical-day model (supersedes §13.6.3 note), Phase 8.5 tracker check-off to match code
+  - [x] Mark this audit + tracker as governing docs going forward (link both)
 
 [ ] **3.7 Minimal logging facade + fatal screen (FR-M9)**
   - [ ] `lib/core/logging/qe_log.dart`: static ring buffer (200 entries, `add(level, msg, [error, stack])`), debugPrint sink in debug builds; wire `main.dart` zone handler + `FlutterError.onError` to it

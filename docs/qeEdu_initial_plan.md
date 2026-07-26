@@ -1,6 +1,21 @@
 # qeEdu — Task Tracker
 https://github.com/glusifer/QeEdu.git
 > **Legend:** `[x]` Done · `[ ]` Not done · Update this tracker as milestones are completed.
+> **Governing Documents:** This initial plan, [qeEdu_fable_final_review.md](file:///F:/2.MySoft/2.qe_edu/docs/qeEdu_fable_final_review.md), and [qeEdu_fable_implementation_plan.md](file:///F:/2.MySoft/2.qe_edu/docs/qeEdu_fable_implementation_plan.md) are the governing specification documents for qeEdu.
+
+---
+
+## 📜 Plan Changelog & Amendments
+
+### v1.4.0 Retro-Amendment — Shipped Features & Policy Decisions (FR-M7, FR-H3, FR-M1)
+- **Single-run Mode (`disableSrsRepeats`):** Added setting to suppress in-session re-queuing of failed cards while preserving standard SRS grading.
+- **Q&A Review Summary:** Extended S-31 summary with full Q&A list filters (All / Correct / Incorrect) and detailed option responses.
+- **Per-Answer Response Capture (`QuestionReviewItem`):** Structured capture of user's selected indices and answer correctness during session execution.
+- **Session Metric Chips:** Integrated header chips displaying Total, Learned, and To Repeat metrics during study sessions.
+- **Real-Time Chapter Stats:** Added dynamic chapter and topic performance statistics in pack details.
+- **5 UI Locales:** Implemented support for 5 UI languages (en, es, fr, de, ar) with localized strings (supersedes L10N-1 "en only" and F9-13).
+- **Logical-Day Model:** Unified 04:00 AM cutoff standard across all streak/due calculations via `logicalDayStart` (supersedes §13.6.3 note).
+- **Custom-Practice New-Limit Policy (FR-M1):** Explicit chapter/pack practice is exempt from `dailyNewLimit` ONLY when `includeNew: true` is user-selected; fallback practice caps fresh cards at `remainingNew`.
 
 ---
 
