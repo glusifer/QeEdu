@@ -40,7 +40,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration {
@@ -54,6 +54,8 @@ class QeDatabase extends _$QeDatabase {
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_hash ON staged_questions(batch_id, content_hash);',
         );
+        await customStatement('CREATE INDEX IF NOT EXISTS idx_review_log_reviewed_at ON review_log(reviewed_at);');
+        await customStatement('CREATE INDEX IF NOT EXISTS idx_review_log_question_id ON review_log(question_id);');
       },
       onUpgrade: (m, from, to) async {
         if (from < 2) {
@@ -99,6 +101,11 @@ class QeDatabase extends _$QeDatabase {
           await m.addColumn(topics, topics.deletedAt);
           await m.addColumn(questions, questions.updatedAt);
           await m.addColumn(questions, questions.deletedAt);
+        }
+        if (from < 7) {
+          // Schema v7: Phase 5.2 Performance Hardening M11
+          await customStatement('CREATE INDEX IF NOT EXISTS idx_review_log_reviewed_at ON review_log(reviewed_at);');
+          await customStatement('CREATE INDEX IF NOT EXISTS idx_review_log_question_id ON review_log(question_id);');
         }
       },
       beforeOpen: (details) async {

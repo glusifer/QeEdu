@@ -216,9 +216,9 @@ Legend:
   - [x] Unit tests move to `answer_processor_test.dart` (pure, no DB) + `session_writer` fault-injection test (transaction atomicity)
   - Acceptance: behavior-identical (all existing fixtures green untouched except imports); coverage gate extends to the new domain file
 
-[ ] **5.2 SQL-side statistics aggregation (FR-M11)**
-  - [ ] Convert ST-3 retention, ST-10 topic accuracy, ST-11 velocity in `lib/features/stats/data/stats_repository.dart` from row-fetch+Dart-count to `selectOnly`/`customSelect` aggregates (identical formulas; document each query with its plan section)
-  - [ ] Perf harness: test seeding 200k review_log rows via generator, asserting each metric query < 100 ms on the dev machine (tagged `perf`, excluded from default CI lane if slow)
+[x] **5.2 SQL-side statistics aggregation (FR-M11)**
+  - [x] Convert ST-3 retention, ST-10 topic accuracy, ST-11 velocity in `lib/features/stats/data/stats_repository.dart` from row-fetch+Dart-count to `selectOnly`/`customSelect` aggregates (identical formulas; document each query with its plan section)
+  - [x] Perf harness: test seeding 200k review_log rows via generator, asserting each metric query < 100 ms on the dev machine (tagged `perf`, excluded from default CI lane if slow)
   - Acceptance: stats screens visually identical on a seeded DB (fixture equality tests on the numbers)
 
 [ ] **5.3 Plan-derived invariant test pack (anti-regression umbrella)**

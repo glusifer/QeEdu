@@ -201,31 +201,37 @@ class StatsRepository {
         .subtract(Duration(days: windowDays))
         .millisecondsSinceEpoch;
 
-    // Mature retention: scheduled reviews of review-state cards with interval >= 7
-    final matureRows =
-        await (db.select(db.reviewLog)..where(
-              (r) =>
-                  r.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
-                  r.reviewKind.equals('scheduled') &
-                  r.intervalBefore.isBiggerOrEqualValue(7),
-            ))
-            .get();
+    // Mature retention
+    final matureTotalExp = db.reviewLog.id.count();
+    final matureCorrectExp = db.reviewLog.wasCorrect.cast<int>().sum();
+    
+    final matureRow = await (db.selectOnly(db.reviewLog)
+          ..addColumns([matureTotalExp, matureCorrectExp])
+          ..where(
+            db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+                db.reviewLog.reviewKind.equals('scheduled') &
+                db.reviewLog.intervalBefore.isBiggerOrEqualValue(7),
+          ))
+        .getSingle();
 
-    final matureCorrect = matureRows.where((r) => r.wasCorrect).length;
-    final matureTotal = matureRows.length;
+    final matureTotal = matureRow.read(matureTotalExp) ?? 0;
+    final matureCorrect = matureRow.read(matureCorrectExp) ?? 0;
 
-    // Young retention: scheduled reviews with interval < 7
-    final youngRows =
-        await (db.select(db.reviewLog)..where(
-              (r) =>
-                  r.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
-                  r.reviewKind.equals('scheduled') &
-                  r.intervalBefore.isSmallerThanValue(7),
-            ))
-            .get();
+    // Young retention
+    final youngTotalExp = db.reviewLog.id.count();
+    final youngCorrectExp = db.reviewLog.wasCorrect.cast<int>().sum();
 
-    final youngCorrect = youngRows.where((r) => r.wasCorrect).length;
-    final youngTotal = youngRows.length;
+    final youngRow = await (db.selectOnly(db.reviewLog)
+          ..addColumns([youngTotalExp, youngCorrectExp])
+          ..where(
+            db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+                db.reviewLog.reviewKind.equals('scheduled') &
+                db.reviewLog.intervalBefore.isSmallerThanValue(7),
+          ))
+        .getSingle();
+
+    final youngTotal = youngRow.read(youngTotalExp) ?? 0;
+    final youngCorrect = youngRow.read(youngCorrectExp) ?? 0;
 
     return RetentionData(
       matureRate: matureTotal > 0 ? matureCorrect / matureTotal : null,
@@ -242,47 +248,42 @@ class StatsRepository {
         .subtract(const Duration(days: 90))
         .millisecondsSinceEpoch;
 
-    // Join review_log → questions → topics to get per-topic stats
-    final rows = await (db.select(
-      db.reviewLog,
-    )..where((r) => r.reviewedAt.isBiggerOrEqualValue(cutoffMs))).get();
+    final totalExp = db.reviewLog.id.count();
+    final correctExp = db.reviewLog.wasCorrect.cast<int>().sum();
 
-    // Build a map: topicId → {correct, total}
-    final Map<int, _TopicAcc> topicMap = {};
-    final questionCache = <int, Question>{};
-
-    for (final row in rows) {
-      // Get question to determine topic
-      if (!questionCache.containsKey(row.questionId)) {
-        final q = await (db.select(
+    final query = db.selectOnly(db.reviewLog)
+      ..addColumns([db.topics.id, db.topics.name, totalExp, correctExp])
+      ..join([
+        innerJoin(
           db.questions,
-        )..where((t) => t.id.equals(row.questionId))).getSingleOrNull();
-        if (q != null) questionCache[row.questionId] = q;
-      }
-      final q = questionCache[row.questionId];
-      if (q == null) continue;
+          db.questions.id.equalsExp(db.reviewLog.questionId),
+        ),
+        innerJoin(
+          db.topics,
+          db.topics.id.equalsExp(db.questions.topicId),
+        ),
+      ])
+      ..where(db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs))
+      ..groupBy([db.topics.id, db.topics.name]);
 
-      topicMap.putIfAbsent(q.topicId, () => _TopicAcc());
-      topicMap[q.topicId]!.total++;
-      if (row.wasCorrect) topicMap[q.topicId]!.correct++;
-    }
+    final rows = await query.get();
 
-    // Resolve topic names and filter min 5
     final results = <TopicAccuracy>[];
-    for (final entry in topicMap.entries) {
-      if (entry.value.total < 5) continue;
-      final topic = await (db.select(
-        db.topics,
-      )..where((t) => t.id.equals(entry.key))).getSingleOrNull();
-      if (topic == null) continue;
+    for (final row in rows) {
+      final total = row.read(totalExp) ?? 0;
+      if (total < 5) continue;
+      
+      final correct = row.read(correctExp) ?? 0;
+      final topicId = row.read(db.topics.id)!;
+      final topicName = row.read(db.topics.name)!;
 
       results.add(
         TopicAccuracy(
-          topicId: entry.key,
-          topicName: topic.name,
-          accuracy: entry.value.correct / entry.value.total,
-          reviewCount: entry.value.total,
-          weakCount: 0, // Could be enriched later
+          topicId: topicId,
+          topicName: topicName,
+          accuracy: correct / total,
+          reviewCount: total,
+          weakCount: 0,
         ),
       );
     }
@@ -299,26 +300,21 @@ class StatsRepository {
         .subtract(Duration(days: weeks * 7))
         .millisecondsSinceEpoch;
 
-    final rows =
-        await (db.select(db.reviewLog)..where(
-              (r) =>
-                  r.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
-                  r.intervalAfter.isBiggerOrEqualValue(30),
-            ))
-            .get();
+    final minReviewedAtExp = db.reviewLog.reviewedAt.min();
+    final query = db.selectOnly(db.reviewLog)
+      ..addColumns([db.reviewLog.questionId, minReviewedAtExp])
+      ..where(
+        db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+            db.reviewLog.intervalAfter.isBiggerOrEqualValue(30),
+      )
+      ..groupBy([db.reviewLog.questionId]);
 
-    // Track first mastery per question
-    final Map<int, int> firstMasteryMs = {};
-    for (final row in rows) {
-      if (!firstMasteryMs.containsKey(row.questionId) ||
-          row.reviewedAt < firstMasteryMs[row.questionId]!) {
-        firstMasteryMs[row.questionId] = row.reviewedAt;
-      }
-    }
+    final rows = await query.get();
 
     // Group by ISO week
     final Map<String, int> weekCounts = {};
-    for (final ms in firstMasteryMs.values) {
+    for (final row in rows) {
+      final ms = row.read(minReviewedAtExp)!;
       final date = DateTime.fromMillisecondsSinceEpoch(ms);
       final weekKey = _isoWeekKey(date);
       weekCounts[weekKey] = (weekCounts[weekKey] ?? 0) + 1;
@@ -393,10 +389,6 @@ class StatsRepository {
   }
 }
 
-class _TopicAcc {
-  int correct = 0;
-  int total = 0;
-}
 
 /// Summary of one day's stats for chart rendering.
 class DailyStatSummary {
