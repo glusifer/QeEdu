@@ -166,7 +166,8 @@ class ImportBatches extends Table {
   TextColumn get sourceType => text()();
   TextColumn get sourceName => text()();
   TextColumn get packUid => text()();
-  TextColumn get state => text()(); // staged|validated|previewed|committing|committed|failed|cancelled
+  TextColumn get state =>
+      text()(); // staged|validated|previewed|committing|committed|failed|cancelled
   IntColumn get createdAt => integer()();
   IntColumn get committedChunks => integer().withDefault(const Constant(0))();
   TextColumn get totalsJson => text().nullable()();
@@ -205,4 +206,15 @@ class QuestionRevisions extends Table {
   TextColumn get contentJson => text()();
   IntColumn get sourceBatchId => integer().nullable()();
   IntColumn get createdAt => integer()();
+}
+
+@DataClassName('QuestionNote')
+class QuestionNotes extends Table {
+  IntColumn get questionId =>
+      integer().references(Questions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get body => text()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {questionId};
 }

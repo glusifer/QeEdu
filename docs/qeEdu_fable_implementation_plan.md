@@ -235,8 +235,11 @@ Legend:
   - [ ] Entry: Stats → "Sessions" deep-dive tile → list of `sessions` rows (date, mode, n/n correct, XP) → tapping opens the existing `SessionSummaryScreen` fed from `review_log` for that session (reconstruct `QuestionReviewItem`s: question join + wasCorrect; selectedIndices unavailable historically → hide option-level detail for past sessions or store it going forward in review_log as `selected_json` — decide: recommend adding the column in IMP-1's migration to start capturing)
   - [ ] Tests: repository query + screen renders fixture sessions
 
-[ ] **6.2 Per-question notes (#23)**
-  - [ ] Schema (fold into v5/v6 migration): `question_notes(questionId PK FK, body TEXT, updatedAt)`; note editor sheet from reveal footer + browser preview; note indicator icon on QuestionRow; include notes in FTS (new FTS column or separate fts table — simplest: extend `question_fts` with a `note` column and triggers)
+[x] **6.2 Per-question notes (#23)**
+  - [x] Schema: `question_notes(questionId PK FK, body TEXT, updatedAt)`.
+  - [x] note editor sheet from reveal footer + browser preview.
+  - [x] note indicator icon on QuestionRow.
+  - [x] FTS extension (simplest: extend `question_fts` with a note column and triggers).
   - [ ] Tests: CRUD + FTS hit on note text
 
 [ ] **6.3 Bookmarks & collections (#24)**

@@ -32,6 +32,7 @@ part 'qe_database.g.dart';
     StagedQuestions,
     Attachments,
     QuestionRevisions,
+    QuestionNotes,
   ],
   daos: [PacksDao, QuestionsDao, SessionsDao, LearningDao],
 )
@@ -40,7 +41,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration {
@@ -48,14 +49,19 @@ class QeDatabase extends _$QeDatabase {
       onCreate: (m) async {
         await m.createAll();
         await _createFtsObjects(m);
+        await _createNotesFtsObjects(m);
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_id ON staged_questions(batch_id);',
         );
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_hash ON staged_questions(batch_id, content_hash);',
         );
-        await customStatement('CREATE INDEX IF NOT EXISTS idx_review_log_reviewed_at ON review_log(reviewed_at);');
-        await customStatement('CREATE INDEX IF NOT EXISTS idx_review_log_question_id ON review_log(question_id);');
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_review_log_reviewed_at ON review_log(reviewed_at);',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_review_log_question_id ON review_log(question_id);',
+        );
       },
       onUpgrade: (m, from, to) async {
         if (from < 2) {
@@ -104,8 +110,17 @@ class QeDatabase extends _$QeDatabase {
         }
         if (from < 7) {
           // Schema v7: Phase 5.2 Performance Hardening M11
-          await customStatement('CREATE INDEX IF NOT EXISTS idx_review_log_reviewed_at ON review_log(reviewed_at);');
-          await customStatement('CREATE INDEX IF NOT EXISTS idx_review_log_question_id ON review_log(question_id);');
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_review_log_reviewed_at ON review_log(reviewed_at);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_review_log_question_id ON review_log(question_id);',
+          );
+        }
+        if (from < 8) {
+          // Schema v8: Question notes
+          await m.createTable(questionNotes);
+          await _createNotesFtsObjects(m);
         }
       },
       beforeOpen: (details) async {
@@ -165,6 +180,37 @@ class QeDatabase extends _$QeDatabase {
         VALUES ('delete', old.id, old.stem, old.options_json, old.explanation, old.tags);
         INSERT INTO question_fts(rowid, stem, options_json, explanation, tags)
         VALUES (new.id, new.stem, new.options_json, new.explanation, new.tags);
+      END;
+    ''');
+  }
+
+  Future<void> _createNotesFtsObjects(Migrator m) async {
+    await customStatement('''
+      CREATE VIRTUAL TABLE IF NOT EXISTS question_notes_fts USING fts5(
+        body,
+        content=question_notes,
+        content_rowid=question_id,
+        tokenize='unicode61 remove_diacritics 2'
+      );
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS question_notes_ai AFTER INSERT ON question_notes BEGIN
+        INSERT INTO question_notes_fts(rowid, body)
+        VALUES (new.question_id, new.body);
+      END;
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS question_notes_ad AFTER DELETE ON question_notes BEGIN
+        INSERT INTO question_notes_fts(question_notes_fts, rowid, body)
+        VALUES ('delete', old.question_id, old.body);
+      END;
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS question_notes_au AFTER UPDATE ON question_notes BEGIN
+        INSERT INTO question_notes_fts(question_notes_fts, rowid, body)
+        VALUES ('delete', old.question_id, old.body);
+        INSERT INTO question_notes_fts(rowid, body)
+        VALUES (new.question_id, new.body);
       END;
     ''');
   }

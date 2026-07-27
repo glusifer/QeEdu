@@ -7886,6 +7886,261 @@ class QuestionRevisionsCompanion extends UpdateCompanion<QuestionRevision> {
   }
 }
 
+class $QuestionNotesTable extends QuestionNotes
+    with TableInfo<$QuestionNotesTable, QuestionNote> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestionNotesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<int> questionId = GeneratedColumn<int>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES questions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [questionId, body, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'question_notes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestionNote> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {questionId};
+  @override
+  QuestionNote map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestionNote(
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}question_id'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $QuestionNotesTable createAlias(String alias) {
+    return $QuestionNotesTable(attachedDatabase, alias);
+  }
+}
+
+class QuestionNote extends DataClass implements Insertable<QuestionNote> {
+  final int questionId;
+  final String body;
+  final int updatedAt;
+  const QuestionNote({
+    required this.questionId,
+    required this.body,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['question_id'] = Variable<int>(questionId);
+    map['body'] = Variable<String>(body);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  QuestionNotesCompanion toCompanion(bool nullToAbsent) {
+    return QuestionNotesCompanion(
+      questionId: Value(questionId),
+      body: Value(body),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory QuestionNote.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestionNote(
+      questionId: serializer.fromJson<int>(json['questionId']),
+      body: serializer.fromJson<String>(json['body']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'questionId': serializer.toJson<int>(questionId),
+      'body': serializer.toJson<String>(body),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  QuestionNote copyWith({int? questionId, String? body, int? updatedAt}) =>
+      QuestionNote(
+        questionId: questionId ?? this.questionId,
+        body: body ?? this.body,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  QuestionNote copyWithCompanion(QuestionNotesCompanion data) {
+    return QuestionNote(
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      body: data.body.present ? data.body.value : this.body,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionNote(')
+          ..write('questionId: $questionId, ')
+          ..write('body: $body, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(questionId, body, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestionNote &&
+          other.questionId == this.questionId &&
+          other.body == this.body &&
+          other.updatedAt == this.updatedAt);
+}
+
+class QuestionNotesCompanion extends UpdateCompanion<QuestionNote> {
+  final Value<int> questionId;
+  final Value<String> body;
+  final Value<int> updatedAt;
+  const QuestionNotesCompanion({
+    this.questionId = const Value.absent(),
+    this.body = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  QuestionNotesCompanion.insert({
+    this.questionId = const Value.absent(),
+    required String body,
+    required int updatedAt,
+  }) : body = Value(body),
+       updatedAt = Value(updatedAt);
+  static Insertable<QuestionNote> custom({
+    Expression<int>? questionId,
+    Expression<String>? body,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (questionId != null) 'question_id': questionId,
+      if (body != null) 'body': body,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  QuestionNotesCompanion copyWith({
+    Value<int>? questionId,
+    Value<String>? body,
+    Value<int>? updatedAt,
+  }) {
+    return QuestionNotesCompanion(
+      questionId: questionId ?? this.questionId,
+      body: body ?? this.body,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (questionId.present) {
+      map['question_id'] = Variable<int>(questionId.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionNotesCompanion(')
+          ..write('questionId: $questionId, ')
+          ..write('body: $body, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$QeDatabase extends GeneratedDatabase {
   _$QeDatabase(QueryExecutor e) : super(e);
   $QeDatabaseManager get managers => $QeDatabaseManager(this);
@@ -7905,6 +8160,7 @@ abstract class _$QeDatabase extends GeneratedDatabase {
   late final $AttachmentsTable attachments = $AttachmentsTable(this);
   late final $QuestionRevisionsTable questionRevisions =
       $QuestionRevisionsTable(this);
+  late final $QuestionNotesTable questionNotes = $QuestionNotesTable(this);
   late final PacksDao packsDao = PacksDao(this as QeDatabase);
   late final QuestionsDao questionsDao = QuestionsDao(this as QeDatabase);
   late final SessionsDao sessionsDao = SessionsDao(this as QeDatabase);
@@ -7927,6 +8183,7 @@ abstract class _$QeDatabase extends GeneratedDatabase {
     stagedQuestions,
     attachments,
     questionRevisions,
+    questionNotes,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7978,6 +8235,13 @@ abstract class _$QeDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('question_revisions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'questions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('question_notes', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -9201,6 +9465,27 @@ final class $$QuestionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$QuestionNotesTable, List<QuestionNote>>
+  _questionNotesRefsTable(_$QeDatabase db) => MultiTypedResultKey.fromTable(
+    db.questionNotes,
+    aliasName: $_aliasNameGenerator(
+      db.questions.id,
+      db.questionNotes.questionId,
+    ),
+  );
+
+  $$QuestionNotesTableProcessedTableManager get questionNotesRefs {
+    final manager = $$QuestionNotesTableTableManager(
+      $_db,
+      $_db.questionNotes,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_questionNotesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$QuestionsTableFilterComposer
@@ -9404,6 +9689,31 @@ class $$QuestionsTableFilterComposer
           }) => $$QuestionRevisionsTableFilterComposer(
             $db: $db,
             $table: $db.questionRevisions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> questionNotesRefs(
+    Expression<bool> Function($$QuestionNotesTableFilterComposer f) f,
+  ) {
+    final $$QuestionNotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questionNotes,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionNotesTableFilterComposer(
+            $db: $db,
+            $table: $db.questionNotes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -9740,6 +10050,31 @@ class $$QuestionsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> questionNotesRefs<T extends Object>(
+    Expression<T> Function($$QuestionNotesTableAnnotationComposer a) f,
+  ) {
+    final $$QuestionNotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questionNotes,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionNotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questionNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$QuestionsTableTableManager
@@ -9761,6 +10096,7 @@ class $$QuestionsTableTableManager
             bool reviewStatesRefs,
             bool attachmentsRefs,
             bool questionRevisionsRefs,
+            bool questionNotesRefs,
           })
         > {
   $$QuestionsTableTableManager(_$QeDatabase db, $QuestionsTable table)
@@ -9869,6 +10205,7 @@ class $$QuestionsTableTableManager
                 reviewStatesRefs = false,
                 attachmentsRefs = false,
                 questionRevisionsRefs = false,
+                questionNotesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -9876,6 +10213,7 @@ class $$QuestionsTableTableManager
                     if (reviewStatesRefs) db.reviewStates,
                     if (attachmentsRefs) db.attachments,
                     if (questionRevisionsRefs) db.questionRevisions,
+                    if (questionNotesRefs) db.questionNotes,
                   ],
                   addJoins:
                       <
@@ -9987,6 +10325,27 @@ class $$QuestionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (questionNotesRefs)
+                        await $_getPrefetchedData<
+                          Question,
+                          $QuestionsTable,
+                          QuestionNote
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuestionsTableReferences
+                              ._questionNotesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).questionNotesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.questionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -10013,6 +10372,7 @@ typedef $$QuestionsTableProcessedTableManager =
         bool reviewStatesRefs,
         bool attachmentsRefs,
         bool questionRevisionsRefs,
+        bool questionNotesRefs,
       })
     >;
 typedef $$ReviewStatesTableCreateCompanionBuilder =
@@ -13302,6 +13662,285 @@ typedef $$QuestionRevisionsTableProcessedTableManager =
       QuestionRevision,
       PrefetchHooks Function({bool questionId})
     >;
+typedef $$QuestionNotesTableCreateCompanionBuilder =
+    QuestionNotesCompanion Function({
+      Value<int> questionId,
+      required String body,
+      required int updatedAt,
+    });
+typedef $$QuestionNotesTableUpdateCompanionBuilder =
+    QuestionNotesCompanion Function({
+      Value<int> questionId,
+      Value<String> body,
+      Value<int> updatedAt,
+    });
+
+final class $$QuestionNotesTableReferences
+    extends BaseReferences<_$QeDatabase, $QuestionNotesTable, QuestionNote> {
+  $$QuestionNotesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $QuestionsTable _questionIdTable(_$QeDatabase db) =>
+      db.questions.createAlias(
+        $_aliasNameGenerator(db.questionNotes.questionId, db.questions.id),
+      );
+
+  $$QuestionsTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<int>('question_id')!;
+
+    final manager = $$QuestionsTableTableManager(
+      $_db,
+      $_db.questions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$QuestionNotesTableFilterComposer
+    extends Composer<_$QeDatabase, $QuestionNotesTable> {
+  $$QuestionNotesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuestionsTableFilterComposer get questionId {
+    final $$QuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionNotesTableOrderingComposer
+    extends Composer<_$QeDatabase, $QuestionNotesTable> {
+  $$QuestionNotesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuestionsTableOrderingComposer get questionId {
+    final $$QuestionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionNotesTableAnnotationComposer
+    extends Composer<_$QeDatabase, $QuestionNotesTable> {
+  $$QuestionNotesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$QuestionsTableAnnotationComposer get questionId {
+    final $$QuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionNotesTableTableManager
+    extends
+        RootTableManager<
+          _$QeDatabase,
+          $QuestionNotesTable,
+          QuestionNote,
+          $$QuestionNotesTableFilterComposer,
+          $$QuestionNotesTableOrderingComposer,
+          $$QuestionNotesTableAnnotationComposer,
+          $$QuestionNotesTableCreateCompanionBuilder,
+          $$QuestionNotesTableUpdateCompanionBuilder,
+          (QuestionNote, $$QuestionNotesTableReferences),
+          QuestionNote,
+          PrefetchHooks Function({bool questionId})
+        > {
+  $$QuestionNotesTableTableManager(_$QeDatabase db, $QuestionNotesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuestionNotesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuestionNotesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuestionNotesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> questionId = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => QuestionNotesCompanion(
+                questionId: questionId,
+                body: body,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> questionId = const Value.absent(),
+                required String body,
+                required int updatedAt,
+              }) => QuestionNotesCompanion.insert(
+                questionId: questionId,
+                body: body,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$QuestionNotesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({questionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (questionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.questionId,
+                                referencedTable: $$QuestionNotesTableReferences
+                                    ._questionIdTable(db),
+                                referencedColumn: $$QuestionNotesTableReferences
+                                    ._questionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$QuestionNotesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$QeDatabase,
+      $QuestionNotesTable,
+      QuestionNote,
+      $$QuestionNotesTableFilterComposer,
+      $$QuestionNotesTableOrderingComposer,
+      $$QuestionNotesTableAnnotationComposer,
+      $$QuestionNotesTableCreateCompanionBuilder,
+      $$QuestionNotesTableUpdateCompanionBuilder,
+      (QuestionNote, $$QuestionNotesTableReferences),
+      QuestionNote,
+      PrefetchHooks Function({bool questionId})
+    >;
 
 class $QeDatabaseManager {
   final _$QeDatabase _db;
@@ -13332,4 +13971,6 @@ class $QeDatabaseManager {
       $$AttachmentsTableTableManager(_db, _db.attachments);
   $$QuestionRevisionsTableTableManager get questionRevisions =>
       $$QuestionRevisionsTableTableManager(_db, _db.questionRevisions);
+  $$QuestionNotesTableTableManager get questionNotes =>
+      $$QuestionNotesTableTableManager(_db, _db.questionNotes);
 }

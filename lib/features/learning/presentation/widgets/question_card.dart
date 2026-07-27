@@ -1,13 +1,17 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/learning/domain/qtypes.dart';
+import 'package:qe_edu/features/notes/data/notes_repository.dart';
+import 'package:qe_edu/features/notes/presentation/note_editor_sheet.dart';
 
 import 'qe_option_tile.dart';
 
-class QuestionCard extends StatefulWidget {
+class QuestionCard extends ConsumerStatefulWidget {
   final Question question;
   final bool isRevealed;
   final void Function(bool isCorrect, List<int> selectedIndices) onReveal;
@@ -22,10 +26,10 @@ class QuestionCard extends StatefulWidget {
   });
 
   @override
-  State<QuestionCard> createState() => _QuestionCardState();
+  ConsumerState<QuestionCard> createState() => _QuestionCardState();
 }
 
-class _QuestionCardState extends State<QuestionCard> {
+class _QuestionCardState extends ConsumerState<QuestionCard> {
   final Set<int> _selectedIndices = {};
   late List<String> _options;
   late List<int> _correctIndices;
@@ -171,6 +175,26 @@ class _QuestionCardState extends State<QuestionCard> {
                             ? theme.colorScheme.error
                             : null,
                       ),
+                    ),
+                    const Spacer(),
+                    Consumer(
+                      builder: (context, ref, child) {
+                        final noteAsync = ref.watch(
+                          questionNoteProvider(widget.question.id),
+                        );
+                        final hasNote =
+                            noteAsync.valueOrNull?.isNotEmpty ?? false;
+
+                        return IconButton(
+                          icon: Icon(
+                            hasNote ? Icons.note : Icons.note_add_outlined,
+                            color: hasNote ? theme.colorScheme.primary : null,
+                          ),
+                          onPressed: () {
+                            NoteEditorSheet.show(context, widget.question.id);
+                          },
+                        );
+                      },
                     ),
                   ],
                 ),
