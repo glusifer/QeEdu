@@ -209,11 +209,11 @@ Legend:
 **Objectives:** pay down the concentrated debt; verify budgets at target scale. 
 **Dependencies:** Phase 1 complete (never refactor and fix simultaneously). **Priority:** P2. **Complexity:** Large.
 
-[ ] **5.1 Extract `AnswerProcessor` from the session provider (FR-M3)**
-  - [ ] New `lib/features/learning/domain/answer_processor.dart` (pure): input `(Question, ReviewSnapshot old, bool isCorrect, int responseMs, List<bool> recentAccuracy, SrsConfig, DateTime now)` → output record `AnswerOutcome { ReviewSnapshot next; Grade grade; bool newWeak; bool cured; int answerXp; String reviewKind; }` — encapsulates grade derivation, SRS transition, weakness precedence (1.4), XP, kind
-  - [ ] New `lib/features/learning/data/session_writer.dart`: the single transaction (review_states upsert, daily_stats, xp_total, review_log, session row) taking an `AnswerOutcome`
-  - [ ] `SessionStateNotifier.answer()` shrinks to: gather inputs → processor → writer → queue/state bookkeeping (< 60 lines); file total back under 400 lines
-  - [ ] Unit tests move to `answer_processor_test.dart` (pure, no DB) + `session_writer` fault-injection test (transaction atomicity)
+[x] **5.1 Extract `AnswerProcessor` from the session provider (FR-M3)**
+  - [x] New `lib/features/learning/domain/answer_processor.dart` (pure): input `(Question, ReviewSnapshot old, bool isCorrect, int responseMs, List<bool> recentAccuracy, SrsConfig, DateTime now)` → output record `AnswerOutcome { ReviewSnapshot next; Grade grade; bool newWeak; bool cured; int answerXp; String reviewKind; }` — encapsulates grade derivation, SRS transition, weakness precedence (1.4), XP, kind
+  - [x] New `lib/features/learning/data/session_writer.dart`: the single transaction (review_states upsert, daily_stats, xp_total, review_log, session row) taking an `AnswerOutcome`
+  - [x] `SessionStateNotifier.answer()` shrinks to: gather inputs → processor → writer → queue/state bookkeeping (< 60 lines); file total back under 400 lines
+  - [x] Unit tests move to `answer_processor_test.dart` (pure, no DB) + `session_writer` fault-injection test (transaction atomicity)
   - Acceptance: behavior-identical (all existing fixtures green untouched except imports); coverage gate extends to the new domain file
 
 [ ] **5.2 SQL-side statistics aggregation (FR-M11)**

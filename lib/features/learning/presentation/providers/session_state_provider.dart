@@ -10,13 +10,14 @@ import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/features/learning/data/session_writer.dart';
+import 'package:qe_edu/features/learning/domain/answer_processor.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
-import 'package:qe_edu/features/learning/domain/weakness.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 // F9-12: Trigger Android home-screen widget refresh after session ends.
@@ -289,203 +290,64 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
           )
         : const ReviewSnapshot(srsState: SrsState.fresh);
 
-    final grade = gradeDeriver.deriveGrade(
-      isCorrect: isCorrect,
-      responseMs: responseMs,
-      beforeState: oldSnapshot,
-    );
-
-    final newSnapshot = engine.processAnswer(
-      state: oldSnapshot,
-      grade: grade,
-      now: now,
-      questionUid: q.questionUid,
-    );
-
-    // C1: Run WeaknessDetector
-    final recentLogs =
-        await (db.select(db.reviewLog)
-              ..where((t) => t.questionId.equals(q.id))
-              ..orderBy([
-                (t) => OrderingTerm(
-                  expression: t.reviewedAt,
-                  mode: OrderingMode.desc,
-                ),
-              ])
-              ..limit(config.weakAccuracyWindow - 1))
-            .get();
+    final recentLogs = await (db.select(db.reviewLog)
+          ..where((t) => t.questionId.equals(q.id))
+          ..orderBy([
+            (t) => OrderingTerm(
+              expression: t.reviewedAt,
+              mode: OrderingMode.desc,
+            ),
+          ])
+          ..limit(config.weakAccuracyWindow - 1))
+        .get();
 
     final recentAccuracy = recentLogs
         .map((l) => l.wasCorrect)
         .toList()
         .reversed
         .toList();
-    recentAccuracy.add(isCorrect);
 
-    final detector = WeaknessDetector(config);
+    final processor = AnswerProcessor(
+      config: config,
+      gradeDeriver: gradeDeriver,
+      engine: engine,
+    );
+
     final wasWeak = oldStateRow?.isWeak ?? false;
-    final detectorWeak = detector.isWeak(
-      currentState: newSnapshot,
+
+    final outcome = processor.processAnswer(
+      question: q,
+      oldSnapshot: oldSnapshot,
+      isCorrect: isCorrect,
+      responseMs: responseMs,
       recentAccuracy: recentAccuracy,
+      now: now,
+      wasWeak: wasWeak,
+      argsMode: args.mode,
     );
 
-    bool isNowWeak;
-    if (isCorrect && newSnapshot.consecutiveCorrect >= config.weakCureStreak) {
-      // 1. Cure rule wins over detection (3 consecutive correct clears weak flag)
-      isNowWeak = false;
-    } else if (detectorWeak) {
-      // 2. Fresh detection sets weak flag
-      isNowWeak = true;
-    } else {
-      // 3. Carry-over preserves existing flag (including manual flags)
-      isNowWeak = wasWeak;
-    }
-
-    final cured = wasWeak && !isNowWeak && isCorrect;
-
-    final wasNew = oldSnapshot.srsState == SrsState.fresh;
-    final answerXp = XpEngine.calculateAnswerXp(
-      grade: grade,
-      wasNew: wasNew,
-      isWeak: wasWeak,
-      isNowCorrect: isCorrect,
-      isCuringWeakness: cured,
+    final writer = SessionWriter(db: db, streakEngine: streakEngine);
+    final goalNewlyMet = await writer.writeAnswerOutcome(
+      question: q,
+      oldSnapshot: oldSnapshot,
+      oldStateRow: oldStateRow,
+      outcome: outcome,
+      isCorrect: isCorrect,
+      responseMs: responseMs,
+      now: now,
+      sessionId: _sessionId!,
+      wasWeak: wasWeak,
     );
-    final keyForDate = dateKey(now);
 
-    // FR-L2: Emit 'learning' review-kind for cards in acquisition phases (fresh, learning, relearning).
-    // In non-daily modes, answers stay 'learning' if in acquisition phases (real acquisition work),
-    // otherwise non-daily reviews emit 'extra'.
-    String reviewKind;
-    final isAcquisitionState =
-        oldSnapshot.srsState == SrsState.fresh ||
-        oldSnapshot.srsState == SrsState.learning ||
-        oldSnapshot.srsState == SrsState.relearning;
-
-    if (isAcquisitionState) {
-      reviewKind = 'learning';
-    } else if (args.mode == 'daily') {
-      final isDue =
-          oldSnapshot.dueAt != null &&
-          oldSnapshot.dueAt! <= now.millisecondsSinceEpoch;
-      reviewKind = isDue ? 'scheduled' : 'extra';
-    } else {
-      reviewKind = 'extra';
-    }
-
-    bool goalNewlyMet = false;
-
-    // Write to DB transactionally
-    await db.transaction(() async {
-      // C4: Use Companion for partial update to preserve flags like isSuspended
-      await db
-          .into(db.reviewStates)
-          .insertOnConflictUpdate(
-            ReviewStatesCompanion.insert(
-              questionId: Value(q.id),
-              srsState: newSnapshot.srsState.name,
-              learningStep: Value(newSnapshot.learningStep),
-              ease: Value(newSnapshot.ease),
-              intervalDays: Value(newSnapshot.intervalDays),
-              dueAt: Value(newSnapshot.dueAt),
-              repetitions: Value(newSnapshot.repetitions),
-              lapses: Value(newSnapshot.lapses),
-              consecutiveCorrect: Value(newSnapshot.consecutiveCorrect),
-              isWeak: Value(isNowWeak),
-              weakSetAt: (isNowWeak && !wasWeak)
-                  ? Value(now.millisecondsSinceEpoch)
-                  : const Value.absent(),
-              lastReviewedAt: Value(now.millisecondsSinceEpoch),
-              firstLearnedAt: (oldStateRow?.firstLearnedAt == null && wasNew)
-                  ? Value(now.millisecondsSinceEpoch)
-                  : const Value.absent(),
-            ),
-          );
-
-      await db.learningDao.recordAnswerStats(
-        dateKey: keyForDate,
-        isCorrect: isCorrect,
-        wasNew: wasNew,
-        responseMs: responseMs.clamp(0, 120000), // Cap at 120s
-        xpEarned: answerXp,
-      );
-
-      final xpTotalRow = await (db.select(
-        db.appMeta,
-      )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
-      int currentTotalXp = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
-      await db
-          .into(db.appMeta)
-          .insertOnConflictUpdate(
-            AppMetaEntry(
-              key: 'xp_total',
-              value: (currentTotalXp + answerXp).toString(),
-            ),
-          );
-
-      goalNewlyMet = await streakEngine.evaluateGoalAfterReview(
-        keyForDate,
-        now.millisecondsSinceEpoch,
-      );
-
-      if (goalNewlyMet) {
-        await db.learningDao.recordAnswerStats(
-          dateKey: keyForDate,
-          isCorrect: false,
-          wasNew: false,
-          responseMs: 0,
-          xpEarned: 30,
-        );
-        currentTotalXp += 30;
-        await db
-            .into(db.appMeta)
-            .insertOnConflictUpdate(
-              AppMetaEntry(key: 'xp_total', value: currentTotalXp.toString()),
-            );
-      }
-
-      if (cured) {
-        final weakCuresRow = await (db.select(
-          db.appMeta,
-        )..where((t) => t.key.equals('weak_cures_total'))).getSingleOrNull();
-        int weakCures = int.tryParse(weakCuresRow?.value ?? '0') ?? 0;
-        weakCures++;
-        await db
-            .into(db.appMeta)
-            .insertOnConflictUpdate(
-              AppMetaEntry(
-                key: 'weak_cures_total',
-                value: weakCures.toString(),
-              ),
-            );
-      }
-
-      await db
-          .into(db.reviewLog)
-          .insert(
-            ReviewLogCompanion.insert(
-              questionId: q.id,
-              sessionId: _sessionId!,
-              reviewedAt: now.millisecondsSinceEpoch,
-              wasCorrect: isCorrect,
-              grade: grade.name,
-              responseMs: responseMs,
-              wasNew: wasNew,
-              reviewKind: reviewKind,
-              stateBefore: Value(oldSnapshot.srsState.name),
-              stateAfter: Value(newSnapshot.srsState.name),
-            ),
-          );
-    });
 
     // Advance queue or repeat if failed/stepped
     final List<Question> updatedQueue = List.from(state.queue);
 
     if (!args.disableSrsRepeats) {
-      if (newSnapshot.srsState == SrsState.learning ||
-          newSnapshot.srsState == SrsState.relearning) {
-        if (newSnapshot.dueAt != null &&
-            newSnapshot.dueAt! <=
+      if (outcome.next.srsState == SrsState.learning ||
+          outcome.next.srsState == SrsState.relearning) {
+        if (outcome.next.dueAt != null &&
+            outcome.next.dueAt! <=
                 now.millisecondsSinceEpoch + 1440 * 60 * 1000) {
           // H2 Fix: Insert at currentIndex + gap
           final gap = config.sameSessionGapCards;
@@ -507,7 +369,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       ..add(reviewItem);
 
     final newBaseXp =
-        state.baseXpEarnedInSession + answerXp + (goalNewlyMet ? 30 : 0);
+        state.baseXpEarnedInSession + outcome.answerXp + (goalNewlyMet ? 30 : 0);
     final nextIndex = state.currentIndex + 1;
     final newAnsweredCount = state.answeredCount + 1;
     final newCorrectCount = state.correctCount + (isCorrect ? 1 : 0);
@@ -541,6 +403,8 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
           isDailyGoalCrossedInSession: false,
           currentStreak: currentStreak,
         );
+
+        final keyForDate = dateKey(now);
 
         final delta = finalSessionXp - newBaseXp;
 
