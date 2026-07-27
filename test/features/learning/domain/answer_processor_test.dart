@@ -10,7 +10,7 @@ import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 void main() {
   test('AnswerProcessor emits learning reviewKind for fresh card', () {
     const config = SrsConfig();
-    final gradeDeriver = GradeDeriver(config);
+    const gradeDeriver = GradeDeriver(config);
     const engine = QeSREngine(config: config);
     final processor = AnswerProcessor(
       config: config,
@@ -54,7 +54,7 @@ void main() {
 
   test('AnswerProcessor emits scheduled reviewKind for due card in daily mode', () {
     const config = SrsConfig();
-    final gradeDeriver = GradeDeriver(config);
+    const gradeDeriver = GradeDeriver(config);
     const engine = QeSREngine(config: config);
     final processor = AnswerProcessor(
       config: config,

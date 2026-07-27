@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
+import 'package:qe_edu/features/stats/presentation/historical_session_loader.dart';
+import 'package:qe_edu/features/stats/presentation/retention_screen.dart';
+import 'package:qe_edu/features/stats/presentation/sessions_history_screen.dart';
+import 'package:qe_edu/features/stats/presentation/stats_screen.dart';
+import 'package:qe_edu/features/stats/presentation/topics_screen.dart';
 
 import '../../features/gamification/presentation/achievements_screen.dart'
     as qe_achievements;
@@ -21,9 +27,6 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/stats/presentation/heatmap_screen.dart';
-import '../../features/stats/presentation/retention_screen.dart';
-import '../../features/stats/presentation/stats_screen.dart';
-import '../../features/stats/presentation/topics_screen.dart';
 import '../../features/stats/presentation/velocity_screen.dart';
 import '../settings/settings_providers.dart';
 import 'app_shell.dart';
@@ -194,6 +197,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'heatmap',
                     builder: (context, state) => const HeatmapScreen(),
+                  ),
+                  GoRoute(
+                    path: 'sessions',
+                    builder: (context, state) => const SessionsHistoryScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) {
+                          final session = state.extra as Session;
+                          return HistoricalSessionLoader(session: session);
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),

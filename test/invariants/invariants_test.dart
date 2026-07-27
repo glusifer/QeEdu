@@ -43,7 +43,7 @@ void main() {
 
     test('(b) Grading boundary matrix (6 s / 25 s edges)', () {
       const config = SrsConfig();
-      final deriver = GradeDeriver(config);
+      const deriver = GradeDeriver(config);
 
       ReviewSnapshot mockState(int correct) => ReviewSnapshot(
             srsState: SrsState.review,

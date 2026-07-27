@@ -225,18 +225,6 @@ Legend:
   - [x] `test/invariants/`: (a) SrsConfig defaults table (from 1.3), (b) grading boundary matrix (6 s/25 s edges), (c) XP value table §13.11.1, (d) achievement trigger map (from 2.3), (e) fast<hesitation invariant, (f) review-kind emission matrix (3.9)
   - [x] Each file headed by a comment: "Derived from qeEdu_initial_plan.md §X — change the plan first."
   - [x] Acceptance: deliberately re-introducing FR-C1 or FR-C2 locally makes ≥ 1 invariant test fail
-
-[ ] **5.4 Accessibility verification pass for the v2 palette**
-  - [ ] Extend `test/accessibility_test.dart` with `textContrastGuideline` + `androidTapTargetGuideline` sweeps over Home, Session (asking + revealed), Library, Stats in both themes
-  - [ ] Fix any token failing AA (adjust in `qe_theme.dart` only; changelog entry)
-  - [ ] Manual: TalkBack answer-flow walkthrough; record results in `docs/performance.md` sibling `docs/a11y.md`
-  - Acceptance: guideline tests green in CI
-
-[ ] **5.5 CI matrix extension (FR-L5)**
-  - [ ] Add macOS build job (`flutter build macos --debug`); optional Linux job
-  - [ ] Cache pub + gradle for speed
-  - Acceptance: 4-lane green pipeline on master
-
 ---
 
 ## Phase 6 — High-Value Feature Wave A (post-stabilization quick wins)

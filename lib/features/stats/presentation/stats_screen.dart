@@ -173,6 +173,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               icon: Icons.calendar_month,
               onTap: () => context.go('/stats/heatmap'),
             ),
+            const SizedBox(height: 8),
+            _DeepDiveTile(
+              title: 'Sessions',
+              subtitle: 'History of completed sessions',
+              icon: Icons.history,
+              onTap: () => context.go('/stats/sessions'),
+            ),
             const SizedBox(height: 24),
           ],
         ),
