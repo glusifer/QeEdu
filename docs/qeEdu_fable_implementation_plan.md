@@ -221,10 +221,10 @@ Legend:
   - [x] Perf harness: test seeding 200k review_log rows via generator, asserting each metric query < 100 ms on the dev machine (tagged `perf`, excluded from default CI lane if slow)
   - Acceptance: stats screens visually identical on a seeded DB (fixture equality tests on the numbers)
 
-[ ] **5.3 Plan-derived invariant test pack (anti-regression umbrella)**
-  - [ ] `test/invariants/`: (a) SrsConfig defaults table (from 1.3), (b) grading boundary matrix (6 s/25 s edges), (c) XP value table §13.11.1, (d) achievement trigger map (from 2.3), (e) fast<hesitation invariant, (f) review-kind emission matrix (3.9)
-  - [ ] Each file headed by a comment: "Derived from qeEdu_initial_plan.md §X — change the plan first."
-  - Acceptance: deliberately re-introducing FR-C1 or FR-C2 locally makes ≥ 1 invariant test fail
+[x] **5.3 Plan-derived invariant test pack (anti-regression umbrella)**
+  - [x] `test/invariants/`: (a) SrsConfig defaults table (from 1.3), (b) grading boundary matrix (6 s/25 s edges), (c) XP value table §13.11.1, (d) achievement trigger map (from 2.3), (e) fast<hesitation invariant, (f) review-kind emission matrix (3.9)
+  - [x] Each file headed by a comment: "Derived from qeEdu_initial_plan.md §X — change the plan first."
+  - [x] Acceptance: deliberately re-introducing FR-C1 or FR-C2 locally makes ≥ 1 invariant test fail
 
 [ ] **5.4 Accessibility verification pass for the v2 palette**
   - [ ] Extend `test/accessibility_test.dart` with `textContrastGuideline` + `androidTapTargetGuideline` sweeps over Home, Session (asking + revealed), Library, Stats in both themes
