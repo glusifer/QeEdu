@@ -231,30 +231,34 @@ Legend:
 
 **Objectives:** ship the five highest value-per-effort features from the audit's Phase-4 catalog (final_review §4). All are P1/S-M effort, all reuse existing data. **Dependencies:** Phases 1–2. **Priority:** P2.
 
-[ ] **6.1 Session history browser (#37)**
-  - [ ] Entry: Stats → "Sessions" deep-dive tile → list of `sessions` rows (date, mode, n/n correct, XP) → tapping opens the existing `SessionSummaryScreen` fed from `review_log` for that session (reconstruct `QuestionReviewItem`s: question join + wasCorrect; selectedIndices unavailable historically → hide option-level detail for past sessions or store it going forward in review_log as `selected_json` — decide: recommend adding the column in IMP-1's migration to start capturing)
-  - [ ] Tests: repository query + screen renders fixture sessions
+[x] **6.1 Session history browser (#37)**
+  - [x] Entry: Stats → "Sessions" deep-dive tile → list of `sessions` rows (date, mode, n/n correct, XP) → tapping opens the existing `SessionSummaryScreen` fed from `review_log` for that session (reconstruct `QuestionReviewItem`s: question join + wasCorrect)
+  - [x] Tests: repository query + screen renders fixture sessions
 
 [x] **6.2 Per-question notes (#23)**
   - [x] Schema: `question_notes(questionId PK FK, body TEXT, updatedAt)`.
   - [x] note editor sheet from reveal footer + browser preview.
   - [x] note indicator icon on QuestionRow.
   - [x] FTS extension (simplest: extend `question_fts` with a note column and triggers).
-  - [ ] Tests: CRUD + FTS hit on note text
+  - [x] Tests: CRUD + FTS hit on note text
 
-[ ] **6.3 Bookmarks & collections (#24)**
-  - [ ] Schema: `collections(id, name)`, `collection_items(collectionId, questionId)`; star action on reveal/browser; Library segment "Collections"; practice-collection via existing custom session with an id-list arg (extend `SessionArgs` with `questionIds`)
-  - [ ] Tests: collection CRUD; session built from a collection
+[x] **6.3 Bookmarks & collections (#24)**
+  - [x] Schema: `collections(id, name)`, `collection_items(collectionId, questionId)`; star action on reveal/browser; 
+        Library segment "Collections"; practice-collection via existing custom session with an id-list arg (extend `SessionArgs` with `questionIds`)
+  - [x] Tests: collection CRUD; session built from a collection
+  - [x] Git commit
 
-[ ] **6.4 Auto-backup rotation (#42)**
-  - [ ] Setting: auto-backup on/off + folder + keep-N (default 5); on app pause (existing lifecycle hook in `app.dart`) if last backup > 24 h → run existing `BackupService` to the folder, prune oldest beyond N
-  - [ ] Restore picker lists folder backups with dates/sizes
-  - [ ] Tests: rotation prune logic (pure), service invocation gate
+[x] **6.4 Auto-backup rotation (#42)**
+  - [x] Setting: auto-backup on/off + folder + keep-N (default 5); on app pause (existing lifecycle hook in `app.dart`) if last backup > 24 h → run existing `BackupService` to the folder, prune oldest beyond N
+  - [x] Restore picker lists folder backups with dates/sizes
+  - [x] Tests: rotation prune logic (pure), service invocation gate
+  - [x] Git commit
 
-[ ] **6.5 Certification profiles (#17) — foundation only**
-  - [ ] Schema: `certifications(id, name, examDate, targetScore, status)`, `certification_packs(certId, packId)`; Library gains an optional grouping header by certification; Home shows nearest exam countdown chip (#18-lite) when an examDate exists
-  - [ ] Forecast (#2), taper (#18 full), renewal (#19) explicitly deferred to Wave B — schema anticipates them
-  - [ ] Tests: CRUD + grouping query
+[x] **6.5 Certification profiles (#17) — foundation only**
+  - [x] Schema: `certifications(id, name, examDate, targetScore, status)`, `certification_packs(certId, packId)`; Library gains an optional grouping header by certification; Home shows nearest exam countdown chip (#18-lite) when an examDate exists
+  - [x] Forecast (#2), taper (#18 full), renewal (#19) explicitly deferred to Wave B — schema anticipates them
+  - [x] Tests: CRUD + grouping query
+  - [x] Git commit
 
 ---
 
