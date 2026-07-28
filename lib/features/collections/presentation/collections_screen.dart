@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/router/routes.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/collections/data/collections_repository.dart';
+
+/// Lists user-created collections (plus the implicit "Starred" bucket).
+/// Embedded as the "Collections" segment of the Library screen.
+class CollectionsScreen extends ConsumerWidget {
+  const CollectionsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final collectionsAsync = ref.watch(collectionsStreamProvider);
+
+    return collectionsAsync.when(
+      data: (collections) {
+        if (collections.isEmpty) {
+          return const Center(
+            child: QeEmptyState(
+              icon: Icons.bookmark_border,
+              title: 'No Collections Yet',
+              hint:
+                  'Tap the star icon on any question to add it to your Starred collection, or create a new one below.',
+            ),
+          );
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: collections.length,
+          itemBuilder: (context, index) {
+            final c = collections[index];
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: const RoundedRectangleBorder(
+                borderRadius: QeBorderRadius.lg,
+              ),
+              child: ListTile(
+                leading: const Icon(Icons.bookmark),
+                title: Text(c.collection.name),
+                subtitle: Text(
+                  '${c.questionCount} question${c.questionCount == 1 ? '' : 's'}',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(
+                  '/${QeRoutes.library}/collections/${c.collection.id}',
+                  extra: c.collection.name,
+                ),
+                onLongPress: () => _showManageSheet(context, ref, c),
+              ),
+            );
+          },
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(child: Text('Error: $e')),
+    );
+  }
+
+  static Future<void> createCollectionDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('New Collection'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 60,
+          decoration: const InputDecoration(labelText: 'Collection name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, null),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, controller.text.trim()),
+            child: const Text('Create'),
+          ),
+        ],
+      ),
+    );
+    if (name != null && name.isNotEmpty) {
+      await ref.read(collectionsRepositoryProvider).createCollection(name);
+    }
+  }
+
+  void _showManageSheet(
+    BuildContext context,
+    WidgetRef ref,
+    CollectionWithCount c,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit),
+              title: const Text('Rename'),
+              onTap: () async {
+                Navigator.pop(context);
+                final controller = TextEditingController(
+                  text: c.collection.name,
+                );
+                final name = await showDialog<String>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('Rename Collection'),
+                    content: TextField(
+                      controller: controller,
+                      autofocus: true,
+                      maxLength: 60,
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, null),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        onPressed: () =>
+                            Navigator.pop(ctx, controller.text.trim()),
+                        child: const Text('Save'),
+                      ),
+                    ],
+                  ),
+                );
+                if (name != null && name.isNotEmpty) {
+                  await ref
+                      .read(collectionsRepositoryProvider)
+                      .renameCollection(c.collection.id, name);
+                }
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                Icons.delete,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(
+                'Delete',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                await ref
+                    .read(collectionsRepositoryProvider)
+                    .deleteCollection(c.collection.id);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -242,4 +242,69 @@ void main() {
     expect(logs.length, equals(1));
     expect(logs.first.reviewKind, equals('learning'));
   });
+
+  test(
+    'Session state notifier builds queue from an explicit collection id list',
+    () async {
+      await seedPackAndQuestions(10);
+      final clock = TestClock(DateTime(2026, 1, 1));
+      const config = SrsConfig();
+      final queueBuilder = SessionQueueBuilder(db: db, config: config);
+      const engine = QeSREngine(config: config);
+
+      // Collection contains ids 3, 7, 2 in that specific order — the queue
+      // must preserve that order rather than re-sorting by pack/topic.
+      final notifier = SessionStateNotifier(
+        db: db,
+        config: config,
+        queueBuilder: queueBuilder,
+        engine: engine,
+        gradeDeriver: const GradeDeriver(config),
+        streakEngine: const MockStreakEngine(),
+        achievementEngine: const MockAchievementEngine(),
+        args: const SessionArgs(mode: 'collection', questionIds: [3, 7, 2]),
+        clock: clock,
+      );
+
+      await pumpEventQueue();
+
+      expect(notifier.state.queue.map((q) => q.id).toList(), [3, 7, 2]);
+
+      final sessionRow = await db.select(db.sessions).getSingle();
+      expect(sessionRow.mode, equals('collection'));
+    },
+  );
+
+  test(
+    'Session state notifier excludes suspended cards from a collection queue',
+    () async {
+      await seedPackAndQuestions(3);
+      await (db.update(
+        db.reviewStates,
+      )..where((t) => t.questionId.equals(2))).write(
+        const ReviewStatesCompanion(isSuspended: Value(true)),
+      );
+
+      final clock = TestClock(DateTime(2026, 1, 1));
+      const config = SrsConfig();
+      final queueBuilder = SessionQueueBuilder(db: db, config: config);
+      const engine = QeSREngine(config: config);
+
+      final notifier = SessionStateNotifier(
+        db: db,
+        config: config,
+        queueBuilder: queueBuilder,
+        engine: engine,
+        gradeDeriver: const GradeDeriver(config),
+        streakEngine: const MockStreakEngine(),
+        achievementEngine: const MockAchievementEngine(),
+        args: const SessionArgs(mode: 'collection', questionIds: [1, 2, 3]),
+        clock: clock,
+      );
+
+      await pumpEventQueue();
+
+      expect(notifier.state.queue.map((q) => q.id).toList(), [1, 3]);
+    },
+  );
 }

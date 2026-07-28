@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/collections/presentation/collections_screen.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/library/presentation/widgets/pack_card.dart';
+
+enum _LibrarySegment { packs, collections }
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -16,6 +20,7 @@ class LibraryScreen extends ConsumerStatefulWidget {
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  _LibrarySegment _segment = _LibrarySegment.packs;
 
   @override
   void dispose() {
@@ -31,6 +36,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       appBar: QeAppBar(
         title: 'Library',
         actions: [
+          if (_segment == _LibrarySegment.collections)
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: 'New Collection',
+              onPressed: () =>
+                  CollectionsScreen.createCollectionDialog(context, ref),
+            ),
           IconButton(
             icon: const Icon(Icons.auto_awesome),
             tooltip: 'Generate Pack with AI',
@@ -40,7 +52,45 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ),
         ],
       ),
-      body: packsAsyncValue.when(
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: QeSegmented<_LibrarySegment>(
+              selected: {_segment},
+              onSelectionChanged: (s) => setState(() => _segment = s.first),
+              segments: const [
+                ButtonSegment(
+                  value: _LibrarySegment.packs,
+                  label: Text('Packs'),
+                  icon: Icon(Icons.library_books),
+                ),
+                ButtonSegment(
+                  value: _LibrarySegment.collections,
+                  label: Text('Collections'),
+                  icon: Icon(Icons.bookmark),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _segment == _LibrarySegment.collections
+                ? const CollectionsScreen()
+                : _packsBody(packsAsyncValue),
+          ),
+        ],
+      ),
+      floatingActionButton: _segment == _LibrarySegment.packs
+          ? FloatingActionButton(
+              onPressed: () => context.push('/${QeRoutes.import}'),
+              child: const Icon(Icons.file_upload),
+            )
+          : null,
+    );
+  }
+
+  Widget _packsBody(AsyncValue<List<Pack>> packsAsyncValue) {
+    return packsAsyncValue.when(
         data: (packs) {
           final filteredPacks = _searchQuery.isEmpty
               ? packs
@@ -112,12 +162,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/${QeRoutes.import}'),
-        child: const Icon(Icons.file_upload),
-      ),
-    );
+      );
   }
 
   Future<void> _showRenameDialog(

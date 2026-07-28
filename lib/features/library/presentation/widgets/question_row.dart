@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
+import 'package:qe_edu/core/utils/question_uid_formatter.dart';
+import 'package:qe_edu/features/collections/data/collections_repository.dart';
 import 'package:qe_edu/features/notes/data/notes_repository.dart';
 
 class QuestionRow extends ConsumerWidget {
@@ -20,11 +22,12 @@ class QuestionRow extends ConsumerWidget {
 
     final noteAsync = ref.watch(questionNoteProvider(q.id));
     final hasNote = noteAsync.valueOrNull?.isNotEmpty ?? false;
+    final isStarred = ref.watch(isStarredProvider(q.id)).valueOrNull ?? false;
 
     return ListTile(
       onTap: onTap,
       title: Text(
-        q.questionUid,
+        formatQuestionUid(q.questionUid),
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       subtitle: Text('${t.name} • ${q.qtype}'),
@@ -32,7 +35,18 @@ class QuestionRow extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (hasNote) const Icon(Icons.note, size: 16, color: Colors.blue),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: Icon(
+              isStarred ? Icons.star : Icons.star_border,
+              size: 20,
+              color: isStarred ? Theme.of(context).colorScheme.primary : null,
+            ),
+            tooltip: isStarred ? 'Remove from Starred' : 'Add to Starred',
+            onPressed: () =>
+                ref.read(collectionsRepositoryProvider).toggleStarred(q.id),
+          ),
           const Icon(Icons.chevron_right),
         ],
       ),

@@ -186,6 +186,10 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     } else {
       if (args.mode == 'weak') {
         queue = await queueBuilder.buildWeakQueue(args.limit ?? 20);
+      } else if (args.mode == 'collection') {
+        queue = await queueBuilder.buildCollectionQueue(
+          args.questionIds ?? const [],
+        );
       } else if (args.mode == 'custom') {
         queue = await queueBuilder.buildCustomQueue(
           args.limit ?? 20,
@@ -547,6 +551,7 @@ class SessionArgs {
   final bool includeNew;
   final bool disableSrsRepeats;
   final int? resumeSessionId;
+  final List<int>? questionIds;
 
   const SessionArgs({
     this.mode = 'daily',
@@ -556,6 +561,7 @@ class SessionArgs {
     this.includeNew = false,
     this.disableSrsRepeats = false,
     this.resumeSessionId,
+    this.questionIds,
   });
 
   @override
@@ -569,7 +575,18 @@ class SessionArgs {
           topicId == other.topicId &&
           includeNew == other.includeNew &&
           disableSrsRepeats == other.disableSrsRepeats &&
-          resumeSessionId == other.resumeSessionId;
+          resumeSessionId == other.resumeSessionId &&
+          _sameIds(questionIds, other.questionIds);
+
+  static bool _sameIds(List<int>? a, List<int>? b) {
+    if (identical(a, b)) return true;
+    if (a == null || b == null) return false;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 
   @override
   int get hashCode =>
@@ -579,7 +596,8 @@ class SessionArgs {
       topicId.hashCode ^
       includeNew.hashCode ^
       disableSrsRepeats.hashCode ^
-      resumeSessionId.hashCode;
+      resumeSessionId.hashCode ^
+      Object.hashAll(questionIds ?? const []);
 }
 
 final sessionStateProvider = StateNotifierProvider.autoDispose

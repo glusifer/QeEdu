@@ -114,6 +114,18 @@ class SessionQueueBuilder {
     return interleave(queue);
   }
 
+  /// Builds a queue from an explicit ordered list of question ids
+  /// (e.g. practicing a starred collection). Suspended cards are excluded.
+  Future<List<Question>> buildCollectionQueue(List<int> questionIds) async {
+    if (questionIds.isEmpty) return [];
+    final rows = await db.learningDao.getQuestionsByIds(questionIds);
+    final byId = {for (final q in rows) q.id: q};
+    return questionIds
+        .map((id) => byId[id])
+        .whereType<Question>()
+        .toList(growable: false);
+  }
+
   static List<Question> interleave(List<Question> queue) {
     if (queue.isEmpty) return queue;
 

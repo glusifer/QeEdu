@@ -8141,6 +8141,1258 @@ class QuestionNotesCompanion extends UpdateCompanion<QuestionNote> {
   }
 }
 
+class $CollectionsTable extends Collections
+    with TableInfo<$CollectionsTable, Collection> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CollectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, createdAt, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'collections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Collection> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Collection map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Collection(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CollectionsTable createAlias(String alias) {
+    return $CollectionsTable(attachedDatabase, alias);
+  }
+}
+
+class Collection extends DataClass implements Insertable<Collection> {
+  final int id;
+  final String name;
+  final int createdAt;
+  final int updatedAt;
+  const Collection({
+    required this.id,
+    required this.name,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  CollectionsCompanion toCompanion(bool nullToAbsent) {
+    return CollectionsCompanion(
+      id: Value(id),
+      name: Value(name),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory Collection.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Collection(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  Collection copyWith({
+    int? id,
+    String? name,
+    int? createdAt,
+    int? updatedAt,
+  }) => Collection(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  Collection copyWithCompanion(CollectionsCompanion data) {
+    return Collection(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Collection(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Collection &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CollectionsCompanion extends UpdateCompanion<Collection> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  const CollectionsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  CollectionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required int createdAt,
+    required int updatedAt,
+  }) : name = Value(name),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<Collection> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  CollectionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+  }) {
+    return CollectionsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CollectionItemsTable extends CollectionItems
+    with TableInfo<$CollectionItemsTable, CollectionItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CollectionItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _collectionIdMeta = const VerificationMeta(
+    'collectionId',
+  );
+  @override
+  late final GeneratedColumn<int> collectionId = GeneratedColumn<int>(
+    'collection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES collections (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<int> questionId = GeneratedColumn<int>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES questions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<int> addedAt = GeneratedColumn<int>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [collectionId, questionId, addedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'collection_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CollectionItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('collection_id')) {
+      context.handle(
+        _collectionIdMeta,
+        collectionId.isAcceptableOrUnknown(
+          data['collection_id']!,
+          _collectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_collectionIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {collectionId, questionId};
+  @override
+  CollectionItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CollectionItem(
+      collectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}collection_id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}question_id'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}added_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CollectionItemsTable createAlias(String alias) {
+    return $CollectionItemsTable(attachedDatabase, alias);
+  }
+}
+
+class CollectionItem extends DataClass implements Insertable<CollectionItem> {
+  final int collectionId;
+  final int questionId;
+  final int addedAt;
+  const CollectionItem({
+    required this.collectionId,
+    required this.questionId,
+    required this.addedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['collection_id'] = Variable<int>(collectionId);
+    map['question_id'] = Variable<int>(questionId);
+    map['added_at'] = Variable<int>(addedAt);
+    return map;
+  }
+
+  CollectionItemsCompanion toCompanion(bool nullToAbsent) {
+    return CollectionItemsCompanion(
+      collectionId: Value(collectionId),
+      questionId: Value(questionId),
+      addedAt: Value(addedAt),
+    );
+  }
+
+  factory CollectionItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CollectionItem(
+      collectionId: serializer.fromJson<int>(json['collectionId']),
+      questionId: serializer.fromJson<int>(json['questionId']),
+      addedAt: serializer.fromJson<int>(json['addedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'collectionId': serializer.toJson<int>(collectionId),
+      'questionId': serializer.toJson<int>(questionId),
+      'addedAt': serializer.toJson<int>(addedAt),
+    };
+  }
+
+  CollectionItem copyWith({int? collectionId, int? questionId, int? addedAt}) =>
+      CollectionItem(
+        collectionId: collectionId ?? this.collectionId,
+        questionId: questionId ?? this.questionId,
+        addedAt: addedAt ?? this.addedAt,
+      );
+  CollectionItem copyWithCompanion(CollectionItemsCompanion data) {
+    return CollectionItem(
+      collectionId: data.collectionId.present
+          ? data.collectionId.value
+          : this.collectionId,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionItem(')
+          ..write('collectionId: $collectionId, ')
+          ..write('questionId: $questionId, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(collectionId, questionId, addedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CollectionItem &&
+          other.collectionId == this.collectionId &&
+          other.questionId == this.questionId &&
+          other.addedAt == this.addedAt);
+}
+
+class CollectionItemsCompanion extends UpdateCompanion<CollectionItem> {
+  final Value<int> collectionId;
+  final Value<int> questionId;
+  final Value<int> addedAt;
+  final Value<int> rowid;
+  const CollectionItemsCompanion({
+    this.collectionId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CollectionItemsCompanion.insert({
+    required int collectionId,
+    required int questionId,
+    required int addedAt,
+    this.rowid = const Value.absent(),
+  }) : collectionId = Value(collectionId),
+       questionId = Value(questionId),
+       addedAt = Value(addedAt);
+  static Insertable<CollectionItem> custom({
+    Expression<int>? collectionId,
+    Expression<int>? questionId,
+    Expression<int>? addedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (collectionId != null) 'collection_id': collectionId,
+      if (questionId != null) 'question_id': questionId,
+      if (addedAt != null) 'added_at': addedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CollectionItemsCompanion copyWith({
+    Value<int>? collectionId,
+    Value<int>? questionId,
+    Value<int>? addedAt,
+    Value<int>? rowid,
+  }) {
+    return CollectionItemsCompanion(
+      collectionId: collectionId ?? this.collectionId,
+      questionId: questionId ?? this.questionId,
+      addedAt: addedAt ?? this.addedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (collectionId.present) {
+      map['collection_id'] = Variable<int>(collectionId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<int>(questionId.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<int>(addedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionItemsCompanion(')
+          ..write('collectionId: $collectionId, ')
+          ..write('questionId: $questionId, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CertificationsTable extends Certifications
+    with TableInfo<$CertificationsTable, Certification> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CertificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _examDateMeta = const VerificationMeta(
+    'examDate',
+  );
+  @override
+  late final GeneratedColumn<int> examDate = GeneratedColumn<int>(
+    'exam_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetScoreMeta = const VerificationMeta(
+    'targetScore',
+  );
+  @override
+  late final GeneratedColumn<int> targetScore = GeneratedColumn<int>(
+    'target_score',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('planned'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    examDate,
+    targetScore,
+    status,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'certifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Certification> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('exam_date')) {
+      context.handle(
+        _examDateMeta,
+        examDate.isAcceptableOrUnknown(data['exam_date']!, _examDateMeta),
+      );
+    }
+    if (data.containsKey('target_score')) {
+      context.handle(
+        _targetScoreMeta,
+        targetScore.isAcceptableOrUnknown(
+          data['target_score']!,
+          _targetScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Certification map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Certification(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      examDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}exam_date'],
+      ),
+      targetScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_score'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CertificationsTable createAlias(String alias) {
+    return $CertificationsTable(attachedDatabase, alias);
+  }
+}
+
+class Certification extends DataClass implements Insertable<Certification> {
+  final int id;
+  final String name;
+  final int? examDate;
+  final int? targetScore;
+  final String status;
+  final int createdAt;
+  final int updatedAt;
+  const Certification({
+    required this.id,
+    required this.name,
+    this.examDate,
+    this.targetScore,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || examDate != null) {
+      map['exam_date'] = Variable<int>(examDate);
+    }
+    if (!nullToAbsent || targetScore != null) {
+      map['target_score'] = Variable<int>(targetScore);
+    }
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  CertificationsCompanion toCompanion(bool nullToAbsent) {
+    return CertificationsCompanion(
+      id: Value(id),
+      name: Value(name),
+      examDate: examDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(examDate),
+      targetScore: targetScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetScore),
+      status: Value(status),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory Certification.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Certification(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      examDate: serializer.fromJson<int?>(json['examDate']),
+      targetScore: serializer.fromJson<int?>(json['targetScore']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'examDate': serializer.toJson<int?>(examDate),
+      'targetScore': serializer.toJson<int?>(targetScore),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  Certification copyWith({
+    int? id,
+    String? name,
+    Value<int?> examDate = const Value.absent(),
+    Value<int?> targetScore = const Value.absent(),
+    String? status,
+    int? createdAt,
+    int? updatedAt,
+  }) => Certification(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    examDate: examDate.present ? examDate.value : this.examDate,
+    targetScore: targetScore.present ? targetScore.value : this.targetScore,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  Certification copyWithCompanion(CertificationsCompanion data) {
+    return Certification(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      examDate: data.examDate.present ? data.examDate.value : this.examDate,
+      targetScore: data.targetScore.present
+          ? data.targetScore.value
+          : this.targetScore,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Certification(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('examDate: $examDate, ')
+          ..write('targetScore: $targetScore, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    examDate,
+    targetScore,
+    status,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Certification &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.examDate == this.examDate &&
+          other.targetScore == this.targetScore &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CertificationsCompanion extends UpdateCompanion<Certification> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<int?> examDate;
+  final Value<int?> targetScore;
+  final Value<String> status;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  const CertificationsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.examDate = const Value.absent(),
+    this.targetScore = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  CertificationsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.examDate = const Value.absent(),
+    this.targetScore = const Value.absent(),
+    this.status = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+  }) : name = Value(name),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<Certification> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<int>? examDate,
+    Expression<int>? targetScore,
+    Expression<String>? status,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (examDate != null) 'exam_date': examDate,
+      if (targetScore != null) 'target_score': targetScore,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  CertificationsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<int?>? examDate,
+    Value<int?>? targetScore,
+    Value<String>? status,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+  }) {
+    return CertificationsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      examDate: examDate ?? this.examDate,
+      targetScore: targetScore ?? this.targetScore,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (examDate.present) {
+      map['exam_date'] = Variable<int>(examDate.value);
+    }
+    if (targetScore.present) {
+      map['target_score'] = Variable<int>(targetScore.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CertificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('examDate: $examDate, ')
+          ..write('targetScore: $targetScore, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CertificationPacksTable extends CertificationPacks
+    with TableInfo<$CertificationPacksTable, CertificationPack> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CertificationPacksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _certIdMeta = const VerificationMeta('certId');
+  @override
+  late final GeneratedColumn<int> certId = GeneratedColumn<int>(
+    'cert_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES certifications (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _packIdMeta = const VerificationMeta('packId');
+  @override
+  late final GeneratedColumn<int> packId = GeneratedColumn<int>(
+    'pack_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES packs (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [certId, packId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'certification_packs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CertificationPack> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('cert_id')) {
+      context.handle(
+        _certIdMeta,
+        certId.isAcceptableOrUnknown(data['cert_id']!, _certIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_certIdMeta);
+    }
+    if (data.containsKey('pack_id')) {
+      context.handle(
+        _packIdMeta,
+        packId.isAcceptableOrUnknown(data['pack_id']!, _packIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_packIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {certId, packId};
+  @override
+  CertificationPack map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CertificationPack(
+      certId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cert_id'],
+      )!,
+      packId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pack_id'],
+      )!,
+    );
+  }
+
+  @override
+  $CertificationPacksTable createAlias(String alias) {
+    return $CertificationPacksTable(attachedDatabase, alias);
+  }
+}
+
+class CertificationPack extends DataClass
+    implements Insertable<CertificationPack> {
+  final int certId;
+  final int packId;
+  const CertificationPack({required this.certId, required this.packId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['cert_id'] = Variable<int>(certId);
+    map['pack_id'] = Variable<int>(packId);
+    return map;
+  }
+
+  CertificationPacksCompanion toCompanion(bool nullToAbsent) {
+    return CertificationPacksCompanion(
+      certId: Value(certId),
+      packId: Value(packId),
+    );
+  }
+
+  factory CertificationPack.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CertificationPack(
+      certId: serializer.fromJson<int>(json['certId']),
+      packId: serializer.fromJson<int>(json['packId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'certId': serializer.toJson<int>(certId),
+      'packId': serializer.toJson<int>(packId),
+    };
+  }
+
+  CertificationPack copyWith({int? certId, int? packId}) => CertificationPack(
+    certId: certId ?? this.certId,
+    packId: packId ?? this.packId,
+  );
+  CertificationPack copyWithCompanion(CertificationPacksCompanion data) {
+    return CertificationPack(
+      certId: data.certId.present ? data.certId.value : this.certId,
+      packId: data.packId.present ? data.packId.value : this.packId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CertificationPack(')
+          ..write('certId: $certId, ')
+          ..write('packId: $packId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(certId, packId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CertificationPack &&
+          other.certId == this.certId &&
+          other.packId == this.packId);
+}
+
+class CertificationPacksCompanion extends UpdateCompanion<CertificationPack> {
+  final Value<int> certId;
+  final Value<int> packId;
+  final Value<int> rowid;
+  const CertificationPacksCompanion({
+    this.certId = const Value.absent(),
+    this.packId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CertificationPacksCompanion.insert({
+    required int certId,
+    required int packId,
+    this.rowid = const Value.absent(),
+  }) : certId = Value(certId),
+       packId = Value(packId);
+  static Insertable<CertificationPack> custom({
+    Expression<int>? certId,
+    Expression<int>? packId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (certId != null) 'cert_id': certId,
+      if (packId != null) 'pack_id': packId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CertificationPacksCompanion copyWith({
+    Value<int>? certId,
+    Value<int>? packId,
+    Value<int>? rowid,
+  }) {
+    return CertificationPacksCompanion(
+      certId: certId ?? this.certId,
+      packId: packId ?? this.packId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (certId.present) {
+      map['cert_id'] = Variable<int>(certId.value);
+    }
+    if (packId.present) {
+      map['pack_id'] = Variable<int>(packId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CertificationPacksCompanion(')
+          ..write('certId: $certId, ')
+          ..write('packId: $packId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$QeDatabase extends GeneratedDatabase {
   _$QeDatabase(QueryExecutor e) : super(e);
   $QeDatabaseManager get managers => $QeDatabaseManager(this);
@@ -8161,6 +9413,13 @@ abstract class _$QeDatabase extends GeneratedDatabase {
   late final $QuestionRevisionsTable questionRevisions =
       $QuestionRevisionsTable(this);
   late final $QuestionNotesTable questionNotes = $QuestionNotesTable(this);
+  late final $CollectionsTable collections = $CollectionsTable(this);
+  late final $CollectionItemsTable collectionItems = $CollectionItemsTable(
+    this,
+  );
+  late final $CertificationsTable certifications = $CertificationsTable(this);
+  late final $CertificationPacksTable certificationPacks =
+      $CertificationPacksTable(this);
   late final PacksDao packsDao = PacksDao(this as QeDatabase);
   late final QuestionsDao questionsDao = QuestionsDao(this as QeDatabase);
   late final SessionsDao sessionsDao = SessionsDao(this as QeDatabase);
@@ -8184,6 +9443,10 @@ abstract class _$QeDatabase extends GeneratedDatabase {
     attachments,
     questionRevisions,
     questionNotes,
+    collections,
+    collectionItems,
+    certifications,
+    certificationPacks,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -8242,6 +9505,34 @@ abstract class _$QeDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('question_notes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'collections',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('collection_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'questions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('collection_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'certifications',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('certification_packs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'packs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('certification_packs', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -8321,6 +9612,30 @@ final class $$PacksTableReferences
     ).filter((f) => f.packId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_questionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CertificationPacksTable, List<CertificationPack>>
+  _certificationPacksRefsTable(_$QeDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.certificationPacks,
+        aliasName: $_aliasNameGenerator(
+          db.packs.id,
+          db.certificationPacks.packId,
+        ),
+      );
+
+  $$CertificationPacksTableProcessedTableManager get certificationPacksRefs {
+    final manager = $$CertificationPacksTableTableManager(
+      $_db,
+      $_db.certificationPacks,
+    ).filter((f) => f.packId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _certificationPacksRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -8456,6 +9771,31 @@ class $$PacksTableFilterComposer extends Composer<_$QeDatabase, $PacksTable> {
           }) => $$QuestionsTableFilterComposer(
             $db: $db,
             $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> certificationPacksRefs(
+    Expression<bool> Function($$CertificationPacksTableFilterComposer f) f,
+  ) {
+    final $$CertificationPacksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.certificationPacks,
+      getReferencedColumn: (t) => t.packId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CertificationPacksTableFilterComposer(
+            $db: $db,
+            $table: $db.certificationPacks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8675,6 +10015,32 @@ class $$PacksTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> certificationPacksRefs<T extends Object>(
+    Expression<T> Function($$CertificationPacksTableAnnotationComposer a) f,
+  ) {
+    final $$CertificationPacksTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.certificationPacks,
+          getReferencedColumn: (t) => t.packId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CertificationPacksTableAnnotationComposer(
+                $db: $db,
+                $table: $db.certificationPacks,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$PacksTableTableManager
@@ -8690,7 +10056,11 @@ class $$PacksTableTableManager
           $$PacksTableUpdateCompanionBuilder,
           (Pack, $$PacksTableReferences),
           Pack,
-          PrefetchHooks Function({bool topicsRefs, bool questionsRefs})
+          PrefetchHooks Function({
+            bool topicsRefs,
+            bool questionsRefs,
+            bool certificationPacksRefs,
+          })
         > {
   $$PacksTableTableManager(_$QeDatabase db, $PacksTable table)
     : super(
@@ -8781,43 +10151,77 @@ class $$PacksTableTableManager
                     (e.readTable(table), $$PacksTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({topicsRefs = false, questionsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (topicsRefs) db.topics,
-                if (questionsRefs) db.questions,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (topicsRefs)
-                    await $_getPrefetchedData<Pack, $PacksTable, Topic>(
-                      currentTable: table,
-                      referencedTable: $$PacksTableReferences._topicsRefsTable(
-                        db,
-                      ),
-                      managerFromTypedResult: (p0) =>
-                          $$PacksTableReferences(db, table, p0).topicsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.packId == item.id),
-                      typedResults: items,
-                    ),
-                  if (questionsRefs)
-                    await $_getPrefetchedData<Pack, $PacksTable, Question>(
-                      currentTable: table,
-                      referencedTable: $$PacksTableReferences
-                          ._questionsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$PacksTableReferences(db, table, p0).questionsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.packId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                topicsRefs = false,
+                questionsRefs = false,
+                certificationPacksRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (topicsRefs) db.topics,
+                    if (questionsRefs) db.questions,
+                    if (certificationPacksRefs) db.certificationPacks,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (topicsRefs)
+                        await $_getPrefetchedData<Pack, $PacksTable, Topic>(
+                          currentTable: table,
+                          referencedTable: $$PacksTableReferences
+                              ._topicsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PacksTableReferences(db, table, p0).topicsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.packId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (questionsRefs)
+                        await $_getPrefetchedData<Pack, $PacksTable, Question>(
+                          currentTable: table,
+                          referencedTable: $$PacksTableReferences
+                              ._questionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PacksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).questionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.packId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (certificationPacksRefs)
+                        await $_getPrefetchedData<
+                          Pack,
+                          $PacksTable,
+                          CertificationPack
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PacksTableReferences
+                              ._certificationPacksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PacksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).certificationPacksRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.packId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -8834,7 +10238,11 @@ typedef $$PacksTableProcessedTableManager =
       $$PacksTableUpdateCompanionBuilder,
       (Pack, $$PacksTableReferences),
       Pack,
-      PrefetchHooks Function({bool topicsRefs, bool questionsRefs})
+      PrefetchHooks Function({
+        bool topicsRefs,
+        bool questionsRefs,
+        bool certificationPacksRefs,
+      })
     >;
 typedef $$TopicsTableCreateCompanionBuilder =
     TopicsCompanion Function({
@@ -9486,6 +10894,29 @@ final class $$QuestionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$CollectionItemsTable, List<CollectionItem>>
+  _collectionItemsRefsTable(_$QeDatabase db) => MultiTypedResultKey.fromTable(
+    db.collectionItems,
+    aliasName: $_aliasNameGenerator(
+      db.questions.id,
+      db.collectionItems.questionId,
+    ),
+  );
+
+  $$CollectionItemsTableProcessedTableManager get collectionItemsRefs {
+    final manager = $$CollectionItemsTableTableManager(
+      $_db,
+      $_db.collectionItems,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _collectionItemsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$QuestionsTableFilterComposer
@@ -9714,6 +11145,31 @@ class $$QuestionsTableFilterComposer
           }) => $$QuestionNotesTableFilterComposer(
             $db: $db,
             $table: $db.questionNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> collectionItemsRefs(
+    Expression<bool> Function($$CollectionItemsTableFilterComposer f) f,
+  ) {
+    final $$CollectionItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.collectionItems,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.collectionItems,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -10075,6 +11531,31 @@ class $$QuestionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> collectionItemsRefs<T extends Object>(
+    Expression<T> Function($$CollectionItemsTableAnnotationComposer a) f,
+  ) {
+    final $$CollectionItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.collectionItems,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.collectionItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$QuestionsTableTableManager
@@ -10097,6 +11578,7 @@ class $$QuestionsTableTableManager
             bool attachmentsRefs,
             bool questionRevisionsRefs,
             bool questionNotesRefs,
+            bool collectionItemsRefs,
           })
         > {
   $$QuestionsTableTableManager(_$QeDatabase db, $QuestionsTable table)
@@ -10206,6 +11688,7 @@ class $$QuestionsTableTableManager
                 attachmentsRefs = false,
                 questionRevisionsRefs = false,
                 questionNotesRefs = false,
+                collectionItemsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -10214,6 +11697,7 @@ class $$QuestionsTableTableManager
                     if (attachmentsRefs) db.attachments,
                     if (questionRevisionsRefs) db.questionRevisions,
                     if (questionNotesRefs) db.questionNotes,
+                    if (collectionItemsRefs) db.collectionItems,
                   ],
                   addJoins:
                       <
@@ -10346,6 +11830,27 @@ class $$QuestionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (collectionItemsRefs)
+                        await $_getPrefetchedData<
+                          Question,
+                          $QuestionsTable,
+                          CollectionItem
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuestionsTableReferences
+                              ._collectionItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).collectionItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.questionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -10373,6 +11878,7 @@ typedef $$QuestionsTableProcessedTableManager =
         bool attachmentsRefs,
         bool questionRevisionsRefs,
         bool questionNotesRefs,
+        bool collectionItemsRefs,
       })
     >;
 typedef $$ReviewStatesTableCreateCompanionBuilder =
@@ -13941,6 +15447,1392 @@ typedef $$QuestionNotesTableProcessedTableManager =
       QuestionNote,
       PrefetchHooks Function({bool questionId})
     >;
+typedef $$CollectionsTableCreateCompanionBuilder =
+    CollectionsCompanion Function({
+      Value<int> id,
+      required String name,
+      required int createdAt,
+      required int updatedAt,
+    });
+typedef $$CollectionsTableUpdateCompanionBuilder =
+    CollectionsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+    });
+
+final class $$CollectionsTableReferences
+    extends BaseReferences<_$QeDatabase, $CollectionsTable, Collection> {
+  $$CollectionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$CollectionItemsTable, List<CollectionItem>>
+  _collectionItemsRefsTable(_$QeDatabase db) => MultiTypedResultKey.fromTable(
+    db.collectionItems,
+    aliasName: $_aliasNameGenerator(
+      db.collections.id,
+      db.collectionItems.collectionId,
+    ),
+  );
+
+  $$CollectionItemsTableProcessedTableManager get collectionItemsRefs {
+    final manager = $$CollectionItemsTableTableManager(
+      $_db,
+      $_db.collectionItems,
+    ).filter((f) => f.collectionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _collectionItemsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CollectionsTableFilterComposer
+    extends Composer<_$QeDatabase, $CollectionsTable> {
+  $$CollectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> collectionItemsRefs(
+    Expression<bool> Function($$CollectionItemsTableFilterComposer f) f,
+  ) {
+    final $$CollectionItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.collectionItems,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.collectionItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CollectionsTableOrderingComposer
+    extends Composer<_$QeDatabase, $CollectionsTable> {
+  $$CollectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CollectionsTableAnnotationComposer
+    extends Composer<_$QeDatabase, $CollectionsTable> {
+  $$CollectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> collectionItemsRefs<T extends Object>(
+    Expression<T> Function($$CollectionItemsTableAnnotationComposer a) f,
+  ) {
+    final $$CollectionItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.collectionItems,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.collectionItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CollectionsTableTableManager
+    extends
+        RootTableManager<
+          _$QeDatabase,
+          $CollectionsTable,
+          Collection,
+          $$CollectionsTableFilterComposer,
+          $$CollectionsTableOrderingComposer,
+          $$CollectionsTableAnnotationComposer,
+          $$CollectionsTableCreateCompanionBuilder,
+          $$CollectionsTableUpdateCompanionBuilder,
+          (Collection, $$CollectionsTableReferences),
+          Collection,
+          PrefetchHooks Function({bool collectionItemsRefs})
+        > {
+  $$CollectionsTableTableManager(_$QeDatabase db, $CollectionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CollectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CollectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CollectionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => CollectionsCompanion(
+                id: id,
+                name: name,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required int createdAt,
+                required int updatedAt,
+              }) => CollectionsCompanion.insert(
+                id: id,
+                name: name,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CollectionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({collectionItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (collectionItemsRefs) db.collectionItems,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (collectionItemsRefs)
+                    await $_getPrefetchedData<
+                      Collection,
+                      $CollectionsTable,
+                      CollectionItem
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CollectionsTableReferences
+                          ._collectionItemsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CollectionsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).collectionItemsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where(
+                            (e) => e.collectionId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CollectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$QeDatabase,
+      $CollectionsTable,
+      Collection,
+      $$CollectionsTableFilterComposer,
+      $$CollectionsTableOrderingComposer,
+      $$CollectionsTableAnnotationComposer,
+      $$CollectionsTableCreateCompanionBuilder,
+      $$CollectionsTableUpdateCompanionBuilder,
+      (Collection, $$CollectionsTableReferences),
+      Collection,
+      PrefetchHooks Function({bool collectionItemsRefs})
+    >;
+typedef $$CollectionItemsTableCreateCompanionBuilder =
+    CollectionItemsCompanion Function({
+      required int collectionId,
+      required int questionId,
+      required int addedAt,
+      Value<int> rowid,
+    });
+typedef $$CollectionItemsTableUpdateCompanionBuilder =
+    CollectionItemsCompanion Function({
+      Value<int> collectionId,
+      Value<int> questionId,
+      Value<int> addedAt,
+      Value<int> rowid,
+    });
+
+final class $$CollectionItemsTableReferences
+    extends
+        BaseReferences<_$QeDatabase, $CollectionItemsTable, CollectionItem> {
+  $$CollectionItemsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CollectionsTable _collectionIdTable(_$QeDatabase db) =>
+      db.collections.createAlias(
+        $_aliasNameGenerator(
+          db.collectionItems.collectionId,
+          db.collections.id,
+        ),
+      );
+
+  $$CollectionsTableProcessedTableManager get collectionId {
+    final $_column = $_itemColumn<int>('collection_id')!;
+
+    final manager = $$CollectionsTableTableManager(
+      $_db,
+      $_db.collections,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_collectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $QuestionsTable _questionIdTable(_$QeDatabase db) =>
+      db.questions.createAlias(
+        $_aliasNameGenerator(db.collectionItems.questionId, db.questions.id),
+      );
+
+  $$QuestionsTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<int>('question_id')!;
+
+    final manager = $$QuestionsTableTableManager(
+      $_db,
+      $_db.questions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CollectionItemsTableFilterComposer
+    extends Composer<_$QeDatabase, $CollectionItemsTable> {
+  $$CollectionItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CollectionsTableFilterComposer get collectionId {
+    final $$CollectionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.collectionId,
+      referencedTable: $db.collections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionsTableFilterComposer(
+            $db: $db,
+            $table: $db.collections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsTableFilterComposer get questionId {
+    final $$QuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CollectionItemsTableOrderingComposer
+    extends Composer<_$QeDatabase, $CollectionItemsTable> {
+  $$CollectionItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CollectionsTableOrderingComposer get collectionId {
+    final $$CollectionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.collectionId,
+      referencedTable: $db.collections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.collections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsTableOrderingComposer get questionId {
+    final $$QuestionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CollectionItemsTableAnnotationComposer
+    extends Composer<_$QeDatabase, $CollectionItemsTable> {
+  $$CollectionItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  $$CollectionsTableAnnotationComposer get collectionId {
+    final $$CollectionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.collectionId,
+      referencedTable: $db.collections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.collections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsTableAnnotationComposer get questionId {
+    final $$QuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CollectionItemsTableTableManager
+    extends
+        RootTableManager<
+          _$QeDatabase,
+          $CollectionItemsTable,
+          CollectionItem,
+          $$CollectionItemsTableFilterComposer,
+          $$CollectionItemsTableOrderingComposer,
+          $$CollectionItemsTableAnnotationComposer,
+          $$CollectionItemsTableCreateCompanionBuilder,
+          $$CollectionItemsTableUpdateCompanionBuilder,
+          (CollectionItem, $$CollectionItemsTableReferences),
+          CollectionItem,
+          PrefetchHooks Function({bool collectionId, bool questionId})
+        > {
+  $$CollectionItemsTableTableManager(
+    _$QeDatabase db,
+    $CollectionItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CollectionItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CollectionItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CollectionItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> collectionId = const Value.absent(),
+                Value<int> questionId = const Value.absent(),
+                Value<int> addedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CollectionItemsCompanion(
+                collectionId: collectionId,
+                questionId: questionId,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int collectionId,
+                required int questionId,
+                required int addedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CollectionItemsCompanion.insert(
+                collectionId: collectionId,
+                questionId: questionId,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CollectionItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({collectionId = false, questionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (collectionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.collectionId,
+                                referencedTable:
+                                    $$CollectionItemsTableReferences
+                                        ._collectionIdTable(db),
+                                referencedColumn:
+                                    $$CollectionItemsTableReferences
+                                        ._collectionIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (questionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.questionId,
+                                referencedTable:
+                                    $$CollectionItemsTableReferences
+                                        ._questionIdTable(db),
+                                referencedColumn:
+                                    $$CollectionItemsTableReferences
+                                        ._questionIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CollectionItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$QeDatabase,
+      $CollectionItemsTable,
+      CollectionItem,
+      $$CollectionItemsTableFilterComposer,
+      $$CollectionItemsTableOrderingComposer,
+      $$CollectionItemsTableAnnotationComposer,
+      $$CollectionItemsTableCreateCompanionBuilder,
+      $$CollectionItemsTableUpdateCompanionBuilder,
+      (CollectionItem, $$CollectionItemsTableReferences),
+      CollectionItem,
+      PrefetchHooks Function({bool collectionId, bool questionId})
+    >;
+typedef $$CertificationsTableCreateCompanionBuilder =
+    CertificationsCompanion Function({
+      Value<int> id,
+      required String name,
+      Value<int?> examDate,
+      Value<int?> targetScore,
+      Value<String> status,
+      required int createdAt,
+      required int updatedAt,
+    });
+typedef $$CertificationsTableUpdateCompanionBuilder =
+    CertificationsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<int?> examDate,
+      Value<int?> targetScore,
+      Value<String> status,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+    });
+
+final class $$CertificationsTableReferences
+    extends BaseReferences<_$QeDatabase, $CertificationsTable, Certification> {
+  $$CertificationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$CertificationPacksTable, List<CertificationPack>>
+  _certificationPacksRefsTable(_$QeDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.certificationPacks,
+        aliasName: $_aliasNameGenerator(
+          db.certifications.id,
+          db.certificationPacks.certId,
+        ),
+      );
+
+  $$CertificationPacksTableProcessedTableManager get certificationPacksRefs {
+    final manager = $$CertificationPacksTableTableManager(
+      $_db,
+      $_db.certificationPacks,
+    ).filter((f) => f.certId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _certificationPacksRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CertificationsTableFilterComposer
+    extends Composer<_$QeDatabase, $CertificationsTable> {
+  $$CertificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get examDate => $composableBuilder(
+    column: $table.examDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetScore => $composableBuilder(
+    column: $table.targetScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> certificationPacksRefs(
+    Expression<bool> Function($$CertificationPacksTableFilterComposer f) f,
+  ) {
+    final $$CertificationPacksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.certificationPacks,
+      getReferencedColumn: (t) => t.certId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CertificationPacksTableFilterComposer(
+            $db: $db,
+            $table: $db.certificationPacks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CertificationsTableOrderingComposer
+    extends Composer<_$QeDatabase, $CertificationsTable> {
+  $$CertificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get examDate => $composableBuilder(
+    column: $table.examDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetScore => $composableBuilder(
+    column: $table.targetScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CertificationsTableAnnotationComposer
+    extends Composer<_$QeDatabase, $CertificationsTable> {
+  $$CertificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get examDate =>
+      $composableBuilder(column: $table.examDate, builder: (column) => column);
+
+  GeneratedColumn<int> get targetScore => $composableBuilder(
+    column: $table.targetScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> certificationPacksRefs<T extends Object>(
+    Expression<T> Function($$CertificationPacksTableAnnotationComposer a) f,
+  ) {
+    final $$CertificationPacksTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.certificationPacks,
+          getReferencedColumn: (t) => t.certId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CertificationPacksTableAnnotationComposer(
+                $db: $db,
+                $table: $db.certificationPacks,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$CertificationsTableTableManager
+    extends
+        RootTableManager<
+          _$QeDatabase,
+          $CertificationsTable,
+          Certification,
+          $$CertificationsTableFilterComposer,
+          $$CertificationsTableOrderingComposer,
+          $$CertificationsTableAnnotationComposer,
+          $$CertificationsTableCreateCompanionBuilder,
+          $$CertificationsTableUpdateCompanionBuilder,
+          (Certification, $$CertificationsTableReferences),
+          Certification,
+          PrefetchHooks Function({bool certificationPacksRefs})
+        > {
+  $$CertificationsTableTableManager(_$QeDatabase db, $CertificationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CertificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CertificationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CertificationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int?> examDate = const Value.absent(),
+                Value<int?> targetScore = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => CertificationsCompanion(
+                id: id,
+                name: name,
+                examDate: examDate,
+                targetScore: targetScore,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<int?> examDate = const Value.absent(),
+                Value<int?> targetScore = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+              }) => CertificationsCompanion.insert(
+                id: id,
+                name: name,
+                examDate: examDate,
+                targetScore: targetScore,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CertificationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({certificationPacksRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (certificationPacksRefs) db.certificationPacks,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (certificationPacksRefs)
+                    await $_getPrefetchedData<
+                      Certification,
+                      $CertificationsTable,
+                      CertificationPack
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CertificationsTableReferences
+                          ._certificationPacksRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CertificationsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).certificationPacksRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.certId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CertificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$QeDatabase,
+      $CertificationsTable,
+      Certification,
+      $$CertificationsTableFilterComposer,
+      $$CertificationsTableOrderingComposer,
+      $$CertificationsTableAnnotationComposer,
+      $$CertificationsTableCreateCompanionBuilder,
+      $$CertificationsTableUpdateCompanionBuilder,
+      (Certification, $$CertificationsTableReferences),
+      Certification,
+      PrefetchHooks Function({bool certificationPacksRefs})
+    >;
+typedef $$CertificationPacksTableCreateCompanionBuilder =
+    CertificationPacksCompanion Function({
+      required int certId,
+      required int packId,
+      Value<int> rowid,
+    });
+typedef $$CertificationPacksTableUpdateCompanionBuilder =
+    CertificationPacksCompanion Function({
+      Value<int> certId,
+      Value<int> packId,
+      Value<int> rowid,
+    });
+
+final class $$CertificationPacksTableReferences
+    extends
+        BaseReferences<
+          _$QeDatabase,
+          $CertificationPacksTable,
+          CertificationPack
+        > {
+  $$CertificationPacksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CertificationsTable _certIdTable(_$QeDatabase db) =>
+      db.certifications.createAlias(
+        $_aliasNameGenerator(
+          db.certificationPacks.certId,
+          db.certifications.id,
+        ),
+      );
+
+  $$CertificationsTableProcessedTableManager get certId {
+    final $_column = $_itemColumn<int>('cert_id')!;
+
+    final manager = $$CertificationsTableTableManager(
+      $_db,
+      $_db.certifications,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_certIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PacksTable _packIdTable(_$QeDatabase db) => db.packs.createAlias(
+    $_aliasNameGenerator(db.certificationPacks.packId, db.packs.id),
+  );
+
+  $$PacksTableProcessedTableManager get packId {
+    final $_column = $_itemColumn<int>('pack_id')!;
+
+    final manager = $$PacksTableTableManager(
+      $_db,
+      $_db.packs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_packIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CertificationPacksTableFilterComposer
+    extends Composer<_$QeDatabase, $CertificationPacksTable> {
+  $$CertificationPacksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$CertificationsTableFilterComposer get certId {
+    final $$CertificationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.certId,
+      referencedTable: $db.certifications,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CertificationsTableFilterComposer(
+            $db: $db,
+            $table: $db.certifications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PacksTableFilterComposer get packId {
+    final $$PacksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.packId,
+      referencedTable: $db.packs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PacksTableFilterComposer(
+            $db: $db,
+            $table: $db.packs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CertificationPacksTableOrderingComposer
+    extends Composer<_$QeDatabase, $CertificationPacksTable> {
+  $$CertificationPacksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$CertificationsTableOrderingComposer get certId {
+    final $$CertificationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.certId,
+      referencedTable: $db.certifications,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CertificationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.certifications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PacksTableOrderingComposer get packId {
+    final $$PacksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.packId,
+      referencedTable: $db.packs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PacksTableOrderingComposer(
+            $db: $db,
+            $table: $db.packs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CertificationPacksTableAnnotationComposer
+    extends Composer<_$QeDatabase, $CertificationPacksTable> {
+  $$CertificationPacksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$CertificationsTableAnnotationComposer get certId {
+    final $$CertificationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.certId,
+      referencedTable: $db.certifications,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CertificationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.certifications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PacksTableAnnotationComposer get packId {
+    final $$PacksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.packId,
+      referencedTable: $db.packs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PacksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.packs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CertificationPacksTableTableManager
+    extends
+        RootTableManager<
+          _$QeDatabase,
+          $CertificationPacksTable,
+          CertificationPack,
+          $$CertificationPacksTableFilterComposer,
+          $$CertificationPacksTableOrderingComposer,
+          $$CertificationPacksTableAnnotationComposer,
+          $$CertificationPacksTableCreateCompanionBuilder,
+          $$CertificationPacksTableUpdateCompanionBuilder,
+          (CertificationPack, $$CertificationPacksTableReferences),
+          CertificationPack,
+          PrefetchHooks Function({bool certId, bool packId})
+        > {
+  $$CertificationPacksTableTableManager(
+    _$QeDatabase db,
+    $CertificationPacksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CertificationPacksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CertificationPacksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CertificationPacksTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> certId = const Value.absent(),
+                Value<int> packId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CertificationPacksCompanion(
+                certId: certId,
+                packId: packId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int certId,
+                required int packId,
+                Value<int> rowid = const Value.absent(),
+              }) => CertificationPacksCompanion.insert(
+                certId: certId,
+                packId: packId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CertificationPacksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({certId = false, packId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (certId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.certId,
+                                referencedTable:
+                                    $$CertificationPacksTableReferences
+                                        ._certIdTable(db),
+                                referencedColumn:
+                                    $$CertificationPacksTableReferences
+                                        ._certIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (packId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.packId,
+                                referencedTable:
+                                    $$CertificationPacksTableReferences
+                                        ._packIdTable(db),
+                                referencedColumn:
+                                    $$CertificationPacksTableReferences
+                                        ._packIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CertificationPacksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$QeDatabase,
+      $CertificationPacksTable,
+      CertificationPack,
+      $$CertificationPacksTableFilterComposer,
+      $$CertificationPacksTableOrderingComposer,
+      $$CertificationPacksTableAnnotationComposer,
+      $$CertificationPacksTableCreateCompanionBuilder,
+      $$CertificationPacksTableUpdateCompanionBuilder,
+      (CertificationPack, $$CertificationPacksTableReferences),
+      CertificationPack,
+      PrefetchHooks Function({bool certId, bool packId})
+    >;
 
 class $QeDatabaseManager {
   final _$QeDatabase _db;
@@ -13973,4 +16865,12 @@ class $QeDatabaseManager {
       $$QuestionRevisionsTableTableManager(_db, _db.questionRevisions);
   $$QuestionNotesTableTableManager get questionNotes =>
       $$QuestionNotesTableTableManager(_db, _db.questionNotes);
+  $$CollectionsTableTableManager get collections =>
+      $$CollectionsTableTableManager(_db, _db.collections);
+  $$CollectionItemsTableTableManager get collectionItems =>
+      $$CollectionItemsTableTableManager(_db, _db.collectionItems);
+  $$CertificationsTableTableManager get certifications =>
+      $$CertificationsTableTableManager(_db, _db.certifications);
+  $$CertificationPacksTableTableManager get certificationPacks =>
+      $$CertificationPacksTableTableManager(_db, _db.certificationPacks);
 }

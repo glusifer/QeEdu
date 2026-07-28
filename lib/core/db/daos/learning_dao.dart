@@ -311,6 +311,23 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     return result;
   }
 
+  Future<List<Question>> getQuestionsByIds(List<int> ids) async {
+    if (ids.isEmpty) return [];
+    final query =
+        select(questions).join([
+            innerJoin(
+              reviewStates,
+              reviewStates.questionId.equalsExp(questions.id),
+            ),
+          ])
+          ..where(questions.id.isIn(ids))
+          ..where(questions.isActive.equals(true))
+          ..where(reviewStates.isSuspended.equals(false));
+
+    final results = await query.get();
+    return results.map((row) => row.readTable(questions)).toList();
+  }
+
   Future<void> recordAnswerStats({
     required String dateKey,
     required bool isCorrect,

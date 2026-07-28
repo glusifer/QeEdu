@@ -1,18 +1,23 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/question_uid_formatter.dart';
+import 'package:qe_edu/features/collections/data/collections_repository.dart';
 
-class QuestionPreviewSheet extends StatelessWidget {
+class QuestionPreviewSheet extends ConsumerWidget {
   final QuestionWithTopic questionWithTopic;
 
   const QuestionPreviewSheet({super.key, required this.questionWithTopic});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final q = questionWithTopic.question;
     final theme = Theme.of(context);
+    final isStarred = ref.watch(isStarredProvider(q.id)).valueOrNull ?? false;
 
     List<String> options = [];
     try {
@@ -44,11 +49,23 @@ class QuestionPreviewSheet extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Preview: ${q.questionUid}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  'Preview: ${formatQuestionUid(q.questionUid)}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
+              ),
+              IconButton(
+                icon: Icon(
+                  isStarred ? Icons.star : Icons.star_border,
+                  color: isStarred ? theme.colorScheme.primary : null,
+                ),
+                tooltip: isStarred ? 'Remove from Starred' : 'Add to Starred',
+                onPressed: () => ref
+                    .read(collectionsRepositoryProvider)
+                    .toggleStarred(q.id),
               ),
               IconButton(
                 icon: const Icon(Icons.close),

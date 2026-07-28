@@ -10,6 +10,7 @@ import 'package:qe_edu/features/stats/presentation/sessions_history_screen.dart'
 import 'package:qe_edu/features/stats/presentation/stats_screen.dart';
 import 'package:qe_edu/features/stats/presentation/topics_screen.dart';
 
+import '../../features/collections/presentation/collection_detail_screen.dart';
 import '../../features/gamification/presentation/achievements_screen.dart'
     as qe_achievements;
 import '../../features/home/presentation/home_screen.dart';
@@ -21,6 +22,7 @@ import '../../features/library/presentation/chapter_detail_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/library/presentation/pack_detail_screen.dart';
 import '../../features/library/presentation/question_browser_screen.dart';
+import '../../features/notes/presentation/notes_screen.dart';
 // Screens
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -84,6 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             includeNew: extra['includeNew'] as bool? ?? false,
             disableSrsRepeats: extra['disableSrsRepeats'] as bool? ?? false,
             resumeSessionId: extra['resumeSessionId'] as int?,
+            questionIds: (extra['questionIds'] as List?)?.cast<int>(),
           );
           return SessionScreen(args: args);
         },
@@ -143,6 +146,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => const AiPromptScreen(),
                   ),
                   GoRoute(
+                    path: 'collections/:id',
+                    name: QeRoutes.collectionDetail,
+                    builder: (context, state) {
+                      final id = int.parse(state.pathParameters['id']!);
+                      final title = state.extra as String? ?? 'Collection';
+                      return CollectionDetailScreen(
+                        collectionId: id,
+                        title: title,
+                      );
+                    },
+                  ),
+                  GoRoute(
                     path: ':id',
                     builder: (context, state) {
                       final id = int.parse(state.pathParameters['id']!);
@@ -154,6 +169,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) {
                           final id = int.parse(state.pathParameters['id']!);
                           return QuestionBrowserScreen(packId: id);
+                        },
+                      ),
+                      GoRoute(
+                        path: 'notes',
+                        name: QeRoutes.packNotes,
+                        builder: (context, state) {
+                          final id = int.parse(state.pathParameters['id']!);
+                          return NotesScreen(packId: id);
                         },
                       ),
                       GoRoute(

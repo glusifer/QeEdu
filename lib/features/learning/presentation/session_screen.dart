@@ -6,6 +6,7 @@ import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/shortcuts.dart';
+import 'package:qe_edu/features/collections/data/collections_repository.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/question_card.dart';
 
@@ -172,6 +173,30 @@ class SessionScreen extends ConsumerWidget {
                 icon: const Icon(Icons.close),
                 onPressed: () => _confirmClose(context, ref),
               ),
+              actions: [
+                if (state.status == SessionStatus.revealed)
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final isStarred =
+                          ref.watch(isStarredProvider(question.id)).valueOrNull ??
+                          false;
+                      return IconButton(
+                        icon: Icon(
+                          isStarred ? Icons.star : Icons.star_border,
+                          color: isStarred
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                        ),
+                        tooltip: isStarred
+                            ? 'Remove from Starred'
+                            : 'Add to Starred',
+                        onPressed: () => ref
+                            .read(collectionsRepositoryProvider)
+                            .toggleStarred(question.id),
+                      );
+                    },
+                  ),
+              ],
               title: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

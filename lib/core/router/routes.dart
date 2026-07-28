@@ -18,4 +18,7 @@ class QeRoutes {
   static const String session = 'session';
   static const String sessionSummary = 'sessionSummary';
   static const String import = 'import';
+  static const String packNotes = 'packNotes';
+  static const String collections = 'collections';
+  static const String collectionDetail = 'collectionDetail';
 }

@@ -33,6 +33,10 @@ part 'qe_database.g.dart';
     Attachments,
     QuestionRevisions,
     QuestionNotes,
+    Collections,
+    CollectionItems,
+    Certifications,
+    CertificationPacks,
   ],
   daos: [PacksDao, QuestionsDao, SessionsDao, LearningDao],
 )
@@ -41,7 +45,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration {
@@ -121,6 +125,13 @@ class QeDatabase extends _$QeDatabase {
           // Schema v8: Question notes
           await m.createTable(questionNotes);
           await _createNotesFtsObjects(m);
+        }
+        if (from < 9) {
+          // Schema v9: Phase 6.3 Collections + Phase 6.5 Certification profiles
+          await m.createTable(collections);
+          await m.createTable(collectionItems);
+          await m.createTable(certifications);
+          await m.createTable(certificationPacks);
         }
       },
       beforeOpen: (details) async {

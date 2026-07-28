@@ -218,3 +218,46 @@ class QuestionNotes extends Table {
   @override
   Set<Column> get primaryKey => {questionId};
 }
+
+@DataClassName('Collection')
+class Collections extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+}
+
+@DataClassName('CollectionItem')
+class CollectionItems extends Table {
+  IntColumn get collectionId =>
+      integer().references(Collections, #id, onDelete: KeyAction.cascade)();
+  IntColumn get questionId =>
+      integer().references(Questions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get addedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {collectionId, questionId};
+}
+
+@DataClassName('Certification')
+class Certifications extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  IntColumn get examDate => integer().nullable()();
+  IntColumn get targetScore => integer().nullable()();
+  TextColumn get status =>
+      text().withDefault(const Constant('planned'))(); // planned|scheduled|passed|failed
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+}
+
+@DataClassName('CertificationPack')
+class CertificationPacks extends Table {
+  IntColumn get certId =>
+      integer().references(Certifications, #id, onDelete: KeyAction.cascade)();
+  IntColumn get packId =>
+      integer().references(Packs, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {certId, packId};
+}
