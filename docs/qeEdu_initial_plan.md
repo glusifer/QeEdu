@@ -2,10 +2,21 @@
 https://github.com/glusifer/QeEdu.git
 > **Legend:** `[x]` Done · `[ ]` Not done · Update this tracker as milestones are completed.
 > **Governing Documents:** This initial plan, [qeEdu_fable_final_review.md](file:///F:/2.MySoft/2.qe_edu/docs/qeEdu_fable_final_review.md), and [qeEdu_fable_implementation_plan.md](file:///F:/2.MySoft/2.qe_edu/docs/qeEdu_fable_implementation_plan.md) are the governing specification documents for qeEdu.
+> **▶ Active execution tracker:** [`docs/qeEdu_fable_implementation_plan.md`](file:///F:/2.MySoft/2.qe_edu/docs/qeEdu_fable_implementation_plan.md) — day-to-day task check-off happens **there**. This file remains the milestone-level roadmap and the normative architecture contract (Chapters 1–24 below); update it when a *milestone* completes or the spec changes, not per task.
 
 ---
 
 ## 📜 Plan Changelog & Amendments
+
+### v1.5.0 Roadmap Alignment — Phases 10–12 inserted, Phase 9 re-ordered (final_review §5)
+Amendment recorded per §22.6. Source: `qeEdu_fable_final_review.md` §5 (roadmap review); execution detail lives in `qeEdu_fable_implementation_plan.md`.
+- **Phase 10 — Stabilization & Regression Hardening (M39–M43), inserted before any Phase 9 item.** The roadmap had no milestone owning "keep the fixed things fixed" — which is precisely how FR-C1 (inverted grading thresholds) and FR-C2 (dropped SM-2 lapse penalty) *recurred* after an earlier audit had fixed them. Root cause: CI had never executed a single run (workflows filtered on branch `main`; the repository is `master`), so nothing caught the regressions. M40 arms CI; M43 adds the plan-derived invariant test pack.
+- **Phase 11 — Import Pipeline v2 (M44–M49), inserted.** Phase 9's F9-2/F9-3/F9-5/F9-6 assumed media, editing, sync and registry capabilities that no milestone's architecture supported. The database-first staging pipeline (final_review §3, Option 1) supplies them; M49 lands the dormant `attachments`/`question_revisions`/tombstone schema those items depend on.
+- **Phase 12 — Feature Wave A (M50–M54), inserted.** The five highest value-per-effort items from the audit's 50-feature catalog. Certification profiles (#17) was promoted to milestone status (M54) because it reshapes information architecture rather than adding a leaf feature.
+- **Phase 9 re-ordered value-first** and gated behind Phases 10–12: F9-1 → F9-2 → F9-3 → F9-12 → F9-4 → F9-6 → F9-5 → F9-7 → remainder. Item IDs are unchanged and stable; only sequence moved. Dependency annotations added (F9-2/F9-5/F9-6 blocked-by Phase 11). F9-8 (Anki converter) annotated **explicitly out-of-app** to protect scope. F9-9 (audio/TTS) linked to voice mode (#15). F9-13 marked **superseded** — 5 locales already shipped.
+- **§23.0 interaction (declared, not silently overridden):** the ground rule "milestones MUST be executed in numeric order; none may be skipped, merged, or reordered" continues to bind **M-numbered milestones** — M39–M54 are appended in order and none were renumbered. The re-ordering above applies only to the **F9-\* future candidates**, which §23.0 never covered and which each still require their own §22.6 amendment before any code is written.
+- **Tracker corrections verified against code (not against prior status):** M15 closed — `isWeak`/`weakSetAt` are written via `AnswerOutcome.newWeak` in `session_writer.dart` and the custom-practice new-limit policy is explicit in `learning_dao.getCustomPracticeCards`. M16's "partial" annotation retired. The v1.4.0 locale list was corrected from `(en, es, fr, de, ar)` to `(en, ru, es, de, ar)` — no French ARB exists; `lib/l10n/` carries `app_ru.arb`.
+- **Active execution tracker pointer** added at the top of this file: day-to-day check-off happens in `qeEdu_fable_implementation_plan.md`; this document stays the milestone-level roadmap and the normative architecture contract.
 
 ### v1.4.0 Retro-Amendment — Shipped Features & Policy Decisions (FR-M7, FR-H3, FR-M1)
 - **Single-run Mode (`disableSrsRepeats`):** Added setting to suppress in-session re-queuing of failed cards while preserving standard SRS grading.
@@ -13,7 +24,7 @@ https://github.com/glusifer/QeEdu.git
 - **Per-Answer Response Capture (`QuestionReviewItem`):** Structured capture of user's selected indices and answer correctness during session execution.
 - **Session Metric Chips:** Integrated header chips displaying Total, Learned, and To Repeat metrics during study sessions.
 - **Real-Time Chapter Stats:** Added dynamic chapter and topic performance statistics in pack details.
-- **5 UI Locales:** Implemented support for 5 UI languages (en, es, fr, de, ar) with localized strings (supersedes L10N-1 "en only" and F9-13).
+- **5 UI Locales:** Implemented support for 5 UI languages (en, ru, es, de, ar) with localized strings — verified against `lib/l10n/app_*.arb` (supersedes L10N-1 "en only" and F9-13).
 - **Logical-Day Model:** Unified 04:00 AM cutoff standard across all streak/due calculations via `logicalDayStart` (supersedes §13.6.3 note).
 - **Custom-Practice New-Limit Policy (FR-M1):** Explicit chapter/pack practice is exempt from `dailyNewLimit` ONLY when `includeNew: true` is user-selected; fallback practice caps fresh cards at `remainingNew`.
 
@@ -43,8 +54,8 @@ https://github.com/glusifer/QeEdu.git
 
 ## Phase 5: Daily Loop & Motivation
 - [x] M14 — Home/Today dashboard S-10 (daily goal card, due tiles, weak card, CTA states)
-- [ ] M15 — Weak practice & custom practice — **REOPENED by audit 2026-07-18 (audit_fable.md C1):** `isWeak` never written; detector dead code; Weak Practice always empty. Also custom-practice new-limit (§13.13) missing (H4).
-- [x] M16 — Streaks, daily goal & freezes (streak engine, freeze earn/consume, goal evaluation) — *partial: goal default 10 vs plan 20; SrsConfig not settings-driven (audit H5); catch-up gap M-b*
+- [x] M15 — Weak practice & custom practice — *reopened by audit 2026-07-18 (C1/H4), **closed 2026-07-28**: `isWeak`/`weakSetAt` now written from `AnswerOutcome.newWeak` (`session_writer.dart`), cure precedence in `answer_processor.dart`, custom-practice new-limit policy explicit in `learning_dao.getCustomPracticeCards` (see v1.4.0 amendment FR-M1).*
+- [x] M16 — Streaks, daily goal & freezes (streak engine, freeze earn/consume, goal evaluation) — *audit gaps closed: goal default now 20 and Home reads it (FR-H2), `SrsConfig` settings-driven via `srsConfigProvider` (H5), catch-up writes zero-activity `daily_stats` rows (M-b).*
 
 ## Phase 5a: Audit Corrections (Mandatory before M22)
 - [x] A1 — Wire weak detector into answer transaction; partial-update ReviewStates companion; preserve isSuspended; cure +5 XP (C1/C4)
@@ -86,21 +97,51 @@ Goal: turn the library into a two-level **book → chapter** experience. A pack 
 - [x] M37 — "Generate a pack with AI" screen (S-27, new): renders the canonical Appendix D.9 prompt with a Copy button + step-by-step instructions (paste into any AI model, export CSV, import here). Static content; no network.
 - [x] M38 — Wrong-answer explanation emphasis: ensure the explanation is shown prominently on an incorrect answer in the session reveal (already stored; §6.6). Small UI polish + widget test.
 
-## Phase 9: Future Implementations (post-1.0 — NOT for current development; each item requires a plan amendment §22.6 before any code)
-- [ ] F9-1 — Mock Exam mode: timed, exam-blueprint-weighted sessions; no schedule mutation; `review_kind='exam'` (reserved §13.14); pass-score simulation & exam-readiness report
-- [ ] F9-2 — `.qepack` media bundles: ZIP(pack.csv + media/), image rendering in questions (QE-CSV/1 `image` column already parsed & stored, §12.8)
-- [ ] F9-3 — In-app pack editor: create/edit/delete questions & topics, round-trip export to QE-CSV/1 (lifts NG3)
-- [ ] F9-4 — FSRS scheduler as opt-in alternative to QE-SR v1; per-pack algorithm choice; migration of review_log into FSRS parameters (§4.2 rejected-for-v1 candidate)
-- [ ] F9-5 — Optional encrypted sync: self-hostable backend, end-to-end encrypted, device pairing; offline-first preserved (lifts NG1 partially)
-- [ ] F9-6 — Community pack registry: in-app browse/download of curated packs with license metadata; signature/hash verification on install
-- [ ] F9-7 — Web build (PWA): drift WASM backend, notification degradation strategy, file-system access shims (lifts NG2)
-- [ ] F9-8 — Anki `.apkg` import converter: separate CLI/repo tool producing QE-CSV/1 (NG7 kept out of app core)
-- [ ] F9-9 — Audio playback in questions (`audio` column §12.5); TTS read-aloud for accessibility
+## Phase 10: Stabilization & Regression Hardening (inserted by final audit 2026-07-28 — final_review §5)
+Goal: own the "keep the fixed things fixed" problem. The final audit found FR-C1/FR-C2 had *recurred* after an earlier audit fixed them, because CI never ran (wrong branch filter) and no test derived its expectations from the plan. This phase closes the audit findings **and** installs the machinery that prevents recurrence. Execution detail: `qeEdu_fable_implementation_plan.md` Phases 1–3 and 5.
+- [x] M39 — Critical SRS correctness (impl-plan Phase 1): grading-threshold defaults un-inverted (FR-C1), SM-2 lapse ease-penalty restored (FR-C2), weak cure/manual-flag precedence (FR-C3), `abandoned` split from `finished` (FR-H4), goal +30 awarded at the crossing answer (FR-H5)
+- [x] M40 — Delivery pipeline & gamification wiring (impl-plan Phase 2): **CI armed** — branch filter `main`→`master`, so the pipeline executes for the first time (FR-H1); Home reads the real daily goal (FR-H2); all 19 achievements reachable (FR-H6); gentle-steps setting wired (FR-M2); analyzer zero-warning burn-down (FR-M4)
+- [x] M41 — Robustness & hygiene (impl-plan Phase 3): JSON-safe queue persistence (FR-M5), relearning counted as due (FR-L3), weak-ordering secondary key (FR-M6), custom-practice new-limit policy (FR-M1), guarded auto-heal (FR-M8), logging facade + fatal screen (FR-M9), token-based metric chips (FR-L6), `learning` review-kind emission (FR-L2)
+- [x] M42 — Structural refactor & scale hardening (impl-plan Phase 5.1–5.2): `AnswerProcessor` + `SessionWriter` extracted from the session provider (FR-M3); statistics aggregated SQL-side (FR-M11)
+- [x] M43 — **Plan-derived invariant test pack** (impl-plan Phase 5.3): `test/invariants/invariants_test.dart` — six groups asserting (a) the `SrsConfig` defaults table, (b) the grading boundary matrix at the 6 s/25 s edges, (c) the §13.11.1 XP value table, (d) the achievement trigger map, (e) the `fast < hesitation` invariant, (f) the review-kind emission matrix. Headed by the mandated "Derived from qeEdu_initial_plan.md §… — change the plan first" contract. *This is the anti-recurrence guarantee: expectations are transcribed from the plan's normative tables, never from observed output. Do not delete or relax these tests to make a change pass.*
+
+## Phase 11: Import Pipeline v2 — Database-first (inserted by final audit — final_review §3)
+Goal: convert import from a file-shaped one-shot into a staged, resumable, undoable, adapter-based pipeline. This is the **prerequisite for F9-2 (media), F9-3 (editor), F9-5 (sync) and F9-6 (registry)** — those were previously listed with no milestone owning the architecture they assume. The existing parser/validator survive as the CSV adapter + validation service (extension, not rewrite). Execution detail: `qeEdu_fable_implementation_plan.md` Phase 4.
+- [x] M44 — IMP-1 Staging schema (migration v5): `import_batches` + `staged_questions` with batch state machine (staged→validated→previewed→committing→committed/failed/cancelled)
+- [x] M45 — IMP-2 Stage-then-read wizard: parse writes to staging; wizard reads batch state instead of an in-memory `ParsedPack`
+- [x] M46 — IMP-3 Diff, chunked commit, resume: hash-join staged↔live to set per-row action; 500-row commit chunks; **Resume import** after a mid-commit kill; 24 h janitor
+- [x] M47 — IMP-4 Undo last import: reverse-delta per batch; learning state preserved by `question_uid` linkage
+- [x] M48 — IMP-5 Adapter seam: `ImportSourceAdapter` — CSV-file, CSV-paste and AI-paste ported; new source types require only a new adapter class
+- [x] M49 — IMP-6 Dormant schema for media, revisions, sync (migration v6): `attachments`, `question_revisions`, plus `updatedAt`/`deletedAt` tombstones on packs/topics/questions. **Unblocks F9-2, F9-3, F9-5 at the schema level.**
+
+## Phase 12: Feature Wave A (inserted by final audit — final_review §4)
+Goal: the five highest value-per-effort features from the audit's 50-feature catalog. All reuse existing data; none require new architecture. Execution detail: `qeEdu_fable_implementation_plan.md` Phase 6.
+- [x] M50 — Session history browser (#37): Stats → Sessions list → historical `SessionSummaryScreen` reconstructed from `review_log`
+- [x] M51 — Per-question notes (#23): `question_notes` + editor sheet + row indicator + FTS over note bodies
+- [x] M52 — Bookmarks & collections (#24): `collections`/`collection_items`, star action, Library "Collections" segment, practice-a-collection via `SessionArgs.questionIds`
+- [x] M53 — Auto-backup rotation (#42): on/off + folder + keep-N, 24 h gate on app pause, prune-oldest, folder restore picker
+- [x] M54 — Certification profiles foundation (#17): `certifications`/`certification_packs`, Library grouping by certification, Home nearest-exam countdown chip. *Forecast (#2), taper (#18 full) and renewal (#19) deferred to Wave B — schema anticipates them.*
+
+## Phase 9: Future Implementations (post-1.0 — **gated behind Phases 10–12**; NOT for current development; each item requires a plan amendment §22.6 before any code)
+> **Order below is the adopted execution order** (final_review §5 "suggested reordering"), value-first, not the original numbering. Item IDs are stable — only their sequence changed.
+- [ ] F9-1 — **[next up]** Mock Exam mode: timed, exam-blueprint-weighted sessions; no schedule mutation; `review_kind='exam'` (reserved §13.14); pass-score simulation & exam-readiness report. *Builds on the shipped single-run foundation (`disableSrsRepeats`); lowest risk, highest user demand.*
+- [ ] F9-2 — `.qepack` media bundles: ZIP(pack.csv + media/), image rendering in questions (QE-CSV/1 `image` column already parsed & stored, §12.8). **Depends: Phase 11 / M49 (IMP-6 `attachments`).**
+- [ ] F9-3 — In-app pack editor: create/edit/delete questions & topics, round-trip export to QE-CSV/1 (lifts NG3). *Cheap now — the staging tables and `question_revisions` from Phase 11 supply the edit/preview/commit substrate.*
+- [x] F9-12 — Android home-screen widget + Windows tray badge: streak, due count, one-tap Daily Session
+- [ ] F9-4 — FSRS scheduler as opt-in alternative to QE-SR v1; per-pack algorithm choice; migration of review_log into FSRS parameters (§4.2 rejected-for-v1 candidate). *`review_log` already carries the ground truth needed to fit parameters.*
+- [ ] F9-6 — Community pack registry: in-app browse/download of curated packs with license metadata; signature/hash verification on install. **Depends: Phase 11 (adapter seam M48 + batch provenance).**
+- [ ] F9-5 — Optional encrypted sync: self-hostable backend, end-to-end encrypted, device pairing; offline-first preserved (lifts NG1 partially). **Depends: Phase 11 / M49 (tombstones + `updatedAt` groundwork).**
+- [ ] F9-7 — Web build (PWA): drift WASM backend, notification degradation strategy, file-system access shims (lifts NG2). *Sequence after F9-5 — a web client without sync has no data story.*
+- [ ] F9-9 — Audio playback in questions (`audio` column §12.5); TTS read-aloud for accessibility. *Value rises materially if voice mode (catalog #15) is pursued — evaluate the two together.*
 - [ ] F9-10 — Multi-profile support on one device: per-profile DB files, profile switcher on splash (lifts NG12)
 - [ ] F9-11 — Trainer/org dashboard: shareable progress export (opt-in file-based first, sync-based later); class-level weak-topic aggregation
-- [x] F9-12 — Android home-screen widget + Windows tray badge: streak, due count, one-tap Daily Session
-- [x] F9-13 — Additional UI locales (ru, es, de) on M27 ARB pipeline; RTL locale (ar) validation
 - [ ] F9-14 — Semantic search: on-device embeddings over stems/explanations, hybrid rank with FTS5 (lifts NG11)
+- [ ] F9-8 — Anki `.apkg` import converter. **Deliberately out-of-app**: a separate CLI/repo tool that emits QE-CSV/1 and imports through the normal adapter (NG7 — kept out of the app core to protect scope). Do not fold this into the app.
+- [x] F9-13 — ~~Additional UI locales (ru, es, de) + RTL (ar) validation~~ — **superseded: shipped in v1.4.0.** 5 locales live (en, ru, es, de, ar); see the v1.4.0 amendment above.
+
+### Wave B–D candidates (from final_review §4 — catalogued, not scheduled)
+- **Wave B:** readiness forecast (#2), weak-topic prediction (#1), study planner (#20), vacation mode (#21), quests (#31), response-time analytics (#39), learning-debt indicator (#40), certification taper (#18 full), renewal tracking (#19)
+- **Wave C/D:** OCR intake (#13), PDF extractor (#14), AI validator on staging (#10), QR pack distribution (#45), voice mode (#15), kiosk mode (#48), reference library (#27), engineering calculators (#30)
 
 ---
 
@@ -109,8 +150,8 @@ Goal: turn the library into a two-level **book → chapter** experience. A pack 
 **Project:** qeEdu (QualityEdify Education)
 **Document:** `docs/qeEdu_initial_plan.md`
 **Status:** Approved baseline — Single Source of Truth
-**Version:** 1.3.0 (v2 "Deep Titanium" redesign — see Appendix A & Chapter 8)
-**Date:** 2026-07-24
+**Version:** 1.5.0 (roadmap alignment: Phases 10–12 inserted, Phase 9 re-ordered — see Plan Changelog above)
+**Date:** 2026-07-28
 **Authors:** Principal Architecture Team (QualityEdify)
 **Audience:** AI implementation agent (Google Gemini Antigravity) and human contributors
 

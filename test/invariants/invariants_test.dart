@@ -1,3 +1,15 @@
+// Derived from qeEdu_initial_plan.md §6.10, §13.6, §13.11.1 and the M19
+// achievement catalog — change the plan first.
+//
+// This is the anti-regression pack mandated by plan milestone M43 (Phase 10).
+// Every expectation below is transcribed from the plan's normative tables, NOT
+// observed from current output. Two Critical findings (FR-C1 inverted grading
+// thresholds, FR-C2 dropped SM-2 lapse penalty) were fixed once, silently
+// regressed, and shipped again undetected because every existing test injected
+// its own SrsConfig and never exercised the real defaults. If a change makes a
+// test here fail, the change is wrong until the plan says otherwise — amend the
+// plan (§22.6), then this file, then the code. Do not delete or relax these to
+// make a build pass.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
 import 'package:qe_edu/features/learning/domain/grade.dart';

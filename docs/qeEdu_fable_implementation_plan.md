@@ -264,13 +264,14 @@ Legend:
 
 ## Phase 7 — Roadmap alignment (bookkeeping)
 
-[ ] **7.1 Update `qeEdu_initial_plan.md` tracker**
-  - [ ] Check off completed M31–M38 items to match verified code state
-  - [ ] Insert Phase 10 (Stabilization = this plan's Phases 1–3), Phase 11 (Import v2 = Phase 4), Phase 12 (Wave A = Phase 6) into the tracker; re-order Phase 9 per final_review §5 (F9-1 first; F9-2/5/6 marked blocked-by IMP-6; F9-13 marked superseded-by shipped locales)
-  - [ ] v1.4.0 changelog entry (shared with 3.6)
+[x] **7.1 Update `qeEdu_initial_plan.md` tracker**
+  - [x] Check off completed M31–M38 items to match verified code state — already current; additionally **M15 closed** (verified by code: `isWeak`/`weakSetAt` written from `AnswerOutcome.newWeak` in `session_writer.dart:49`; new-limit policy explicit in `learning_dao.dart:215`) and M16's stale "partial" annotation retired
+  - [x] Insert Phase 10 (Stabilization = this plan's Phases 1–3 + 5 → M39–M43), Phase 11 (Import v2 = Phase 4 → M44–M49), Phase 12 (Wave A = Phase 6 → M50–M54) into the tracker; re-order Phase 9 per final_review §5 (F9-1 first; F9-2/5/6 marked blocked-by Phase 11/IMP-6; F9-13 marked superseded-by shipped locales; F9-8 annotated out-of-app; F9-9 linked to voice mode #15)
+  - [x] v1.4.0 changelog entry (shared with 3.6) — plus a **v1.5.0** entry recording this roadmap amendment per §22.6, and a correction: the v1.4.0 locale list said `fr`, but `lib/l10n/` ships `ru` (no French ARB exists)
+  - [x] Plan version field bumped 1.3.0 → 1.5.0 (it had gone stale — v1.4.0 amended the changelog without bumping the header)
 
-[ ] **7.2 Adopt this file as the living tracker**
-  - [ ] Add a pointer at the top of `qeEdu_initial_plan.md` tracker: "Active execution tracker: docs/qeEdu_fable_implementation_plan.md"
+[x] **7.2 Adopt this file as the living tracker**
+  - [x] Add a pointer at the top of `qeEdu_initial_plan.md` tracker: "▶ Active execution tracker: docs/qeEdu_fable_implementation_plan.md" — with the division of labour spelled out (task-level check-off here; milestone-level roadmap + architecture contract there)
 
 ---
 
