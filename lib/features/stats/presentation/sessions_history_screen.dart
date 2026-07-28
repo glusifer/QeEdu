@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/stats/data/session_history_repository.dart';
+import 'package:qe_edu/features/stats/domain/session_display_helpers.dart';
 import 'package:qe_edu/features/stats/presentation/providers/session_history_provider.dart';
 
 class SessionsHistoryScreen extends ConsumerWidget {
@@ -18,54 +22,188 @@ class SessionsHistoryScreen extends ConsumerWidget {
       body: sessionsAsync.when(
         data: (sessions) {
           if (sessions.isEmpty) {
-            return const Center(child: Text('No completed sessions yet.'));
+            return const Center(
+              child: QeEmptyState(
+                icon: Icons.history_rounded,
+                title: 'No Sessions Yet',
+                hint: 'Completed study sessions will appear here.',
+              ),
+            );
           }
           return ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: sessions.length,
-            itemBuilder: (context, index) {
-              final session = sessions[index];
-              final dt = DateTime.fromMillisecondsSinceEpoch(session.startedAt);
-              final dateStr = DateFormat.yMMMd().add_jm().format(dt);
-
-              final accuracy = session.answeredCount > 0
-                  ? (session.correctCount / session.answeredCount * 100)
-                        .toStringAsFixed(1)
-                  : '0.0';
-
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: ListTile(
-                  title: Text(dateStr),
-                  subtitle: Text('Mode: ${session.mode}'),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${session.correctCount}/${session.answeredCount} ($accuracy%)',
-                        style: TextStyle(
-                          color: context.qeColors.qeSuccess,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text('+${session.xpEarned} XP'),
-                    ],
-                  ),
-                  onTap: () {
-                    context.push(
-                      '/stats/sessions/${session.id}',
-                      extra: session,
-                    );
-                  },
-                ),
-              );
-            },
+            itemBuilder: (context, index) =>
+                _SessionCard(session: sessions[index]),
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, st) => Center(child: Text('Error: $err')),
+        error: (err, _) => Center(child: Text('Error: $err')),
       ),
+    );
+  }
+}
+
+class _SessionCard extends StatelessWidget {
+  final Session session;
+  const _SessionCard({required this.session});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.qeColors;
+
+    final dt = DateTime.fromMillisecondsSinceEpoch(session.startedAt);
+    final dateStr = DateFormat('d MMM yyyy, HH:mm').format(dt);
+
+    final answered = session.answeredCount;
+    final correct = session.correctCount;
+    final accuracy = answered > 0 ? (correct / answered * 100) : 0.0;
+
+    final accuracyColor = accuracy >= 70
+        ? colors.qeSuccess
+        : accuracy >= 50
+        ? Colors.amber.shade700
+        : theme.colorScheme.error;
+
+    final duration = SessionHistoryRepository.durationMs(session);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: const RoundedRectangleBorder(borderRadius: QeBorderRadius.lg),
+      child: InkWell(
+        borderRadius: QeBorderRadius.lg,
+        onTap: () =>
+            context.push('/stats/sessions/${session.id}', extra: session),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Header row ─────────────────────────────────────────
+              Row(
+                children: [
+                  Icon(
+                    Icons.calendar_today_rounded,
+                    size: 14,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      dateStr,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  // Mode chip
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      modeLabel(session.mode),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSecondaryContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+              const Divider(height: 1),
+              const SizedBox(height: 12),
+
+              // ── Stat row ───────────────────────────────────────────
+              Row(
+                children: [
+                  // Score
+                  _StatChip(
+                    icon: Icons.check_circle_outline_rounded,
+                    label: '$correct/$answered',
+                    color: theme.colorScheme.onSurface,
+                  ),
+                  const SizedBox(width: 12),
+                  // Accuracy
+                  _StatChip(
+                    icon: Icons.percent_rounded,
+                    label: accuracy.toStringAsFixed(1),
+                    color: accuracyColor,
+                    bold: true,
+                  ),
+                  const SizedBox(width: 12),
+                  // Duration
+                  _StatChip(
+                    icon: Icons.timer_outlined,
+                    label: formatDuration(duration),
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const Spacer(),
+                  // XP badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.qeXp.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '+${session.xpEarned} XP',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.qeXp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool bold;
+
+  const _StatChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+    this.bold = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: color,
+            fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+      ],
     );
   }
 }

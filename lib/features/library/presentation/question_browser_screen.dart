@@ -109,6 +109,10 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
     final result = await showModalBottomSheet<Map<String, String?>>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.9,
+      ),
       builder: (context) => FilterSheet(
         availableTopics: topics,
         availableTypes: types,

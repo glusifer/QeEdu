@@ -63,9 +63,13 @@ class QuestionPreviewSheet extends ConsumerWidget {
                   color: isStarred ? theme.colorScheme.primary : null,
                 ),
                 tooltip: isStarred ? 'Remove from Starred' : 'Add to Starred',
-                onPressed: () => ref
-                    .read(collectionsRepositoryProvider)
-                    .toggleStarred(q.id),
+                onPressed: () async {
+                  await ref
+                      .read(collectionsRepositoryProvider)
+                      .toggleStarred(q.id);
+                  ref.invalidate(isStarredProvider(q.id));
+                  ref.invalidate(collectionsStreamProvider);
+                },
               ),
               IconButton(
                 icon: const Icon(Icons.close),

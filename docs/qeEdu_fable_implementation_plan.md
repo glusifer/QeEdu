@@ -295,7 +295,13 @@ Legend:
 
 ## Future improvements (tracked, not scheduled)
 
-- Wave B features: readiness forecast (#2), weak-topic prediction (#1), planner (#20), vacation mode (#21), quests (#31), response-time analytics (#39), learning-debt indicator (#40)
+- Wave B features: 
+readiness forecast (#2), 
+weak-topic prediction (#1), 
+planner (#20),
+quests (#31), 
+response-time analytics (#39), 
+learning-debt indicator (#40)
 - Wave C/D: OCR (#13), PDF extractor (#14), AI validator (#10) on staging, QR distribution (#45), voice mode (#15), kiosk mode (#48), reference library (#27), calculators (#30)
 - Mock Exam (F9-1) on the single-run foundation; FSRS option (F9-4) using review_log ground truth
 - Sync engine over IMP-6 groundwork (F9-5); web (F9-7) after sync

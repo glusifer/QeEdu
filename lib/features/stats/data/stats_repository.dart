@@ -204,15 +204,16 @@ class StatsRepository {
     // Mature retention
     final matureTotalExp = db.reviewLog.id.count();
     final matureCorrectExp = db.reviewLog.wasCorrect.cast<int>().sum();
-    
-    final matureRow = await (db.selectOnly(db.reviewLog)
-          ..addColumns([matureTotalExp, matureCorrectExp])
-          ..where(
-            db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
-                db.reviewLog.reviewKind.equals('scheduled') &
-                db.reviewLog.intervalBefore.isBiggerOrEqualValue(7),
-          ))
-        .getSingle();
+
+    final matureRow =
+        await (db.selectOnly(db.reviewLog)
+              ..addColumns([matureTotalExp, matureCorrectExp])
+              ..where(
+                db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+                    db.reviewLog.reviewKind.equals('scheduled') &
+                    db.reviewLog.intervalBefore.isBiggerOrEqualValue(7),
+              ))
+            .getSingle();
 
     final matureTotal = matureRow.read(matureTotalExp) ?? 0;
     final matureCorrect = matureRow.read(matureCorrectExp) ?? 0;
@@ -221,14 +222,15 @@ class StatsRepository {
     final youngTotalExp = db.reviewLog.id.count();
     final youngCorrectExp = db.reviewLog.wasCorrect.cast<int>().sum();
 
-    final youngRow = await (db.selectOnly(db.reviewLog)
-          ..addColumns([youngTotalExp, youngCorrectExp])
-          ..where(
-            db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
-                db.reviewLog.reviewKind.equals('scheduled') &
-                db.reviewLog.intervalBefore.isSmallerThanValue(7),
-          ))
-        .getSingle();
+    final youngRow =
+        await (db.selectOnly(db.reviewLog)
+              ..addColumns([youngTotalExp, youngCorrectExp])
+              ..where(
+                db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+                    db.reviewLog.reviewKind.equals('scheduled') &
+                    db.reviewLog.intervalBefore.isSmallerThanValue(7),
+              ))
+            .getSingle();
 
     final youngTotal = youngRow.read(youngTotalExp) ?? 0;
     final youngCorrect = youngRow.read(youngCorrectExp) ?? 0;
@@ -258,10 +260,7 @@ class StatsRepository {
           db.questions,
           db.questions.id.equalsExp(db.reviewLog.questionId),
         ),
-        innerJoin(
-          db.topics,
-          db.topics.id.equalsExp(db.questions.topicId),
-        ),
+        innerJoin(db.topics, db.topics.id.equalsExp(db.questions.topicId)),
       ])
       ..where(db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs))
       ..groupBy([db.topics.id, db.topics.name]);
@@ -272,7 +271,7 @@ class StatsRepository {
     for (final row in rows) {
       final total = row.read(totalExp) ?? 0;
       if (total < 5) continue;
-      
+
       final correct = row.read(correctExp) ?? 0;
       final topicId = row.read(db.topics.id)!;
       final topicName = row.read(db.topics.name)!;
@@ -388,7 +387,6 @@ class StatsRepository {
     return '${date.year}-W${weekNumber.toString().padLeft(2, '0')}';
   }
 }
-
 
 /// Summary of one day's stats for chart rendering.
 class DailyStatSummary {

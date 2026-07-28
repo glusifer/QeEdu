@@ -142,6 +142,20 @@ class PackDetailScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: QeBorderRadius.round,
+                          ),
+                          minimumSize: const Size(double.infinity, 48),
+                        ),
+                        onPressed: () => context.push(
+                          '/${QeRoutes.library}/${pack.id}/notes',
+                        ),
+                        icon: const Icon(Icons.notes_rounded),
+                        label: const Text('My Notes'),
+                      ),
                       const SizedBox(height: 32),
                       Text(
                         'Chapters',

@@ -6,6 +6,10 @@ class SessionHistoryRepository {
   final QeDatabase db;
   const SessionHistoryRepository(this.db);
 
+  /// Returns session duration in ms, or null if session never ended.
+  static int? durationMs(Session s) =>
+      s.endedAt != null ? s.endedAt! - s.startedAt : null;
+
   /// Fetch all completed sessions, ordered by most recent first.
   Future<List<Session>> getCompletedSessions() async {
     final query = db.select(db.sessions)

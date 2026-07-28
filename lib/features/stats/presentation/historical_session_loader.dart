@@ -41,7 +41,7 @@ class HistoricalSessionLoader extends ConsumerWidget {
           currentStreak: 0, // Not available for historical
           previousXp: 0, // Avoid calculating previous XP historically
           userResponses: items,
-          isSingleRun: false,
+          isSingleRun: true, // enables question review list for history
         );
       },
     );

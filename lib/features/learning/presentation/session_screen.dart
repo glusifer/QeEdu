@@ -190,9 +190,12 @@ class SessionScreen extends ConsumerWidget {
                         tooltip: isStarred
                             ? 'Remove from Starred'
                             : 'Add to Starred',
-                        onPressed: () => ref
-                            .read(collectionsRepositoryProvider)
-                            .toggleStarred(question.id),
+                        onPressed: () async {
+                          await ref
+                              .read(collectionsRepositoryProvider)
+                              .toggleStarred(question.id);
+                          ref.invalidate(isStarredProvider(question.id));
+                        },
                       );
                     },
                   ),

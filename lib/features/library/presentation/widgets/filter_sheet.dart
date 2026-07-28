@@ -37,72 +37,77 @@ class _FilterSheetState extends State<FilterSheet> {
         start: 16,
         end: 16,
         top: 16,
-        bottom: MediaQuery.of(context).padding.bottom + 16,
+        bottom:
+            MediaQuery.of(context).viewInsets.bottom +
+            MediaQuery.of(context).padding.bottom +
+            16,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Filter Questions',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    _topic = null;
-                    _type = null;
-                  });
-                },
-                child: Text(context.l10n.clear),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Text('Topic', style: TextStyle(fontWeight: FontWeight.bold)),
-          Wrap(
-            spacing: 8,
-            children: widget.availableTopics.map((t) {
-              return ChoiceChip(
-                label: Text(t),
-                selected: _topic == t,
-                onSelected: (selected) {
-                  setState(() => _topic = selected ? t : null);
-                },
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Question Type',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          Wrap(
-            spacing: 8,
-            children: widget.availableTypes.map((t) {
-              return ChoiceChip(
-                label: Text(t),
-                selected: _type == t,
-                onSelected: (selected) {
-                  setState(() => _type = selected ? t : null);
-                },
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context, {'topic': _topic, 'type': _type});
-              },
-              child: Text(context.l10n.applyFilters),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Filter Questions',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _topic = null;
+                      _type = null;
+                    });
+                  },
+                  child: Text(context.l10n.clear),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            const Text('Topic', style: TextStyle(fontWeight: FontWeight.bold)),
+            Wrap(
+              spacing: 8,
+              children: widget.availableTopics.map((t) {
+                return ChoiceChip(
+                  label: Text(t),
+                  selected: _topic == t,
+                  onSelected: (selected) {
+                    setState(() => _topic = selected ? t : null);
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Question Type',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            Wrap(
+              spacing: 8,
+              children: widget.availableTypes.map((t) {
+                return ChoiceChip(
+                  label: Text(t),
+                  selected: _type == t,
+                  onSelected: (selected) {
+                    setState(() => _type = selected ? t : null);
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context, {'topic': _topic, 'type': _type});
+                },
+                child: Text(context.l10n.applyFilters),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

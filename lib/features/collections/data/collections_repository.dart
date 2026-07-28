@@ -106,7 +106,12 @@ class CollectionsRepository {
   }
 
   /// Whether [questionId] is a member of the implicit "Starred" collection.
-  Stream<bool> watchIsStarred(int questionId) {
+  ///
+  /// A point lookup rather than a `watch()` stream on purpose: this is read once
+  /// per rendered question row, and a stream per row would hold one live drift
+  /// query per visible list item. Callers invalidate [isStarredProvider] after
+  /// [toggleStarred] — the same pattern `questionNoteProvider` uses.
+  Future<bool> isStarred(int questionId) async {
     final query = db.select(db.collectionItems).join([
       innerJoin(
         db.collections,
@@ -116,7 +121,8 @@ class CollectionsRepository {
       ..where(db.collections.name.equals(starredCollectionName))
       ..where(db.collectionItems.questionId.equals(questionId));
 
-    return query.watch().map((rows) => rows.isNotEmpty);
+    final rows = await query.get();
+    return rows.isNotEmpty;
   }
 
   Future<void> toggleStarred(int questionId) async {
@@ -192,6 +198,6 @@ final collectionQuestionsProvider =
           .watchCollectionQuestions(collectionId);
     });
 
-final isStarredProvider = StreamProvider.family<bool, int>((ref, questionId) {
-  return ref.watch(collectionsRepositoryProvider).watchIsStarred(questionId);
+final isStarredProvider = FutureProvider.family<bool, int>((ref, questionId) {
+  return ref.watch(collectionsRepositoryProvider).isStarred(questionId);
 });

@@ -102,6 +102,23 @@ void main() {
     await expectLater(tester, meetsGuideline(textContrastGuideline));
   }
 
+  /// Unmounts the tree *inside* the test body so drift's stream cleanup runs
+  /// while the binding can still drain timers.
+  ///
+  /// Every screen swept here reaches a drift `.watch()` StreamProvider (Home and
+  /// Library via `packsStreamProvider`, Session via the queue). Disposing a
+  /// `StreamProvider` calls `StreamQueryStore.markAsClosed`, which schedules a
+  /// zero-duration `Timer`. If the ProviderScope is disposed by the framework's
+  /// post-test teardown instead, that timer is still pending when
+  /// `_verifyInvariants` runs and the test fails with "A Timer is still pending
+  /// even after the widget tree was disposed" — intermittently, depending on
+  /// whether the timer happened to fire first. Pumping an empty tree here makes
+  /// the teardown deterministic.
+  Future<void> disposeTree(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  }
+
   group('Accessibility Guidelines - Sweeps', () {
     for (final themeEntry in {'Light': QeTheme.lightTheme, 'Dark': QeTheme.darkTheme}.entries) {
       final themeName = themeEntry.key;
@@ -112,6 +129,7 @@ void main() {
         await tester.pumpWidget(buildApp(const HomeScreen(), theme));
         await tester.pumpAndSettle();
         await expectGuidelines(tester);
+        await disposeTree(tester);
         handle.dispose();
       });
 
@@ -120,6 +138,7 @@ void main() {
         await tester.pumpWidget(buildApp(const LibraryScreen(), theme));
         await tester.pumpAndSettle();
         await expectGuidelines(tester);
+        await disposeTree(tester);
         handle.dispose();
       });
 
@@ -128,6 +147,7 @@ void main() {
         await tester.pumpWidget(buildApp(const StatsScreen(), theme));
         await tester.pumpAndSettle();
         await expectGuidelines(tester);
+        await disposeTree(tester);
         handle.dispose();
       });
 
@@ -147,6 +167,7 @@ void main() {
         
         // 3. Revealed state
         await expectGuidelines(tester);
+        await disposeTree(tester);
         handle.dispose();
       });
     }

@@ -103,16 +103,16 @@ void main() {
       final topicId = await insertTopic(packId);
       final qId = await insertQuestion(packId, topicId, 'Q-1');
 
-      expect(await repo.watchIsStarred(qId).first, isFalse);
+      expect(await repo.isStarred(qId), isFalse);
 
       await repo.toggleStarred(qId);
-      expect(await repo.watchIsStarred(qId).first, isTrue);
+      expect(await repo.isStarred(qId), isTrue);
 
       final collections = await repo.watchCollections().first;
       expect(collections.single.collection.name, starredCollectionName);
 
       await repo.toggleStarred(qId);
-      expect(await repo.watchIsStarred(qId).first, isFalse);
+      expect(await repo.isStarred(qId), isFalse);
     });
 
     test('watchCollectionQuestions returns joined question+topic', () async {
