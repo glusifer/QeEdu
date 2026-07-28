@@ -28,7 +28,10 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
-      - run: flutter test --coverage
+      # -x perf: the perf harnesses seed a 200k-row corpus and assert wall-clock
+      # budgets. Under coverage instrumentation on a shared runner they are both
+      # very slow and unreliable as a signal. Run them locally: flutter test -t perf
+      - run: flutter test --coverage -x perf
       - name: Enforce 100% engine coverage
         run: dart run tool/coverage_gate.dart
 

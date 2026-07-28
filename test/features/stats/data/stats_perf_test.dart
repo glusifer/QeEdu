@@ -19,7 +19,10 @@ void main() {
   late StatsRepository repo;
   final clock = TestClock(DateTime(2026, 1, 1));
 
-  setUp(() async {
+  // setUpAll, not setUp: the corpus is read-only for every test below, so
+  // seeding it per-test tripled a 200k-row insert (600k rows) and made the
+  // default `flutter test` lane appear to hang.
+  setUpAll(() async {
     db = QeDatabase.forTesting(DatabaseConnection(NativeDatabase.memory()));
     repo = StatsRepository(db, clock);
 
@@ -79,7 +82,7 @@ void main() {
     }
   });
 
-  tearDown(() async {
+  tearDownAll(() async {
     await db.close();
   });
 

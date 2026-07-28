@@ -1,0 +1,20 @@
+# Test runner configuration.
+#
+# The `perf` tag marks harnesses that seed large corpora (e.g. the 200k-row
+# review_log in test/features/stats/data/stats_perf_test.dart) and assert timing
+# budgets. They are slow by construction and produce meaningless numbers under
+# coverage instrumentation, so CI runs `flutter test --coverage -x perf`.
+#
+# The exclusion deliberately lives in the CI workflow, NOT here: `flutter test`
+# does not forward package:test presets (`-P`), and a file-level `exclude_tags`
+# cannot be overridden from the command line — it would make these harnesses
+# unrunnable rather than merely skipped.
+#
+#   flutter test              # everything, including perf
+#   flutter test -x perf      # fast lane (what CI runs)
+#   flutter test -t perf      # only the perf harnesses
+#
+tags:
+  perf:
+    # Seeding + three timed queries; generous ceiling for slow/shared machines.
+    timeout: 4x
