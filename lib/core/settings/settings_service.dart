@@ -134,4 +134,27 @@ class SettingsService {
   bool get gentleSteps => _prefs.getBool(_kGentleSteps) ?? true;
   Future<void> setGentleSteps(bool value) async =>
       await _prefs.setBool(_kGentleSteps, value);
+
+  // --- Auto-backup (Phase 6.4) ---
+  static const String _kAutoBackupEnabled = 'auto_backup_enabled';
+  static const String _kAutoBackupFolder = 'auto_backup_folder';
+  static const String _kAutoBackupKeepN = 'auto_backup_keep_n';
+
+  bool get autoBackupEnabled =>
+      _prefs.getBool(_kAutoBackupEnabled) ?? false;
+  Future<void> setAutoBackupEnabled(bool value) async =>
+      await _prefs.setBool(_kAutoBackupEnabled, value);
+
+  String? get autoBackupFolder => _prefs.getString(_kAutoBackupFolder);
+  Future<void> setAutoBackupFolder(String? value) async {
+    if (value == null) {
+      await _prefs.remove(_kAutoBackupFolder);
+    } else {
+      await _prefs.setString(_kAutoBackupFolder, value);
+    }
+  }
+
+  int get autoBackupKeepN => _prefs.getInt(_kAutoBackupKeepN) ?? 5;
+  Future<void> setAutoBackupKeepN(int value) async =>
+      await _prefs.setInt(_kAutoBackupKeepN, value);
 }

@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
@@ -36,6 +38,9 @@ class SettingsScreen extends ConsumerWidget {
     final notificationTime = ref.watch(notificationTimeProvider);
     final streakAtRiskEnabled = ref.watch(streakAtRiskEnabledProvider);
     final weeklySummaryEnabled = ref.watch(weeklySummaryEnabledProvider);
+    final autoBackupEnabled = settings.autoBackupEnabled;
+    final autoBackupFolder = settings.autoBackupFolder;
+    final autoBackupKeepN = settings.autoBackupKeepN;
 
     return Scaffold(
       appBar: const QeAppBar(title: 'Settings'),
@@ -294,6 +299,65 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
+          SwitchListTile(
+            secondary: const Icon(Icons.schedule),
+            title: const Text('Auto-backup'),
+            subtitle: Text(
+              autoBackupFolder == null
+                  ? 'Back up automatically once a day when the app closes'
+                  : 'Backing up daily to $autoBackupFolder',
+            ),
+            value: autoBackupEnabled,
+            onChanged: (value) async {
+              if (value && autoBackupFolder == null) {
+                final folder = await FilePicker.platform.getDirectoryPath(
+                  dialogTitle: 'Choose auto-backup folder',
+                );
+                if (folder == null) return;
+                await _applyLearning(
+                  ref,
+                  () => settings.setAutoBackupFolder(folder),
+                );
+              }
+              await _applyLearning(
+                ref,
+                () => settings.setAutoBackupEnabled(value),
+              );
+            },
+          ),
+          if (autoBackupEnabled) ...[
+            ListTile(
+              leading: const Icon(Icons.folder_open),
+              title: const Text('Backup folder'),
+              subtitle: Text(autoBackupFolder ?? 'Not set'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final folder = await FilePicker.platform.getDirectoryPath(
+                  dialogTitle: 'Choose auto-backup folder',
+                );
+                if (folder != null) {
+                  await _applyLearning(
+                    ref,
+                    () => settings.setAutoBackupFolder(folder),
+                  );
+                }
+              },
+            ),
+            _IntPickerTile(
+              icon: Icons.layers,
+              title: 'Keep last',
+              value: autoBackupKeepN,
+              options: const [3, 5, 10, 20],
+              suffix: ' backups',
+              onChanged: (v) =>
+                  _applyLearning(ref, () => settings.setAutoBackupKeepN(v)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.history),
+              title: const Text('Restore from auto-backup folder'),
+              onTap: () => _showFolderBackupPicker(context, ref, autoBackupFolder),
+            ),
+          ],
           ListTile(
             leading: const Icon(Icons.restore),
             title: Text(context.l10n.restoreBackup),
@@ -375,6 +439,124 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _showFolderBackupPicker(
+    BuildContext context,
+    WidgetRef ref,
+    String? folder,
+  ) async {
+    if (folder == null) return;
+    final db = ref.read(dbProvider);
+    final backupService = BackupService(db, ref.read(clockProvider));
+    final backups = await backupService.listBackupsInFolder(folder);
+
+    if (!context.mounted) return;
+
+    if (backups.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('No backups found in folder')));
+      return;
+    }
+
+    final dateFormat = DateFormat('MMM d, yyyy • HH:mm');
+    final chosen = await showModalBottomSheet<BackupFileInfo>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.7,
+      ),
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text(
+              'Restore a backup',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
+            ),
+          ),
+          Flexible(
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: backups.length,
+              itemBuilder: (context, index) {
+                final b = backups[index];
+                final sizeKb = (b.bytes / 1024).toStringAsFixed(0);
+                return ListTile(
+                  leading: const Icon(Icons.archive),
+                  title: Text(dateFormat.format(b.modified)),
+                  subtitle: Text('$sizeKb KB'),
+                  onTap: () => Navigator.pop(context, b),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (chosen == null || !context.mounted) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(context.l10n.restoreBackup2),
+        content: Text(
+          context
+              .l10n
+              .thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(context.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(context.l10n.restore),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      final success = await RestoreFlow.executeRestore(
+        chosen.file,
+        db,
+        ref.read(clockProvider),
+      );
+      if (success && context.mounted) {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (c) => AlertDialog(
+            title: Text(context.l10n.restoreSuccessful),
+            content: Text(
+              context.l10n.pleaseRestartTheAppToApplyTheRestoredData,
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => exit(0),
+                child: Text(context.l10n.exitApp),
+              ),
+            ],
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Restore failed: $e')));
+      }
+    }
   }
 }
 
