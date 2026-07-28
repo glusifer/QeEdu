@@ -21,4 +21,5 @@ class QeRoutes {
   static const String packNotes = 'packNotes';
   static const String collections = 'collections';
   static const String collectionDetail = 'collectionDetail';
+  static const String certifications = 'certifications';
 }

@@ -7,6 +7,7 @@ import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/certifications/data/certifications_repository.dart';
 import 'package:qe_edu/features/home/presentation/providers/home_state_provider.dart';
 import 'package:qe_edu/features/home/presentation/widgets/continue_list.dart';
 import 'package:qe_edu/features/home/presentation/widgets/daily_goal_card.dart';
@@ -19,6 +20,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeState = ref.watch(homeStateProvider);
+    final nearestExam = ref.watch(nearestExamProvider).valueOrNull;
     final theme = Theme.of(context);
 
     // Greeting based on time
@@ -80,6 +82,21 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (nearestExam != null && nearestExam.examDate != null) ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: QeBadgeChip(
+                          label: nearestExam.name,
+                          count: () {
+                            final days = DateTime.fromMillisecondsSinceEpoch(
+                              nearestExam.examDate!,
+                            ).difference(ref.read(clockProvider).now()).inDays;
+                            return days <= 0 ? 'today' : '${days}d';
+                          }(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     if (homeState.freezeConsumed) ...[
                       Container(
                         padding: const EdgeInsets.all(16),

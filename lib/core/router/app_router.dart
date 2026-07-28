@@ -10,6 +10,7 @@ import 'package:qe_edu/features/stats/presentation/sessions_history_screen.dart'
 import 'package:qe_edu/features/stats/presentation/stats_screen.dart';
 import 'package:qe_edu/features/stats/presentation/topics_screen.dart';
 
+import '../../features/certifications/presentation/certifications_screen.dart';
 import '../../features/collections/presentation/collection_detail_screen.dart';
 import '../../features/gamification/presentation/achievements_screen.dart'
     as qe_achievements;
@@ -144,6 +145,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'generate',
                     name: QeRoutes.aiPrompt,
                     builder: (context, state) => const AiPromptScreen(),
+                  ),
+                  GoRoute(
+                    path: 'certifications',
+                    name: QeRoutes.certifications,
+                    builder: (context, state) => const CertificationsScreen(),
                   ),
                   GoRoute(
                     path: 'collections/:id',

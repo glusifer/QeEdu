@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/certifications/data/certifications_repository.dart';
 import 'package:qe_edu/features/collections/presentation/collections_screen.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/library/presentation/widgets/pack_card.dart';
@@ -43,6 +44,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               onPressed: () =>
                   CollectionsScreen.createCollectionDialog(context, ref),
             ),
+          IconButton(
+            icon: const Icon(Icons.school),
+            tooltip: 'Certifications',
+            onPressed: () {
+              context.push('/${QeRoutes.library}/certifications');
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.auto_awesome),
             tooltip: 'Generate Pack with AI',
@@ -90,6 +98,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Widget _packsBody(AsyncValue<List<Pack>> packsAsyncValue) {
+    final groupsAsync = ref.watch(packGroupsProvider);
+
     return packsAsyncValue.when(
         data: (packs) {
           final filteredPacks = _searchQuery.isEmpty
@@ -137,19 +147,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 )
               else
                 Expanded(
-                  child: ListView.builder(
-                    itemCount: filteredPacks.length,
-                    itemBuilder: (context, index) {
-                      final pack = filteredPacks[index];
-                      return PackCard(
-                        pack: pack,
-                        onTap: () {
-                          context.push('/${QeRoutes.library}/${pack.id}');
-                        },
-                        onRename: () =>
-                            _showRenameDialog(context, pack.id, pack.title),
+                  child: groupsAsync.maybeWhen(
+                    data: (groups) {
+                      final hasCertGroups = groups.any(
+                        (g) => g.certification != null,
                       );
+                      return hasCertGroups
+                          ? _groupedPackList(groups)
+                          : _flatPackList(filteredPacks);
                     },
+                    orElse: () => _flatPackList(filteredPacks),
                   ),
                 ),
             ],
@@ -163,6 +170,68 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ),
         ),
       );
+  }
+
+  Widget _flatPackList(List<Pack> packs) {
+    return ListView.builder(
+      itemCount: packs.length,
+      itemBuilder: (context, index) {
+        final pack = packs[index];
+        return PackCard(
+          pack: pack,
+          onTap: () => context.push('/${QeRoutes.library}/${pack.id}'),
+          onRename: () => _showRenameDialog(context, pack.id, pack.title),
+        );
+      },
+    );
+  }
+
+  /// Renders packs sectioned by certification (nearest exam first), with an
+  /// "Uncategorized" section last for packs with no linked certification.
+  Widget _groupedPackList(List<PackGroup> groups) {
+    final items = <Object>[];
+    for (final group in groups) {
+      final matched = _searchQuery.isEmpty
+          ? group.packs
+          : group.packs
+                .where(
+                  (p) => p.title.toLowerCase().contains(
+                    _searchQuery.toLowerCase(),
+                  ),
+                )
+                .toList();
+      if (matched.isEmpty) continue;
+      items.add(group.certification?.name ?? 'Uncategorized');
+      items.addAll(matched);
+    }
+
+    if (items.isEmpty) {
+      return const Center(child: Text('No packs match your search.'));
+    }
+
+    return ListView.builder(
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        if (item is String) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text(
+              item,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          );
+        }
+        final pack = item as Pack;
+        return PackCard(
+          pack: pack,
+          onTap: () => context.push('/${QeRoutes.library}/${pack.id}'),
+          onRename: () => _showRenameDialog(context, pack.id, pack.title),
+        );
+      },
+    );
   }
 
   Future<void> _showRenameDialog(
