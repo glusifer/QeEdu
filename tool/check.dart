@@ -3,6 +3,7 @@
 //   dart run tool/check.dart            # format, analyze, unit/widget tests
 //   dart run tool/check.dart --device   # ...plus Patrol tests on the
 //                                        # connected Android device
+//                                        # (set ANDROID_SERIAL if several)
 //
 // Golden images are rendered on Windows (the reference machine), so the
 // `golden` tag is skipped on other hosts where font rasterisation differs.
@@ -28,14 +29,17 @@ Future<void> main(List<String> args) async {
       // Patrol shells out to `adb`; make it findable without a PATH change.
       final sep = Platform.isWindows ? ';' : ':';
       env['PATH'] = '${adb.path}$sep${Platform.environment['PATH'] ?? ''}';
-      // With exactly one Android device attached, pick it so Patrol doesn't
-      // prompt (desktop browsers also show up as Flutter devices).
+      // Pick the device so Patrol doesn't prompt (desktop browsers also show
+      // up as Flutter devices): ANDROID_SERIAL if set, else the only one.
       adbExe = _adbExe(adb);
       final serials = await _adbSerials(adbExe);
-      if (serials.length == 1) {
+      final wanted = Platform.environment['ANDROID_SERIAL'];
+      if (wanted != null && serials.contains(wanted)) {
+        serial = wanted;
+      } else if (serials.length == 1) {
         serial = serials.single;
-        patrolArgs.addAll(['--device', serial]);
       }
+      if (serial != null) patrolArgs.addAll(['--device', serial]);
     }
   }
 
