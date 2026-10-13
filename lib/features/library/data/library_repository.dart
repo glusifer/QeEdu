@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/features/learning/domain/mastery.dart';
 import 'package:qe_edu/features/library/domain/chapter_detail_stats.dart';
 import 'package:qe_edu/features/library/domain/chapter_stats.dart';
 
@@ -105,7 +106,7 @@ class LibraryRepository {
 
           if (review != null) {
             if (review.isWeak) newWeak++;
-            if (review.intervalDays >= 30 && review.consecutiveCorrect >= 4) {
+            if (isReviewStateMastered(review)) {
               newMastered++;
             }
           }
@@ -178,7 +179,7 @@ class LibraryRepository {
           if (r.srsState == 'review' || r.srsState == 'learning') {
             if (r.dueAt != null && r.dueAt! <= endOfTodayMs) due++;
           }
-          if (r.intervalDays >= 30 && r.consecutiveCorrect >= 4) mastered++;
+          if (isReviewStateMastered(r)) mastered++;
         }
       }
     }

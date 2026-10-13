@@ -1,3 +1,4 @@
+import 'package:qe_edu/features/learning/domain/mastery.dart' as mastery;
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 
@@ -27,10 +28,14 @@ class WeaknessDetector {
     return false;
   }
 
-  bool isMastered({required ReviewSnapshot currentState}) {
-    if (currentState.srsState != SrsState.review) return false;
-
-    return currentState.intervalDays >= config.masteredMinIntervalDays &&
-        currentState.consecutiveCorrect >= config.masteredMinConsecutive;
-  }
+  bool isMastered({
+    required ReviewSnapshot currentState,
+    bool isWeak = false,
+  }) => mastery.isMastered(
+    srsState: currentState.srsState.name,
+    intervalDays: currentState.intervalDays,
+    consecutiveCorrect: currentState.consecutiveCorrect,
+    isWeak: isWeak,
+    config: config,
+  );
 }

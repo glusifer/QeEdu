@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
+import 'package:qe_edu/features/learning/domain/mastery.dart';
 
 /// Repository for all statistics queries (ST-1 through ST-15).
 /// All metrics compute on demand via SQL aggregates; only daily_stats is precomputed.
@@ -74,14 +75,13 @@ class StatsRepository {
     return result.read(exp) ?? 0;
   }
 
-  // ── ST-6: Mastered count (interval >= 30 AND consecutiveCorrect >= 4) ──
+  // ── ST-6: Mastered count (spec §13.9, see mastery.dart) ──
   Future<int> getMasteredCount() async {
     final exp = db.reviewStates.questionId.count();
     final query = db.selectOnly(db.reviewStates)
       ..addColumns([exp])
       ..where(
-        db.reviewStates.intervalDays.isBiggerOrEqualValue(30) &
-            db.reviewStates.consecutiveCorrect.isBiggerOrEqualValue(4) &
+        masteredWhere(db.reviewStates) &
             db.reviewStates.isSuspended.equals(false),
       );
 
