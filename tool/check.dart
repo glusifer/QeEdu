@@ -11,6 +11,23 @@ import 'dart:io';
 
 Future<void> main(List<String> args) async {
   final withDevice = args.contains('--device');
+  final env = <String, String>{
+    // Patrol CLI collects usage analytics unless told not to.
+    'PATROL_ANALYTICS_ENABLED': 'false',
+  };
+  final patrolArgs = ['pub', 'global', 'run', 'patrol_cli:main', 'test'];
+  if (withDevice) {
+    final adb = _platformTools();
+    if (adb != null) {
+      // Patrol shells out to `adb`; make it findable without a PATH change.
+      final sep = Platform.isWindows ? ';' : ':';
+      env['PATH'] = '${adb.path}$sep${Platform.environment['PATH'] ?? ''}';
+      // With exactly one Android device attached, pick it so Patrol doesn't
+      // prompt (desktop browsers also show up as Flutter devices).
+      final serials = await _adbSerials(adb);
+      if (serials.length == 1) patrolArgs.addAll(['--device', serials.single]);
+    }
+  }
 
   final testArgs = ['test', '--coverage', '-x', 'perf'];
   if (!Platform.isWindows) testArgs.addAll(['-x', 'golden']);
@@ -33,12 +50,7 @@ Future<void> main(List<String> args) async {
     ('Tests', 'flutter', testArgs),
     ('Engine coverage', 'dart', ['run', 'tool/coverage_gate.dart']),
     // Via pub so the gate works without Pub's bin folder on PATH.
-    if (withDevice)
-      (
-        'Patrol (device)',
-        'dart',
-        ['pub', 'global', 'run', 'patrol_cli:main', 'test'],
-      ),
+    if (withDevice) ('Patrol (device)', 'dart', patrolArgs),
   ];
 
   for (final (name, exe, stepArgs) in steps) {
@@ -48,8 +60,7 @@ Future<void> main(List<String> args) async {
       stepArgs,
       mode: ProcessStartMode.inheritStdio,
       runInShell: Platform.isWindows,
-      // Patrol CLI collects usage analytics unless told not to.
-      environment: const {'PATROL_ANALYTICS_ENABLED': 'false'},
+      environment: env,
     );
     final code = await process.exitCode;
     if (code != 0) {
@@ -58,4 +69,37 @@ Future<void> main(List<String> args) async {
     }
   }
   stdout.writeln('\nAll checks passed.');
+}
+
+/// The Android SDK `platform-tools` directory, if it can be located.
+Directory? _platformTools() {
+  final env = Platform.environment;
+  final candidates = [
+    env['ANDROID_HOME'],
+    env['ANDROID_SDK_ROOT'],
+    if (env['LOCALAPPDATA'] != null) '${env['LOCALAPPDATA']}\\Android\\Sdk',
+    if (env['HOME'] != null) '${env['HOME']}/Android/Sdk',
+    if (env['HOME'] != null) '${env['HOME']}/Library/Android/sdk',
+  ];
+  for (final sdk in candidates.whereType<String>()) {
+    final dir = Directory('$sdk${Platform.pathSeparator}platform-tools');
+    if (dir.existsSync()) return dir;
+  }
+  return null;
+}
+
+/// Serials of Android devices that are attached and authorised.
+Future<List<String>> _adbSerials(Directory platformTools) async {
+  final adb =
+      '${platformTools.path}${Platform.pathSeparator}'
+      '${Platform.isWindows ? 'adb.exe' : 'adb'}';
+  try {
+    final result = await Process.run(adb, ['devices']);
+    return [
+      for (final line in (result.stdout as String).split('\n').skip(1))
+        if (line.trim().endsWith('\tdevice')) line.split('\t').first.trim(),
+    ];
+  } on ProcessException {
+    return const [];
+  }
 }
