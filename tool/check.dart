@@ -42,6 +42,8 @@ Future<void> main(List<String> args) async {
       stepArgs,
       mode: ProcessStartMode.inheritStdio,
       runInShell: Platform.isWindows,
+      // Patrol CLI collects usage analytics unless told not to.
+      environment: const {'PATROL_ANALYTICS_ENABLED': 'false'},
     );
     final code = await process.exitCode;
     if (code != 0) {
