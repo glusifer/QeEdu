@@ -13,5 +13,5 @@ flutter_native_splash:
     icon_background_color_dark: "#121212"
     
   android: true
-  ios: true
+  ios: false
   web: false

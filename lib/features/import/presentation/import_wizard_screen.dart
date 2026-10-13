@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:isolate';
 
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -283,39 +282,28 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
 
     switch (state.step) {
       case ImportStep.pick:
-        return DropTarget(
-          onDragDone: (detail) async {
-            if (detail.files.isNotEmpty) {
-              final file = detail.files.first;
-              final content = await file.readAsString();
-              unawaited(notifier.parseContent(content));
-            }
-          },
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.download,
-                  size: 64,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(height: 16),
-                Text(context.l10n.dragDropQecsvHere),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.file_upload),
-                  label: Text(context.l10n.pickQecsvFile),
-                  onPressed: () => unawaited(notifier.pickAndParse()),
-                ),
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  icon: const Icon(Icons.content_paste),
-                  label: const Text('Paste CSV Text'),
-                  onPressed: () => notifier.switchToPaste(),
-                ),
-              ],
-            ),
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.download,
+                size: 64,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.file_upload),
+                label: Text(context.l10n.pickQecsvFile),
+                onPressed: () => unawaited(notifier.pickAndParse()),
+              ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                icon: const Icon(Icons.content_paste),
+                label: const Text('Paste CSV Text'),
+                onPressed: () => notifier.switchToPaste(),
+              ),
+            ],
           ),
         );
 
