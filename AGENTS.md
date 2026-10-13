@@ -30,6 +30,11 @@ only regression protection, so run it before every push to `master`.
   `--device` run is attended: tap Install twice per run (app + test APK)
   within ~10 s. The gate re-grants the background-activity-start permission
   (app op 10021) itself.
+- Schema change: bump `schemaVersion`, then snapshot it with
+  `dart run drift_dev schema dump lib/core/db/qe_database.dart drift_schemas/`
+  and `dart run drift_dev schema generate drift_schemas/ test/core/db/generated/`
+  (delete the generated `schema.dart` helper), and extend
+  `test/core/db/migration_v1_to_current_test.dart` to start from it.
 - Regenerate goldens (Windows only): `flutter test --update-goldens -t golden`.
 - Perf harnesses: `flutter test -t perf`; corpus: `dart run tool/generate_corpus.dart`.
 
