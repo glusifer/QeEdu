@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/learning/domain/option_order.dart';
 import 'package:qe_edu/features/learning/domain/qtypes.dart';
 import 'package:qe_edu/features/notes/data/notes_repository.dart';
 import 'package:qe_edu/features/notes/presentation/note_editor_sheet.dart';
@@ -13,14 +14,24 @@ import 'qe_option_tile.dart';
 
 class QuestionCard extends ConsumerStatefulWidget {
   final Question question;
+
+  /// Session id and queue position seed the option order (spec §13.4.4).
+  final int sessionId;
+  final int position;
   final bool isRevealed;
+
+  /// The answer is being saved; "Next" is disabled until it's done.
+  final bool isSaving;
   final void Function(bool isCorrect, List<int> selectedIndices) onReveal;
   final VoidCallback onNext;
 
   const QuestionCard({
     super.key,
     required this.question,
+    required this.sessionId,
+    required this.position,
     required this.isRevealed,
+    this.isSaving = false,
     required this.onReveal,
     required this.onNext,
   });
@@ -45,7 +56,9 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
   @override
   void didUpdateWidget(covariant QuestionCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.question.id != widget.question.id) {
+    // Position, not id: the same question can be re-asked back to back.
+    if (oldWidget.position != widget.position ||
+        oldWidget.question.id != widget.question.id) {
       _selectedIndices.clear();
       _wasCorrect = null;
       _parseJson();
@@ -64,8 +77,13 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
         _correctIndices = [];
       }
 
-      _shuffledIndices = List.generate(_options.length, (i) => i);
-      _shuffledIndices.shuffle();
+      _shuffledIndices = optionOrder(
+        options: _options,
+        qtype: widget.question.qtype,
+        questionUid: widget.question.questionUid,
+        sessionId: widget.sessionId,
+        position: widget.position,
+      );
     } catch (e) {
       _options = ['Error parsing options'];
       _correctIndices = [];
@@ -226,7 +244,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
           ),
           const SizedBox(height: 24),
           FilledButton(
-            onPressed: widget.onNext,
+            onPressed: widget.isSaving ? null : widget.onNext,
             child: Text(context.l10n.next),
           ),
         ],

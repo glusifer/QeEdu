@@ -260,8 +260,12 @@ class SessionScreen extends ConsumerWidget {
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24.0),
                     child: QuestionCard(
+                      key: ValueKey(state.currentIndex),
                       question: question,
+                      sessionId: notifier.sessionId ?? 0,
+                      position: state.currentIndex,
                       isRevealed: state.status == SessionStatus.revealed,
+                      isSaving: state.isSaving,
                       onReveal: (isCorrect, selectedIndices) {
                         notifier.reveal(
                           isCorrect,
