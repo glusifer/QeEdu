@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:patrol/patrol.dart';
+import 'package:qe_edu/features/learning/presentation/widgets/qe_option_tile.dart';
+import 'package:qe_edu/main.dart' as app;
+
+/// First-run smoke test on a real device. Each Patrol test starts from a
+/// clean install (clearPackageData in android/app/build.gradle.kts).
+///
+/// Run: `patrol test` (or `dart run tool/check.dart --device`).
+void main() {
+  patrolTest('first run: onboarding, sample pack, answer one question', (
+    $,
+  ) async {
+    app.main();
+    await $.pumpAndSettle();
+
+    // Onboarding
+    await $('Get Started').tap();
+
+    // Empty library → load the bundled sample pack.
+    await $('No Packs Yet').waitUntilVisible();
+    await $('Try the Sample Pack').tap();
+
+    // Import wizard: validation report → import → done.
+    await $('Import').waitUntilVisible();
+    await $('Import').tap();
+    await $('Go to Library').waitUntilVisible();
+    await $('Go to Library').tap();
+
+    expect($('Welcome to qeEdu'), findsWidgets);
+
+    // Home → start the daily session.
+    await $(NavigationBar).$('Home').tap();
+    await $('Start daily session').tap();
+
+    // Answer the first question (single choice auto-reveals).
+    await $(QeOptionTile).first.waitUntilVisible();
+    await $(QeOptionTile).first.tap();
+    await $('Explanation').waitUntilVisible();
+    await $('Next').tap();
+
+    // The session advances to another question.
+    await $(QeOptionTile).first.waitUntilVisible();
+  });
+}

@@ -32,6 +32,15 @@ android {
 
         // Required only when the effective minSdk is 20 or lower.
         multiDexEnabled = true
+
+        // Patrol on-device tests (patrol_test/). clearPackageData gives each
+        // test a fresh install: onboarding, empty DB, default settings.
+        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
+    }
+
+    testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
     buildTypes {
@@ -62,4 +71,5 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     // F9-12: App Startup — WorkManager initialisation
     implementation("androidx.startup:startup-runtime:1.1.1")
+    androidTestUtil("androidx.test:orchestrator:1.5.1")
 }
