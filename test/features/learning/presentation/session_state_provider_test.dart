@@ -238,7 +238,7 @@ void main() {
 
       await pumpEventQueue();
 
-      notifier.reveal(true, selectedIndices: [0]);
+      await notifier.reveal(true, selectedIndices: [0]);
       await notifier.answer();
 
       final logs = await db.select(db.reviewLog).get();

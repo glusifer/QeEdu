@@ -142,7 +142,7 @@ void main() {
     await seedQuestions(2);
     final notifier = await startSession(MutableClock(start));
 
-    notifier.reveal(true, selectedIndices: [0]);
+    await notifier.reveal(true, selectedIndices: [0]);
     await Future.wait([notifier.answer(), notifier.answer()]);
 
     expect(await db.select(db.reviewLog).get(), hasLength(1));
@@ -168,7 +168,7 @@ void main() {
     for (final correct in [false, true, true]) {
       expect(notifier.state.currentQuestion?.id, 1);
       clock.advance(const Duration(seconds: 10));
-      notifier.reveal(correct, selectedIndices: [correct ? 0 : 1]);
+      await notifier.reveal(correct, selectedIndices: [correct ? 0 : 1]);
       await notifier.answer();
     }
 
@@ -183,7 +183,7 @@ void main() {
     final notifier = await startSession(clock);
 
     clock.advance(const Duration(seconds: 5));
-    notifier.reveal(true, selectedIndices: [0]);
+    await notifier.reveal(true, selectedIndices: [0]);
     clock.advance(const Duration(seconds: 60)); // reading the explanation
     await notifier.answer();
 
@@ -201,7 +201,7 @@ void main() {
       'CREATE TRIGGER crash BEFORE UPDATE ON sessions '
       "BEGIN SELECT RAISE(ABORT, 'crash'); END",
     );
-    notifier.reveal(true, selectedIndices: [0]);
+    await notifier.reveal(true, selectedIndices: [0]);
     await expectLater(notifier.answer(), throwsA(anything));
 
     // Nothing from that answer may survive on its own.
@@ -225,12 +225,12 @@ void main() {
 
     // The streak grows mid-session (goal met) — must not boost this session.
     await setMeta('streak_current', '30');
-    notifier.reveal(true, selectedIndices: [0]);
+    await notifier.reveal(true, selectedIndices: [0]);
     await notifier.answer(); // fresh → learning, re-queued
-    notifier.reveal(true, selectedIndices: [0]);
+    await notifier.reveal(true, selectedIndices: [0]);
     await notifier.answer();
     while (notifier.state.status != SessionStatus.finished) {
-      notifier.reveal(true, selectedIndices: [0]);
+      await notifier.reveal(true, selectedIndices: [0]);
       await notifier.answer();
     }
 
@@ -248,10 +248,25 @@ void main() {
     );
 
     while (notifier.state.status != SessionStatus.finished) {
-      notifier.reveal(true, selectedIndices: [0]);
+      await notifier.reveal(true, selectedIndices: [0]);
       await notifier.answer();
     }
 
     expect(achievements.lifetimeXp, 9000 + notifier.state.finalXp);
+  });
+  test('an answer is saved when it is revealed, so closing before Next '
+      'keeps it (spec §13.4.3, §13.10.6)', () async {
+    await seedQuestions(2);
+    final notifier = await startSession(MutableClock(start));
+    final first = notifier.state.currentQuestion!.id;
+
+    await notifier.reveal(true, selectedIndices: [0]);
+    await notifier.abandon();
+
+    final logs = await db.select(db.reviewLog).get();
+    expect(logs.map((l) => l.questionId), [first]);
+    final session = await db.select(db.sessions).getSingle();
+    expect(session.answeredCount, 1);
+    expect(session.state, 'abandoned');
   });
 }

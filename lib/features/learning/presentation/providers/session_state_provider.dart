@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
@@ -22,6 +23,14 @@ import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 // F9-12: Trigger Android home-screen widget refresh after session ends.
 import 'package:qe_edu/features/widget/data/android_widget_updater.dart';
+
+typedef _SavedAnswer = ({
+  List<Question> queue,
+  int answeredCount,
+  int correctCount,
+  int baseXp,
+  List<QuestionReviewItem> responses,
+});
 
 enum SessionStatus { loading, answering, revealed, finished, abandoned }
 
@@ -266,41 +275,66 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     }
   }
 
-  void reveal(bool isCorrect, {List<int>? selectedIndices}) {
-    if (state.status == SessionStatus.answering) {
-      final now = clock.now();
-      state = state.copyWith(
-        status: SessionStatus.revealed,
-        isCurrentlyCorrect: isCorrect,
-        lastSelectedIndices: selectedIndices,
-        responseMs: now
-            .difference(state.questionStartTime ?? now)
-            .inMilliseconds,
-      );
-    }
+  // The answer saved at reveal, waiting for "Next" to move on.
+  _SavedAnswer? _saved;
+  Future<void>? _saving;
+  bool _advancing = false;
+
+  /// Shows the result and saves the answer at once: revealing is the commit
+  /// moment (spec §13.4.2/§13.4.3), so closing the session before "Next"
+  /// can't discard an answer the user has already seen.
+  Future<void> reveal(bool isCorrect, {List<int>? selectedIndices}) {
+    if (state.status != SessionStatus.answering) return Future.value();
+    final q = state.currentQuestion;
+    if (q == null) return Future.value();
+    final now = clock.now();
+    state = state.copyWith(
+      status: SessionStatus.revealed,
+      isCurrentlyCorrect: isCorrect,
+      lastSelectedIndices: selectedIndices,
+      responseMs: now.difference(state.questionStartTime ?? now).inMilliseconds,
+      isSaving: true,
+    );
+    return _saving = _saveRevealed(q);
   }
 
-  Future<void> answer() async {
-    // Set synchronously, before the first await, so a second tap on "Next"
-    // can't process the same answer twice.
-    if (state.status != SessionStatus.revealed || state.isSaving) return;
-    final q = state.currentQuestion;
-    if (q == null) return;
-    state = state.copyWith(isSaving: true);
+  Future<void> _saveRevealed(Question q) async {
     try {
-      await _commitAnswer(q);
+      _saved = await _writeAnswer(q);
+    } catch (e) {
+      // Retried by answer(), which surfaces the error if it persists.
+      debugPrint('Saving the answer failed: $e');
     } finally {
       if (mounted) state = state.copyWith(isSaving: false);
     }
   }
 
-  Future<void> _commitAnswer(Question q) async {
+  Future<void> answer() async {
+    // Guarded synchronously, before the first await, so a second tap on
+    // "Next" can't move on twice.
+    if (state.status != SessionStatus.revealed || _advancing) return;
+    final q = state.currentQuestion;
+    if (q == null) return;
+    _advancing = true;
+    state = state.copyWith(isSaving: true);
+    try {
+      await _saving;
+      final saved = _saved ?? await _writeAnswer(q);
+      _saved = null;
+      _saving = null;
+      await _advance(saved);
+    } finally {
+      _advancing = false;
+      if (mounted) state = state.copyWith(isSaving: false);
+    }
+  }
+
+  Future<_SavedAnswer> _writeAnswer(Question q) async {
     final isCorrect = state.isCurrentlyCorrect ?? false;
     final now = clock.now();
     final responseMs =
         state.responseMs ??
         now.difference(state.questionStartTime ?? now).inMilliseconds;
-
     // Get old state
     final oldStateRow = await (db.select(
       db.reviewStates,
@@ -386,7 +420,6 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     final updatedResponses = List<QuestionReviewItem>.from(state.userResponses)
       ..add(reviewItem);
 
-    final nextIndex = state.currentIndex + 1;
     final newAnsweredCount = state.answeredCount + 1;
     final newCorrectCount = state.correctCount + (isCorrect ? 1 : 0);
     var newBaseXp = state.baseXpEarnedInSession + outcome.answerXp;
@@ -420,6 +453,24 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         );
       },
     );
+
+    return (
+      queue: updatedQueue,
+      answeredCount: newAnsweredCount,
+      correctCount: newCorrectCount,
+      baseXp: newBaseXp,
+      responses: updatedResponses,
+    );
+  }
+
+  Future<void> _advance(_SavedAnswer saved) async {
+    final now = clock.now();
+    final updatedQueue = saved.queue;
+    final nextIndex = state.currentIndex + 1;
+    final newAnsweredCount = saved.answeredCount;
+    final newCorrectCount = saved.correctCount;
+    final newBaseXp = saved.baseXp;
+    final updatedResponses = saved.responses;
 
     if (nextIndex >= updatedQueue.length) {
       int finalSessionXp = newBaseXp;
@@ -543,6 +594,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   }
 
   Future<void> abandon() async {
+    await _saving;
     if (_sessionId != null) {
       await (db.update(
         db.sessions,

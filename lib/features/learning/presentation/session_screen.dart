@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -267,9 +269,11 @@ class SessionScreen extends ConsumerWidget {
                       isRevealed: state.status == SessionStatus.revealed,
                       isSaving: state.isSaving,
                       onReveal: (isCorrect, selectedIndices) {
-                        notifier.reveal(
-                          isCorrect,
-                          selectedIndices: selectedIndices,
+                        unawaited(
+                          notifier.reveal(
+                            isCorrect,
+                            selectedIndices: selectedIndices,
+                          ),
                         );
                       },
                       onNext: () {
