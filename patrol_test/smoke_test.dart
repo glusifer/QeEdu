@@ -4,21 +4,21 @@ import 'package:patrol/patrol.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/qe_option_tile.dart';
 import 'package:qe_edu/main.dart' as app;
 
-/// First-run smoke test on a real device. Each Patrol test starts from a
-/// clean install (clearPackageData in android/app/build.gradle.kts).
+/// First-run smoke test on a real device. Each Patrol test starts from
+/// cleared app data (clearPackageData in android/app/build.gradle.kts), and
+/// a fresh install opens straight on Home (onboarding is skipped by default).
 ///
 /// Run: `patrol test` (or `dart run tool/check.dart --device`).
 void main() {
-  patrolTest('first run: onboarding, sample pack, answer one question', (
-    $,
-  ) async {
+  patrolTest('first run: sample pack, answer one question', ($) async {
+    // main() installs the app's own FlutterError.onError; put the test
+    // framework's handler back so failures fail the test instead of hanging.
+    final testOnError = FlutterError.onError;
     app.main();
+    FlutterError.onError = testOnError;
     await $.pumpAndSettle();
 
-    // Onboarding
-    await $('Get Started').tap();
-
-    // Empty library → load the bundled sample pack.
+    // Empty Home → load the bundled sample pack.
     await $('No Packs Yet').waitUntilVisible();
     await $('Try the Sample Pack').tap();
 

@@ -44,6 +44,7 @@ Future<void> main(List<String> args) async {
         'lib',
         'test',
         'tool',
+        'patrol_test',
       ],
     ),
     ('Analyze', 'flutter', ['analyze', '--fatal-infos']),
