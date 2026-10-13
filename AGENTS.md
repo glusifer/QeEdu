@@ -24,6 +24,12 @@ only regression protection, so run it before every push to `master`.
   `patrol` ^4.10.0; see the Patrol compatibility table).
   The gate runs it via `dart pub global run`, so no PATH change is needed;
   add `%LOCALAPPDATA%\Pub\Cache\bin` to PATH only to type `patrol` directly.
+- Xiaomi/HyperOS test phone: Developer options need "Install via USB" and
+  "USB debugging (Security settings)" (SIM + Mi account + mobile data). Every
+  adb install still shows an Install confirmation on the phone, so the
+  `--device` run is attended: tap Install twice per run (app + test APK)
+  within ~10 s. The gate re-grants the background-activity-start permission
+  (app op 10021) itself.
 - Regenerate goldens (Windows only): `flutter test --update-goldens -t golden`.
 - Perf harnesses: `flutter test -t perf`; corpus: `dart run tool/generate_corpus.dart`.
 
