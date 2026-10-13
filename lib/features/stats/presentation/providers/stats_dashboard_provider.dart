@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/db/study_data_changes.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
@@ -27,6 +28,9 @@ class StatsDashboardState {
   final List<ForecastDay> forecastData;
   final bool isLoading;
 
+  /// Set when loading failed; the screens show a retry view.
+  final Object? error;
+
   const StatsDashboardState({
     this.reviewsToday = 0,
     this.lifetimeReviews = 0,
@@ -42,6 +46,7 @@ class StatsDashboardState {
     this.activityData = const [],
     this.forecastData = const [],
     this.isLoading = true,
+    this.error,
   });
 }
 
@@ -51,7 +56,24 @@ class StatsDashboardNotifier extends StateNotifier<StatsDashboardState> {
 
   StatsDashboardNotifier(this.repo, this.clock)
     : super(const StatsDashboardState()) {
-    _load();
+    refresh();
+  }
+
+  /// Reloads; the current numbers stay on screen until the new ones arrive.
+  Future<void> refresh() async {
+    try {
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        state = StatsDashboardState(isLoading: false, error: e);
+      }
+    }
+  }
+
+  /// Retry from the error view.
+  Future<void> retry() async {
+    state = const StatsDashboardState();
+    await refresh();
   }
 
   Future<void> _load() async {
@@ -73,6 +95,7 @@ class StatsDashboardNotifier extends StateNotifier<StatsDashboardState> {
       repo.getDueForecast(14), // 12
     ]);
 
+    if (!mounted) return;
     state = StatsDashboardState(
       reviewsToday: results[0] as int,
       lifetimeReviews: results[1] as int,
@@ -95,5 +118,7 @@ class StatsDashboardNotifier extends StateNotifier<StatsDashboardState> {
 final statsDashboardProvider =
     StateNotifierProvider<StatsDashboardNotifier, StatsDashboardState>((ref) {
       final repo = ref.watch(statsRepositoryProvider);
-      return StatsDashboardNotifier(repo, ref.watch(clockProvider));
+      final notifier = StatsDashboardNotifier(repo, ref.watch(clockProvider));
+      ref.listen(studyDataChangesProvider, (_, _) => notifier.refresh());
+      return notifier;
     });

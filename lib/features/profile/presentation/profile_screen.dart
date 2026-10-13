@@ -6,6 +6,7 @@ import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -14,7 +15,8 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(statsDashboardProvider);
-    final level = (stats.lifetimeXp ~/ 100) + 1;
+    // One level formula app-wide (spec §13.11.4), same as the session summary.
+    final level = XpEngine.calculateLevel(stats.lifetimeXp);
     final db = ref.watch(dbProvider);
 
     return Scaffold(
@@ -27,7 +29,16 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: stats.isLoading
+      body: stats.error != null
+          ? QeErrorState(
+              icon: Icons.error_outline,
+              title: "Couldn't load your profile",
+              hint: 'Your data is safe. Try again.',
+              buttonLabel: 'Retry',
+              onButtonPressed: () =>
+                  ref.read(statsDashboardProvider.notifier).retry(),
+            )
+          : stats.isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(QeSpace.md),

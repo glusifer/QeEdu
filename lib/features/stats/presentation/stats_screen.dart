@@ -31,6 +31,20 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(statsDashboardProvider);
+    if (state.error != null) {
+      return Scaffold(
+        appBar: const QeAppBar(title: 'Statistics'),
+        body: QeErrorState(
+          icon: Icons.error_outline,
+          title: "Couldn't load statistics",
+          hint: 'Your data is safe. Try again.',
+          buttonLabel: 'Retry',
+          onButtonPressed: () =>
+              ref.read(statsDashboardProvider.notifier).retry(),
+        ),
+      );
+    }
+
     if (state.isLoading) {
       return const Scaffold(
         appBar: QeAppBar(title: 'Statistics'),

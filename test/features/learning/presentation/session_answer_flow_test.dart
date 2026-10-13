@@ -198,7 +198,7 @@ void main() {
 
     // Simulate a crash at the session-row update, after the answer write.
     await db.customStatement(
-      "CREATE TRIGGER crash BEFORE UPDATE ON sessions "
+      'CREATE TRIGGER crash BEFORE UPDATE ON sessions '
       "BEGIN SELECT RAISE(ABORT, 'crash'); END",
     );
     notifier.reveal(true, selectedIndices: [0]);

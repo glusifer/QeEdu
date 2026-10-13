@@ -32,6 +32,19 @@ class HomeScreen extends ConsumerWidget {
       greeting = 'Good evening';
     }
 
+    if (homeState.error != null) {
+      return Scaffold(
+        appBar: const QeAppBar(title: 'Home'),
+        body: QeErrorState(
+          icon: Icons.error_outline,
+          title: "Couldn't load your progress",
+          hint: 'Your data is safe. Try again.',
+          buttonLabel: 'Retry',
+          onButtonPressed: () => ref.read(homeStateProvider.notifier).retry(),
+        ),
+      );
+    }
+
     if (homeState.isLoading) {
       return const Scaffold(
         appBar: QeAppBar(title: 'Home'),

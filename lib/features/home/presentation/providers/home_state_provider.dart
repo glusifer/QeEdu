@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/db/study_data_changes.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
@@ -20,6 +21,9 @@ class HomeState {
   final bool isLoading;
   final bool hasAnyPacks;
 
+  /// Set when loading failed; the screen shows a retry view.
+  final Object? error;
+
   const HomeState({
     this.streakCurrent = 0,
     this.hasArmedFreeze = false,
@@ -34,6 +38,7 @@ class HomeState {
     this.activeSessionMode,
     this.isLoading = true,
     this.hasAnyPacks = true,
+    this.error,
   });
 
   HomeState copyWith({
@@ -80,14 +85,20 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
   }
 
   Future<void> _init() async {
+    try {
+      final now = clock.now();
+      await db.learningDao.abandonStaleSessions(
+        now.subtract(const Duration(hours: 12)).millisecondsSinceEpoch,
+        now.millisecondsSinceEpoch,
+      );
+      await _load();
+    } catch (e) {
+      _fail(e);
+    }
+  }
+
+  Future<void> _load() async {
     final now = clock.now();
-    final twelveHoursAgo = now
-        .subtract(const Duration(hours: 12))
-        .millisecondsSinceEpoch;
-    await db.learningDao.abandonStaleSessions(
-      twelveHoursAgo,
-      now.millisecondsSinceEpoch,
-    );
 
     final todayStr = dateKey(now);
     final endOfTodayMs = logicalDayEnd(now).millisecondsSinceEpoch;
@@ -130,7 +141,10 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
 
     if (!mounted) return;
 
-    state = state.copyWith(
+    // A fresh state, not copyWith: fields such as activeSessionId must be
+    // able to go back to null once the session ends.
+    state = HomeState(
+      dailyGoal: dailyGoalSetting,
       streakCurrent: streakCurrent,
       hasArmedFreeze: freezesOwned > 0 && !(dailyRow?.goalMet ?? false),
       reviewsDoneToday: reviewsDone,
@@ -146,7 +160,26 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     );
   }
 
-  Future<void> refresh() => _init();
+  /// Reloads after study data changed; keeps showing the current numbers
+  /// meanwhile instead of a spinner.
+  Future<void> refresh() async {
+    try {
+      await _load();
+    } catch (e) {
+      _fail(e);
+    }
+  }
+
+  void _fail(Object e) {
+    if (!mounted) return;
+    state = HomeState(dailyGoal: dailyGoalSetting, isLoading: false, error: e);
+  }
+
+  /// Retry from the error view.
+  Future<void> retry() async {
+    state = HomeState(dailyGoal: dailyGoalSetting);
+    await _init();
+  }
 }
 
 final homeStateProvider = StateNotifierProvider<HomeStateNotifier, HomeState>((
@@ -158,5 +191,7 @@ final homeStateProvider = StateNotifierProvider<HomeStateNotifier, HomeState>((
   final db = ref.watch(dbProvider);
   final clock = ref.watch(clockProvider);
 
-  return HomeStateNotifier(db, settings.dailyGoal, clock);
+  final notifier = HomeStateNotifier(db, settings.dailyGoal, clock);
+  ref.listen(studyDataChangesProvider, (_, _) => notifier.refresh());
+  return notifier;
 });
