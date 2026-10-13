@@ -32,7 +32,13 @@ Future<void> main(List<String> args) async {
     ('Analyze', 'flutter', ['analyze', '--fatal-infos']),
     ('Tests', 'flutter', testArgs),
     ('Engine coverage', 'dart', ['run', 'tool/coverage_gate.dart']),
-    if (withDevice) ('Patrol (device)', 'patrol', ['test']),
+    // Via pub so the gate works without Pub's bin folder on PATH.
+    if (withDevice)
+      (
+        'Patrol (device)',
+        'dart',
+        ['pub', 'global', 'run', 'patrol_cli:main', 'test'],
+      ),
   ];
 
   for (final (name, exe, stepArgs) in steps) {

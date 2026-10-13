@@ -22,8 +22,8 @@ only regression protection, so run it before every push to `master`.
 - Flutter 3.44.1 / Dart 3.12.1 (see `.metadata`).
 - Patrol CLI: `dart pub global activate patrol_cli` (4.7.0+ is required by
   `patrol` ^4.10.0; see the Patrol compatibility table).
-  Put `%LOCALAPPDATA%\Pub\Cache\bin` and the Android SDK `platform-tools`
-  on PATH so `patrol` and `adb` are found.
+  The gate runs it via `dart pub global run`, so no PATH change is needed;
+  add `%LOCALAPPDATA%\Pub\Cache\bin` to PATH only to type `patrol` directly.
 - Regenerate goldens (Windows only): `flutter test --update-goldens -t golden`.
 - Perf harnesses: `flutter test -t perf`; corpus: `dart run tool/generate_corpus.dart`.
 
