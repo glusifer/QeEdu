@@ -955,11 +955,11 @@ Finishes session crossing level 7 AND unlocking "Streak 30": Summary appears fir
 | `outline` / `outlineVariant` | `#3A4048` / `#242930` | `#71818B` / `#C2CDD1` | borders, hairlines |
 | `qePanel` | = `surfaceContainer` | = `surfaceContainer` | the base card/panel fill |
 | `qePanelPressed` | `primary` @ 16% alpha | `primary` @ 14% alpha | pressed/selected state |
-| `qeSuccess` | `#00E676` (Emerald) | `#12805A` | correct answers, goal met |
+| `qeSuccess` | `#00E676` (Emerald) | `#0A6B47` (darkened from #12805A for AA on 15% tints) | correct answers, goal met |
 | `qeWarning` | `#FF9100` | `#8F4A00` | warnings, weak flags |
 | `qeStreak` | `#FF6D00` (Flame Amber) | `#B34700` | streak flame |
 | `qeXp` | `#00E5FF` (= primary) | `#006674` (= primary) | XP accents |
-| `qeMastered` | `#00E676` (= success) | `#12805A` (= success) | mastered state |
+| `qeMastered` | `#00E676` (= success) | `#0A6B47` (= success) | mastered state |
 
 Semantic state colors are exposed via the `QeColors` `ThemeExtension` — never via raw hex in widgets (Chapter 24 lint-hunted). `qeGlow`/glass effects (§8.5) are computed per-widget (`BoxShadow`/gradient), not stored as extension fields.
 

@@ -13,7 +13,7 @@ void main() {
       final qeColors = theme.extension<QeColors>();
       expect(qeColors, isNotNull);
       // v2 "Deep Titanium" light complement (docs/qeEdu_initial_plan.md §8).
-      expect(qeColors!.qeSuccess, const Color(0xFF12805A));
+      expect(qeColors!.qeSuccess, const Color(0xFF0A6B47));
     });
 
     test('darkTheme has correct brightness and uses Material 3', () {

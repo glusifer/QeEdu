@@ -43,18 +43,36 @@ void main() {
   late SharedPreferences prefs;
 
   setUp(() async {
-    db = QeDatabase.forTesting(DatabaseConnection(NativeDatabase.memory()));
+    db = QeDatabase.forTesting(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
 
     // Seed some data for Session Screen
-    await db.into(db.packs).insert(
-          PacksCompanion.insert(packUid: 'p1', title: 'Test Pack', schemaVersion: 1, questionCount: 1, importedAt: 0, updatedAt: 0),
+    await db
+        .into(db.packs)
+        .insert(
+          PacksCompanion.insert(
+            packUid: 'p1',
+            title: 'Test Pack',
+            schemaVersion: 1,
+            questionCount: 1,
+            importedAt: 0,
+            updatedAt: 0,
+          ),
         );
-    await db.into(db.topics).insert(
+    await db
+        .into(db.topics)
+        .insert(
           TopicsCompanion.insert(packId: 1, name: 'Test Topic', sortOrder: 1),
         );
-    await db.into(db.questions).insert(
+    await db
+        .into(db.questions)
+        .insert(
           QuestionsCompanion.insert(
             packId: 1,
             topicId: 1,
@@ -67,11 +85,15 @@ void main() {
             explanation: const Value('Basic math'),
           ),
         );
-    await db.into(db.reviewStates).insert(
+    await db
+        .into(db.reviewStates)
+        .insert(
           ReviewStatesCompanion.insert(
             questionId: const Value(1),
             srsState: 'learning',
-            dueAt: Value(const SystemClock().now().millisecondsSinceEpoch - 100000), // Due in the past
+            dueAt: Value(
+              const SystemClock().now().millisecondsSinceEpoch - 100000,
+            ), // Due in the past
           ),
         );
   });
@@ -120,11 +142,16 @@ void main() {
   }
 
   group('Accessibility Guidelines - Sweeps', () {
-    for (final themeEntry in {'Light': QeTheme.lightTheme, 'Dark': QeTheme.darkTheme}.entries) {
+    for (final themeEntry in {
+      'Light': QeTheme.lightTheme,
+      'Dark': QeTheme.darkTheme,
+    }.entries) {
       final themeName = themeEntry.key;
       final theme = themeEntry.value;
 
-      testWidgets('Home Screen meets guidelines ($themeName theme)', (tester) async {
+      testWidgets('Home Screen meets guidelines ($themeName theme)', (
+        tester,
+      ) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(buildApp(const HomeScreen(), theme));
         await tester.pumpAndSettle();
@@ -133,7 +160,9 @@ void main() {
         handle.dispose();
       });
 
-      testWidgets('Library Screen meets guidelines ($themeName theme)', (tester) async {
+      testWidgets('Library Screen meets guidelines ($themeName theme)', (
+        tester,
+      ) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(buildApp(const LibraryScreen(), theme));
         await tester.pumpAndSettle();
@@ -142,7 +171,9 @@ void main() {
         handle.dispose();
       });
 
-      testWidgets('Stats Screen meets guidelines ($themeName theme)', (tester) async {
+      testWidgets('Stats Screen meets guidelines ($themeName theme)', (
+        tester,
+      ) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(buildApp(const StatsScreen(), theme));
         await tester.pumpAndSettle();
@@ -151,25 +182,35 @@ void main() {
         handle.dispose();
       });
 
-      testWidgets('Session Screen (Asking & Revealed) meets guidelines ($themeName theme)', (tester) async {
-        final handle = tester.ensureSemantics();
-        await tester.pumpWidget(buildApp(const Scaffold(body: SessionScreen(args: SessionArgs(mode: 'daily'))), theme));
-        await tester.pumpAndSettle();
-        
-        // 1. Asking state
-        expect(find.text('What is 2+2?'), findsOneWidget);
-        await expectGuidelines(tester);
+      testWidgets(
+        'Session Screen (Asking & Revealed) meets guidelines ($themeName theme)',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          await tester.pumpWidget(
+            buildApp(
+              const Scaffold(
+                body: SessionScreen(args: SessionArgs(mode: 'daily')),
+              ),
+              theme,
+            ),
+          );
+          await tester.pumpAndSettle();
 
-        // 2. Reveal answer
-        await tester.tap(find.text('4'));
-        await tester.pumpAndSettle();
-        expect(find.text('Basic math'), findsOneWidget);
-        
-        // 3. Revealed state
-        await expectGuidelines(tester);
-        await disposeTree(tester);
-        handle.dispose();
-      });
+          // 1. Asking state
+          expect(find.text('What is 2+2?'), findsOneWidget);
+          await expectGuidelines(tester);
+
+          // 2. Reveal answer
+          await tester.tap(find.text('4'));
+          await tester.pumpAndSettle();
+          expect(find.text('Basic math'), findsOneWidget);
+
+          // 3. Revealed state
+          await expectGuidelines(tester);
+          await disposeTree(tester);
+          handle.dispose();
+        },
+      );
     }
   });
 }

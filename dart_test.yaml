@@ -15,6 +15,9 @@
 #   flutter test -t perf      # only the perf harnesses
 #
 tags:
+  # Golden images are rendered on the reference Windows machine; other hosts
+  # rasterise fonts slightly differently. tool/check.dart skips them there.
+  golden:
   perf:
     # Seeding + three timed queries; generous ceiling for slow/shared machines.
     timeout: 4x

@@ -1,3 +1,7 @@
+@Tags(['golden'])
+library;
+
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +23,12 @@ void main() {
 
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
-    testDb = QeDatabase.forTesting(NativeDatabase.memory());
+    testDb = QeDatabase.forTesting(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
   });
 
   tearDownAll(() async {

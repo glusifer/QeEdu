@@ -107,11 +107,11 @@ class QeTheme {
       QeColors(
         qePanel: _lightSurfaceContainer,
         qePanelPressed: _lightPrimary.withValues(alpha: 0.14),
-        qeSuccess: const Color(0xFF12805A),
+        qeSuccess: const Color(0xFF0A6B47),
         qeWarning: const Color(0xFF8F4A00),
         qeStreak: const Color(0xFFB34700),
         qeXp: _lightPrimary,
-        qeMastered: const Color(0xFF12805A),
+        qeMastered: const Color(0xFF0A6B47),
       ),
     );
   }
