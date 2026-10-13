@@ -20,8 +20,8 @@ only regression protection, so run it before every push to `master`.
 
 ## Setup
 - Flutter 3.44.1 / Dart 3.12.1 (see `.metadata`).
-- Patrol CLI: `dart pub global activate patrol_cli 4.6.1` (the version
-  compatible with the pinned `patrol` 4.7.1; newer CLIs refuse to run).
+- Patrol CLI: `dart pub global activate patrol_cli` (4.7.0+ is required by
+  `patrol` ^4.10.0; see the Patrol compatibility table).
   Put `%LOCALAPPDATA%\Pub\Cache\bin` and the Android SDK `platform-tools`
   on PATH so `patrol` and `adb` are found.
 - Regenerate goldens (Windows only): `flutter test --update-goldens -t golden`.
