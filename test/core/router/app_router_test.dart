@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/app.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/router/app_router.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/features/import/presentation/import_wizard_screen.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,5 +124,49 @@ void main() {
     // Onboarding page shows the welcome message and Get Started.
     expect(find.text('Onboarding'), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
+  });
+
+  testWidgets('Sample-pack link opens the import wizard in sample mode', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'onboarding_completed': true});
+    final prefs = await SharedPreferences.getInstance();
+    final db = QeDatabase.forTesting(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          notificationEngineProvider.overrideWithValue(
+            MockNotificationEngine(),
+          ),
+          streakEngineProvider.overrideWithValue(MockStreakEngine()),
+        ],
+        child: const QeApp(),
+      ),
+    );
+    await tester.pump();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    container.read(routerProvider).go('/import', extra: {'sample': true});
+    await tester.pump();
+    await tester.pump();
+
+    final wizard = tester.widget<ImportWizardScreen>(
+      find.byType(ImportWizardScreen),
+    );
+    expect(wizard.isSample, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
   });
 }

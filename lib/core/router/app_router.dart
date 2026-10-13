@@ -118,7 +118,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/${QeRoutes.import}',
         name: QeRoutes.import,
-        builder: (context, state) => const ImportWizardScreen(),
+        builder: (context, state) {
+          final extra = state.extra;
+          final isSample = extra is Map && extra['sample'] == true;
+          return ImportWizardScreen(isSample: isSample);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
