@@ -1,0 +1,257 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
+import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
+import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
+import 'package:qe_edu/features/learning/domain/srs_config.dart';
+import 'package:qe_edu/features/learning/domain/srs_engine.dart';
+import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
+
+/// End-to-end tests through [SessionStateNotifier.answer], which reloads the
+/// review state from the database for every answer (audit F-03/04/05/11/12/21).
+
+class MutableClock implements Clock {
+  MutableClock(this.current);
+  DateTime current;
+
+  @override
+  DateTime now() => current;
+
+  void advance(Duration d) => current = current.add(d);
+}
+
+class FakeStreakEngine implements StreakEngine {
+  @override
+  Future<bool> evaluateGoalAfterReview(String dateKey, int nowMs) async =>
+      false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class RecordingAchievementEngine implements AchievementEngine {
+  int? lifetimeXp;
+
+  @override
+  Future<void> evaluateSessionFinish(
+    int answered,
+    int correct,
+    bool before0900,
+  ) async {}
+
+  @override
+  Future<void> evaluateVolumeMetrics({
+    required int lifetimeReviews,
+    required int lifetimeXp,
+    required int masteredCount,
+    required int weakCures,
+  }) async {
+    this.lifetimeXp = lifetimeXp;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  late QeDatabase db;
+  final start = DateTime(2026, 3, 10, 12);
+
+  setUp(() {
+    db = QeDatabase.forTesting(DatabaseConnection(NativeDatabase.memory()));
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> seedQuestions(int count, {ReviewStatesCompanion? state}) async {
+    final packId = await db
+        .into(db.packs)
+        .insert(
+          PacksCompanion.insert(
+            packUid: 'p',
+            title: 'P',
+            schemaVersion: 1,
+            questionCount: count,
+            importedAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    final topicId = await db
+        .into(db.topics)
+        .insert(
+          TopicsCompanion.insert(packId: packId, name: 'T', sortOrder: 0),
+        );
+    for (var i = 1; i <= count; i++) {
+      await db
+          .into(db.questions)
+          .insert(
+            QuestionsCompanion.insert(
+              id: Value(i),
+              packId: packId,
+              topicId: topicId,
+              questionUid: 'q_$i',
+              contentHash: 'h_$i',
+              qtype: 'single',
+              stem: 'Q$i',
+              optionsJson: jsonEncode(['A', 'B']),
+              correctJson: jsonEncode([0]),
+            ),
+          );
+      await db
+          .into(db.reviewStates)
+          .insert(
+            (state ?? ReviewStatesCompanion.insert(srsState: 'fresh')).copyWith(
+              questionId: Value(i),
+            ),
+          );
+    }
+  }
+
+  Future<void> setMeta(String key, String value) => db
+      .into(db.appMeta)
+      .insertOnConflictUpdate(AppMetaEntry(key: key, value: value));
+
+  Future<SessionStateNotifier> startSession(
+    Clock clock, {
+    StreakEngine? streak,
+    AchievementEngine? achievements,
+  }) async {
+    const config = SrsConfig();
+    final notifier = SessionStateNotifier(
+      db: db,
+      config: config,
+      queueBuilder: SessionQueueBuilder(db: db, config: config),
+      engine: const QeSREngine(config: config),
+      gradeDeriver: const GradeDeriver(config),
+      streakEngine: streak ?? FakeStreakEngine(),
+      achievementEngine: achievements ?? RecordingAchievementEngine(),
+      args: const SessionArgs(mode: 'daily'),
+      clock: clock,
+    );
+    await pumpEventQueue();
+    return notifier;
+  }
+
+  test('a double tap on Next records the answer once (F-03)', () async {
+    await seedQuestions(2);
+    final notifier = await startSession(MutableClock(start));
+
+    notifier.reveal(true, selectedIndices: [0]);
+    await Future.wait([notifier.answer(), notifier.answer()]);
+
+    expect(await db.select(db.reviewLog).get(), hasLength(1));
+    expect(notifier.state.answeredCount, 1);
+    expect(notifier.state.isSaving, isFalse);
+  });
+
+  test('a lapsed card re-graduates at interval × 0.5, not 1 day (F-04, '
+      'spec §13.15 vector 3)', () async {
+    await seedQuestions(
+      1,
+      state: ReviewStatesCompanion.insert(
+        srsState: 'review',
+        intervalDays: const Value(25),
+        repetitions: const Value(5),
+        dueAt: Value(start.millisecondsSinceEpoch - 1000),
+      ),
+    );
+    final clock = MutableClock(start);
+    final notifier = await startSession(clock);
+
+    // again → relearning; then good, good through the relearning steps.
+    for (final correct in [false, true, true]) {
+      expect(notifier.state.currentQuestion?.id, 1);
+      clock.advance(const Duration(seconds: 10));
+      notifier.reveal(correct, selectedIndices: [correct ? 0 : 1]);
+      await notifier.answer();
+    }
+
+    final rs = await db.select(db.reviewStates).getSingle();
+    expect(rs.srsState, 'review');
+    expect(rs.intervalDays, 13);
+  });
+
+  test('response time stops at reveal, not at Next (F-05)', () async {
+    await seedQuestions(2);
+    final clock = MutableClock(start);
+    final notifier = await startSession(clock);
+
+    clock.advance(const Duration(seconds: 5));
+    notifier.reveal(true, selectedIndices: [0]);
+    clock.advance(const Duration(seconds: 60)); // reading the explanation
+    await notifier.answer();
+
+    final log = await db.select(db.reviewLog).getSingle();
+    expect(log.responseMs, 5000);
+    expect(log.grade, isNot('hard'));
+  });
+
+  test('the answer and the session row commit together (F-21)', () async {
+    await seedQuestions(2);
+    final notifier = await startSession(MutableClock(start));
+
+    // Simulate a crash at the session-row update, after the answer write.
+    await db.customStatement(
+      "CREATE TRIGGER crash BEFORE UPDATE ON sessions "
+      "BEGIN SELECT RAISE(ABORT, 'crash'); END",
+    );
+    notifier.reveal(true, selectedIndices: [0]);
+    await expectLater(notifier.answer(), throwsA(anything));
+
+    // Nothing from that answer may survive on its own.
+    expect(await db.select(db.reviewLog).get(), isEmpty);
+    final rs = await (db.select(
+      db.reviewStates,
+    )..where((t) => t.questionId.equals(1))).getSingle();
+    expect(rs.srsState, 'fresh');
+
+    // Not stuck: once the fault clears, the same answer lands once.
+    await db.customStatement('DROP TRIGGER crash');
+    await notifier.answer();
+    expect(await db.select(db.reviewLog).get(), hasLength(1));
+    expect((await db.select(db.sessions).getSingle()).answeredCount, 1);
+  });
+
+  test('streak multiplier uses the streak at session start (F-12)', () async {
+    await seedQuestions(1);
+    await setMeta('streak_current', '0');
+    final notifier = await startSession(MutableClock(start));
+
+    // The streak grows mid-session (goal met) — must not boost this session.
+    await setMeta('streak_current', '30');
+    notifier.reveal(true, selectedIndices: [0]);
+    await notifier.answer(); // fresh → learning, re-queued
+    notifier.reveal(true, selectedIndices: [0]);
+    await notifier.answer();
+    while (notifier.state.status != SessionStatus.finished) {
+      notifier.reveal(true, selectedIndices: [0]);
+      await notifier.answer();
+    }
+
+    final base = notifier.state.baseXpEarnedInSession;
+    expect(notifier.state.finalXp, base + 20); // queue bonus, no ×1.2
+  });
+
+  test('achievements get lifetime XP, not session XP (F-11)', () async {
+    await seedQuestions(1);
+    await setMeta('xp_total', '9000');
+    final achievements = RecordingAchievementEngine();
+    final notifier = await startSession(
+      MutableClock(start),
+      achievements: achievements,
+    );
+
+    while (notifier.state.status != SessionStatus.finished) {
+      notifier.reveal(true, selectedIndices: [0]);
+      await notifier.answer();
+    }
+
+    expect(achievements.lifetimeXp, 9000 + notifier.state.finalXp);
+  });
+}

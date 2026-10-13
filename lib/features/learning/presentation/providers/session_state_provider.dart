@@ -44,6 +44,13 @@ class SessionState {
   final List<int>? lastSelectedIndices;
   final bool isSingleRun;
 
+  /// Render → answer-commit time of the current question, captured at
+  /// reveal (spec §13.4.2) so explanation reading time isn't counted.
+  final int? responseMs;
+
+  /// True while the current answer is being written; the UI disables "Next".
+  final bool isSaving;
+
   const SessionState({
     required this.status,
     required this.queue,
@@ -61,6 +68,8 @@ class SessionState {
     this.userResponses = const [],
     this.lastSelectedIndices,
     this.isSingleRun = false,
+    this.responseMs,
+    this.isSaving = false,
   });
 
   SessionState copyWith({
@@ -80,6 +89,8 @@ class SessionState {
     List<QuestionReviewItem>? userResponses,
     List<int>? lastSelectedIndices,
     bool? isSingleRun,
+    int? responseMs,
+    bool? isSaving,
   }) {
     return SessionState(
       status: status ?? this.status,
@@ -99,6 +110,8 @@ class SessionState {
       userResponses: userResponses ?? this.userResponses,
       lastSelectedIndices: lastSelectedIndices ?? this.lastSelectedIndices,
       isSingleRun: isSingleRun ?? this.isSingleRun,
+      responseMs: responseMs ?? this.responseMs,
+      isSaving: isSaving ?? this.isSaving,
     );
   }
 
@@ -149,6 +162,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   /// Id of the Sessions row backing this run; null only while loading or
   /// when the queue was empty (no session row is created in that case).
   int? _sessionId;
+  int? get sessionId => _sessionId;
 
   Future<void> _init() async {
     List<Question> queue = [];
@@ -254,25 +268,38 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
 
   void reveal(bool isCorrect, {List<int>? selectedIndices}) {
     if (state.status == SessionStatus.answering) {
+      final now = clock.now();
       state = state.copyWith(
         status: SessionStatus.revealed,
         isCurrentlyCorrect: isCorrect,
         lastSelectedIndices: selectedIndices,
+        responseMs: now
+            .difference(state.questionStartTime ?? now)
+            .inMilliseconds,
       );
     }
   }
 
   Future<void> answer() async {
-    if (state.status != SessionStatus.revealed) return;
-    final isCorrect = state.isCurrentlyCorrect ?? false;
-
+    // Set synchronously, before the first await, so a second tap on "Next"
+    // can't process the same answer twice.
+    if (state.status != SessionStatus.revealed || state.isSaving) return;
     final q = state.currentQuestion;
     if (q == null) return;
+    state = state.copyWith(isSaving: true);
+    try {
+      await _commitAnswer(q);
+    } finally {
+      if (mounted) state = state.copyWith(isSaving: false);
+    }
+  }
 
+  Future<void> _commitAnswer(Question q) async {
+    final isCorrect = state.isCurrentlyCorrect ?? false;
     final now = clock.now();
-    final responseMs = now
-        .difference(state.questionStartTime ?? now)
-        .inMilliseconds;
+    final responseMs =
+        state.responseMs ??
+        now.difference(state.questionStartTime ?? now).inMilliseconds;
 
     // Get old state
     final oldStateRow = await (db.select(
@@ -331,19 +358,6 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       argsMode: args.mode,
     );
 
-    final writer = SessionWriter(db: db, streakEngine: streakEngine);
-    final goalNewlyMet = await writer.writeAnswerOutcome(
-      question: q,
-      oldSnapshot: oldSnapshot,
-      oldStateRow: oldStateRow,
-      outcome: outcome,
-      isCorrect: isCorrect,
-      responseMs: responseMs,
-      now: now,
-      sessionId: _sessionId!,
-      wasWeak: wasWeak,
-    );
-
     // Advance queue or repeat if failed/stepped
     final List<Question> updatedQueue = List.from(state.queue);
 
@@ -372,42 +386,51 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     final updatedResponses = List<QuestionReviewItem>.from(state.userResponses)
       ..add(reviewItem);
 
-    final newBaseXp =
-        state.baseXpEarnedInSession +
-        outcome.answerXp +
-        (goalNewlyMet ? 30 : 0);
     final nextIndex = state.currentIndex + 1;
     final newAnsweredCount = state.answeredCount + 1;
     final newCorrectCount = state.correctCount + (isCorrect ? 1 : 0);
+    var newBaseXp = state.baseXpEarnedInSession + outcome.answerXp;
 
-    // H1 Fix: update session row per answer
-    if (_sessionId != null) {
-      await (db.update(
-        db.sessions,
-      )..where((t) => t.id.equals(_sessionId!))).write(
-        SessionsCompanion(
-          queueJson: Value(jsonEncode(updatedQueue.map((q) => q.id).toList())),
-          answeredCount: Value(newAnsweredCount),
-          correctCount: Value(newCorrectCount),
-          xpEarned: Value(newBaseXp),
-        ),
-      );
-    }
+    // The answer and the session row (resume position) commit together
+    // (spec §13.10.6), so a crash can't leave them out of step.
+    final writer = SessionWriter(db: db, streakEngine: streakEngine);
+    await writer.writeAnswerOutcome(
+      question: q,
+      oldSnapshot: oldSnapshot,
+      oldStateRow: oldStateRow,
+      outcome: outcome,
+      isCorrect: isCorrect,
+      responseMs: responseMs,
+      now: now,
+      sessionId: _sessionId!,
+      wasWeak: wasWeak,
+      inSameTransaction: (goalNewlyMet) async {
+        if (goalNewlyMet) newBaseXp += 30;
+        await (db.update(
+          db.sessions,
+        )..where((t) => t.id.equals(_sessionId!))).write(
+          SessionsCompanion(
+            queueJson: Value(
+              jsonEncode(updatedQueue.map((q) => q.id).toList()),
+            ),
+            answeredCount: Value(newAnsweredCount),
+            correctCount: Value(newCorrectCount),
+            xpEarned: Value(newBaseXp),
+          ),
+        );
+      },
+    );
 
     if (nextIndex >= updatedQueue.length) {
       int finalSessionXp = newBaseXp;
 
       if (_sessionId != null) {
-        final streakRow = await (db.select(
-          db.appMeta,
-        )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
-        final currentStreak = int.tryParse(streakRow?.value ?? '0') ?? 0;
-
+        // Spec §13.11.3: the multiplier uses the streak at session start.
         finalSessionXp = XpEngine.calculateSessionXp(
           baseAnswerXpTotal: newBaseXp,
           isQueueExhausted: true,
           isDailyGoalCrossedInSession: false,
-          currentStreak: currentStreak,
+          currentStreak: state.streakAtStart,
         );
 
         final keyForDate = dateKey(now);
@@ -479,10 +502,14 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
           db.appMeta,
         )..where((t) => t.key.equals('weak_cures_total'))).getSingleOrNull();
         final weakCures = int.tryParse(weakCuresRow?.value ?? '0') ?? 0;
+        final xpTotalRow = await (db.select(
+          db.appMeta,
+        )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
+        final lifetimeXp = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
 
         await achievementEngine.evaluateVolumeMetrics(
           lifetimeReviews: lifetimeReviews,
-          lifetimeXp: finalSessionXp,
+          lifetimeXp: lifetimeXp,
           masteredCount: masteredCount,
           weakCures: weakCures,
         );

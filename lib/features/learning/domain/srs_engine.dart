@@ -85,10 +85,13 @@ class QeSREngine {
 
         return state.copyWith(learningStep: nextStep, dueAt: dueTime);
       } else {
-        // Graduate
+        // Graduate. intervalBeforeLapse isn't persisted between answers, but
+        // intervalDays stays untouched during relearning (spec §13.5), so it
+        // holds the same value.
         final rawInterval = isRelearning
             ? _round(
-                (state.intervalBeforeLapse ?? 1) * config.lapseIntervalFactor,
+                (state.intervalBeforeLapse ?? state.intervalDays) *
+                    config.lapseIntervalFactor,
               )
             : config.graduatingIntervalDays;
 
@@ -107,7 +110,8 @@ class QeSREngine {
       // Graduate immediately
       final rawInterval = isRelearning
           ? _round(
-              (state.intervalBeforeLapse ?? 1) * config.lapseIntervalFactor,
+              (state.intervalBeforeLapse ?? state.intervalDays) *
+                  config.lapseIntervalFactor,
             )
           : config.easyGraduateIntervalDays;
 

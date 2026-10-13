@@ -13,7 +13,8 @@ class SessionWriter {
   SessionWriter({required this.db, required this.streakEngine});
 
   /// Writes the result of an answer to the database transactionally.
-  /// Returns [goalNewlyMet].
+  /// [inSameTransaction] runs last inside the same transaction (the caller's
+  /// session-row update) and receives goalNewlyMet. Returns goalNewlyMet.
   Future<bool> writeAnswerOutcome({
     required Question question,
     required ReviewSnapshot oldSnapshot,
@@ -24,6 +25,7 @@ class SessionWriter {
     required DateTime now,
     required int sessionId,
     required bool wasWeak,
+    Future<void> Function(bool goalNewlyMet)? inSameTransaction,
   }) async {
     final keyForDate = dateKey(now);
     final wasNew = oldSnapshot.srsState == SrsState.fresh;
@@ -127,6 +129,8 @@ class SessionWriter {
               stateAfter: Value(outcome.next.srsState.name),
             ),
           );
+
+      await inSameTransaction?.call(goalNewlyMet);
     });
 
     return goalNewlyMet;
