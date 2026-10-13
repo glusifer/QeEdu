@@ -98,22 +98,25 @@ void main() {
       expect(collections.first.questionCount, 0);
     });
 
-    test('toggleStarred adds then removes from implicit Starred collection', () async {
-      final packId = await insertPack();
-      final topicId = await insertTopic(packId);
-      final qId = await insertQuestion(packId, topicId, 'Q-1');
+    test(
+      'toggleStarred adds then removes from implicit Starred collection',
+      () async {
+        final packId = await insertPack();
+        final topicId = await insertTopic(packId);
+        final qId = await insertQuestion(packId, topicId, 'Q-1');
 
-      expect(await repo.isStarred(qId), isFalse);
+        expect(await repo.isStarred(qId), isFalse);
 
-      await repo.toggleStarred(qId);
-      expect(await repo.isStarred(qId), isTrue);
+        await repo.toggleStarred(qId);
+        expect(await repo.isStarred(qId), isTrue);
 
-      final collections = await repo.watchCollections().first;
-      expect(collections.single.collection.name, starredCollectionName);
+        final collections = await repo.watchCollections().first;
+        expect(collections.single.collection.name, starredCollectionName);
 
-      await repo.toggleStarred(qId);
-      expect(await repo.isStarred(qId), isFalse);
-    });
+        await repo.toggleStarred(qId);
+        expect(await repo.isStarred(qId), isFalse);
+      },
+    );
 
     test('watchCollectionQuestions returns joined question+topic', () async {
       final packId = await insertPack();

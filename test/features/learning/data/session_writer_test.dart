@@ -14,7 +14,8 @@ class MockStreakEngine implements StreakEngine {
   MockStreakEngine({this.goalMetResult = false});
 
   @override
-  Future<bool> evaluateGoalAfterReview(String dateKey, int nowMs) async => goalMetResult;
+  Future<bool> evaluateGoalAfterReview(String dateKey, int nowMs) async =>
+      goalMetResult;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -37,25 +38,50 @@ void main() {
       streakEngine: MockStreakEngine(goalMetResult: true),
     );
 
-    final packId = await db.into(db.packs).insert(PacksCompanion.insert(packUid: 'p1', title: 'Test Pack', schemaVersion: 1, questionCount: 1, importedAt: DateTime.now().millisecondsSinceEpoch, updatedAt: DateTime.now().millisecondsSinceEpoch));
-    final topicId = await db.into(db.topics).insert(TopicsCompanion.insert(packId: packId, name: 'Topic 1', sortOrder: 0));
-    await db.into(db.questions).insert(QuestionsCompanion.insert(
-      id: const Value(1),
-      packId: packId,
-      topicId: topicId,
-      questionUid: 'q1',
-      contentHash: 'hash',
-      qtype: 'single',
-      stem: 'stem',
-      optionsJson: '[]',
-      correctJson: '[]',
-      difficulty: const Value(1),
-      isActive: const Value(true),
-    ));
+    final packId = await db
+        .into(db.packs)
+        .insert(
+          PacksCompanion.insert(
+            packUid: 'p1',
+            title: 'Test Pack',
+            schemaVersion: 1,
+            questionCount: 1,
+            importedAt: DateTime.now().millisecondsSinceEpoch,
+            updatedAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+    final topicId = await db
+        .into(db.topics)
+        .insert(
+          TopicsCompanion.insert(packId: packId, name: 'Topic 1', sortOrder: 0),
+        );
+    await db
+        .into(db.questions)
+        .insert(
+          QuestionsCompanion.insert(
+            id: const Value(1),
+            packId: packId,
+            topicId: topicId,
+            questionUid: 'q1',
+            contentHash: 'hash',
+            qtype: 'single',
+            stem: 'stem',
+            optionsJson: '[]',
+            correctJson: '[]',
+            difficulty: const Value(1),
+            isActive: const Value(true),
+          ),
+        );
 
-    await db.into(db.appMeta).insert(const AppMetaEntry(key: 'xp_total', value: '10'));
-    await db.into(db.appMeta).insert(const AppMetaEntry(key: 'weak_cures_total', value: '2'));
-    await db.into(db.sessions).insert(
+    await db
+        .into(db.appMeta)
+        .insert(const AppMetaEntry(key: 'xp_total', value: '10'));
+    await db
+        .into(db.appMeta)
+        .insert(const AppMetaEntry(key: 'weak_cures_total', value: '2'));
+    await db
+        .into(db.sessions)
+        .insert(
           SessionsCompanion.insert(
             id: const Value(1),
             startedAt: DateTime.now().millisecondsSinceEpoch,
@@ -111,7 +137,9 @@ void main() {
     expect(goalNewlyMet, isTrue);
 
     // Verify ReviewStates
-    final rs = await (db.select(db.reviewStates)..where((t) => t.questionId.equals(1))).getSingle();
+    final rs = await (db.select(
+      db.reviewStates,
+    )..where((t) => t.questionId.equals(1))).getSingle();
     expect(rs.srsState, equals('learning'));
     expect(rs.isWeak, isFalse);
 
@@ -120,10 +148,14 @@ void main() {
     expect(stats.xpEarned, equals(45));
 
     // Verify AppMeta
-    final totalXpRow = await (db.select(db.appMeta)..where((t) => t.key.equals('xp_total'))).getSingle();
+    final totalXpRow = await (db.select(
+      db.appMeta,
+    )..where((t) => t.key.equals('xp_total'))).getSingle();
     expect(totalXpRow.value, equals('55')); // 10 initial + 15 answer + 30 goal
 
-    final curesRow = await (db.select(db.appMeta)..where((t) => t.key.equals('weak_cures_total'))).getSingle();
+    final curesRow = await (db.select(
+      db.appMeta,
+    )..where((t) => t.key.equals('weak_cures_total'))).getSingle();
     expect(curesRow.value, equals('3')); // 2 initial + 1 cure
 
     // Verify ReviewLog

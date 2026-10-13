@@ -101,75 +101,75 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final groupsAsync = ref.watch(packGroupsProvider);
 
     return packsAsyncValue.when(
-        data: (packs) {
-          final filteredPacks = _searchQuery.isEmpty
-              ? packs
-              : packs
-                    .where(
-                      (p) => p.title.toLowerCase().contains(
-                        _searchQuery.toLowerCase(),
-                      ),
-                    )
-                    .toList();
+      data: (packs) {
+        final filteredPacks = _searchQuery.isEmpty
+            ? packs
+            : packs
+                  .where(
+                    (p) => p.title.toLowerCase().contains(
+                      _searchQuery.toLowerCase(),
+                    ),
+                  )
+                  .toList();
 
-          return Column(
-            children: [
-              if (packs.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: const InputDecoration(
-                      labelText: 'Search Packs',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(),
-                    ),
-                    onChanged: (val) {
-                      setState(() {
-                        _searchQuery = val.trim();
-                      });
-                    },
+        return Column(
+          children: [
+            if (packs.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: TextField(
+                  controller: _searchController,
+                  decoration: const InputDecoration(
+                    labelText: 'Search Packs',
+                    prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (val) {
+                    setState(() {
+                      _searchQuery = val.trim();
+                    });
+                  },
+                ),
+              ),
+            if (packs.isEmpty)
+              const Expanded(
+                child: Center(
+                  child: QeEmptyState(
+                    title: 'No Packs Installed',
+                    hint: 'Tap the + button to import a CSV pack.',
+                    icon: Icons.library_books,
                   ),
                 ),
-              if (packs.isEmpty)
-                const Expanded(
-                  child: Center(
-                    child: QeEmptyState(
-                      title: 'No Packs Installed',
-                      hint: 'Tap the + button to import a CSV pack.',
-                      icon: Icons.library_books,
-                    ),
-                  ),
-                )
-              else if (filteredPacks.isEmpty)
-                const Expanded(
-                  child: Center(child: Text('No packs match your search.')),
-                )
-              else
-                Expanded(
-                  child: groupsAsync.maybeWhen(
-                    data: (groups) {
-                      final hasCertGroups = groups.any(
-                        (g) => g.certification != null,
-                      );
-                      return hasCertGroups
-                          ? _groupedPackList(groups)
-                          : _flatPackList(filteredPacks);
-                    },
-                    orElse: () => _flatPackList(filteredPacks),
-                  ),
+              )
+            else if (filteredPacks.isEmpty)
+              const Expanded(
+                child: Center(child: Text('No packs match your search.')),
+              )
+            else
+              Expanded(
+                child: groupsAsync.maybeWhen(
+                  data: (groups) {
+                    final hasCertGroups = groups.any(
+                      (g) => g.certification != null,
+                    );
+                    return hasCertGroups
+                        ? _groupedPackList(groups)
+                        : _flatPackList(filteredPacks);
+                  },
+                  orElse: () => _flatPackList(filteredPacks),
                 ),
-            ],
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(
-          child: Text(
-            'Error: $error',
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
+              ),
+          ],
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) => Center(
+        child: Text(
+          'Error: $error',
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
-      );
+      ),
+    );
   }
 
   Widget _flatPackList(List<Pack> packs) {
@@ -218,9 +218,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             child: Text(
               item,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
           );
         }

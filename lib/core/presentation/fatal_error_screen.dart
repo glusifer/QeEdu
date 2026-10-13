@@ -6,19 +6,14 @@ class FatalErrorScreen extends StatelessWidget {
   final Object error;
   final StackTrace? stackTrace;
 
-  const FatalErrorScreen({
-    super.key,
-    required this.error,
-    this.stackTrace,
-  });
+  const FatalErrorScreen({super.key, required this.error, this.stackTrace});
 
   @override
   Widget build(BuildContext context) {
     final logDetails = QeLog.exportLogs();
-    final fullDetails =
-        logDetails.isNotEmpty
-            ? logDetails
-            : 'Error: $error\n${stackTrace ?? ""}';
+    final fullDetails = logDetails.isNotEmpty
+        ? logDetails
+        : 'Error: $error\n${stackTrace ?? ""}';
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,

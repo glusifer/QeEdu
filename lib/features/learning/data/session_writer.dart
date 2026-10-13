@@ -10,10 +10,7 @@ class SessionWriter {
   final QeDatabase db;
   final StreakEngine streakEngine;
 
-  SessionWriter({
-    required this.db,
-    required this.streakEngine,
-  });
+  SessionWriter({required this.db, required this.streakEngine});
 
   /// Writes the result of an answer to the database transactionally.
   /// Returns [goalNewlyMet].
@@ -70,14 +67,11 @@ class SessionWriter {
       )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
       int currentTotalXp = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
       currentTotalXp += outcome.answerXp;
-      
+
       await db
           .into(db.appMeta)
           .insertOnConflictUpdate(
-            AppMetaEntry(
-              key: 'xp_total',
-              value: currentTotalXp.toString(),
-            ),
+            AppMetaEntry(key: 'xp_total', value: currentTotalXp.toString()),
           );
 
       goalNewlyMet = await streakEngine.evaluateGoalAfterReview(

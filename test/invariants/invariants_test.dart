@@ -58,76 +58,198 @@ void main() {
       const deriver = GradeDeriver(config);
 
       ReviewSnapshot mockState(int correct) => ReviewSnapshot(
-            srsState: SrsState.review,
-            intervalDays: 1,
-            ease: 2.5,
-            consecutiveCorrect: correct,
-          );
+        srsState: SrsState.review,
+        intervalDays: 1,
+        ease: 2.5,
+        consecutiveCorrect: correct,
+      );
 
       // Incorrect is ALWAYS again, regardless of time
       expect(
-        deriver.deriveGrade(isCorrect: false, responseMs: 5000, beforeState: mockState(2)),
+        deriver.deriveGrade(
+          isCorrect: false,
+          responseMs: 5000,
+          beforeState: mockState(2),
+        ),
         Grade.again,
       );
 
       // Hesitation (> 25000)
       expect(
-        deriver.deriveGrade(isCorrect: true, responseMs: 25001, beforeState: mockState(2)),
+        deriver.deriveGrade(
+          isCorrect: true,
+          responseMs: 25001,
+          beforeState: mockState(2),
+        ),
         Grade.hard,
       );
 
       // Fast (<= 6000) AND consecutive >= 2
       expect(
-        deriver.deriveGrade(isCorrect: true, responseMs: 6000, beforeState: mockState(2)),
+        deriver.deriveGrade(
+          isCorrect: true,
+          responseMs: 6000,
+          beforeState: mockState(2),
+        ),
         Grade.easy,
       );
 
       // Fast (<= 6000) BUT consecutive < 2
       expect(
-        deriver.deriveGrade(isCorrect: true, responseMs: 6000, beforeState: mockState(1)),
+        deriver.deriveGrade(
+          isCorrect: true,
+          responseMs: 6000,
+          beforeState: mockState(1),
+        ),
         Grade.good,
       );
 
       // Normal time (6000 < x <= 25000)
       expect(
-        deriver.deriveGrade(isCorrect: true, responseMs: 15000, beforeState: mockState(2)),
+        deriver.deriveGrade(
+          isCorrect: true,
+          responseMs: 15000,
+          beforeState: mockState(2),
+        ),
         Grade.good,
       );
     });
 
     test('(c) XP value table §13.11.1', () {
       // Again = 2 XP
-      expect(XpEngine.calculateAnswerXp(grade: Grade.again, wasNew: false, isWeak: false, isNowCorrect: false, isCuringWeakness: false), 2);
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.again,
+          wasNew: false,
+          isWeak: false,
+          isNowCorrect: false,
+          isCuringWeakness: false,
+        ),
+        2,
+      );
 
       // Good/Easy/Hard base = 10 XP
-      expect(XpEngine.calculateAnswerXp(grade: Grade.good, wasNew: false, isWeak: false, isNowCorrect: true, isCuringWeakness: false), 10);
-      expect(XpEngine.calculateAnswerXp(grade: Grade.easy, wasNew: false, isWeak: false, isNowCorrect: true, isCuringWeakness: false), 10);
-      expect(XpEngine.calculateAnswerXp(grade: Grade.hard, wasNew: false, isWeak: false, isNowCorrect: true, isCuringWeakness: false), 10);
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.good,
+          wasNew: false,
+          isWeak: false,
+          isNowCorrect: true,
+          isCuringWeakness: false,
+        ),
+        10,
+      );
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.easy,
+          wasNew: false,
+          isWeak: false,
+          isNowCorrect: true,
+          isCuringWeakness: false,
+        ),
+        10,
+      );
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.hard,
+          wasNew: false,
+          isWeak: false,
+          isNowCorrect: true,
+          isCuringWeakness: false,
+        ),
+        10,
+      );
 
       // wasNew = +2
-      expect(XpEngine.calculateAnswerXp(grade: Grade.good, wasNew: true, isWeak: false, isNowCorrect: true, isCuringWeakness: false), 12);
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.good,
+          wasNew: true,
+          isWeak: false,
+          isNowCorrect: true,
+          isCuringWeakness: false,
+        ),
+        12,
+      );
 
       // isCuringWeakness = +5
-      expect(XpEngine.calculateAnswerXp(grade: Grade.good, wasNew: false, isWeak: true, isNowCorrect: true, isCuringWeakness: true), 15);
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.good,
+          wasNew: false,
+          isWeak: true,
+          isNowCorrect: true,
+          isCuringWeakness: true,
+        ),
+        15,
+      );
 
       // wasNew + isCuringWeakness = +7 (technically wasNew and isCuringWeakness are mutually exclusive in practice, but logic dictates additive)
-      expect(XpEngine.calculateAnswerXp(grade: Grade.good, wasNew: true, isWeak: true, isNowCorrect: true, isCuringWeakness: true), 17);
-      
+      expect(
+        XpEngine.calculateAnswerXp(
+          grade: Grade.good,
+          wasNew: true,
+          isWeak: true,
+          isNowCorrect: true,
+          isCuringWeakness: true,
+        ),
+        17,
+      );
+
       // Session boundaries
-      expect(XpEngine.calculateSessionXp(baseAnswerXpTotal: 100, isQueueExhausted: true, isDailyGoalCrossedInSession: true, currentStreak: 5), 150); // 100 + 20 + 30 = 150
-      expect(XpEngine.calculateSessionXp(baseAnswerXpTotal: 100, isQueueExhausted: true, isDailyGoalCrossedInSession: true, currentStreak: 7), 165); // 150 * 1.1 = 165
-      expect(XpEngine.calculateSessionXp(baseAnswerXpTotal: 100, isQueueExhausted: true, isDailyGoalCrossedInSession: true, currentStreak: 30), 180); // 150 * 1.2 = 180
+      expect(
+        XpEngine.calculateSessionXp(
+          baseAnswerXpTotal: 100,
+          isQueueExhausted: true,
+          isDailyGoalCrossedInSession: true,
+          currentStreak: 5,
+        ),
+        150,
+      ); // 100 + 20 + 30 = 150
+      expect(
+        XpEngine.calculateSessionXp(
+          baseAnswerXpTotal: 100,
+          isQueueExhausted: true,
+          isDailyGoalCrossedInSession: true,
+          currentStreak: 7,
+        ),
+        165,
+      ); // 150 * 1.1 = 165
+      expect(
+        XpEngine.calculateSessionXp(
+          baseAnswerXpTotal: 100,
+          isQueueExhausted: true,
+          isDailyGoalCrossedInSession: true,
+          currentStreak: 30,
+        ),
+        180,
+      ); // 150 * 1.2 = 180
     });
 
     test('(d) Achievement trigger map (from 2.3)', () {
       final codes = AchievementCatalog.all.map((a) => a.code).toSet();
       final expected = {
-        'first_steps', 'streak_7', 'streak_30', 'streak_100', 'goal_50', 'early_bird',
-        'reviews_100', 'reviews_1000', 'reviews_10000', 'perfect_20', 'xp_10000',
-        'mastered_50', 'mastered_500', 'comeback_25', 'topic_master', 'pack_complete',
-        'first_import', 'packs_5', 'explorer'
+        'first_steps',
+        'streak_7',
+        'streak_30',
+        'streak_100',
+        'goal_50',
+        'early_bird',
+        'reviews_100',
+        'reviews_1000',
+        'reviews_10000',
+        'perfect_20',
+        'xp_10000',
+        'mastered_50',
+        'mastered_500',
+        'comeback_25',
+        'topic_master',
+        'pack_complete',
+        'first_import',
+        'packs_5',
+        'explorer',
       };
-      
+
       expect(codes.containsAll(expected), isTrue);
       expect(expected.containsAll(codes), isTrue);
     });
@@ -148,9 +270,12 @@ void main() {
       // but we can ensure the logic matches the invariant description.
       // Wait, we can test this logic quickly if we extract it or just document it.
       // Let's implement a quick mock test of the logic block.
-      
+
       String getReviewKind(SrsState state, String argsMode, bool isDue) {
-        final isAcquisitionState = state == SrsState.fresh || state == SrsState.learning || state == SrsState.relearning;
+        final isAcquisitionState =
+            state == SrsState.fresh ||
+            state == SrsState.learning ||
+            state == SrsState.relearning;
         if (isAcquisitionState) {
           return 'learning';
         } else if (argsMode == 'daily') {
@@ -159,14 +284,14 @@ void main() {
           return 'extra';
         }
       }
-      
+
       expect(getReviewKind(SrsState.fresh, 'daily', true), 'learning');
       expect(getReviewKind(SrsState.learning, 'extra', false), 'learning');
       expect(getReviewKind(SrsState.relearning, 'daily', false), 'learning');
-      
+
       expect(getReviewKind(SrsState.review, 'daily', true), 'scheduled');
       expect(getReviewKind(SrsState.review, 'daily', false), 'extra');
-      
+
       expect(getReviewKind(SrsState.review, 'cram', true), 'extra');
     });
   });

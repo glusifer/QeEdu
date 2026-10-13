@@ -150,7 +150,9 @@ class _ManageCertificationSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final packsAsync = ref.watch(packsStreamProvider);
-    final linkedNamesAsync = ref.watch(_linkedPackIdsProvider(certification.id));
+    final linkedNamesAsync = ref.watch(
+      _linkedPackIdsProvider(certification.id),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -210,7 +212,9 @@ class _ManageCertificationSheet extends ConsumerWidget {
                         } else {
                           await repo.unlinkPack(certification.id, pack.id);
                         }
-                        ref.invalidate(_linkedPackIdsProvider(certification.id));
+                        ref.invalidate(
+                          _linkedPackIdsProvider(certification.id),
+                        );
                       },
                     );
                   },

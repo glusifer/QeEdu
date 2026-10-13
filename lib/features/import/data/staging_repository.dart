@@ -22,7 +22,9 @@ class StagingRepository {
     required String sourceName,
     required String packUid,
   }) async {
-    final batchId = await _db.into(_db.importBatches).insert(
+    final batchId = await _db
+        .into(_db.importBatches)
+        .insert(
           ImportBatchesCompanion.insert(
             sourceType: sourceType,
             sourceName: sourceName,
@@ -77,14 +79,16 @@ class StagingRepository {
           };
 
           final validationList = findings
-              .map((f) => {
-                    'code': f.code.code,
-                    'severity': f.code.severity.name,
-                    'message': f.code.message,
-                    'rowNumber': f.rowNumber,
-                    'columnName': f.columnName,
-                    'offendingValue': f.offendingValue,
-                  })
+              .map(
+                (f) => {
+                  'code': f.code.code,
+                  'severity': f.code.severity.name,
+                  'message': f.code.message,
+                  'rowNumber': f.rowNumber,
+                  'columnName': f.columnName,
+                  'offendingValue': f.offendingValue,
+                },
+              )
               .toList();
 
           return StagedQuestionsCompanion.insert(
@@ -117,9 +121,9 @@ class StagingRepository {
         'warnings': warningCount,
       };
 
-      await (_db.update(_db.importBatches)
-            ..where((b) => b.id.equals(batchId)))
-          .write(
+      await (_db.update(
+        _db.importBatches,
+      )..where((b) => b.id.equals(batchId))).write(
         ImportBatchesCompanion(
           state: const Value('validated'),
           totalsJson: Value(jsonEncode(totals)),
@@ -130,14 +134,16 @@ class StagingRepository {
 
   /// Returns a stream of the target import batch.
   Stream<ImportBatch?> watchBatch(int batchId) {
-    return (_db.select(_db.importBatches)..where((b) => b.id.equals(batchId)))
-        .watchSingleOrNull();
+    return (_db.select(
+      _db.importBatches,
+    )..where((b) => b.id.equals(batchId))).watchSingleOrNull();
   }
 
   /// Returns the current import batch record.
   Future<ImportBatch?> getBatch(int batchId) async {
-    return (_db.select(_db.importBatches)..where((b) => b.id.equals(batchId)))
-        .getSingleOrNull();
+    return (_db.select(
+      _db.importBatches,
+    )..where((b) => b.id.equals(batchId))).getSingleOrNull();
   }
 
   /// Returns all staged question rows for the given batch.
@@ -198,7 +204,9 @@ class StagingRepository {
         .write(const ImportBatchesCompanion(state: Value('committing')));
 
     // 1. Upsert Pack
-    final packId = await _db.into(_db.packs).insert(
+    final packId = await _db
+        .into(_db.packs)
+        .insert(
           PacksCompanion.insert(
             packUid: meta.packId,
             title: meta.title,
@@ -206,8 +214,8 @@ class StagingRepository {
             version: Value(meta.version),
             schemaVersion:
                 pack.chapterIntros.isNotEmpty || meta.overview.isNotEmpty
-                    ? 2
-                    : 1,
+                ? 2
+                : 1,
             language: Value(meta.language),
             author: Value(meta.author),
             description: Value(meta.description),
@@ -225,17 +233,22 @@ class StagingRepository {
     int sortOrder = 0;
     for (final topicName in topicNames) {
       final intro = pack.chapterIntros[topicName];
-      final tid = await _db.into(_db.topics).insert(
+      final tid = await _db
+          .into(_db.topics)
+          .insert(
             TopicsCompanion.insert(
               packId: packId,
               name: topicName,
               sortOrder: sortOrder++,
-              summary:
-                  intro != null ? Value(intro.summary) : const Value.absent(),
-              keyPoints:
-                  intro != null ? Value(intro.keyPoints) : const Value.absent(),
-              whyEssential:
-                  intro != null ? Value(intro.whyEssential) : const Value.absent(),
+              summary: intro != null
+                  ? Value(intro.summary)
+                  : const Value.absent(),
+              keyPoints: intro != null
+                  ? Value(intro.keyPoints)
+                  : const Value.absent(),
+              whyEssential: intro != null
+                  ? Value(intro.whyEssential)
+                  : const Value.absent(),
             ),
             mode: InsertMode.insertOrReplace,
           );
@@ -261,7 +274,9 @@ class StagingRepository {
           final topicName = jsonMap['topic'] as String? ?? '';
           final tid = topicIdMap[topicName] ?? topicIdMap.values.first;
 
-          final qId = await _db.into(_db.questions).insert(
+          final qId = await _db
+              .into(_db.questions)
+              .insert(
                 QuestionsCompanion.insert(
                   packId: packId,
                   topicId: tid,
@@ -282,7 +297,9 @@ class StagingRepository {
               );
 
           // Ensure review_state exists for question
-          await _db.into(_db.reviewStates).insert(
+          await _db
+              .into(_db.reviewStates)
+              .insert(
                 ReviewStatesCompanion.insert(
                   questionId: Value(qId),
                   srsState: 'fresh',
@@ -307,39 +324,47 @@ class StagingRepository {
 
   /// Cancels any staged/validated batches older than 24 hours.
   Future<int> runJanitor() async {
-    final cutoff = DateTime.now().millisecondsSinceEpoch - (24 * 60 * 60 * 1000);
-    return (_db.update(_db.importBatches)
-          ..where((b) =>
+    final cutoff =
+        DateTime.now().millisecondsSinceEpoch - (24 * 60 * 60 * 1000);
+    return (_db.update(_db.importBatches)..where(
+          (b) =>
               b.state.isIn(['staged', 'validated']) &
-              b.createdAt.isSmallerThanValue(cutoff)))
+              b.createdAt.isSmallerThanValue(cutoff),
+        ))
         .write(const ImportBatchesCompanion(state: Value('cancelled')));
   }
 
   /// Checks if the pack has a recent committed import batch that can be undone.
   Future<bool> canUndoImport(String packUid) async {
-    final batch = await (_db.select(_db.importBatches)
-          ..where((b) => b.packUid.equals(packUid) & b.state.equals('committed'))
-          ..orderBy([(b) => OrderingTerm.desc(b.createdAt)])
-          ..limit(1))
-        .getSingleOrNull();
+    final batch =
+        await (_db.select(_db.importBatches)
+              ..where(
+                (b) => b.packUid.equals(packUid) & b.state.equals('committed'),
+              )
+              ..orderBy([(b) => OrderingTerm.desc(b.createdAt)])
+              ..limit(1))
+            .getSingleOrNull();
     return batch != null;
   }
 
   /// Undoes the last committed import batch for a pack, reverting added questions.
   Future<void> undoLastImport(String packUid) async {
-    final batch = await (_db.select(_db.importBatches)
-          ..where((b) => b.packUid.equals(packUid) & b.state.equals('committed'))
-          ..orderBy([(b) => OrderingTerm.desc(b.createdAt)])
-          ..limit(1))
-        .getSingleOrNull();
+    final batch =
+        await (_db.select(_db.importBatches)
+              ..where(
+                (b) => b.packUid.equals(packUid) & b.state.equals('committed'),
+              )
+              ..orderBy([(b) => OrderingTerm.desc(b.createdAt)])
+              ..limit(1))
+            .getSingleOrNull();
 
     if (batch == null) return;
 
     final stagedRows = await getStagedQuestions(batch.id);
 
-    final pack = await (_db.select(_db.packs)
-          ..where((p) => p.packUid.equals(packUid)))
-        .getSingleOrNull();
+    final pack = await (_db.select(
+      _db.packs,
+    )..where((p) => p.packUid.equals(packUid))).getSingleOrNull();
 
     if (pack == null) return;
 
@@ -348,15 +373,14 @@ class StagingRepository {
         if (sq.action == 'add') {
           final jsonMap = jsonDecode(sq.canonicalJson) as Map<String, dynamic>;
           final qUid = jsonMap['id'] as String? ?? '';
-          await (_db.delete(_db.questions)
-                ..where((q) =>
-                    q.packId.equals(pack.id) & q.questionUid.equals(qUid)))
+          await (_db.delete(_db.questions)..where(
+                (q) => q.packId.equals(pack.id) & q.questionUid.equals(qUid),
+              ))
               .go();
         }
       }
 
-      await (_db.update(_db.importBatches)
-            ..where((b) => b.id.equals(batch.id)))
+      await (_db.update(_db.importBatches)..where((b) => b.id.equals(batch.id)))
           .write(const ImportBatchesCompanion(state: Value('cancelled')));
     });
   }

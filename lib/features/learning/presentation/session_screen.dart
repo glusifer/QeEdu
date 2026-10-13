@@ -178,7 +178,9 @@ class SessionScreen extends ConsumerWidget {
                   Consumer(
                     builder: (context, ref, _) {
                       final isStarred =
-                          ref.watch(isStarredProvider(question.id)).valueOrNull ??
+                          ref
+                              .watch(isStarredProvider(question.id))
+                              .valueOrNull ??
                           false;
                       return IconButton(
                         icon: Icon(
@@ -232,8 +234,8 @@ class SessionScreen extends ConsumerWidget {
                           icon: Icons.check_circle_outline,
                           label: 'Learned',
                           value: state.learnedCount,
-                          backgroundColor:
-                              context.qeColors.qeSuccess.withValues(alpha: 0.15),
+                          backgroundColor: context.qeColors.qeSuccess
+                              .withValues(alpha: 0.15),
                           foregroundColor: context.qeColors.qeSuccess,
                         ),
                         const SizedBox(width: 6),
@@ -241,8 +243,8 @@ class SessionScreen extends ConsumerWidget {
                           icon: Icons.replay,
                           label: 'To Repeat',
                           value: state.retryCount,
-                          backgroundColor:
-                              context.qeColors.qeWarning.withValues(alpha: 0.15),
+                          backgroundColor: context.qeColors.qeWarning
+                              .withValues(alpha: 0.15),
                           foregroundColor: context.qeColors.qeWarning,
                         ),
                       ],

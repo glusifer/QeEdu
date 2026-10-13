@@ -52,52 +52,55 @@ void main() {
     expect(outcome.grade, equals(Grade.good)); // Or easy depending on config
   });
 
-  test('AnswerProcessor emits scheduled reviewKind for due card in daily mode', () {
-    const config = SrsConfig();
-    const gradeDeriver = GradeDeriver(config);
-    const engine = QeSREngine(config: config);
-    final processor = AnswerProcessor(
-      config: config,
-      gradeDeriver: gradeDeriver,
-      engine: engine,
-    );
+  test(
+    'AnswerProcessor emits scheduled reviewKind for due card in daily mode',
+    () {
+      const config = SrsConfig();
+      const gradeDeriver = GradeDeriver(config);
+      const engine = QeSREngine(config: config);
+      final processor = AnswerProcessor(
+        config: config,
+        gradeDeriver: gradeDeriver,
+        engine: engine,
+      );
 
-    const question = Question(
-      id: 1,
-      packId: 1,
-      topicId: 1,
-      questionUid: 'q1',
-      contentHash: 'hash',
-      qtype: 'single',
-      stem: 'stem',
-      optionsJson: '[]',
-      correctJson: '[]',
-      difficulty: 1,
-      explanation: '',
-      isActive: true,
-      mediaJson: '[]',
-      reference: '',
-      subtopic: '',
-      tags: '',
-    );
+      const question = Question(
+        id: 1,
+        packId: 1,
+        topicId: 1,
+        questionUid: 'q1',
+        contentHash: 'hash',
+        qtype: 'single',
+        stem: 'stem',
+        optionsJson: '[]',
+        correctJson: '[]',
+        difficulty: 1,
+        explanation: '',
+        isActive: true,
+        mediaJson: '[]',
+        reference: '',
+        subtopic: '',
+        tags: '',
+      );
 
-    final now = DateTime(2026, 1, 1);
-    final past = now.subtract(const Duration(days: 1));
+      final now = DateTime(2026, 1, 1);
+      final past = now.subtract(const Duration(days: 1));
 
-    final outcome = processor.processAnswer(
-      question: question,
-      oldSnapshot: ReviewSnapshot(
-        srsState: SrsState.review,
-        dueAt: past.millisecondsSinceEpoch,
-      ),
-      isCorrect: true,
-      responseMs: 5000,
-      recentAccuracy: [],
-      now: now,
-      wasWeak: false,
-      argsMode: 'daily',
-    );
+      final outcome = processor.processAnswer(
+        question: question,
+        oldSnapshot: ReviewSnapshot(
+          srsState: SrsState.review,
+          dueAt: past.millisecondsSinceEpoch,
+        ),
+        isCorrect: true,
+        responseMs: 5000,
+        recentAccuracy: [],
+        now: now,
+        wasWeak: false,
+        argsMode: 'daily',
+      );
 
-    expect(outcome.reviewKind, equals('scheduled'));
-  });
+      expect(outcome.reviewKind, equals('scheduled'));
+    },
+  );
 }

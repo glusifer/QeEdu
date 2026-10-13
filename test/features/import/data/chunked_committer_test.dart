@@ -17,60 +17,66 @@ void main() {
     await db.close();
   });
 
-  test('commitBatchChunked commits questions and updates batch status to committed', () async {
-    final batchId = await repository.createBatch(
-      sourceType: 'csv',
-      sourceName: 'test.csv',
-      packUid: 'chunk-pack',
-    );
+  test(
+    'commitBatchChunked commits questions and updates batch status to committed',
+    () async {
+      final batchId = await repository.createBatch(
+        sourceType: 'csv',
+        sourceName: 'test.csv',
+        packUid: 'chunk-pack',
+      );
 
-    const pack = ParsedPack(
-      metadata: ParsedMetadata(
-        packId: 'chunk-pack',
-        title: 'Chunk Pack',
-        version: 1,
-        language: 'en',
-      ),
-      questions: [
-        ParsedQuestion(
-          id: 'q1',
-          type: 'mcq',
-          question: 'Q1',
-          options: ['A', 'B'],
-          correctIndices: [0],
-          topic: 'General',
-          difficulty: 3,
-          tags: [],
+      const pack = ParsedPack(
+        metadata: ParsedMetadata(
+          packId: 'chunk-pack',
+          title: 'Chunk Pack',
+          version: 1,
+          language: 'en',
         ),
-        ParsedQuestion(
-          id: 'q2',
-          type: 'mcq',
-          question: 'Q2',
-          options: ['C', 'D'],
-          correctIndices: [1],
-          topic: 'General',
-          difficulty: 3,
-          tags: [],
-        ),
-      ],
-      findings: [],
-    );
+        questions: [
+          ParsedQuestion(
+            id: 'q1',
+            type: 'mcq',
+            question: 'Q1',
+            options: ['A', 'B'],
+            correctIndices: [0],
+            topic: 'General',
+            difficulty: 3,
+            tags: [],
+          ),
+          ParsedQuestion(
+            id: 'q2',
+            type: 'mcq',
+            question: 'Q2',
+            options: ['C', 'D'],
+            correctIndices: [1],
+            topic: 'General',
+            difficulty: 3,
+            tags: [],
+          ),
+        ],
+        findings: [],
+      );
 
-    await repository.stageParsedPack(batchId, pack);
-    await repository.commitBatchChunked(batchId: batchId, pack: pack);
+      await repository.stageParsedPack(batchId, pack);
+      await repository.commitBatchChunked(batchId: batchId, pack: pack);
 
-    final updatedBatch = await repository.getBatch(batchId);
-    expect(updatedBatch!.state, equals('committed'));
-    expect(updatedBatch.committedChunks, equals(2));
+      final updatedBatch = await repository.getBatch(batchId);
+      expect(updatedBatch!.state, equals('committed'));
+      expect(updatedBatch.committedChunks, equals(2));
 
-    final questions = await db.select(db.questions).get();
-    expect(questions, hasLength(2));
-  });
+      final questions = await db.select(db.questions).get();
+      expect(questions, hasLength(2));
+    },
+  );
 
   test('runJanitor cancels batches older than 24 hours', () async {
-    final oldCutoff = DateTime.now().millisecondsSinceEpoch - (25 * 60 * 60 * 1000);
+    final oldCutoff =
+        DateTime.now().millisecondsSinceEpoch - (25 * 60 * 60 * 1000);
 
-    final oldBatchId = await db.into(db.importBatches).insert(
+    final oldBatchId = await db
+        .into(db.importBatches)
+        .insert(
           ImportBatchesCompanion.insert(
             sourceType: 'csv',
             sourceName: 'old.csv',

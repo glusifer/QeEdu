@@ -41,8 +41,7 @@ class SettingsService {
     await _prefs.setInt(_kDailyGoal, value);
   }
 
-  bool get onboardingCompleted =>
-      _prefs.getBool(_kOnboardingCompleted) ?? true;
+  bool get onboardingCompleted => _prefs.getBool(_kOnboardingCompleted) ?? true;
 
   Future<void> setOnboardingCompleted(bool value) async {
     await _prefs.setBool(_kOnboardingCompleted, value);
@@ -140,8 +139,7 @@ class SettingsService {
   static const String _kAutoBackupFolder = 'auto_backup_folder';
   static const String _kAutoBackupKeepN = 'auto_backup_keep_n';
 
-  bool get autoBackupEnabled =>
-      _prefs.getBool(_kAutoBackupEnabled) ?? false;
+  bool get autoBackupEnabled => _prefs.getBool(_kAutoBackupEnabled) ?? false;
   Future<void> setAutoBackupEnabled(bool value) async =>
       await _prefs.setBool(_kAutoBackupEnabled, value);
 

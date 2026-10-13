@@ -17,50 +17,53 @@ void main() {
     await db.close();
   });
 
-  test('undoLastImport reverts added questions and marks batch cancelled', () async {
-    final batchId = await repository.createBatch(
-      sourceType: 'csv',
-      sourceName: 'undo.csv',
-      packUid: 'undo-pack',
-    );
+  test(
+    'undoLastImport reverts added questions and marks batch cancelled',
+    () async {
+      final batchId = await repository.createBatch(
+        sourceType: 'csv',
+        sourceName: 'undo.csv',
+        packUid: 'undo-pack',
+      );
 
-    const pack = ParsedPack(
-      metadata: ParsedMetadata(
-        packId: 'undo-pack',
-        title: 'Undo Pack',
-        version: 1,
-        language: 'en',
-      ),
-      questions: [
-        ParsedQuestion(
-          id: 'q1',
-          type: 'mcq',
-          question: 'Question 1',
-          options: ['A', 'B'],
-          correctIndices: [0],
-          topic: 'Topic 1',
-          difficulty: 3,
-          tags: [],
+      const pack = ParsedPack(
+        metadata: ParsedMetadata(
+          packId: 'undo-pack',
+          title: 'Undo Pack',
+          version: 1,
+          language: 'en',
         ),
-      ],
-      findings: [],
-    );
+        questions: [
+          ParsedQuestion(
+            id: 'q1',
+            type: 'mcq',
+            question: 'Question 1',
+            options: ['A', 'B'],
+            correctIndices: [0],
+            topic: 'Topic 1',
+            difficulty: 3,
+            tags: [],
+          ),
+        ],
+        findings: [],
+      );
 
-    await repository.stageParsedPack(batchId, pack);
-    await repository.commitBatchChunked(batchId: batchId, pack: pack);
+      await repository.stageParsedPack(batchId, pack);
+      await repository.commitBatchChunked(batchId: batchId, pack: pack);
 
-    expect(await repository.canUndoImport('undo-pack'), isTrue);
+      expect(await repository.canUndoImport('undo-pack'), isTrue);
 
-    final questionsBefore = await db.select(db.questions).get();
-    expect(questionsBefore, hasLength(1));
+      final questionsBefore = await db.select(db.questions).get();
+      expect(questionsBefore, hasLength(1));
 
-    await repository.undoLastImport('undo-pack');
+      await repository.undoLastImport('undo-pack');
 
-    final questionsAfter = await db.select(db.questions).get();
-    expect(questionsAfter, isEmpty);
+      final questionsAfter = await db.select(db.questions).get();
+      expect(questionsAfter, isEmpty);
 
-    final batchAfter = await repository.getBatch(batchId);
-    expect(batchAfter!.state, equals('cancelled'));
-    expect(await repository.canUndoImport('undo-pack'), isFalse);
-  });
+      final batchAfter = await repository.getBatch(batchId);
+      expect(batchAfter!.state, equals('cancelled'));
+      expect(await repository.canUndoImport('undo-pack'), isFalse);
+    },
+  );
 }

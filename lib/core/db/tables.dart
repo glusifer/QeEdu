@@ -245,8 +245,9 @@ class Certifications extends Table {
   TextColumn get name => text()();
   IntColumn get examDate => integer().nullable()();
   IntColumn get targetScore => integer().nullable()();
-  TextColumn get status =>
-      text().withDefault(const Constant('planned'))(); // planned|scheduled|passed|failed
+  TextColumn get status => text().withDefault(
+    const Constant('planned'),
+  )(); // planned|scheduled|passed|failed
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 }

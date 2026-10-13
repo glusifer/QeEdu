@@ -21,9 +21,7 @@ void main() {
     QeLog.error('Bootstrap DB crash', 'DB locked');
 
     await tester.pumpWidget(
-      const FatalErrorScreen(
-        error: 'DatabaseException: DB locked',
-      ),
+      const FatalErrorScreen(error: 'DatabaseException: DB locked'),
     );
 
     expect(find.text('qeEdu failed to start'), findsOneWidget);

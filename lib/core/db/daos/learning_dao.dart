@@ -244,14 +244,12 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     // 3. Fallback A: Fetch non-suspended cards (excluding fresh cards unless allowUnlimitedNew is true)
     if (result.length < limit) {
       final existingIds = result.map((q) => q.id).toList();
-      final qAny =
-          select(questions).join([
-              innerJoin(
-                reviewStates,
-                reviewStates.questionId.equalsExp(questions.id),
-              ),
-            ])
-            ..where(reviewStates.isSuspended.equals(false));
+      final qAny = select(questions).join([
+        innerJoin(
+          reviewStates,
+          reviewStates.questionId.equalsExp(questions.id),
+        ),
+      ])..where(reviewStates.isSuspended.equals(false));
 
       if (!allowUnlimitedNew) {
         qAny.where(reviewStates.srsState.isNotIn(['fresh']));
@@ -272,14 +270,12 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     // If result is empty or still below limit, pull non-suspended cards in scope (even if in result)
     // so the user can always practice as much as they want!
     if (result.length < limit) {
-      final qAllInScope =
-          select(questions).join([
-              innerJoin(
-                reviewStates,
-                reviewStates.questionId.equalsExp(questions.id),
-              ),
-            ])
-            ..where(reviewStates.isSuspended.equals(false));
+      final qAllInScope = select(questions).join([
+        innerJoin(
+          reviewStates,
+          reviewStates.questionId.equalsExp(questions.id),
+        ),
+      ])..where(reviewStates.isSuspended.equals(false));
 
       if (!allowUnlimitedNew) {
         qAllInScope.where(reviewStates.srsState.isNotIn(['fresh']));

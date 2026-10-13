@@ -26,23 +26,23 @@ class DiffService {
     required int batchId,
     required String packUid,
   }) async {
-    final pack = await (_db.select(_db.packs)
-          ..where((p) => p.packUid.equals(packUid)))
-        .getSingleOrNull();
+    final pack = await (_db.select(
+      _db.packs,
+    )..where((p) => p.packUid.equals(packUid))).getSingleOrNull();
 
     final liveMap = <String, String>{}; // questionUid -> contentHash
     if (pack != null) {
-      final liveQuestions = await (_db.select(_db.questions)
-            ..where((q) => q.packId.equals(pack.id)))
-          .get();
+      final liveQuestions = await (_db.select(
+        _db.questions,
+      )..where((q) => q.packId.equals(pack.id))).get();
       for (final q in liveQuestions) {
         liveMap[q.questionUid] = q.contentHash;
       }
     }
 
-    final stagedQuestions = await (_db.select(_db.stagedQuestions)
-          ..where((sq) => sq.batchId.equals(batchId)))
-        .get();
+    final stagedQuestions = await (_db.select(
+      _db.stagedQuestions,
+    )..where((sq) => sq.batchId.equals(batchId))).get();
 
     int adds = 0;
     int updates = 0;
@@ -53,9 +53,10 @@ class DiffService {
         String action = 'add';
         // Parse canonical JSON to get questionUid
         final contentHash = sq.contentHash;
-        final liveHash = liveMap[sq.canonicalJson.contains('"id":')
-            ? _extractIdFromCanonicalJson(sq.canonicalJson)
-            : ''];
+        final liveHash =
+            liveMap[sq.canonicalJson.contains('"id":')
+                ? _extractIdFromCanonicalJson(sq.canonicalJson)
+                : ''];
 
         if (liveHash != null) {
           if (liveHash == contentHash) {

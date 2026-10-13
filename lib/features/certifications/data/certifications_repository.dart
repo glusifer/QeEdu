@@ -90,10 +90,9 @@ class CertificationsRepository {
   }
 
   Future<void> unlinkPack(int certId, int packId) async {
-    await (db.delete(db.certificationPacks)..where(
-          (t) => t.certId.equals(certId) & t.packId.equals(packId),
-        ))
-        .go();
+    await (db.delete(
+      db.certificationPacks,
+    )..where((t) => t.certId.equals(certId) & t.packId.equals(packId))).go();
   }
 
   Future<Set<int>> getLinkedPackIds(int certId) async {
@@ -115,8 +114,9 @@ class CertificationsRepository {
     final rows = await query.get();
     return {
       for (final r in rows)
-        r.readTable(db.certificationPacks).packId:
-            r.readTable(db.certifications).name,
+        r.readTable(db.certificationPacks).packId: r
+            .readTable(db.certifications)
+            .name,
     };
   }
 
@@ -170,8 +170,10 @@ class CertificationsRepository {
         await (db.select(db.certifications)
               ..where((t) => t.examDate.isBiggerOrEqualValue(nowMs))
               ..orderBy([
-                (t) =>
-                    OrderingTerm(expression: t.examDate, mode: OrderingMode.asc),
+                (t) => OrderingTerm(
+                  expression: t.examDate,
+                  mode: OrderingMode.asc,
+                ),
               ])
               ..limit(1))
             .get();
@@ -179,9 +181,7 @@ class CertificationsRepository {
   }
 }
 
-final certificationsStreamProvider = StreamProvider<List<Certification>>((
-  ref,
-) {
+final certificationsStreamProvider = StreamProvider<List<Certification>>((ref) {
   return ref.watch(certificationsRepositoryProvider).watchCertifications();
 });
 

@@ -37,11 +37,14 @@ class CollectionsRepository {
     return query.watch().asyncMap((rows) async {
       final result = <CollectionWithCount>[];
       for (final c in rows) {
-        final count = await (db.selectOnly(db.collectionItems)
-              ..addColumns([db.collectionItems.questionId.count()])
-              ..where(db.collectionItems.collectionId.equals(c.id)))
-            .map((row) => row.read(db.collectionItems.questionId.count()) ?? 0)
-            .getSingle();
+        final count =
+            await (db.selectOnly(db.collectionItems)
+                  ..addColumns([db.collectionItems.questionId.count()])
+                  ..where(db.collectionItems.collectionId.equals(c.id)))
+                .map(
+                  (row) => row.read(db.collectionItems.questionId.count()) ?? 0,
+                )
+                .getSingle();
         result.add(CollectionWithCount(collection: c, questionCount: count));
       }
       return result;
@@ -62,9 +65,7 @@ class CollectionsRepository {
   }
 
   Future<void> renameCollection(int id, String name) async {
-    await (db.update(
-      db.collections,
-    )..where((t) => t.id.equals(id))).write(
+    await (db.update(db.collections)..where((t) => t.id.equals(id))).write(
       CollectionsCompanion(
         name: Value(name),
         updatedAt: Value(clock.now().millisecondsSinceEpoch),
@@ -112,14 +113,15 @@ class CollectionsRepository {
   /// query per visible list item. Callers invalidate [isStarredProvider] after
   /// [toggleStarred] — the same pattern `questionNoteProvider` uses.
   Future<bool> isStarred(int questionId) async {
-    final query = db.select(db.collectionItems).join([
-      innerJoin(
-        db.collections,
-        db.collections.id.equalsExp(db.collectionItems.collectionId),
-      ),
-    ])
-      ..where(db.collections.name.equals(starredCollectionName))
-      ..where(db.collectionItems.questionId.equals(questionId));
+    final query =
+        db.select(db.collectionItems).join([
+            innerJoin(
+              db.collections,
+              db.collections.id.equalsExp(db.collectionItems.collectionId),
+            ),
+          ])
+          ..where(db.collections.name.equals(starredCollectionName))
+          ..where(db.collectionItems.questionId.equals(questionId));
 
     final rows = await query.get();
     return rows.isNotEmpty;
@@ -127,12 +129,13 @@ class CollectionsRepository {
 
   Future<void> toggleStarred(int questionId) async {
     final starredId = await getOrCreateStarredCollectionId();
-    final existing = await (db.select(db.collectionItems)..where(
-          (t) =>
-              t.collectionId.equals(starredId) &
-              t.questionId.equals(questionId),
-        ))
-        .getSingleOrNull();
+    final existing =
+        await (db.select(db.collectionItems)..where(
+              (t) =>
+                  t.collectionId.equals(starredId) &
+                  t.questionId.equals(questionId),
+            ))
+            .getSingleOrNull();
     if (existing != null) {
       await removeQuestion(starredId, questionId);
     } else {
@@ -141,23 +144,21 @@ class CollectionsRepository {
   }
 
   Stream<List<QuestionWithTopic>> watchCollectionQuestions(int collectionId) {
-    final query = db.select(db.collectionItems).join([
-      innerJoin(
-        db.questions,
-        db.questions.id.equalsExp(db.collectionItems.questionId),
-      ),
-      innerJoin(
-        db.topics,
-        db.topics.id.equalsExp(db.questions.topicId),
-      ),
-    ])
-      ..where(db.collectionItems.collectionId.equals(collectionId))
-      ..orderBy([
-        OrderingTerm(
-          expression: db.collectionItems.addedAt,
-          mode: OrderingMode.desc,
-        ),
-      ]);
+    final query =
+        db.select(db.collectionItems).join([
+            innerJoin(
+              db.questions,
+              db.questions.id.equalsExp(db.collectionItems.questionId),
+            ),
+            innerJoin(db.topics, db.topics.id.equalsExp(db.questions.topicId)),
+          ])
+          ..where(db.collectionItems.collectionId.equals(collectionId))
+          ..orderBy([
+            OrderingTerm(
+              expression: db.collectionItems.addedAt,
+              mode: OrderingMode.desc,
+            ),
+          ]);
 
     return query.watch().map((rows) {
       return rows
@@ -172,15 +173,16 @@ class CollectionsRepository {
   }
 
   Future<List<int>> getQuestionIds(int collectionId) async {
-    final rows = await (db.select(db.collectionItems)
-          ..where((t) => t.collectionId.equals(collectionId))
-          ..orderBy([
-            (t) => OrderingTerm(
-              expression: t.addedAt,
-              mode: OrderingMode.desc,
-            ),
-          ]))
-        .get();
+    final rows =
+        await (db.select(db.collectionItems)
+              ..where((t) => t.collectionId.equals(collectionId))
+              ..orderBy([
+                (t) => OrderingTerm(
+                  expression: t.addedAt,
+                  mode: OrderingMode.desc,
+                ),
+              ]))
+            .get();
     return rows.map((r) => r.questionId).toList();
   }
 }

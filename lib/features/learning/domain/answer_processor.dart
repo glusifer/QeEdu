@@ -77,7 +77,7 @@ class AnswerProcessor {
 
     final cured = wasWeak && !isNowWeak && isCorrect;
     final wasNew = oldSnapshot.srsState == SrsState.fresh;
-    
+
     final answerXp = XpEngine.calculateAnswerXp(
       grade: grade,
       wasNew: wasNew,

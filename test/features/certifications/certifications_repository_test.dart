@@ -85,80 +85,92 @@ void main() {
       expect(await repo.getLinkedPackIds(id), isEmpty);
     });
 
-    test('getNearestUpcomingExam ignores past exams and picks soonest', () async {
-      await repo.createCertification(
-        name: 'Past Exam',
-        examDate: DateTime(2025, 1, 1),
-      );
-      final farId = await repo.createCertification(
-        name: 'Far Exam',
-        examDate: DateTime(2026, 6, 1),
-      );
-      final nearId = await repo.createCertification(
-        name: 'Near Exam',
-        examDate: DateTime(2026, 2, 1),
-      );
-      await repo.createCertification(name: 'No Date Exam');
+    test(
+      'getNearestUpcomingExam ignores past exams and picks soonest',
+      () async {
+        await repo.createCertification(
+          name: 'Past Exam',
+          examDate: DateTime(2025, 1, 1),
+        );
+        final farId = await repo.createCertification(
+          name: 'Far Exam',
+          examDate: DateTime(2026, 6, 1),
+        );
+        final nearId = await repo.createCertification(
+          name: 'Near Exam',
+          examDate: DateTime(2026, 2, 1),
+        );
+        await repo.createCertification(name: 'No Date Exam');
 
-      final nearest = await repo.getNearestUpcomingExam();
-      expect(nearest, isNotNull);
-      expect(nearest!.id, nearId);
-      expect(nearest.id, isNot(farId));
-    });
+        final nearest = await repo.getNearestUpcomingExam();
+        expect(nearest, isNotNull);
+        expect(nearest!.id, nearId);
+        expect(nearest.id, isNot(farId));
+      },
+    );
   });
 
   group('grouping query', () {
-    test('watchPackGroups groups linked packs under their certification', () async {
-      final packA = await insertPack('a');
-      final packB = await insertPack('b');
-      final packC = await insertPack('c'); // unlinked
+    test(
+      'watchPackGroups groups linked packs under their certification',
+      () async {
+        final packA = await insertPack('a');
+        final packB = await insertPack('b');
+        final packC = await insertPack('c'); // unlinked
 
-      final certId = await repo.createCertification(
-        name: 'AWS SAA',
-        examDate: DateTime(2026, 3, 1),
-      );
-      await repo.linkPack(certId, packA);
-      await repo.linkPack(certId, packB);
+        final certId = await repo.createCertification(
+          name: 'AWS SAA',
+          examDate: DateTime(2026, 3, 1),
+        );
+        await repo.linkPack(certId, packA);
+        await repo.linkPack(certId, packB);
 
-      final groups = await repo.watchPackGroups().first;
-      expect(groups.length, 2);
+        final groups = await repo.watchPackGroups().first;
+        expect(groups.length, 2);
 
-      final certGroup = groups.firstWhere((g) => g.certification != null);
-      expect(certGroup.certification!.id, certId);
-      expect(certGroup.packs.map((p) => p.id).toSet(), {packA, packB});
+        final certGroup = groups.firstWhere((g) => g.certification != null);
+        expect(certGroup.certification!.id, certId);
+        expect(certGroup.packs.map((p) => p.id).toSet(), {packA, packB});
 
-      final ungrouped = groups.firstWhere((g) => g.certification == null);
-      expect(ungrouped.packs.map((p) => p.id).toSet(), {packC});
-    });
+        final ungrouped = groups.firstWhere((g) => g.certification == null);
+        expect(ungrouped.packs.map((p) => p.id).toSet(), {packC});
+      },
+    );
 
-    test('watchPackGroups sorts certified groups by nearest exam date first', () async {
-      final packA = await insertPack('a');
-      final packB = await insertPack('b');
+    test(
+      'watchPackGroups sorts certified groups by nearest exam date first',
+      () async {
+        final packA = await insertPack('a');
+        final packB = await insertPack('b');
 
-      final farId = await repo.createCertification(
-        name: 'Far',
-        examDate: DateTime(2026, 12, 1),
-      );
-      final nearId = await repo.createCertification(
-        name: 'Near',
-        examDate: DateTime(2026, 2, 1),
-      );
-      await repo.linkPack(farId, packA);
-      await repo.linkPack(nearId, packB);
+        final farId = await repo.createCertification(
+          name: 'Far',
+          examDate: DateTime(2026, 12, 1),
+        );
+        final nearId = await repo.createCertification(
+          name: 'Near',
+          examDate: DateTime(2026, 2, 1),
+        );
+        await repo.linkPack(farId, packA);
+        await repo.linkPack(nearId, packB);
 
-      final groups = await repo.watchPackGroups().first;
-      final certified = groups.where((g) => g.certification != null).toList();
-      expect(certified.first.certification!.id, nearId);
-      expect(certified.last.certification!.id, farId);
-    });
+        final groups = await repo.watchPackGroups().first;
+        final certified = groups.where((g) => g.certification != null).toList();
+        expect(certified.first.certification!.id, nearId);
+        expect(certified.last.certification!.id, farId);
+      },
+    );
 
-    test('getPackCertificationNames maps packId to certification name', () async {
-      final packA = await insertPack('a');
-      final certId = await repo.createCertification(name: 'CKA');
-      await repo.linkPack(certId, packA);
+    test(
+      'getPackCertificationNames maps packId to certification name',
+      () async {
+        final packA = await insertPack('a');
+        final certId = await repo.createCertification(name: 'CKA');
+        await repo.linkPack(certId, packA);
 
-      final map = await repo.getPackCertificationNames();
-      expect(map[packA], 'CKA');
-    });
+        final map = await repo.getPackCertificationNames();
+        expect(map[packA], 'CKA');
+      },
+    );
   });
 }

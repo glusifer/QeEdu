@@ -82,7 +82,8 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (nearestExam != null && nearestExam.examDate != null) ...[
+                    if (nearestExam != null &&
+                        nearestExam.examDate != null) ...[
                       Align(
                         alignment: Alignment.centerLeft,
                         child: QeBadgeChip(

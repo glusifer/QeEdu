@@ -34,55 +34,58 @@ void main() {
     expect(batch.state, equals('staged'));
   });
 
-  test('stageParsedPack stores staged_questions and row validation findings', () async {
-    final batchId = await repository.createBatch(
-      sourceType: 'csv',
-      sourceName: 'sample.csv',
-      packUid: 'sample-pack',
-    );
+  test(
+    'stageParsedPack stores staged_questions and row validation findings',
+    () async {
+      final batchId = await repository.createBatch(
+        sourceType: 'csv',
+        sourceName: 'sample.csv',
+        packUid: 'sample-pack',
+      );
 
-    const pack = ParsedPack(
-      metadata: ParsedMetadata(
-        packId: 'sample-pack',
-        title: 'Sample',
-        version: 1,
-        language: 'en',
-      ),
-      questions: [
-        ParsedQuestion(
-          id: 'q1',
-          type: 'mcq',
-          question: 'What is API 570?',
-          options: ['Piping', 'Vessels', 'Tanks'],
-          correctIndices: [0],
-          topic: 'General',
-          difficulty: 3,
-          tags: [],
+      const pack = ParsedPack(
+        metadata: ParsedMetadata(
+          packId: 'sample-pack',
+          title: 'Sample',
+          version: 1,
+          language: 'en',
         ),
-      ],
-      findings: [
-        ValidationFinding(
-          code: FindingCode.w105,
-          rowNumber: 1,
-          columnName: 'explanation',
-          offendingValue: '',
-        ),
-      ],
-    );
+        questions: [
+          ParsedQuestion(
+            id: 'q1',
+            type: 'mcq',
+            question: 'What is API 570?',
+            options: ['Piping', 'Vessels', 'Tanks'],
+            correctIndices: [0],
+            topic: 'General',
+            difficulty: 3,
+            tags: [],
+          ),
+        ],
+        findings: [
+          ValidationFinding(
+            code: FindingCode.w105,
+            rowNumber: 1,
+            columnName: 'explanation',
+            offendingValue: '',
+          ),
+        ],
+      );
 
-    await repository.stageParsedPack(batchId, pack);
+      await repository.stageParsedPack(batchId, pack);
 
-    final updatedBatch = await repository.getBatch(batchId);
-    expect(updatedBatch!.state, equals('validated'));
+      final updatedBatch = await repository.getBatch(batchId);
+      expect(updatedBatch!.state, equals('validated'));
 
-    final stagedRows = await repository.getStagedQuestions(batchId);
-    expect(stagedRows, hasLength(1));
-    expect(stagedRows.first.rowNo, equals(1));
-    expect(stagedRows.first.action, equals('add'));
+      final stagedRows = await repository.getStagedQuestions(batchId);
+      expect(stagedRows, hasLength(1));
+      expect(stagedRows.first.rowNo, equals(1));
+      expect(stagedRows.first.action, equals('add'));
 
-    final findings = await repository.batchFindings(batchId);
-    expect(findings, hasLength(1));
-    expect(findings.first.code, equals(FindingCode.w105));
-    expect(findings.first.rowNumber, equals(1));
-  });
+      final findings = await repository.batchFindings(batchId);
+      expect(findings, hasLength(1));
+      expect(findings.first.code, equals(FindingCode.w105));
+      expect(findings.first.rowNumber, equals(1));
+    },
+  );
 }

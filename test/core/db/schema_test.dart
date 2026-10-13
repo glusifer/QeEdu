@@ -47,9 +47,11 @@ void main() {
         updatedAt: 0,
       ),
     );
-    final topicId = await db.into(db.topics).insert(
-      TopicsCompanion.insert(packId: packId, name: 'Topic', sortOrder: 1),
-    );
+    final topicId = await db
+        .into(db.topics)
+        .insert(
+          TopicsCompanion.insert(packId: packId, name: 'Topic', sortOrder: 1),
+        );
     final qId = await db.questionsDao.insertQuestion(
       QuestionsCompanion.insert(
         packId: packId,
@@ -64,11 +66,16 @@ void main() {
     );
 
     // Delete review_state to simulate orphan row
-    await db.customStatement('DELETE FROM review_states WHERE question_id = ?', [qId]);
+    await db.customStatement(
+      'DELETE FROM review_states WHERE question_id = ?',
+      [qId],
+    );
 
-    final orphansBefore = await db.customSelect(
-      'SELECT COUNT(*) as c FROM questions WHERE id NOT IN (SELECT question_id FROM review_states)',
-    ).getSingle();
+    final orphansBefore = await db
+        .customSelect(
+          'SELECT COUNT(*) as c FROM questions WHERE id NOT IN (SELECT question_id FROM review_states)',
+        )
+        .getSingle();
     expect(orphansBefore.read<int>('c'), equals(1));
 
     // Closing and reopening will trigger beforeOpen auto-heal check
@@ -87,9 +94,11 @@ void main() {
         updatedAt: 0,
       ),
     );
-    final tId2 = await db2.into(db2.topics).insert(
-      TopicsCompanion.insert(packId: pId2, name: 'Topic', sortOrder: 1),
-    );
+    final tId2 = await db2
+        .into(db2.topics)
+        .insert(
+          TopicsCompanion.insert(packId: pId2, name: 'Topic', sortOrder: 1),
+        );
     // Disable FK temporarily to force orphan insert
     await db2.customStatement('PRAGMA foreign_keys = OFF;');
     await db2.customStatement(
@@ -100,94 +109,127 @@ void main() {
 
     await db2.learningDao.ensureReviewStatesExist();
 
-    final orphansAfter = await db2.customSelect(
-      'SELECT COUNT(*) as c FROM questions WHERE id NOT IN (SELECT question_id FROM review_states)',
-    ).getSingle();
+    final orphansAfter = await db2
+        .customSelect(
+          'SELECT COUNT(*) as c FROM questions WHERE id NOT IN (SELECT question_id FROM review_states)',
+        )
+        .getSingle();
     expect(orphansAfter.read<int>('c'), equals(0));
 
     await db2.close();
   });
 
-  test('fresh database round-trips ImportBatches and StagedQuestions (schema v5)', () async {
-    final db = QeDatabase.forTesting(NativeDatabase.memory());
+  test(
+    'fresh database round-trips ImportBatches and StagedQuestions (schema v5)',
+    () async {
+      final db = QeDatabase.forTesting(NativeDatabase.memory());
 
-    final batchId = await db.into(db.importBatches).insert(
-          ImportBatchesCompanion.insert(
-            sourceType: 'csv',
-            sourceName: 'api_5700.csv',
-            packUid: 'pack-5700',
-            state: 'staged',
-            createdAt: 1700000000000,
-          ),
-        );
+      final batchId = await db
+          .into(db.importBatches)
+          .insert(
+            ImportBatchesCompanion.insert(
+              sourceType: 'csv',
+              sourceName: 'api_5700.csv',
+              packUid: 'pack-5700',
+              state: 'staged',
+              createdAt: 1700000000000,
+            ),
+          );
 
-    final stagedId = await db.into(db.stagedQuestions).insert(
-          StagedQuestionsCompanion.insert(
-            batchId: batchId,
-            rowNo: 1,
-            canonicalJson: '{"stem":"Q1"}',
-            contentHash: 'hash123',
-            validationJson: '[]',
-            action: 'add',
-          ),
-        );
+      final stagedId = await db
+          .into(db.stagedQuestions)
+          .insert(
+            StagedQuestionsCompanion.insert(
+              batchId: batchId,
+              rowNo: 1,
+              canonicalJson: '{"stem":"Q1"}',
+              contentHash: 'hash123',
+              validationJson: '[]',
+              action: 'add',
+            ),
+          );
 
-    final batches = await db.select(db.importBatches).get();
-    expect(batches, hasLength(1));
-    expect(batches.single.id, equals(batchId));
-    expect(batches.single.sourceName, equals('api_5700.csv'));
-    expect(batches.single.state, equals('staged'));
+      final batches = await db.select(db.importBatches).get();
+      expect(batches, hasLength(1));
+      expect(batches.single.id, equals(batchId));
+      expect(batches.single.sourceName, equals('api_5700.csv'));
+      expect(batches.single.state, equals('staged'));
 
-    final staged = await db.select(db.stagedQuestions).get();
-    expect(staged, hasLength(1));
-    expect(staged.single.id, equals(stagedId));
-    expect(staged.single.batchId, equals(batchId));
-    expect(staged.single.action, equals('add'));
+      final staged = await db.select(db.stagedQuestions).get();
+      expect(staged, hasLength(1));
+      expect(staged.single.id, equals(stagedId));
+      expect(staged.single.batchId, equals(batchId));
+      expect(staged.single.action, equals('add'));
 
-    await db.close();
-  });
+      await db.close();
+    },
+  );
 
-  test('v4 to v5 migration creates import_batches, staged_questions and indexes', () async {
-    final executor = NativeDatabase.memory();
-    final db = QeDatabase.forTesting(executor);
+  test(
+    'v4 to v5 migration creates import_batches, staged_questions and indexes',
+    () async {
+      final executor = NativeDatabase.memory();
+      final db = QeDatabase.forTesting(executor);
 
-    // Verify v5 tables exist by querying them directly
-    final batchCount = await db.customSelect('SELECT COUNT(*) as c FROM import_batches').getSingle();
-    expect(batchCount.read<int>('c'), equals(0));
+      // Verify v5 tables exist by querying them directly
+      final batchCount = await db
+          .customSelect('SELECT COUNT(*) as c FROM import_batches')
+          .getSingle();
+      expect(batchCount.read<int>('c'), equals(0));
 
-    final stagedCount = await db.customSelect('SELECT COUNT(*) as c FROM staged_questions').getSingle();
-    expect(stagedCount.read<int>('c'), equals(0));
+      final stagedCount = await db
+          .customSelect('SELECT COUNT(*) as c FROM staged_questions')
+          .getSingle();
+      expect(stagedCount.read<int>('c'), equals(0));
 
-    // Verify indexes exist
-    final indexes = await db.customSelect("SELECT name FROM sqlite_master WHERE type='index'").get();
-    final indexNames = indexes.map((r) => r.read<String>('name')).toList();
-    expect(indexNames, contains('idx_staged_questions_batch_id'));
-    expect(indexNames, contains('idx_staged_questions_batch_hash'));
+      // Verify indexes exist
+      final indexes = await db
+          .customSelect("SELECT name FROM sqlite_master WHERE type='index'")
+          .get();
+      final indexNames = indexes.map((r) => r.read<String>('name')).toList();
+      expect(indexNames, contains('idx_staged_questions_batch_id'));
+      expect(indexNames, contains('idx_staged_questions_batch_hash'));
 
-    await db.close();
-  });
+      await db.close();
+    },
+  );
 
-  test('v5 to v6 migration creates attachments, question_revisions and sync columns', () async {
-    final executor = NativeDatabase.memory();
-    final db = QeDatabase.forTesting(executor);
+  test(
+    'v5 to v6 migration creates attachments, question_revisions and sync columns',
+    () async {
+      final executor = NativeDatabase.memory();
+      final db = QeDatabase.forTesting(executor);
 
-    // Verify v6 tables exist by querying them directly
-    final attachCount = await db.customSelect('SELECT COUNT(*) as c FROM attachments').getSingle();
-    expect(attachCount.read<int>('c'), equals(0));
+      // Verify v6 tables exist by querying them directly
+      final attachCount = await db
+          .customSelect('SELECT COUNT(*) as c FROM attachments')
+          .getSingle();
+      expect(attachCount.read<int>('c'), equals(0));
 
-    final revCount = await db.customSelect('SELECT COUNT(*) as c FROM question_revisions').getSingle();
-    expect(revCount.read<int>('c'), equals(0));
+      final revCount = await db
+          .customSelect('SELECT COUNT(*) as c FROM question_revisions')
+          .getSingle();
+      expect(revCount.read<int>('c'), equals(0));
 
-    // Verify sync columns (deleted_at, updated_at) exist
-    final packsColumns = await db.customSelect("PRAGMA table_info('packs')").get();
-    final packColNames = packsColumns.map((r) => r.read<String>('name')).toList();
-    expect(packColNames, contains('deleted_at'));
+      // Verify sync columns (deleted_at, updated_at) exist
+      final packsColumns = await db
+          .customSelect("PRAGMA table_info('packs')")
+          .get();
+      final packColNames = packsColumns
+          .map((r) => r.read<String>('name'))
+          .toList();
+      expect(packColNames, contains('deleted_at'));
 
-    final questionsColumns = await db.customSelect("PRAGMA table_info('questions')").get();
-    final questionColNames = questionsColumns.map((r) => r.read<String>('name')).toList();
-    expect(questionColNames, contains('updated_at'));
-    expect(questionColNames, contains('deleted_at'));
+      final questionsColumns = await db
+          .customSelect("PRAGMA table_info('questions')")
+          .get();
+      final questionColNames = questionsColumns
+          .map((r) => r.read<String>('name'))
+          .toList();
+      expect(questionColNames, contains('updated_at'));
+      expect(questionColNames, contains('deleted_at'));
 
-    await db.close();
-  });
+      await db.close();
+    },
+  );
 }

@@ -32,7 +32,8 @@ void main() {
 
   test('TestJsonImportAdapter parses JSON string into ParsedPack', () async {
     final adapter = TestJsonImportAdapter();
-    const jsonStr = '{"metadata":{"packId":"json-1","title":"JSON Pack","version":1,"language":"en"}}';
+    const jsonStr =
+        '{"metadata":{"packId":"json-1","title":"JSON Pack","version":1,"language":"en"}}';
     final pack = await adapter.parse(jsonStr);
 
     expect(pack.metadata!.packId, equals('json-1'));

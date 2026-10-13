@@ -45,9 +45,7 @@ class QuestionRow extends ConsumerWidget {
             ),
             tooltip: isStarred ? 'Remove from Starred' : 'Add to Starred',
             onPressed: () async {
-              await ref
-                  .read(collectionsRepositoryProvider)
-                  .toggleStarred(q.id);
+              await ref.read(collectionsRepositoryProvider).toggleStarred(q.id);
               ref.invalidate(isStarredProvider(q.id));
               ref.invalidate(collectionsStreamProvider);
             },

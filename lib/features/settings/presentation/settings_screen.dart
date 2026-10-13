@@ -355,7 +355,8 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.history),
               title: const Text('Restore from auto-backup folder'),
-              onTap: () => _showFolderBackupPicker(context, ref, autoBackupFolder),
+              onTap: () =>
+                  _showFolderBackupPicker(context, ref, autoBackupFolder),
             ),
           ],
           ListTile(
@@ -454,9 +455,9 @@ class SettingsScreen extends ConsumerWidget {
     if (!context.mounted) return;
 
     if (backups.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('No backups found in folder')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No backups found in folder')),
+      );
       return;
     }
 
@@ -475,10 +476,7 @@ class SettingsScreen extends ConsumerWidget {
             padding: EdgeInsets.all(16),
             child: Text(
               'Restore a backup',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
           ),
           Flexible(

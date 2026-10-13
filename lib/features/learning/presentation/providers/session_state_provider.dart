@@ -294,16 +294,17 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
           )
         : const ReviewSnapshot(srsState: SrsState.fresh);
 
-    final recentLogs = await (db.select(db.reviewLog)
-          ..where((t) => t.questionId.equals(q.id))
-          ..orderBy([
-            (t) => OrderingTerm(
-              expression: t.reviewedAt,
-              mode: OrderingMode.desc,
-            ),
-          ])
-          ..limit(config.weakAccuracyWindow - 1))
-        .get();
+    final recentLogs =
+        await (db.select(db.reviewLog)
+              ..where((t) => t.questionId.equals(q.id))
+              ..orderBy([
+                (t) => OrderingTerm(
+                  expression: t.reviewedAt,
+                  mode: OrderingMode.desc,
+                ),
+              ])
+              ..limit(config.weakAccuracyWindow - 1))
+            .get();
 
     final recentAccuracy = recentLogs
         .map((l) => l.wasCorrect)
@@ -343,7 +344,6 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       wasWeak: wasWeak,
     );
 
-
     // Advance queue or repeat if failed/stepped
     final List<Question> updatedQueue = List.from(state.queue);
 
@@ -373,7 +373,9 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       ..add(reviewItem);
 
     final newBaseXp =
-        state.baseXpEarnedInSession + outcome.answerXp + (goalNewlyMet ? 30 : 0);
+        state.baseXpEarnedInSession +
+        outcome.answerXp +
+        (goalNewlyMet ? 30 : 0);
     final nextIndex = state.currentIndex + 1;
     final newAnsweredCount = state.answeredCount + 1;
     final newCorrectCount = state.correctCount + (isCorrect ? 1 : 0);
