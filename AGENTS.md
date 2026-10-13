@@ -1,15 +1,29 @@
-Whenever you modify the application:
+# Agent workflow for QeEdu
 
-1. Run flutter analyze.
-2. Run dart format.
-3. Run flutter test.
-4. Run Patrol integration tests.
-5. Launch the Android emulator if needed.
-6. Verify the implemented feature visually.
-7. Capture screenshots before and after.
-8. Compare expected behavior with actual behavior.
-9. Fix all failures automatically.
-10. Repeat until:
-- zero analyzer issues
-- zero build errors
-- all Patrol tests pass
+Android-only Flutter app. There is no hosted CI: the local gate below is the
+only regression protection, so run it before every push to `master`.
+
+## Every change
+1. Keep each fix in its own commit with a regression test that fails before
+   the fix (domain/provider/widget test as appropriate).
+2. Run the gate: `dart run tool/check.dart`
+   (pub get → `dart format` check → `flutter analyze --fatal-infos` →
+   `flutter test --coverage -x perf` → 100 % SRS-engine coverage gate).
+   Golden tests (`golden` tag) run only on Windows, the reference machine.
+3. If the change touches UI, navigation, Android config or native code, also
+   run on the connected Android device:
+   `dart run tool/check.dart --device` (adds `patrol test`; tests live in
+   `patrol_test/`, each starts from a clean install), and capture
+   before/after screenshots of the affected screens.
+4. Push only when every step is green. Fix failures; never skip, disable or
+   weaken a test to get green.
+
+## Setup
+- Flutter 3.44.1 / Dart 3.12.1 (see `.metadata`).
+- Patrol CLI: `dart pub global activate patrol_cli`.
+- Regenerate goldens (Windows only): `flutter test --update-goldens -t golden`.
+- Perf harnesses: `flutter test -t perf`; corpus: `dart run tool/generate_corpus.dart`.
+
+## References
+- Algorithm (normative): `docs/algorithm.md`
+- Audit and phase plan: see the project thread outputs (`qeedu-audit.md`, `qeedu-phases.md`).
