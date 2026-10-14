@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/app.dart';
 import 'package:qe_edu/core/logging/qe_log.dart';
+import 'package:qe_edu/core/presentation/app_restart_scope.dart';
 import 'package:qe_edu/core/presentation/fatal_error_screen.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/settings/settings_service.dart';
@@ -29,12 +30,13 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         await SettingsService(prefs).migrateIfNeeded();
 
-        final container = ProviderContainer(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-        );
-
         runApp(
-          UncontrolledProviderScope(container: container, child: const QeApp()),
+          AppRestartScope(
+            createContainer: () => ProviderContainer(
+              overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+            ),
+            child: const QeApp(),
+          ),
         );
 
         // Background initializations post-first frame

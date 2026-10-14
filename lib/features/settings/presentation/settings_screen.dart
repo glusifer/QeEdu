@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/presentation/app_restart_scope.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
@@ -407,8 +406,8 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       actions: [
                         FilledButton(
-                          onPressed: () => exit(0),
-                          child: Text(context.l10n.exitApp),
+                          onPressed: () => AppRestartScope.restart(c),
+                          child: Text(context.l10n.restartApp),
                         ),
                       ],
                     ),
@@ -541,8 +540,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             actions: [
               FilledButton(
-                onPressed: () => exit(0),
-                child: Text(context.l10n.exitApp),
+                onPressed: () => AppRestartScope.restart(c),
+                child: Text(context.l10n.restartApp),
               ),
             ],
           ),

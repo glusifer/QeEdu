@@ -219,6 +219,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exitApp => 'App beenden';
 
   @override
+  String get restartApp => 'App neu starten';
+
+  @override
   String get replayOnboarding => 'Einführung wiederholen';
 
   @override

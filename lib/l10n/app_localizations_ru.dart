@@ -219,6 +219,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exitApp => 'Выйти из приложения';
 
   @override
+  String get restartApp => 'Перезапустить приложение';
+
+  @override
   String get replayOnboarding => 'Повторить введение';
 
   @override

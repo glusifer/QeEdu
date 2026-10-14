@@ -215,6 +215,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exitApp => 'Exit App';
 
   @override
+  String get restartApp => 'Restart app';
+
+  @override
   String get replayOnboarding => 'Replay Onboarding';
 
   @override

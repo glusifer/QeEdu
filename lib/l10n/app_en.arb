@@ -66,6 +66,7 @@
   "restoreSuccessful": "Restore Successful",
   "pleaseRestartTheAppToApplyTheRestoredData": "Please restart the app to apply the restored data",
   "exitApp": "Exit App",
+  "restartApp": "Restart app",
   "replayOnboarding": "Replay Onboarding",
   "viewTheIntroductoryScreensAgain": "View the introductory screens again",
   "about": "About",

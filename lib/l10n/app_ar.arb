@@ -66,6 +66,7 @@
   "restoreSuccessful": "تمت الاستعادة بنجاح",
   "pleaseRestartTheAppToApplyTheRestoredData": "يرجى إعادة تشغيل التطبيق لتطبيق البيانات المستعادة",
   "exitApp": "الخروج من التطبيق",
+  "restartApp": "إعادة تشغيل التطبيق",
   "replayOnboarding": "إعادة المقدمة",
   "viewTheIntroductoryScreensAgain": "عرض الشاشات التعريفية مرة أخرى",
   "about": "حول التطبيق",

@@ -66,6 +66,7 @@
   "restoreSuccessful": "Восстановление выполнено",
   "pleaseRestartTheAppToApplyTheRestoredData": "Перезапустите приложение для применения восстановленных данных",
   "exitApp": "Выйти из приложения",
+  "restartApp": "Перезапустить приложение",
   "replayOnboarding": "Повторить введение",
   "viewTheIntroductoryScreensAgain": "Показать вводные экраны снова",
   "about": "О приложении",

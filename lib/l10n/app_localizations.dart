@@ -501,6 +501,12 @@ abstract class AppLocalizations {
   /// **'Exit App'**
   String get exitApp;
 
+  /// No description provided for @restartApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart app'**
+  String get restartApp;
+
   /// No description provided for @replayOnboarding.
   ///
   /// In en, this message translates to:

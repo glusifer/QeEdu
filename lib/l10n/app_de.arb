@@ -66,6 +66,7 @@
   "restoreSuccessful": "Wiederherstellung erfolgreich",
   "pleaseRestartTheAppToApplyTheRestoredData": "Bitte starte die App neu, um die wiederhergestellten Daten anzuwenden",
   "exitApp": "App beenden",
+  "restartApp": "App neu starten",
   "replayOnboarding": "Einführung wiederholen",
   "viewTheIntroductoryScreensAgain": "Einführungsbildschirme erneut anzeigen",
   "about": "Über die App",

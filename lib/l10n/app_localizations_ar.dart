@@ -213,6 +213,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exitApp => 'الخروج من التطبيق';
 
   @override
+  String get restartApp => 'إعادة تشغيل التطبيق';
+
+  @override
   String get replayOnboarding => 'إعادة المقدمة';
 
   @override
