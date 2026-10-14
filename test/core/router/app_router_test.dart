@@ -34,6 +34,10 @@ class MockStreakEngine implements StreakEngine {
   Future<void> evaluateCatchup(DateTime now) async {}
 
   @override
+  Future<bool> evaluateGoalAfterReview(String dateKey, int nowMs) async =>
+      false;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

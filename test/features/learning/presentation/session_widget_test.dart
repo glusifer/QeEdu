@@ -40,6 +40,10 @@ class MockStreakEngine implements StreakEngine {
   Future<void> evaluateCatchup(DateTime now) async {}
 
   @override
+  Future<bool> evaluateGoalAfterReview(String dateKey, int nowMs) async =>
+      false;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -175,6 +179,11 @@ void main() {
     // The explanation should be visible
     expect(find.text('Basic math'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
+
+    // Revealing is the commit moment: the answer is saved before Next.
+    final logs = await tester.runAsync(() => db.select(db.reviewLog).get());
+    expect(logs, hasLength(1));
+    expect(logs!.single.wasCorrect, isTrue);
   });
 
   testWidgets('SessionScreen shows highlighted explanation for wrong answer', (
