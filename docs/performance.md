@@ -2,6 +2,29 @@
 
 This document records the results of the **M28 Performance Hardening** milestone. It certifies that the qeEdu application respects the performance budgets established in §2.3 and the checklist in §19.7 of the `qeEdu_initial_plan.md` under stress-test conditions (50,000 generated questions).
 
+## Android measurement (Phase 4, 2026-10-14)
+
+Measured on a Samsung Galaxy Z Fold5 (Android 16), profile mode, with
+`patrol_test/perf_test.dart`: 50,000 seeded questions, 2,000 due, 15
+answers in a daily session. How to run it is in the test's header comment.
+
+| Budget | Result | Status |
+| :--- | :--- | :---: |
+| Search < 200 ms | 9–49 ms (median of 5, four queries) | ✅ |
+| Start to interactive Home ≤ 1.5 s | 232 ms | ✅ |
+| Frames ≤ 16 ms | 0–3 of ~750 frames over 16 ms; worst 20.9 ms; median 4.5 ms | ✅ (near) |
+| Peak RSS ≤ 400 MB | 398 MB and 422 MB in two runs; 333–385 MB after the session | ⚠️ at the limit |
+| DB ≤ ~1 KB/question | 21.1 MB, ~0.42 KB/question | ✅ |
+
+The peak includes the test process itself (Patrol instrumentation and the
+heap left from seeding 50,000 rows, 322 MB right after seeding), so the
+app alone in normal use is lower; it has not been measured separately.
+A flagship phone hides slowness that lower-end phones show; repeat on the
+Xiaomi before treating these as typical.
+
+The Windows results below are from the earlier M28 milestone, before the
+app became Android-only.
+
 ## Target Hardware & Environment
 - **Platform:** Windows Desktop (Mid-range specifications)
 - **Database State:** 50,000 generated questions (`tool/generate_corpus.dart` used to generate `50k_pack.csv`).
