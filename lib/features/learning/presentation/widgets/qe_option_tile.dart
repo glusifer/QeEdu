@@ -95,8 +95,10 @@ class QeOptionTile extends StatelessWidget {
                 children: [
                   if (label != null) ...[
                     Container(
-                      width: 28,
-                      height: 28,
+                      // Grows with the font size so the letter isn't
+                      // clipped by its circle.
+                      width: MediaQuery.textScalerOf(context).scale(28),
+                      height: MediaQuery.textScalerOf(context).scale(28),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: isSelected || (isRevealed && isCorrect)

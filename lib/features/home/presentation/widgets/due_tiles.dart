@@ -87,7 +87,9 @@ class DueTiles extends StatelessWidget {
               label,
               style: theme.textTheme.bodySmall,
               textAlign: TextAlign.center,
-              maxLines: 1,
+              // Two lines, so "Due now" isn't cut to "Due n…" at large
+              // font sizes.
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ],

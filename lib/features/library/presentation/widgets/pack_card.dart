@@ -97,10 +97,15 @@ class PackCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
               ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Wraps to two lines at large font sizes instead of running
+              // the count into the date ("10 QuestionsImported:…").
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                runSpacing: 4,
                 children: [
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.quiz_outlined,
@@ -108,20 +113,19 @@ class PackCard extends StatelessWidget {
                         color: theme.colorScheme.secondary,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        context.l10n.packQuestionCount(pack.questionCount),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.secondary,
+                      Flexible(
+                        child: Text(
+                          context.l10n.packQuestionCount(pack.questionCount),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.secondary,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  Flexible(
-                    child: Text(
-                      context.l10n.importedOn(dateStr),
-                      style: theme.textTheme.bodySmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  Text(
+                    context.l10n.importedOn(dateStr),
+                    style: theme.textTheme.bodySmall,
                   ),
                 ],
               ),
