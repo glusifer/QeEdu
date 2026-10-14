@@ -195,4 +195,23 @@ void main() {
       expect(find.text('HEADER'), findsOneWidget);
     });
   });
+
+  testWidgets('QeHeroCard content spans the card width', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: QeTheme.darkTheme,
+        home: Scaffold(
+          body: ListView(
+            children: const [
+              QeHeroCard(child: Column(children: [Text('Level 1')])),
+            ],
+          ),
+        ),
+      ),
+    );
+    final card = tester.getSize(find.byType(QeHeroCard)).width;
+    final content = tester.getSize(find.byType(Column).last).width;
+    // Only the card's padding and border are left over.
+    expect(card - content, lessThanOrEqualTo(60));
+  });
 }

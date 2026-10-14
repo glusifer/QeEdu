@@ -45,6 +45,9 @@ class QeHeroCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: QeBorderRadius.xl,
         child: Stack(
+          // Content spans the card's width; a loose Stack shrank it to its
+          // natural size and parked it at the start (Profile screenshot).
+          fit: StackFit.passthrough,
           children: [
             // Soft top-left highlight, approximating the design system's
             // glass radial-gradient overlay.
