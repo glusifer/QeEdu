@@ -91,7 +91,7 @@ class RestoreFlow {
 
       // 3. Atomically replace database
       final appDocDir = await getApplicationDocumentsDirectory();
-      originalDbFile = File(p.join(appDocDir.path, 'qe_edu.sqlite'));
+      originalDbFile = File(p.join(appDocDir.path, qeDatabaseFileName));
 
       // Close the current DB before touching files
       await currentDb.close();

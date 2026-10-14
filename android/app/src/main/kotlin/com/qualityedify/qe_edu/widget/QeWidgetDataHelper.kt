@@ -18,7 +18,8 @@ import java.util.Calendar
  */
 object QeWidgetDataHelper {
 
-    private const val DB_NAME = "qe_edu.db"
+    // Must match qeDatabaseFileName in lib/core/db/qe_database.dart.
+    private const val DB_NAME = "qe_edu.sqlite"
 
     fun readData(context: Context): QeWidgetData {
         val dbFile = findDatabaseFile(context) ?: return QeWidgetData(0, 0, false)

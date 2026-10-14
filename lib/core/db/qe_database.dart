@@ -233,10 +233,14 @@ final dbProvider = Provider<QeDatabase>((ref) {
   return db;
 });
 
+/// The database file in the app documents folder. The Android home-screen
+/// widget reads the same file (`QeWidgetDataHelper.kt`).
+const qeDatabaseFileName = 'qe_edu.sqlite';
+
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dbFolder = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dbFolder.path, 'qe_edu.sqlite'));
+    final file = File(p.join(dbFolder.path, qeDatabaseFileName));
 
     if (Platform.isAndroid) {
       await applyWorkaroundToOpenSqlite3OnOldAndroidVersions();
