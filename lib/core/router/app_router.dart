@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,6 +34,7 @@ import '../../features/stats/presentation/heatmap_screen.dart';
 import '../../features/stats/presentation/velocity_screen.dart';
 import '../settings/settings_providers.dart';
 import 'app_shell.dart';
+import 'deep_links.dart';
 import 'routes.dart';
 
 /// Persistent root navigator key preventing overlay key collisions during state changes.
@@ -54,8 +56,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: rootNavigatorKey,
     initialLocation: '/${QeRoutes.home}',
     refreshListenable: refreshListenable,
-    debugLogDiagnostics: true,
+    debugLogDiagnostics: kDebugMode,
     redirect: (context, state) {
+      final external = deepLinkRedirect(state.matchedLocation, state.extra);
+      if (external != null) return external;
+
       final onboardingCompleted = ref.read(onboardingProvider);
       final isOnboarding = state.matchedLocation == '/${QeRoutes.onboarding}';
 
@@ -160,7 +165,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     name: QeRoutes.collectionDetail,
                     builder: (context, state) {
                       final id = int.parse(state.pathParameters['id']!);
-                      final title = state.extra as String? ?? 'Collection';
+                      final extra = state.extra;
+                      final title = extra is String ? extra : 'Collection';
                       return CollectionDetailScreen(
                         collectionId: id,
                         title: title,
@@ -238,7 +244,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                       GoRoute(
                         path: ':id',
                         builder: (context, state) {
-                          final session = state.extra as Session;
+                          // deepLinkRedirect guarantees a Session here.
+                          final session = state.extra! as Session;
                           return HistoricalSessionLoader(session: session);
                         },
                       ),

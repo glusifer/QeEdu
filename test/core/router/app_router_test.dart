@@ -11,6 +11,7 @@ import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
 import 'package:qe_edu/features/import/presentation/import_wizard_screen.dart';
+import 'package:qe_edu/features/learning/presentation/session_screen.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -173,4 +174,47 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+  for (final link in ['/session/daily', '/daily']) {
+    testWidgets('the reminder/widget link $link opens the daily session '
+        '(F-02)', (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({'onboarding_completed': true});
+      final prefs = await SharedPreferences.getInstance();
+      final db = QeDatabase.forTesting(
+        DatabaseConnection(
+          NativeDatabase.memory(),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      addTearDown(db.close);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dbProvider.overrideWithValue(db),
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            notificationEngineProvider.overrideWithValue(
+              MockNotificationEngine(),
+            ),
+            streakEngineProvider.overrideWithValue(MockStreakEngine()),
+          ],
+          child: const QeApp(),
+        ),
+      );
+      await tester.pump();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      container.read(routerProvider).go(link);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(SessionScreen), findsOneWidget);
+      final session = tester.widget<SessionScreen>(find.byType(SessionScreen));
+      expect(session.args.mode, 'daily');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    });
+  }
 }
