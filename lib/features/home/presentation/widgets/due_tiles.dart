@@ -20,37 +20,41 @@ class DueTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildTile(
-            context,
-            context.l10n.dueNow,
-            dueNow.toString(),
-            Icons.schedule,
+    // Equal heights when one label wraps at large font sizes.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _buildTile(
+              context,
+              context.l10n.dueNow,
+              dueNow.toString(),
+              Icons.schedule,
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildTile(
-            context,
-            context.l10n.newLabel,
-            newAvailable.toString(),
-            Icons.fiber_new,
+          const SizedBox(width: 8),
+          Expanded(
+            child: _buildTile(
+              context,
+              context.l10n.newLabel,
+              newAvailable.toString(),
+              Icons.fiber_new,
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildTile(
-            context,
-            context.l10n.weak,
-            weakCount.toString(),
-            Icons.trending_down,
-            color: context.qeColors.qeWarning,
-            onTap: onWeakTapped,
+          const SizedBox(width: 8),
+          Expanded(
+            child: _buildTile(
+              context,
+              context.l10n.weak,
+              weakCount.toString(),
+              Icons.trending_down,
+              color: context.qeColors.qeWarning,
+              onTap: onWeakTapped,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

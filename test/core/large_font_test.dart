@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/home/presentation/widgets/due_tiles.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/qe_option_tile.dart';
 import 'package:qe_edu/features/library/presentation/widgets/pack_card.dart';
@@ -41,6 +42,13 @@ void main() {
       DueTiles(dueNow: 3, newAvailable: 5, weakCount: 1, onWeakTapped: () {}),
     );
     expect(_truncated(tester, find.text('Due now')), isFalse);
+    // The tiles stay the same height when one label wraps.
+    final heights = find
+        .byType(QePanel)
+        .evaluate()
+        .map((e) => e.size!.height)
+        .toSet();
+    expect(heights, hasLength(1));
   });
 
   testWidgets('pack card keeps the count and the date apart', (tester) async {
