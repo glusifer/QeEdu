@@ -52,3 +52,11 @@ test/goldens/failures/
 
 # Generated perf corpus: dart run tool/generate_corpus.dart
 50k_pack.csv
+
+# Android-only app (audit F-25): Flutter regenerates these folders' plugin
+# files on some machines; they are not part of the project.
+/ios/
+/linux/
+/macos/
+/windows/
+/web/
