@@ -32,9 +32,11 @@ Widget _card({
   required int position,
   bool isSaving = false,
   bool isRevealed = false,
+  Locale? locale,
 }) => ProviderScope(
   child: MaterialApp(
     theme: QeTheme.lightTheme,
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
@@ -124,5 +126,16 @@ void main() {
     );
     expect(find.text('Your answer'), findsOneWidget);
     expect(find.bySemanticsLabel('Option. Your answer'), findsOneWidget);
+  });
+
+  testWidgets('English pack text stays left-to-right in the Arabic UI', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_card(position: 0, locale: const Locale('ar')));
+    await tester.pumpAndSettle();
+    final stem = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(stem.textDirection, TextDirection.ltr);
+    final option = tester.widget<Text>(find.text('A1'));
+    expect(option.textDirection, TextDirection.ltr);
   });
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/learning/domain/option_order.dart';
@@ -142,6 +143,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
       children: [
         SelectableText(
           widget.question.stem,
+          textDirection: contentDirection(widget.question.stem),
           style: theme.textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
@@ -221,6 +223,9 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                   widget.question.explanation.isNotEmpty
                       ? widget.question.explanation
                       : context.l10n.noExplanationProvided,
+                  textDirection: widget.question.explanation.isNotEmpty
+                      ? contentDirection(widget.question.explanation)
+                      : null,
                   style: TextStyle(
                     color: (_wasCorrect == false)
                         ? theme.colorScheme.onErrorContainer

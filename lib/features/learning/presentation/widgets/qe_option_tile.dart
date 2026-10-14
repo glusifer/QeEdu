@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class QeOptionTile extends StatelessWidget {
@@ -121,6 +122,7 @@ class QeOptionTile extends StatelessWidget {
                         children: [
                           Text(
                             text,
+                            textDirection: contentDirection(text),
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: textColor,
                             ),
