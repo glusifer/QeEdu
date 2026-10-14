@@ -88,7 +88,7 @@
   "collections": "Коллекции",
   "searchPacks": "Поиск наборов",
   "noPacksInstalled": "Нет установленных наборов",
-  "noPacksInstalledHint": "Нажмите +, чтобы импортировать набор CSV.",
+  "noPacksInstalledHint": "Нажмите кнопку загрузки, чтобы импортировать CSV-набор.",
   "noPacksMatchYourSearch": "Нет наборов, соответствующих запросу.",
   "errorWithDetails": "Ошибка: {error}",
   "uncategorized": "Без категории",

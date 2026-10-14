@@ -289,7 +289,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noPacksInstalledHint =>
-      'Tippe auf +, um ein CSV-Paket zu importieren.';
+      'Tippe auf die Hochladen-Schaltfläche, um ein CSV-Paket zu importieren.';
 
   @override
   String get noPacksMatchYourSearch => 'Keine Pakete entsprechen deiner Suche.';

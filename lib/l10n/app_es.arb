@@ -88,7 +88,7 @@
   "collections": "Colecciones",
   "searchPacks": "Buscar paquetes",
   "noPacksInstalled": "No hay paquetes instalados",
-  "noPacksInstalledHint": "Toca el botón + para importar un paquete CSV.",
+  "noPacksInstalledHint": "Toca el botón de subir para importar un paquete CSV.",
   "noPacksMatchYourSearch": "Ningún paquete coincide con tu búsqueda.",
   "errorWithDetails": "Error: {error}",
   "uncategorized": "Sin categoría",

@@ -288,7 +288,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noPacksInstalledHint =>
-      'Toca el botón + para importar un paquete CSV.';
+      'Toca el botón de subir para importar un paquete CSV.';
 
   @override
   String get noPacksMatchYourSearch =>

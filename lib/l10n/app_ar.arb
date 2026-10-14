@@ -88,7 +88,7 @@
   "collections": "المجموعات",
   "searchPacks": "البحث في الحزم",
   "noPacksInstalled": "لا توجد حزم مثبتة",
-  "noPacksInstalledHint": "اضغط على زر + لاستيراد حزمة CSV.",
+  "noPacksInstalledHint": "اضغط زر الرفع لاستيراد حزمة CSV.",
   "noPacksMatchYourSearch": "لا توجد حزم تطابق بحثك.",
   "errorWithDetails": "خطأ: {error}",
   "uncategorized": "غير مصنّف",

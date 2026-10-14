@@ -281,7 +281,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noPacksInstalled => 'لا توجد حزم مثبتة';
 
   @override
-  String get noPacksInstalledHint => 'اضغط على زر + لاستيراد حزمة CSV.';
+  String get noPacksInstalledHint => 'اضغط زر الرفع لاستيراد حزمة CSV.';
 
   @override
   String get noPacksMatchYourSearch => 'لا توجد حزم تطابق بحثك.';

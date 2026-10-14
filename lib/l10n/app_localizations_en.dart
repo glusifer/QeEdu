@@ -283,7 +283,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noPacksInstalled => 'No Packs Installed';
 
   @override
-  String get noPacksInstalledHint => 'Tap the + button to import a CSV pack.';
+  String get noPacksInstalledHint =>
+      'Tap the upload button to import a CSV pack.';
 
   @override
   String get noPacksMatchYourSearch => 'No packs match your search.';

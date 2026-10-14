@@ -171,6 +171,10 @@ void main() {
         await tester.pumpWidget(buildApp(const LibraryScreen(), theme));
         await tester.pumpAndSettle();
         await expectGuidelines(tester);
+        // The import button is named, and the empty state points at the
+        // icon that is actually there (upload, not +).
+        expect(find.byTooltip('Import Content'), findsOneWidget);
+        expect(find.textContaining('+ button'), findsNothing);
         await disposeTree(tester);
         handle.dispose();
       });

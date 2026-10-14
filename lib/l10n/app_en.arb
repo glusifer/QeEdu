@@ -88,7 +88,7 @@
   "collections": "Collections",
   "searchPacks": "Search Packs",
   "noPacksInstalled": "No Packs Installed",
-  "noPacksInstalledHint": "Tap the + button to import a CSV pack.",
+  "noPacksInstalledHint": "Tap the upload button to import a CSV pack.",
   "noPacksMatchYourSearch": "No packs match your search.",
   "errorWithDetails": "Error: {error}",
   "@errorWithDetails": {

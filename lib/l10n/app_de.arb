@@ -88,7 +88,7 @@
   "collections": "Sammlungen",
   "searchPacks": "Pakete durchsuchen",
   "noPacksInstalled": "Keine Pakete installiert",
-  "noPacksInstalledHint": "Tippe auf +, um ein CSV-Paket zu importieren.",
+  "noPacksInstalledHint": "Tippe auf die Hochladen-Schaltfläche, um ein CSV-Paket zu importieren.",
   "noPacksMatchYourSearch": "Keine Pakete entsprechen deiner Suche.",
   "errorWithDetails": "Fehler: {error}",
   "uncategorized": "Ohne Kategorie",

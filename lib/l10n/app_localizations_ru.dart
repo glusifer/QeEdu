@@ -287,7 +287,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noPacksInstalledHint =>
-      'Нажмите +, чтобы импортировать набор CSV.';
+      'Нажмите кнопку загрузки, чтобы импортировать CSV-набор.';
 
   @override
   String get noPacksMatchYourSearch => 'Нет наборов, соответствующих запросу.';

@@ -636,7 +636,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPacksInstalledHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap the + button to import a CSV pack.'**
+  /// **'Tap the upload button to import a CSV pack.'**
   String get noPacksInstalledHint;
 
   /// No description provided for @noPacksMatchYourSearch.
