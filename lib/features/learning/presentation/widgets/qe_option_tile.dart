@@ -141,6 +141,8 @@ class QeOptionTile extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (isRevealed && (isCorrect || isSelected))
+                    const SizedBox(width: 8),
                   if (isRevealed && isCorrect)
                     Icon(Icons.check_circle, color: success)
                   else if (isRevealed && isSelected && !isCorrect)

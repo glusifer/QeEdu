@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
@@ -38,6 +39,7 @@ class PackCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       pack.title,
+                      textDirection: contentDirection(pack.title),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -86,6 +88,7 @@ class PackCard extends StatelessWidget {
               if (pack.description.isNotEmpty) ...[
                 Text(
                   pack.description,
+                  textDirection: contentDirection(pack.description),
                   style: theme.textTheme.bodyMedium,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

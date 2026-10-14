@@ -173,7 +173,8 @@ void main() {
     expect(find.text('5'), findsOneWidget);
 
     // The header is one compact line, not three chips (audit U-9).
-    expect(find.text('0 / 1'), findsOneWidget);
+    // Isolated LTR so Arabic doesn't show "1 / 0".
+    expect(find.text('\u20660 / 1\u2069'), findsOneWidget);
     expect(find.textContaining('Total:'), findsNothing);
 
     // 3. Reveal answer by tapping correct option ('4') for single question
@@ -350,7 +351,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Pill Chips text rendered correctly
-      expect(find.text('0 / 1'), findsOneWidget);
+      // Isolated LTR so Arabic doesn't show "1 / 0".
+      expect(find.text('\u20660 / 1\u2069'), findsOneWidget);
       expect(find.textContaining('to repeat'), findsNothing);
     },
   );

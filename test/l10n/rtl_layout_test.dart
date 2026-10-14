@@ -1,0 +1,87 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/features/learning/presentation/widgets/qe_option_tile.dart';
+import 'package:qe_edu/features/library/presentation/widgets/pack_card.dart';
+import 'package:qe_edu/l10n/app_localizations.dart';
+
+/// Arabic (RTL) layout details from the Phase 4 device screenshots.
+Widget _arabic(Widget child) => MaterialApp(
+  locale: const Locale('ar'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  theme: QeTheme.lightTheme,
+  home: Scaffold(body: child),
+);
+
+void main() {
+  testWidgets('an English pack description stays left-to-right', (
+    tester,
+  ) async {
+    const pack = Pack(
+      id: 1,
+      packUid: 'p',
+      title: 'Spaced repetition basics',
+      certification: '',
+      version: 1,
+      schemaVersion: 2,
+      language: 'en',
+      author: '',
+      description: 'How spaced repetition works.',
+      sourceFile: '',
+      questionCount: 10,
+      isArchived: false,
+      importedAt: 0,
+      updatedAt: 0,
+      overview: '',
+    );
+    await tester.pumpWidget(_arabic(PackCard(pack: pack, onTap: () {})));
+    await tester.pumpAndSettle();
+    for (final text in [pack.title, pack.description]) {
+      expect(
+        tester.widget<Text>(find.text(text)).textDirection,
+        TextDirection.ltr,
+        reason: text,
+      );
+    }
+  });
+
+  testWidgets('the answer icon keeps a gap from the option text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _arabic(
+        QeOptionTile(
+          text: 'lecture.',
+          isSelected: true,
+          isRevealed: true,
+          isCorrect: false,
+          onTap: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final icon = tester.getRect(find.byIcon(Icons.cancel));
+    final column = tester.getRect(
+      find.ancestor(of: find.text('lecture.'), matching: find.byType(Column)),
+    );
+    // RTL: the icon sits to the left of the text column.
+    expect(column.left - icon.right, greaterThanOrEqualTo(8));
+  });
+
+  test('".qebackup" is isolated left-to-right in Arabic', () {
+    final ar =
+        jsonDecode(File('lib/l10n/app_ar.arb').readAsStringSync())
+            as Map<String, dynamic>;
+    for (final entry in ar.entries) {
+      final v = entry.value;
+      if (v is String && v.contains('.qebackup')) {
+        expect(v, contains('⁦.qebackup⁩'), reason: entry.key);
+      }
+    }
+  });
+}

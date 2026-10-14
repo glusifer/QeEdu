@@ -288,7 +288,11 @@ class _SessionCounts extends StatelessWidget {
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: l10n.sessionLearnedOfTotal(learned, total)),
+          // Isolated left-to-right, so "0 / 10" doesn't read "10 / 0" in
+          // Arabic.
+          TextSpan(
+            text: '\u2066${l10n.sessionLearnedOfTotal(learned, total)}\u2069',
+          ),
           if (toRepeat > 0) ...[
             const TextSpan(text: ' · '),
             TextSpan(
