@@ -14,6 +14,8 @@ import 'package:qe_edu/features/home/presentation/providers/home_state_provider.
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 
+import 'golden_clock.dart';
+
 void main() {
   late QeDatabase testDb;
 
@@ -47,6 +49,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          goldenClockOverride,
           dbProvider.overrideWithValue(testDb),
           homeStateProvider.overrideWith(
             (ref) => HomeStateNotifierMock(mockHomeState),

@@ -18,6 +18,8 @@ import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_pro
 import 'package:qe_edu/features/stats/presentation/stats_screen.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 
+import 'golden_clock.dart';
+
 void main() {
   late QeDatabase testDb;
 
@@ -119,6 +121,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          goldenClockOverride,
           dbProvider.overrideWithValue(testDb),
           homeStateProvider.overrideWith(
             (ref) => HomeStateNotifierMock(mockHomeState),
@@ -144,6 +147,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          goldenClockOverride,
           dbProvider.overrideWithValue(testDb),
           packsStreamProvider.overrideWith((ref) => Stream.value([mockPack])),
         ],
@@ -166,6 +170,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          goldenClockOverride,
           dbProvider.overrideWithValue(testDb),
           statsDashboardProvider.overrideWith(
             (ref) => StatsDashboardNotifierMock(mockStatsState),
@@ -190,6 +195,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          goldenClockOverride,
           dbProvider.overrideWithValue(testDb),
           statsDashboardProvider.overrideWith(
             (ref) => StatsDashboardNotifierMock(mockStatsState),
