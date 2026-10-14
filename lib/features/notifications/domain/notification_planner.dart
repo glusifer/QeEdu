@@ -30,6 +30,14 @@ abstract final class NotificationPlanner {
     );
   }
 
+  /// N-1 for the days after the next reminder, scheduled in advance: no
+  /// counts, because they would be stale by then.
+  static NotificationContent dailyReminderGeneric() =>
+      const NotificationContent(
+        'Ready to learn?',
+        'Your daily session is waiting',
+      );
+
   /// N-2 streak-at-risk. Returns null when ineligible (§15.2: streak < 3 or
   /// goal already met today).
   static NotificationContent? streakAtRisk({

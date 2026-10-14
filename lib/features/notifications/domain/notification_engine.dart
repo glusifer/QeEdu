@@ -26,7 +26,15 @@ class NotificationEngine {
     this.clock,
   );
 
-  static Future<void> initializeTimezones() async {
+  static Future<void>? _timezonesReady;
+
+  /// Loads the time-zone database and the device zone, once. Scheduling
+  /// awaits it, so a schedule made right after launch can't run before the
+  /// zone is known (audit F-18).
+  static Future<void> initializeTimezones() =>
+      _timezonesReady ??= _initializeTimezones();
+
+  static Future<void> _initializeTimezones() async {
     tz.initializeTimeZones();
     try {
       final timeZoneInfo = await FlutterTimezone.getLocalTimezone();
@@ -64,6 +72,7 @@ class NotificationEngine {
   }
 
   Future<void> scheduleAllEnabled() async {
+    await initializeTimezones();
     await _plugin.cancelAll();
 
     if (!_settings.notificationsEnabled) return;
@@ -94,8 +103,7 @@ class NotificationEngine {
         .copyWith(hour: 0, minute: 0, second: 0, millisecond: 0)
         .millisecondsSinceEpoch;
     final newSeenToday = await _learningDao.getNewSeenToday(startOfTodayMs);
-    final remainingNew =
-        10 - newSeenToday; // Assuming config.dailyNewLimit is 10 for simplicity
+    final remainingNew = _settings.dailyNewLimit - newSeenToday;
 
     final newAvailable = remainingNew > 0
         ? await _learningDao.getNewCards(remainingNew)
@@ -114,35 +122,46 @@ class NotificationEngine {
       weakDueCount: weakCount,
     );
 
-    if (content == null) return; // Suppressed (§15.2)
-
-    final title = content.title;
-    final body = content.body;
-
     // Parse time setting (e.g. "19:00")
     final timeParts = _settings.notificationTime.split(':');
     final hour = int.tryParse(timeParts[0]) ?? 19;
-    final minute = int.tryParse(timeParts[1]) ?? 0;
+    final minute = int.tryParse(timeParts.elementAtOrNull(1) ?? '') ?? 0;
+    final first = _nextInstanceOfTime(hour, minute);
 
-    final scheduleTime = _nextInstanceOfTime(hour, minute);
-
-    await _plugin.zonedSchedule(
-      1001,
-      title,
-      body,
-      scheduleTime,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'daily_reminders',
-          'Daily Reminders',
-          channelDescription: 'Daily study reminders',
-        ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-      payload: 'qeedu://session/daily',
-    );
+    // The counts are only true for the next reminder, so it fires once
+    // (suppressed when nothing is due, §15.2). The following days, in case
+    // the app isn't opened to reschedule, get copy that can't go stale.
+    if (content != null) {
+      await _scheduleDaily(1001, content, first);
+    }
+    for (var day = 1; day <= 6; day++) {
+      await _scheduleDaily(
+        1010 + day,
+        NotificationPlanner.dailyReminderGeneric(),
+        first.add(Duration(days: day)),
+      );
+    }
   }
+
+  Future<void> _scheduleDaily(
+    int id,
+    NotificationContent content,
+    tz.TZDateTime when,
+  ) => _plugin.zonedSchedule(
+    id,
+    content.title,
+    content.body,
+    when,
+    const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'daily_reminders',
+        'Daily Reminders',
+        channelDescription: 'Daily study reminders',
+      ),
+    ),
+    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    payload: 'qeedu://session/daily',
+  );
 
   Future<void> _scheduleStreakAtRisk() async {
     final currentStreakRow = await (_db.select(
@@ -178,8 +197,8 @@ class NotificationEngine {
           channelDescription: 'Alerts to protect your streak',
         ),
       ),
+      // Today only: tomorrow the streak or the goal may have changed.
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
       payload: 'qeedu://session/daily',
     );
   }
