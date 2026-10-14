@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import '../../../core/db/qe_database.dart';
 import '../../../core/utils/clock.dart';
@@ -35,87 +36,110 @@ class RestoreFlow {
     return await executeRestore(backupFile, currentDb, clock);
   }
 
-  /// Extracts the archive to a temp directory, validates it,
-  /// safely swaps the DB, applies settings, and returns true on success.
+  /// The only files a backup contains (see BackupService).
+  static const _entries = {'manifest.json', 'data.db', 'settings.json'};
+
+  /// Validates the whole backup first (manifest, database integrity and
+  /// version, settings), and only then closes the live database and swaps
+  /// the file in, rolling back on failure. Returns true on success; the
+  /// caller must then restart the app's providers.
   static Future<bool> executeRestore(
     File backupFile,
     QeDatabase currentDb,
-    Clock clock,
-  ) async {
-    final tempDir = await getTemporaryDirectory();
+    Clock clock, {
+    Directory? tempDir,
+    Directory? appDocDir,
+    SharedPreferences? prefs,
+  }) async {
+    tempDir ??= await getTemporaryDirectory();
     final restoreId = clock.now().millisecondsSinceEpoch;
     final workDir = Directory(p.join(tempDir.path, 'restore_$restoreId'));
     await workDir.create();
 
-    File? originalDbFile;
-    File? preRestoreDbFile;
-
+    final swapped = <File, File>{}; // live file -> its pre-restore copy
     try {
-      // 1. Extract ZIP
-      final archive = ZipDecoder().decodeBytes(await backupFile.readAsBytes());
+      // 1. Extract only the expected names; refuse any path (zip-slip).
+      final Archive archive;
+      try {
+        archive = ZipDecoder().decodeBytes(await backupFile.readAsBytes());
+      } catch (_) {
+        throw RestoreException('Invalid backup: not a backup archive');
+      }
       for (final file in archive) {
-        final filename = file.name;
-        if (file.isFile) {
-          final outPath = p.join(workDir.path, filename);
-          final outFile = File(outPath);
-          await outFile.create(recursive: true);
-          await outFile.writeAsBytes(file.content as List<int>);
+        if (!file.isFile) continue;
+        final name = file.name;
+        if (p.isAbsolute(name) ||
+            p.split(p.normalize(name)).contains('..') ||
+            name.contains('\\')) {
+          throw RestoreException('Invalid backup: unexpected file "$name"');
         }
+        if (!_entries.contains(name)) continue;
+        await File(
+          p.join(workDir.path, name),
+        ).writeAsBytes(file.content as List<int>);
       }
 
-      // 2. Validate Manifest
+      // 2. Manifest
       final manifestFile = File(p.join(workDir.path, 'manifest.json'));
       if (!await manifestFile.exists()) {
         throw RestoreException('Invalid backup format: Missing manifest.json');
       }
-
-      final manifestData =
-          jsonDecode(await manifestFile.readAsString()) as Map<String, dynamic>;
+      final Map<String, dynamic> manifestData;
+      try {
+        manifestData =
+            jsonDecode(await manifestFile.readAsString())
+                as Map<String, dynamic>;
+      } catch (_) {
+        throw RestoreException('Invalid backup format: unreadable manifest');
+      }
       if (manifestData['format'] != 1) {
         throw RestoreException(
           'Unsupported backup format version: ${manifestData['format']}',
         );
       }
-
-      final backupSchema = manifestData['schemaVersion'] as int?;
-      if (backupSchema == null) {
+      final backupSchema = manifestData['schemaVersion'];
+      if (backupSchema is! int) {
         throw RestoreException('Invalid backup format: Missing schemaVersion');
       }
-
       if (backupSchema > currentDb.schemaVersion) {
-        throw RestoreException(
-          'This backup was created with a newer version of the app. '
-          'Please update the app before restoring.',
-        );
+        throw _newerBackup();
       }
 
-      // 3. Atomically replace database
-      final appDocDir = await getApplicationDocumentsDirectory();
-      originalDbFile = File(p.join(appDocDir.path, qeDatabaseFileName));
-
-      // Close the current DB before touching files
-      await currentDb.close();
-
-      if (await originalDbFile.exists()) {
-        preRestoreDbFile = File('${originalDbFile.path}.pre_restore');
-        await originalDbFile.rename(preRestoreDbFile.path);
-      }
-
-      // Move extracted DB into place
+      // 3. The database itself, before anything live is touched.
       final extractedDbFile = File(p.join(workDir.path, 'data.db'));
       if (!await extractedDbFile.exists()) {
         throw RestoreException('Invalid backup format: Missing data.db');
       }
+      _checkDatabase(extractedDbFile.path, currentDb.schemaVersion);
 
-      await extractedDbFile.copy(originalDbFile.path);
-
-      // 4. Restore Settings
+      // 4. Settings, parsed up front.
+      Map<String, dynamic>? settingsData;
       final settingsFile = File(p.join(workDir.path, 'settings.json'));
       if (await settingsFile.exists()) {
-        final settingsData =
-            jsonDecode(await settingsFile.readAsString())
-                as Map<String, dynamic>;
-        final prefs = await SharedPreferences.getInstance();
+        try {
+          settingsData =
+              jsonDecode(await settingsFile.readAsString())
+                  as Map<String, dynamic>;
+        } catch (_) {
+          throw RestoreException('Invalid backup format: unreadable settings');
+        }
+      }
+
+      // 5. Swap. The WAL and shared-memory files go with the old database:
+      // left behind, SQLite would replay them onto the restored one.
+      appDocDir ??= await getApplicationDocumentsDirectory();
+      final liveDb = File(p.join(appDocDir.path, qeDatabaseFileName));
+      await currentDb.close();
+      for (final suffix in const ['', '-wal', '-shm']) {
+        final f = File('${liveDb.path}$suffix');
+        if (await f.exists()) {
+          swapped[f] = await f.rename('${f.path}.pre_restore');
+        }
+      }
+      await extractedDbFile.copy(liveDb.path);
+
+      if (settingsData != null) {
+        prefs ??= await SharedPreferences.getInstance();
         await prefs.clear();
         for (final entry in settingsData.entries) {
           final val = entry.value;
@@ -136,35 +160,66 @@ class RestoreFlow {
         }
       }
 
-      // Success! The caller should now trigger an app restart or provider reset.
-      // E.g., showing a dialog "Restore successful, please restart the app".
-
-      // Cleanup pre_restore since we succeeded
-      if (preRestoreDbFile != null && await preRestoreDbFile.exists()) {
-        await preRestoreDbFile.delete();
+      for (final old in swapped.values) {
+        await old.delete();
       }
-
+      swapped.clear();
       return true;
     } catch (e) {
-      // Rollback DB if possible
-      if (preRestoreDbFile != null &&
-          await preRestoreDbFile.exists() &&
-          originalDbFile != null) {
-        if (await originalDbFile.exists()) {
-          await originalDbFile.delete();
+      // Roll back a partial swap.
+      if (swapped.isNotEmpty) {
+        final restored = swapped.keys.first;
+        if (await restored.exists()) await restored.delete();
+        for (final entry in swapped.entries) {
+          await entry.value.rename(entry.key.path);
         }
-        await preRestoreDbFile.rename(originalDbFile.path);
       }
-
-      if (e is RestoreException) {
-        rethrow;
-      } else {
-        throw RestoreException('Restore failed: $e');
-      }
+      if (e is RestoreException) rethrow;
+      throw RestoreException('Restore failed: $e');
     } finally {
       if (await workDir.exists()) {
         await workDir.delete(recursive: true);
       }
+    }
+  }
+
+  static RestoreException _newerBackup() => RestoreException(
+    'This backup was created with a newer version of the app. '
+    'Please update the app before restoring.',
+  );
+
+  /// Opens [path] read-only and requires a sound file whose schema version
+  /// this app can open (it migrates older ones up on first open).
+  static void _checkDatabase(String path, int currentSchema) {
+    final Database db;
+    try {
+      db = sqlite3.open(path, mode: OpenMode.readOnly);
+    } catch (_) {
+      throw RestoreException('Invalid backup: the database cannot be opened');
+    }
+    try {
+      final String integrity;
+      final int version;
+      try {
+        integrity = db
+            .select('PRAGMA integrity_check')
+            .first
+            .values
+            .first
+            .toString();
+        version = db.select('PRAGMA user_version').first.values.first as int;
+      } catch (_) {
+        throw RestoreException('Invalid backup: the database is damaged');
+      }
+      if (integrity != 'ok') {
+        throw RestoreException('Invalid backup: the database is damaged');
+      }
+      if (version < 1) {
+        throw RestoreException('Invalid backup: not a qeEdu database');
+      }
+      if (version > currentSchema) throw _newerBackup();
+    } finally {
+      db.dispose();
     }
   }
 }
