@@ -38,6 +38,18 @@ only regression protection, so run it before every push to `master`.
 - Regenerate goldens (Windows only): `flutter test --update-goldens -t golden`.
 - Perf harnesses: `flutter test -t perf`; corpus: `dart run tool/generate_corpus.dart`.
 
+## Release (Play)
+- Signing: copy `android/key.properties.example` to `android/key.properties`
+  (git-ignored) and point it at the upload keystore. Release builds fail
+  without it; they never fall back to the debug key.
+- Version: `version: X.Y.Z+N` in `pubspec.yaml`. `N` is the Play versionCode:
+  raise it for every upload, never reuse one. Bump `X.Y.Z` for user-visible
+  releases.
+- Build: `flutter build appbundle --release`, then upload
+  `build/app/outputs/bundle/release/app-release.aab`.
+- Before uploading, install the release build over the previous release on
+  the test phone (`adb install -r`) and check progress survived.
+
 ## References
 - Algorithm (normative): `docs/algorithm.md`
 - Audit and phase plan: see the project thread outputs (`qeedu-audit.md`, `qeedu-phases.md`).
