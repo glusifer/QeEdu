@@ -32,4 +32,19 @@ void main() {
     expect(manifest, isNot(contains('USE_EXACT_ALARM')));
     expect(manifest, isNot(contains('SCHEDULE_EXACT_ALARM')));
   });
+
+  test('Android backup includes the study database on purpose (F-34)', () {
+    expect(
+      manifest,
+      contains('android:dataExtractionRules="@xml/data_extraction_rules"'),
+    );
+    expect(manifest, contains('android:fullBackupContent="@xml/backup_rules"'));
+    for (final name in ['data_extraction_rules', 'backup_rules']) {
+      final rules = File(
+        'android/app/src/main/res/xml/$name.xml',
+      ).readAsStringSync();
+      expect(rules, contains('path="app_flutter/"'));
+      expect(rules, contains('domain="sharedpref"'));
+    }
+  });
 }
