@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Android only: the iOS, Windows, Linux, macOS and web builds were removed.
+- The home-screen widget was removed.
+- An answer is saved the moment it is revealed; Next waits for the save and
+  shows a saving state.
+- Revealed options say "Correct answer" / "Your answer" in words, not only
+  by colour.
+- The session header is one line ("12 / 20 · 3 to repeat").
+- More of the interface is translated into Russian, Spanish, German and
+  Arabic.
+- Hosted CI was replaced by a local check script (`tool/check.dart`).
+
+### Fixed
+- Scheduling follows docs/algorithm.md: each answer is recorded once, option
+  order and re-asked questions behave as specified, one definition of
+  "mastered".
+- Home, Stats and Profile update after a session and recover from errors.
+- Reminders are delivered, survive reboots and app updates, and no longer
+  need the exact-alarm permission.
+- Links to the daily session open it, and closing it returns Home.
+- Restore checks the backup before replacing data and rolls back on failure;
+  the app restarts in place afterwards.
+- Auto-backup writes to a folder it can use and reports failures.
+- Android system backup keeps the study database.
+- Release builds are signed with the Play upload key only.
+- The backup file records the real app version.
+
 ## [1.0.0] - 2026-07-21
 
 ### Added
@@ -25,7 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - M0: Repository scaffold with Flutter project structure
-- CI pipeline (analyze, test, build Android/Windows)
+- CI pipeline (analyze, test, build Android/Windows; later replaced by a local check script)
 - Full dependency list per architecture plan §10.4
 - Folder skeleton for feature-first architecture
 - MIT license
