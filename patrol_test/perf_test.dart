@@ -17,10 +17,13 @@ import 'package:qe_edu/main.dart' as app;
 /// database (budgets: docs/performance.md). Skipped unless built with
 /// `--dart-define=QE_PERF=true`, so the normal device gate stays fast:
 ///
+///   set QE_TEST_BUILD_TYPE=profile   (Windows; export on Linux/macOS)
 ///   dart pub global run patrol_cli:main test --profile \
 ///     -t patrol_test/perf_test.dart --dart-define=QE_PERF=true
 ///
-/// Results are printed as `QE_PERF key=value` lines.
+/// QE_TEST_BUILD_TYPE switches the Android test APK to profile mode
+/// (android/app/build.gradle.kts). Results are printed as `QE_PERF
+/// key=value` lines in logcat (`adb logcat -s flutter`).
 const _enabled = bool.fromEnvironment('QE_PERF');
 const _questions = 50000;
 const _due = 2000;

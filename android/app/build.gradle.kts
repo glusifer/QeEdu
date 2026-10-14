@@ -51,6 +51,11 @@ android {
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
 
+    // Patrol builds its test APK for this build type. The performance check
+    // (patrol_test/perf_test.dart) needs profile mode, so it runs with
+    // QE_TEST_BUILD_TYPE=profile; everything else stays on debug.
+    testBuildType = System.getenv("QE_TEST_BUILD_TYPE") ?: "debug"
+
     testOptions {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
