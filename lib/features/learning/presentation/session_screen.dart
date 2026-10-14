@@ -17,12 +17,22 @@ class SessionScreen extends ConsumerWidget {
 
   const SessionScreen({super.key, required this.args});
 
+  /// Back to where the session was opened from, or Home when it was opened
+  /// from a reminder, the widget or a link and is the only route.
+  static void _leave(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/${QeRoutes.home}');
+    }
+  }
+
   /// D-01 (plan §6.12): confirm leaving; graded answers are already saved.
   Future<void> _confirmClose(BuildContext context, WidgetRef ref) async {
     final state = ref.read(sessionStateProvider(args));
     if (state.answeredCount == 0) {
       await ref.read(sessionStateProvider(args).notifier).abandon();
-      if (context.mounted) context.pop();
+      if (context.mounted) _leave(context);
       return;
     }
     final leave = await showDialog<bool>(
@@ -44,7 +54,7 @@ class SessionScreen extends ConsumerWidget {
     );
     if (leave == true) {
       await ref.read(sessionStateProvider(args).notifier).abandon();
-      if (context.mounted) context.pop();
+      if (context.mounted) _leave(context);
     }
   }
 
@@ -127,7 +137,7 @@ class SessionScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
-                  onPressed: () => context.pop(),
+                  onPressed: () => _leave(context),
                   child: Text(context.l10n.backToHome),
                 ),
               ],

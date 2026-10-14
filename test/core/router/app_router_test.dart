@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -217,4 +217,106 @@ void main() {
       await tester.pump();
     });
   }
+  testWidgets('closing a session opened from a link goes Home instead of '
+      'leaving a blank screen', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({'onboarding_completed': true});
+    final prefs = await SharedPreferences.getInstance();
+    final db = QeDatabase.forTesting(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    addTearDown(db.close);
+    await tester.runAsync(() async {
+      final packId = await db
+          .into(db.packs)
+          .insert(
+            PacksCompanion.insert(
+              packUid: 'p',
+              title: 'P',
+              schemaVersion: 1,
+              questionCount: 1,
+              importedAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      final topicId = await db
+          .into(db.topics)
+          .insert(
+            TopicsCompanion.insert(packId: packId, name: 'T', sortOrder: 0),
+          );
+      await db
+          .into(db.questions)
+          .insert(
+            QuestionsCompanion.insert(
+              id: const Value(1),
+              packId: packId,
+              topicId: topicId,
+              questionUid: 'q1',
+              contentHash: 'h1',
+              qtype: 'single',
+              stem: 'Linked question?',
+              optionsJson: '["A","B"]',
+              correctJson: '[0]',
+            ),
+          );
+      await db
+          .into(db.reviewStates)
+          .insert(
+            ReviewStatesCompanion.insert(
+              questionId: const Value(1),
+              srsState: 'fresh',
+            ),
+          );
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          notificationEngineProvider.overrideWithValue(
+            MockNotificationEngine(),
+          ),
+          streakEngineProvider.overrideWithValue(MockStreakEngine()),
+        ],
+        child: const QeApp(),
+      ),
+    );
+    await tester.pump();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    // go() replaces the stack, exactly as an OS deep link does.
+    container.read(routerProvider).go('/daily');
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(tester.takeException(), isNull);
+    expect(find.text('Linked question?'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SessionScreen), findsNothing);
+    expect(
+      container
+          .read(routerProvider)
+          .routerDelegate
+          .currentConfiguration
+          .uri
+          .path,
+      '/home',
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 }
