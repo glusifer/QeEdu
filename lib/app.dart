@@ -79,9 +79,12 @@ class _QeAppState extends ConsumerState<QeApp> {
 
   Future<void> _runAutoBackupIfDue() async {
     final settings = ref.read(settingsServiceProvider);
-    final folder = settings.autoBackupFolder;
     final clock = ref.read(clockProvider);
     final db = ref.read(dbProvider);
+    if (!settings.autoBackupEnabled) return;
+    final folder =
+        settings.autoBackupFolder ??
+        await BackupService.defaultAutoBackupFolder();
 
     final lastAtRow = await (db.select(
       db.appMeta,
@@ -96,14 +99,11 @@ class _QeAppState extends ConsumerState<QeApp> {
     );
     if (!due) return;
 
-    try {
-      final backupService = BackupService(db, clock);
-      final zipPath = await backupService.createBackupArchive();
-      await backupService.saveBackupToFolder(zipPath, folder!);
-      await backupService.pruneOldest(folder, settings.autoBackupKeepN);
-    } catch (_) {
-      // Best-effort background task; do not disrupt app lifecycle on failure.
-    }
+    // Records its own outcome for Settings to show (audit F-17).
+    await BackupService(
+      db,
+      clock,
+    ).runAutoBackup(folder: folder, keepN: settings.autoBackupKeepN);
   }
 
   @override

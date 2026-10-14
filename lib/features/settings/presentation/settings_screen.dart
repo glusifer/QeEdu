@@ -12,6 +12,7 @@ import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/backup/data/restore_flow.dart';
+import 'package:qe_edu/features/backup/presentation/backup_providers.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -38,7 +39,8 @@ class SettingsScreen extends ConsumerWidget {
     final streakAtRiskEnabled = ref.watch(streakAtRiskEnabledProvider);
     final weeklySummaryEnabled = ref.watch(weeklySummaryEnabledProvider);
     final autoBackupEnabled = settings.autoBackupEnabled;
-    final autoBackupFolder = settings.autoBackupFolder;
+    final autoBackupFolder = ref.watch(autoBackupFolderProvider).valueOrNull;
+    final backupStatus = ref.watch(backupStatusProvider).valueOrNull;
     final autoBackupKeepN = settings.autoBackupKeepN;
 
     return Scaffold(
@@ -302,44 +304,51 @@ class SettingsScreen extends ConsumerWidget {
             secondary: const Icon(Icons.schedule),
             title: const Text('Auto-backup'),
             subtitle: Text(
-              autoBackupFolder == null
-                  ? 'Back up automatically once a day when the app closes'
-                  : 'Backing up daily to $autoBackupFolder',
+              autoBackupEnabled
+                  ? _backupStatusText(backupStatus)
+                  : 'Back up automatically once a day when the app closes',
+              style: backupStatus?.lastRunFailed == true && autoBackupEnabled
+                  ? TextStyle(color: Theme.of(context).colorScheme.error)
+                  : null,
             ),
             value: autoBackupEnabled,
-            onChanged: (value) async {
-              if (value && autoBackupFolder == null) {
-                final folder = await FilePicker.platform.getDirectoryPath(
-                  dialogTitle: 'Choose auto-backup folder',
-                );
-                if (folder == null) return;
-                await _applyLearning(
-                  ref,
-                  () => settings.setAutoBackupFolder(folder),
-                );
-              }
-              await _applyLearning(
-                ref,
-                () => settings.setAutoBackupEnabled(value),
-              );
-            },
+            onChanged: (value) =>
+                _applyLearning(ref, () => settings.setAutoBackupEnabled(value)),
           ),
           if (autoBackupEnabled) ...[
             ListTile(
               leading: const Icon(Icons.folder_open),
               title: const Text('Backup folder'),
-              subtitle: Text(autoBackupFolder ?? 'Not set'),
+              subtitle: Text(
+                settings.autoBackupFolder == null
+                    ? 'App storage (default)'
+                    : autoBackupFolder ?? '',
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () async {
                 final folder = await FilePicker.platform.getDirectoryPath(
                   dialogTitle: 'Choose auto-backup folder',
                 );
-                if (folder != null) {
-                  await _applyLearning(
-                    ref,
-                    () => settings.setAutoBackupFolder(folder),
-                  );
+                if (folder == null) return;
+                // Scoped storage leaves many picked folders read-only to the
+                // app; only keep one it can actually write (audit F-17).
+                if (!await BackupService.isWritable(folder)) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          "The app can't write to that folder. "
+                          'Keeping the current one.',
+                        ),
+                      ),
+                    );
+                  }
+                  return;
                 }
+                await _applyLearning(
+                  ref,
+                  () => settings.setAutoBackupFolder(folder),
+                );
               },
             ),
             _IntPickerTile(
@@ -439,6 +448,21 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  static String _backupStatusText(BackupStatus? status) {
+    String day(DateTime d) =>
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
+    if (status == null ||
+        (status.lastOkAt == null && status.failedAt == null)) {
+      return 'Backs up once a day when the app closes. No backup yet.';
+    }
+    if (status.lastRunFailed) {
+      return 'Last auto-backup failed on ${day(status.failedAt!)}. '
+          'It will retry when the app next closes.';
+    }
+    return 'Last backup: ${day(status.lastOkAt!)}';
   }
 
   Future<void> _showFolderBackupPicker(

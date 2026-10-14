@@ -29,7 +29,80 @@ class BackupService {
   final QeDatabase _db;
   final Clock _clock;
 
-  BackupService(this._db, this._clock);
+  /// Work folder for building archives; the system temp folder by default.
+  final Directory? tempDir;
+
+  BackupService(this._db, this._clock, {this.tempDir});
+
+  /// Where auto-backups go unless the user picked a folder that passed
+  /// [isWritable]: the app's own external files folder, which needs no
+  /// permission on any Android version (scoped storage makes most picked
+  /// folders unwritable through `dart:io`).
+  static Future<String> defaultAutoBackupFolder() async {
+    final base = Platform.isAndroid
+        ? await getExternalStorageDirectory()
+        : null;
+    return p.join(
+      (base ?? await getApplicationDocumentsDirectory()).path,
+      'Backups',
+    );
+  }
+
+  /// True when the app can create [folderPath] and write a file in it.
+  static Future<bool> isWritable(String folderPath) async {
+    try {
+      final dir = await Directory(folderPath).create(recursive: true);
+      final probe = File(p.join(dir.path, '.qeedu_write_test'));
+      await probe.writeAsString('ok');
+      await probe.delete();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Creates a backup in [folder] and prunes it to [keepN]. The outcome is
+  /// recorded in app_meta (`backup_last_status`, `backup_last_error`) for
+  /// Settings to show; only a success moves `backup_last_at`, so a failed
+  /// run is retried at the next app close (audit F-17).
+  Future<bool> runAutoBackup({
+    required String folder,
+    required int keepN,
+  }) async {
+    try {
+      final zipPath = await createBackupArchive();
+      await saveBackupToFolder(zipPath, folder);
+      await pruneOldest(folder, keepN);
+      await recordBackupResult(ok: true);
+      return true;
+    } catch (e) {
+      await recordBackupResult(ok: false, error: e.toString());
+      return false;
+    }
+  }
+
+  Future<void> recordBackupResult({required bool ok, String? error}) async {
+    await _db.transaction(() async {
+      Future<void> put(String key, String value) => _db
+          .into(_db.appMeta)
+          .insertOnConflictUpdate(
+            AppMetaCompanion(key: drift.Value(key), value: drift.Value(value)),
+          );
+      await put('backup_last_status', ok ? 'ok' : 'failed');
+      await put('backup_last_error', error ?? '');
+      if (ok) {
+        await put(
+          'backup_last_at',
+          _clock.now().millisecondsSinceEpoch.toString(),
+        );
+      } else {
+        await put(
+          'backup_last_failed_at',
+          _clock.now().millisecondsSinceEpoch.toString(),
+        );
+      }
+    });
+  }
 
   /// Pure gate: should an auto-backup run right now?
   /// Exposed static so it can be tested without a filesystem or DB.
@@ -101,7 +174,7 @@ class BackupService {
 
   /// Creates a .qebackup ZIP in a temporary directory and returns the path.
   Future<String> createBackupArchive() async {
-    final tempDir = await getTemporaryDirectory();
+    final tempDir = this.tempDir ?? await getTemporaryDirectory();
     final backupId = _clock.now().millisecondsSinceEpoch;
     final workDir = Directory(p.join(tempDir.path, 'backup_$backupId'));
     await workDir.create();
@@ -138,19 +211,6 @@ class BackupService {
       await encoder.addFile(settingsFile);
       await encoder.addFile(manifestFile);
       await encoder.close();
-
-      // Update last backup timestamp
-      await _db
-          .into(_db.appMeta)
-          .insertOnConflictUpdate(
-            AppMetaCompanion(
-              key: const drift.Value('backup_last_at'),
-              value: drift.Value(
-                _clock.now().millisecondsSinceEpoch.toString(),
-              ),
-            ),
-          );
-
       return zipPath;
     } finally {
       if (await workDir.exists()) {
