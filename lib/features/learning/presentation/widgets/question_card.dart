@@ -187,7 +187,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                       const SizedBox(width: 8),
                     ],
                     Text(
-                      'Explanation',
+                      context.l10n.explanation,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: (_wasCorrect == false)
                             ? theme.colorScheme.error
@@ -220,7 +220,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                 Text(
                   widget.question.explanation.isNotEmpty
                       ? widget.question.explanation
-                      : 'No explanation provided.',
+                      : context.l10n.noExplanationProvided,
                   style: TextStyle(
                     color: (_wasCorrect == false)
                         ? theme.colorScheme.onErrorContainer
@@ -230,7 +230,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                 if (widget.question.reference.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Reference: ${widget.question.reference}',
+                    context.l10n.referenceLabel(widget.question.reference),
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontStyle: FontStyle.italic,
                       color: (_wasCorrect == false)
@@ -245,7 +245,19 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
           const SizedBox(height: 24),
           FilledButton(
             onPressed: widget.isSaving ? null : widget.onNext,
-            child: Text(context.l10n.next),
+            child: widget.isSaving
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(context.l10n.saving),
+                    ],
+                  )
+                : Text(context.l10n.next),
           ),
         ],
       ],

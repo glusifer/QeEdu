@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class QeOptionTile extends StatelessWidget {
   final String text;
@@ -51,8 +52,23 @@ class QeOptionTile extends StatelessWidget {
       borderColor = primary;
     }
 
+    // After reveal the outcome is spelled out in words, not only in colour
+    // and icons, for colour-blind and screen-reader users (audit U-7).
+    final l10n = context.l10n;
+    final String? outcome = !isRevealed
+        ? null
+        : isCorrect && isSelected
+        ? l10n.optionYourAnswerCorrect
+        : isCorrect
+        ? l10n.optionCorrectAnswer
+        : isSelected
+        ? l10n.optionYourAnswer
+        : null;
+    final outcomeColor = isCorrect ? success : error;
+
+    final base = semanticLabel ?? text;
     return Semantics(
-      label: semanticLabel ?? text,
+      label: outcome == null ? base : '$base. $outcome',
       button: true,
       selected: isSelected,
       child: Padding(
@@ -99,10 +115,27 @@ class QeOptionTile extends StatelessWidget {
                     const SizedBox(width: 12),
                   ],
                   Expanded(
-                    child: Text(
-                      text,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: textColor,
+                    child: ExcludeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            text,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: textColor,
+                            ),
+                          ),
+                          if (outcome != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              outcome,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: outcomeColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ),

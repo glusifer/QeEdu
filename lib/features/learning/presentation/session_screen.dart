@@ -112,12 +112,12 @@ class SessionScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'No scheduled reviews',
+                  context.l10n.noScheduledReviews,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'You have completed all scheduled SRS reviews.',
+                Text(
+                  context.l10n.allScheduledReviewsDone,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
@@ -133,7 +133,7 @@ class SessionScreen extends ConsumerWidget {
                     );
                   },
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('Start Extra Practice'),
+                  label: Text(context.l10n.startExtraPractice),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
@@ -202,8 +202,8 @@ class SessionScreen extends ConsumerWidget {
                               : null,
                         ),
                         tooltip: isStarred
-                            ? 'Remove from Starred'
-                            : 'Add to Starred',
+                            ? context.l10n.removeFromStarred
+                            : context.l10n.addToStarred,
                         onPressed: () async {
                           await ref
                               .read(collectionsRepositoryProvider)
@@ -225,42 +225,10 @@ class SessionScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _MetricChip(
-                          icon: Icons.assignment_outlined,
-                          label: 'Total',
-                          value: state.totalQuestions,
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.secondaryContainer,
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onSecondaryContainer,
-                        ),
-                        const SizedBox(width: 6),
-                        _MetricChip(
-                          icon: Icons.check_circle_outline,
-                          label: 'Learned',
-                          value: state.learnedCount,
-                          backgroundColor: context.qeColors.qeSuccess
-                              .withValues(alpha: 0.15),
-                          foregroundColor: context.qeColors.qeSuccess,
-                        ),
-                        const SizedBox(width: 6),
-                        _MetricChip(
-                          icon: Icons.replay,
-                          label: 'To Repeat',
-                          value: state.retryCount,
-                          backgroundColor: context.qeColors.qeWarning
-                              .withValues(alpha: 0.15),
-                          foregroundColor: context.qeColors.qeWarning,
-                        ),
-                      ],
-                    ),
+                  _SessionCounts(
+                    learned: state.learnedCount,
+                    total: state.totalQuestions,
+                    toRepeat: state.retryCount,
                   ),
                 ],
               ),
@@ -301,44 +269,39 @@ class SessionScreen extends ConsumerWidget {
   }
 }
 
-class _MetricChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final int value;
-  final Color backgroundColor;
-  final Color foregroundColor;
+/// "12 / 20 · 3 to repeat": one line under the progress bar, so the header
+/// stays readable at large font sizes (audit U-9).
+class _SessionCounts extends StatelessWidget {
+  final int learned;
+  final int total;
+  final int toRepeat;
 
-  const _MetricChip({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.backgroundColor,
-    required this.foregroundColor,
+  const _SessionCounts({
+    required this.learned,
+    required this.total,
+    required this.toRepeat,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    final l10n = context.l10n;
+    return Text.rich(
+      TextSpan(
         children: [
-          Icon(icon, size: 13, color: foregroundColor),
-          const SizedBox(width: 3),
-          Text(
-            '$label: $value',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: foregroundColor,
+          TextSpan(text: l10n.sessionLearnedOfTotal(learned, total)),
+          if (toRepeat > 0) ...[
+            const TextSpan(text: ' · '),
+            TextSpan(
+              text: l10n.sessionToRepeat(toRepeat),
+              style: TextStyle(color: context.qeColors.qeWarning),
             ),
-          ),
+          ],
         ],
       ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.labelMedium,
     );
   }
 }

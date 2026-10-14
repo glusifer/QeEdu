@@ -172,9 +172,16 @@ void main() {
     expect(find.text('4'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
 
+    // The header is one compact line, not three chips (audit U-9).
+    expect(find.text('0 / 1'), findsOneWidget);
+    expect(find.textContaining('Total:'), findsNothing);
+
     // 3. Reveal answer by tapping correct option ('4') for single question
     await tester.tap(find.text('4'));
     await tester.pumpAndSettle();
+
+    // The outcome is written out, not shown by colour alone (audit U-7).
+    expect(find.text('Your answer · correct'), findsOneWidget);
 
     // The explanation should be visible
     expect(find.text('Basic math'), findsOneWidget);
@@ -272,7 +279,8 @@ void main() {
   });
 
   testWidgets(
-    'SessionScreen displays Option 5 pill chips header (Total, Learned, To Repeat)',
+    'SessionScreen header shows learned / total, and repeats only when '
+    'there are some (U-9)',
     (tester) async {
       await db
           .into(db.packs)
@@ -342,9 +350,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Pill Chips text rendered correctly
-      expect(find.text('Total: 1'), findsOneWidget);
-      expect(find.text('Learned: 0'), findsOneWidget);
-      expect(find.text('To Repeat: 0'), findsOneWidget);
+      expect(find.text('0 / 1'), findsOneWidget);
+      expect(find.textContaining('to repeat'), findsNothing);
     },
   );
 

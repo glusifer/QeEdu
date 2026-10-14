@@ -28,7 +28,11 @@ Question _question() => Question(
   isActive: true,
 );
 
-Widget _card({required int position, bool isSaving = false}) => ProviderScope(
+Widget _card({
+  required int position,
+  bool isSaving = false,
+  bool isRevealed = false,
+}) => ProviderScope(
   child: MaterialApp(
     theme: QeTheme.lightTheme,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -39,7 +43,7 @@ Widget _card({required int position, bool isSaving = false}) => ProviderScope(
           question: _question(),
           sessionId: 1,
           position: position,
-          isRevealed: false,
+          isRevealed: isRevealed,
           isSaving: isSaving,
           onReveal: (_, _) {},
           onNext: () {},
@@ -71,5 +75,54 @@ void main() {
           .where((t) => t.isSelected),
       isEmpty,
     );
+  });
+
+  testWidgets('Next shows a saving state while the answer is written (U-2)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _card(position: 0, isRevealed: true, isSaving: true),
+    );
+    await tester.pump();
+    final next = find.widgetWithText(FilledButton, 'Saving…');
+    expect(next, findsOneWidget);
+    expect(tester.widget<FilledButton>(next).onPressed, isNull);
+    expect(
+      find.descendant(
+        of: next,
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('revealed options say which answer is correct (U-7)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_card(position: 0, isRevealed: true));
+    await tester.pump();
+    // Both correct options of the multi-answer question are labelled.
+    expect(find.text('Correct answer'), findsNWidgets(2));
+  });
+
+  testWidgets('a wrong pick is labelled as your answer (U-7)', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: QeTheme.lightTheme,
+        home: Scaffold(
+          body: QeOptionTile(
+            text: 'Option',
+            isSelected: true,
+            isRevealed: true,
+            isCorrect: false,
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Your answer'), findsOneWidget);
+    expect(find.bySemanticsLabel('Option. Your answer'), findsOneWidget);
   });
 }
