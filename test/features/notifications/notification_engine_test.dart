@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -20,9 +21,11 @@ class _FixedClock implements Clock {
 }
 
 class _Scheduled {
-  _Scheduled(this.id, this.body, this.repeats);
+  _Scheduled(this.id, this.title, this.body, this.channelName, this.repeats);
   final int id;
+  final String? title;
   final String? body;
+  final String? channelName;
   final bool repeats;
 }
 
@@ -36,10 +39,13 @@ class _RecordingPlugin implements FlutterLocalNotificationsPlugin {
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #zonedSchedule) {
       final args = invocation.positionalArguments;
+      final details = args[4] as NotificationDetails;
       scheduled.add(
         _Scheduled(
           args[0] as int,
+          args[1] as String?,
           args[2] as String?,
+          details.android?.channelName,
           invocation.namedArguments[#matchDateTimeComponents] != null,
         ),
       );
@@ -65,12 +71,13 @@ void main() {
 
   tearDown(() => db.close());
 
-  NotificationEngine engine() => NotificationEngine(
+  NotificationEngine engine({Locale Function()? locale}) => NotificationEngine(
     plugin,
     settings,
     db,
     db.learningDao,
     _FixedClock(now),
+    locale: locale,
   );
 
   Future<void> seedFresh(int count) async {
@@ -158,5 +165,35 @@ void main() {
     await engine().scheduleAllEnabled();
     // Nothing due and no new cards allowed today: the reminder is suppressed.
     expect(plugin.scheduled.where((s) => s.id == 1001), isEmpty);
+  });
+
+  test('notification copy follows a Russian device locale (F-27)', () async {
+    await seedFresh(1);
+    await db
+        .into(db.appMeta)
+        .insert(const AppMetaEntry(key: 'streak_current', value: '5'));
+    await engine(locale: () => const Locale('ru', 'RU')).scheduleAllEnabled();
+
+    final daily = plugin.scheduled.where((s) => s.id == 1001).single;
+    expect(daily.title, 'Готовы учиться?');
+    expect(daily.body, 'Пора узнать что-то новое');
+    expect(daily.channelName, 'Ежедневные напоминания');
+
+    final streak = plugin.scheduled.where((s) => s.id == 1002).single;
+    expect(streak.title, 'Серия под угрозой!');
+    expect(
+      streak.body,
+      'День 5 вашей серии — осталось 20 повторений, чтобы её сохранить',
+    );
+  });
+
+  test('an unsupported device locale falls back to English', () async {
+    await seedFresh(1);
+    await engine(locale: () => const Locale('fr', 'FR')).scheduleAllEnabled();
+
+    final daily = plugin.scheduled.where((s) => s.id == 1001).single;
+    expect(daily.title, 'Ready to learn?');
+    expect(daily.body, 'Time to learn something new');
+    expect(daily.channelName, 'Daily Reminders');
   });
 }

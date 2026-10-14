@@ -5,6 +5,7 @@ import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
+import 'package:qe_edu/features/gamification/presentation/achievement_text.dart';
 
 /// B-05: Achievement Celebration Sheet
 class AchievementSheet extends StatefulWidget {
@@ -91,7 +92,7 @@ class _AchievementSheetState extends State<AchievementSheet> {
           ),
           const SizedBox(height: 8),
           Text(
-            widget.def.name,
+            context.l10n.achievementName(widget.def),
             style: theme.textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -99,7 +100,7 @@ class _AchievementSheetState extends State<AchievementSheet> {
           ),
           const SizedBox(height: 8),
           Text(
-            widget.def.description,
+            context.l10n.achievementDescription(widget.def),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

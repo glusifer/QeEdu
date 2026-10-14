@@ -1257,4 +1257,234 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get singleRunNoRepeatsDescription =>
       'Jede Frage einmal stellen, ohne erneutes Einreihen durch SRS';
+
+  @override
+  String get sessionModeDaily => 'Tägliche Wiederholung';
+
+  @override
+  String get sessionModeWeak => 'Schwächen-Fokus';
+
+  @override
+  String get sessionModeNew => 'Neue Karten';
+
+  @override
+  String get sessionModeChapter => 'Kapitel';
+
+  @override
+  String durationSecondsShort(int seconds) {
+    return '$seconds Sek.';
+  }
+
+  @override
+  String durationMinutesSecondsShort(int minutes, int seconds) {
+    return '$minutes Min. $seconds Sek.';
+  }
+
+  @override
+  String get achievementGroupConsistency => 'Beständigkeit';
+
+  @override
+  String get achievementGroupVolume => 'Umfang';
+
+  @override
+  String get achievementGroupMastery => 'Meisterschaft';
+
+  @override
+  String get achievementGroupCollection => 'Sammlung';
+
+  @override
+  String get achievementFirstStepsName => 'Erste Schritte';
+
+  @override
+  String get achievementFirstStepsDescription =>
+      'Schließe deine erste Sitzung ab';
+
+  @override
+  String get achievementStreak7Name => 'Erste Woche';
+
+  @override
+  String get achievementStreak7Description => 'Erreiche eine Serie von 7 Tagen';
+
+  @override
+  String get achievementStreak30Name => 'Monatlich';
+
+  @override
+  String get achievementStreak30Description =>
+      'Erreiche eine Serie von 30 Tagen';
+
+  @override
+  String get achievementStreak100Name => 'Zenturio';
+
+  @override
+  String get achievementStreak100Description =>
+      'Erreiche eine Serie von 100 Tagen';
+
+  @override
+  String get achievementGoal50Name => 'Stammgast';
+
+  @override
+  String get achievementGoal50Description => 'Erreiche dein Tagesziel 50-mal';
+
+  @override
+  String get achievementEarlyBirdName => 'Frühaufsteher';
+
+  @override
+  String get achievementEarlyBirdDescription =>
+      'Schließe eine Sitzung vor 09:00 Uhr ab';
+
+  @override
+  String get achievementReviews100Name => 'Hunderter';
+
+  @override
+  String get achievementReviews100Description =>
+      'Absolviere 100 Wiederholungen';
+
+  @override
+  String get achievementReviews1000Name => 'Arbeitstier';
+
+  @override
+  String get achievementReviews1000Description =>
+      'Absolviere 1.000 Wiederholungen';
+
+  @override
+  String get achievementReviews10000Name => 'Maschine';
+
+  @override
+  String get achievementReviews10000Description =>
+      'Absolviere 10.000 Wiederholungen';
+
+  @override
+  String get achievementPerfect20Name => 'Makellos';
+
+  @override
+  String get achievementPerfect20Description =>
+      '100 % richtig in einer Sitzung mit 20+ Fragen';
+
+  @override
+  String get achievementXp10000Name => 'XP-Sammler';
+
+  @override
+  String get achievementXp10000Description => 'Sammle 10.000 XP';
+
+  @override
+  String get achievementMastered50Name => 'Fester Boden';
+
+  @override
+  String get achievementMastered50Description => 'Meistere 50 Fragen';
+
+  @override
+  String get achievementMastered500Name => 'Fels';
+
+  @override
+  String get achievementMastered500Description => 'Meistere 500 Fragen';
+
+  @override
+  String get achievementComeback25Name => 'Comeback';
+
+  @override
+  String get achievementComeback25Description => 'Behebe 25 schwache Fragen';
+
+  @override
+  String get achievementTopicMasterName => 'Themenmeister';
+
+  @override
+  String get achievementTopicMasterDescription =>
+      'Meistere ein Thema vollständig';
+
+  @override
+  String get achievementPackCompleteName => 'Paket gemeistert';
+
+  @override
+  String get achievementPackCompleteDescription =>
+      'Meistere ein Paket vollständig';
+
+  @override
+  String get achievementFirstImportName => 'Bibliothekar';
+
+  @override
+  String get achievementFirstImportDescription =>
+      'Importiere dein erstes Paket';
+
+  @override
+  String get achievementPacks5Name => 'Sammler';
+
+  @override
+  String get achievementPacks5Description => 'Habe 5 aktive Pakete';
+
+  @override
+  String get achievementExplorerName => 'Entdecker';
+
+  @override
+  String get achievementExplorerDescription =>
+      'Nutze Suche, Fragenübersicht und Statistiken';
+
+  @override
+  String get notifReadyToLearnTitle => 'Bereit zum Lernen?';
+
+  @override
+  String notifDueQuestionsBody(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fragen bereit',
+      one: '$count Frage bereit',
+    );
+    return '$_temp0 · ~$minutes Min.';
+  }
+
+  @override
+  String notifDueQuestionsWithWeakBody(int count, int minutes, int weakCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fragen bereit',
+      one: '$count Frage bereit',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      weakCount,
+      locale: localeName,
+      other: '$weakCount schwache',
+      one: '$weakCount schwache',
+    );
+    return '$_temp0 · ~$minutes Min. (davon $_temp1)';
+  }
+
+  @override
+  String get notifNewMaterialBody => 'Zeit, etwas Neues zu lernen';
+
+  @override
+  String get notifDailySessionWaitingBody => 'Deine tägliche Sitzung wartet';
+
+  @override
+  String get notifStreakAtRiskTitle => 'Serie in Gefahr!';
+
+  @override
+  String notifStreakAtRiskBody(int streak, int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining Wiederholungen',
+      one: '$remaining Wiederholung',
+    );
+    return 'Tag $streak deiner Serie – noch $_temp0, um sie zu halten';
+  }
+
+  @override
+  String get notifWeeklySummaryBody =>
+      'Sieh dir an, wie deine Woche gelaufen ist!';
+
+  @override
+  String get notifDailyRemindersChannelDescription =>
+      'Tägliche Lernerinnerungen';
+
+  @override
+  String get notifStreakAlertsChannelName => 'Serien-Warnungen';
+
+  @override
+  String get notifStreakAlertsChannelDescription =>
+      'Warnungen, damit deine Serie erhalten bleibt';
+
+  @override
+  String get notifWeeklySummaryChannelDescription =>
+      'Wöchentliche Fortschrittsübersicht';
 }

@@ -1281,4 +1281,233 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get singleRunNoRepeatsDescription =>
       'Каждый вопрос задаётся один раз, без повторной постановки в очередь SRS';
+
+  @override
+  String get sessionModeDaily => 'Ежедневное повторение';
+
+  @override
+  String get sessionModeWeak => 'Слабые места';
+
+  @override
+  String get sessionModeNew => 'Новые карточки';
+
+  @override
+  String get sessionModeChapter => 'Глава';
+
+  @override
+  String durationSecondsShort(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String durationMinutesSecondsShort(int minutes, int seconds) {
+    return '$minutes мин $seconds с';
+  }
+
+  @override
+  String get achievementGroupConsistency => 'Постоянство';
+
+  @override
+  String get achievementGroupVolume => 'Объём';
+
+  @override
+  String get achievementGroupMastery => 'Мастерство';
+
+  @override
+  String get achievementGroupCollection => 'Коллекция';
+
+  @override
+  String get achievementFirstStepsName => 'Первые шаги';
+
+  @override
+  String get achievementFirstStepsDescription => 'Завершите первую сессию';
+
+  @override
+  String get achievementStreak7Name => 'Первая неделя';
+
+  @override
+  String get achievementStreak7Description => 'Наберите серию из 7 дней';
+
+  @override
+  String get achievementStreak30Name => 'Месяц подряд';
+
+  @override
+  String get achievementStreak30Description => 'Наберите серию из 30 дней';
+
+  @override
+  String get achievementStreak100Name => 'Центурион';
+
+  @override
+  String get achievementStreak100Description => 'Наберите серию из 100 дней';
+
+  @override
+  String get achievementGoal50Name => 'Завсегдатай';
+
+  @override
+  String get achievementGoal50Description => 'Выполните дневную цель 50 раз';
+
+  @override
+  String get achievementEarlyBirdName => 'Ранняя пташка';
+
+  @override
+  String get achievementEarlyBirdDescription => 'Завершите сессию до 09:00';
+
+  @override
+  String get achievementReviews100Name => 'Сотня';
+
+  @override
+  String get achievementReviews100Description => 'Выполните 100 повторений';
+
+  @override
+  String get achievementReviews1000Name => 'Трудяга';
+
+  @override
+  String get achievementReviews1000Description => 'Выполните 1000 повторений';
+
+  @override
+  String get achievementReviews10000Name => 'Машина';
+
+  @override
+  String get achievementReviews10000Description =>
+      'Выполните 10 000 повторений';
+
+  @override
+  String get achievementPerfect20Name => 'Безупречно';
+
+  @override
+  String get achievementPerfect20Description =>
+      '100% верных ответов в сессии из 20+ вопросов';
+
+  @override
+  String get achievementXp10000Name => 'Собиратель XP';
+
+  @override
+  String get achievementXp10000Description => 'Заработайте 10 000 XP';
+
+  @override
+  String get achievementMastered50Name => 'Твёрдая почва';
+
+  @override
+  String get achievementMastered50Description => 'Освойте 50 вопросов';
+
+  @override
+  String get achievementMastered500Name => 'Скала';
+
+  @override
+  String get achievementMastered500Description => 'Освойте 500 вопросов';
+
+  @override
+  String get achievementComeback25Name => 'Возвращение';
+
+  @override
+  String get achievementComeback25Description => 'Исправьте 25 слабых вопросов';
+
+  @override
+  String get achievementTopicMasterName => 'Знаток темы';
+
+  @override
+  String get achievementTopicMasterDescription => 'Полностью освойте одну тему';
+
+  @override
+  String get achievementPackCompleteName => 'Пакет пройден';
+
+  @override
+  String get achievementPackCompleteDescription =>
+      'Полностью освойте один пакет';
+
+  @override
+  String get achievementFirstImportName => 'Библиотекарь';
+
+  @override
+  String get achievementFirstImportDescription => 'Импортируйте первый пакет';
+
+  @override
+  String get achievementPacks5Name => 'Коллекционер';
+
+  @override
+  String get achievementPacks5Description => 'Имейте 5 активных пакетов';
+
+  @override
+  String get achievementExplorerName => 'Исследователь';
+
+  @override
+  String get achievementExplorerDescription =>
+      'Откройте Поиск, Просмотр вопросов и Статистику';
+
+  @override
+  String get notifReadyToLearnTitle => 'Готовы учиться?';
+
+  @override
+  String notifDueQuestionsBody(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count вопроса ждут',
+      many: '$count вопросов ждут',
+      few: '$count вопроса ждут',
+      one: '$count вопрос ждёт',
+    );
+    return '$_temp0 · ~$minutes мин';
+  }
+
+  @override
+  String notifDueQuestionsWithWeakBody(int count, int minutes, int weakCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count вопроса ждут',
+      many: '$count вопросов ждут',
+      few: '$count вопроса ждут',
+      one: '$count вопрос ждёт',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      weakCount,
+      locale: localeName,
+      other: '$weakCount слабого',
+      many: '$weakCount слабых',
+      few: '$weakCount слабых',
+      one: '$weakCount слабый',
+    );
+    return '$_temp0 · ~$minutes мин (из них $_temp1)';
+  }
+
+  @override
+  String get notifNewMaterialBody => 'Пора узнать что-то новое';
+
+  @override
+  String get notifDailySessionWaitingBody => 'Ваша ежедневная сессия ждёт';
+
+  @override
+  String get notifStreakAtRiskTitle => 'Серия под угрозой!';
+
+  @override
+  String notifStreakAtRiskBody(int streak, int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining повторения',
+      many: '$remaining повторений',
+      few: '$remaining повторения',
+      one: '$remaining повторение',
+    );
+    return 'День $streak вашей серии — осталось $_temp0, чтобы её сохранить';
+  }
+
+  @override
+  String get notifWeeklySummaryBody => 'Посмотрите, как прошла ваша неделя!';
+
+  @override
+  String get notifDailyRemindersChannelDescription =>
+      'Ежедневные напоминания о занятиях';
+
+  @override
+  String get notifStreakAlertsChannelName => 'Оповещения о серии';
+
+  @override
+  String get notifStreakAlertsChannelDescription =>
+      'Оповещения, которые помогут сохранить серию';
+
+  @override
+  String get notifWeeklySummaryChannelDescription =>
+      'Еженедельный отчёт о прогрессе';
 }

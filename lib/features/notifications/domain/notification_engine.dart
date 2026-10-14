@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -8,6 +9,7 @@ import 'package:qe_edu/core/settings/settings_service.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/notifications/domain/notification_planner.dart';
+import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -17,14 +19,31 @@ class NotificationEngine {
   final QeDatabase _db;
   final LearningDao _learningDao;
   final Clock clock;
+  final Locale Function() _locale;
 
+  /// [locale] supplies the language for notification copy; it defaults to
+  /// the device locale, which is also what the app UI follows (F-27).
   NotificationEngine(
     this._plugin,
     this._settings,
     this._db,
     this._learningDao,
-    this.clock,
-  );
+    this.clock, {
+    Locale Function()? locale,
+  }) : _locale = locale ?? _deviceLocale;
+
+  static Locale _deviceLocale() => PlatformDispatcher.instance.locale;
+
+  /// Localizations for [locale]: the supported language with the same
+  /// language code, else English.
+  static AppLocalizations localizationsFor(Locale locale) {
+    final supported = AppLocalizations.supportedLocales.any(
+      (l) => l.languageCode == locale.languageCode,
+    );
+    return lookupAppLocalizations(
+      supported ? Locale(locale.languageCode) : const Locale('en'),
+    );
+  }
 
   static Future<void>? _timezonesReady;
 
@@ -77,21 +96,25 @@ class NotificationEngine {
 
     if (!_settings.notificationsEnabled) return;
 
+    // Resolved at schedule time, so a language change applies on the next
+    // reschedule.
+    final l10n = localizationsFor(_locale());
+
     // N-1 Daily Reminder
-    await _scheduleDailyReminder();
+    await _scheduleDailyReminder(l10n);
 
     // N-2 Streak At Risk
     if (_settings.streakAtRiskEnabled) {
-      await _scheduleStreakAtRisk();
+      await _scheduleStreakAtRisk(l10n);
     }
 
     // N-3 Weekly Summary
     if (_settings.weeklySummaryEnabled) {
-      await _scheduleWeeklySummary();
+      await _scheduleWeeklySummary(l10n);
     }
   }
 
-  Future<void> _scheduleDailyReminder() async {
+  Future<void> _scheduleDailyReminder(AppLocalizations l10n) async {
     final nowMs = clock.now().millisecondsSinceEpoch;
 
     final dueLearning = await _learningDao.getDueLearningCards(nowMs, 500);
@@ -117,6 +140,7 @@ class NotificationEngine {
         .then((v) => v.first.read<int>('COUNT(*)'));
 
     final content = NotificationPlanner.dailyReminder(
+      l10n,
       dueCount: dueCount,
       newAvailableCount: newAvailable.length,
       weakDueCount: weakCount,
@@ -132,18 +156,20 @@ class NotificationEngine {
     // (suppressed when nothing is due, §15.2). The following days, in case
     // the app isn't opened to reschedule, get copy that can't go stale.
     if (content != null) {
-      await _scheduleDaily(1001, content, first);
+      await _scheduleDaily(l10n, 1001, content, first);
     }
     for (var day = 1; day <= 6; day++) {
       await _scheduleDaily(
+        l10n,
         1010 + day,
-        NotificationPlanner.dailyReminderGeneric(),
+        NotificationPlanner.dailyReminderGeneric(l10n),
         first.add(Duration(days: day)),
       );
     }
   }
 
   Future<void> _scheduleDaily(
+    AppLocalizations l10n,
     int id,
     NotificationContent content,
     tz.TZDateTime when,
@@ -152,18 +178,18 @@ class NotificationEngine {
     content.title,
     content.body,
     when,
-    const NotificationDetails(
+    NotificationDetails(
       android: AndroidNotificationDetails(
         'daily_reminders',
-        'Daily Reminders',
-        channelDescription: 'Daily study reminders',
+        l10n.dailyReminders,
+        channelDescription: l10n.notifDailyRemindersChannelDescription,
       ),
     ),
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     payload: 'qeedu://session/daily',
   );
 
-  Future<void> _scheduleStreakAtRisk() async {
+  Future<void> _scheduleStreakAtRisk(AppLocalizations l10n) async {
     final currentStreakRow = await (_db.select(
       _db.appMeta,
     )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
@@ -175,6 +201,7 @@ class NotificationEngine {
     )..where((t) => t.dateKey.equals(todayKey))).getSingleOrNull();
 
     final content = NotificationPlanner.streakAtRisk(
+      l10n,
       currentStreak: currentStreak,
       goalMetToday: stat?.goalMet ?? false,
       reviewsDoneToday: stat?.reviewsDone ?? 0,
@@ -190,11 +217,11 @@ class NotificationEngine {
       content.title,
       content.body,
       scheduleTime,
-      const NotificationDetails(
+      NotificationDetails(
         android: AndroidNotificationDetails(
           'streak_alerts',
-          'Streak Alerts',
-          channelDescription: 'Alerts to protect your streak',
+          l10n.notifStreakAlertsChannelName,
+          channelDescription: l10n.notifStreakAlertsChannelDescription,
         ),
       ),
       // Today only: tomorrow the streak or the goal may have changed.
@@ -203,21 +230,21 @@ class NotificationEngine {
     );
   }
 
-  Future<void> _scheduleWeeklySummary() async {
+  Future<void> _scheduleWeeklySummary(AppLocalizations l10n) async {
     // Sun 18:00
     final scheduleTime = _nextInstanceOfSundayTime(18, 0);
-    final content = NotificationPlanner.weeklySummary();
+    final content = NotificationPlanner.weeklySummary(l10n);
 
     await _plugin.zonedSchedule(
       1003,
       content.title,
       content.body,
       scheduleTime,
-      const NotificationDetails(
+      NotificationDetails(
         android: AndroidNotificationDetails(
           'weekly_summary',
-          'Weekly Summary',
-          channelDescription: 'Weekly progress summary',
+          l10n.weeklySummary,
+          channelDescription: l10n.notifWeeklySummaryChannelDescription,
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

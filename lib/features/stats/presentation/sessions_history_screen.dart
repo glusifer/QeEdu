@@ -110,7 +110,7 @@ class _SessionCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      modeLabel(session.mode),
+                      modeLabel(context.l10n, session.mode),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSecondaryContainer,
                         fontWeight: FontWeight.w600,
@@ -145,7 +145,7 @@ class _SessionCard extends StatelessWidget {
                   // Duration
                   _StatChip(
                     icon: Icons.timer_outlined,
-                    label: formatDuration(duration),
+                    label: formatDuration(context.l10n, duration),
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                   const Spacer(),

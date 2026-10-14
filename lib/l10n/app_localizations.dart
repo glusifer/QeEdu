@@ -2150,6 +2150,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask each question once without SRS re-queuing'**
   String get singleRunNoRepeatsDescription;
+
+  /// No description provided for @sessionModeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Review'**
+  String get sessionModeDaily;
+
+  /// No description provided for @sessionModeWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak Focus'**
+  String get sessionModeWeak;
+
+  /// No description provided for @sessionModeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New Cards'**
+  String get sessionModeNew;
+
+  /// No description provided for @sessionModeChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter'**
+  String get sessionModeChapter;
+
+  /// No description provided for @durationSecondsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String durationSecondsShort(int seconds);
+
+  /// No description provided for @durationMinutesSecondsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m {seconds}s'**
+  String durationMinutesSecondsShort(int minutes, int seconds);
+
+  /// No description provided for @achievementGroupConsistency.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get achievementGroupConsistency;
+
+  /// No description provided for @achievementGroupVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get achievementGroupVolume;
+
+  /// No description provided for @achievementGroupMastery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery'**
+  String get achievementGroupMastery;
+
+  /// No description provided for @achievementGroupCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get achievementGroupCollection;
+
+  /// No description provided for @achievementFirstStepsName.
+  ///
+  /// In en, this message translates to:
+  /// **'First Steps'**
+  String get achievementFirstStepsName;
+
+  /// No description provided for @achievementFirstStepsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your first session'**
+  String get achievementFirstStepsDescription;
+
+  /// No description provided for @achievementStreak7Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Week One'**
+  String get achievementStreak7Name;
+
+  /// No description provided for @achievementStreak7Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach a 7-day streak'**
+  String get achievementStreak7Description;
+
+  /// No description provided for @achievementStreak30Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get achievementStreak30Name;
+
+  /// No description provided for @achievementStreak30Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach a 30-day streak'**
+  String get achievementStreak30Description;
+
+  /// No description provided for @achievementStreak100Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Centurion'**
+  String get achievementStreak100Name;
+
+  /// No description provided for @achievementStreak100Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach a 100-day streak'**
+  String get achievementStreak100Description;
+
+  /// No description provided for @achievementGoal50Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get achievementGoal50Name;
+
+  /// No description provided for @achievementGoal50Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet your daily goal 50 times'**
+  String get achievementGoal50Description;
+
+  /// No description provided for @achievementEarlyBirdName.
+  ///
+  /// In en, this message translates to:
+  /// **'Early Bird'**
+  String get achievementEarlyBirdName;
+
+  /// No description provided for @achievementEarlyBirdDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a session before 09:00'**
+  String get achievementEarlyBirdDescription;
+
+  /// No description provided for @achievementReviews100Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Century'**
+  String get achievementReviews100Name;
+
+  /// No description provided for @achievementReviews100Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 100 reviews'**
+  String get achievementReviews100Description;
+
+  /// No description provided for @achievementReviews1000Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Grinder'**
+  String get achievementReviews1000Name;
+
+  /// No description provided for @achievementReviews1000Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 1,000 reviews'**
+  String get achievementReviews1000Description;
+
+  /// No description provided for @achievementReviews10000Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine'**
+  String get achievementReviews10000Name;
+
+  /// No description provided for @achievementReviews10000Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 10,000 reviews'**
+  String get achievementReviews10000Description;
+
+  /// No description provided for @achievementPerfect20Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Flawless'**
+  String get achievementPerfect20Name;
+
+  /// No description provided for @achievementPerfect20Description.
+  ///
+  /// In en, this message translates to:
+  /// **'100% correct in a 20+ question session'**
+  String get achievementPerfect20Description;
+
+  /// No description provided for @achievementXp10000Name.
+  ///
+  /// In en, this message translates to:
+  /// **'XP Collector'**
+  String get achievementXp10000Name;
+
+  /// No description provided for @achievementXp10000Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn 10,000 XP'**
+  String get achievementXp10000Description;
+
+  /// No description provided for @achievementMastered50Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid Ground'**
+  String get achievementMastered50Name;
+
+  /// No description provided for @achievementMastered50Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Master 50 questions'**
+  String get achievementMastered50Description;
+
+  /// No description provided for @achievementMastered500Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Rock'**
+  String get achievementMastered500Name;
+
+  /// No description provided for @achievementMastered500Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Master 500 questions'**
+  String get achievementMastered500Description;
+
+  /// No description provided for @achievementComeback25Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Comeback'**
+  String get achievementComeback25Name;
+
+  /// No description provided for @achievementComeback25Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Cure 25 weak questions'**
+  String get achievementComeback25Description;
+
+  /// No description provided for @achievementTopicMasterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic Master'**
+  String get achievementTopicMasterName;
+
+  /// No description provided for @achievementTopicMasterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully master one topic'**
+  String get achievementTopicMasterDescription;
+
+  /// No description provided for @achievementPackCompleteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack Complete'**
+  String get achievementPackCompleteName;
+
+  /// No description provided for @achievementPackCompleteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully master one pack'**
+  String get achievementPackCompleteDescription;
+
+  /// No description provided for @achievementFirstImportName.
+  ///
+  /// In en, this message translates to:
+  /// **'Librarian'**
+  String get achievementFirstImportName;
+
+  /// No description provided for @achievementFirstImportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Import your first pack'**
+  String get achievementFirstImportDescription;
+
+  /// No description provided for @achievementPacks5Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Collector'**
+  String get achievementPacks5Name;
+
+  /// No description provided for @achievementPacks5Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Have 5 active packs'**
+  String get achievementPacks5Description;
+
+  /// No description provided for @achievementExplorerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Explorer'**
+  String get achievementExplorerName;
+
+  /// No description provided for @achievementExplorerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Search, Browser, and Stats'**
+  String get achievementExplorerDescription;
+
+  /// No description provided for @notifReadyToLearnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to learn?'**
+  String get notifReadyToLearnTitle;
+
+  /// No description provided for @notifDueQuestionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} question ready} other{{count} questions ready}} · ~{minutes} min'**
+  String notifDueQuestionsBody(int count, int minutes);
+
+  /// No description provided for @notifDueQuestionsWithWeakBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} question ready} other{{count} questions ready}} · ~{minutes} min (including {weakCount, plural, one{{weakCount} weak} other{{weakCount} weak}})'**
+  String notifDueQuestionsWithWeakBody(int count, int minutes, int weakCount);
+
+  /// No description provided for @notifNewMaterialBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to learn something new'**
+  String get notifNewMaterialBody;
+
+  /// No description provided for @notifDailySessionWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily session is waiting'**
+  String get notifDailySessionWaitingBody;
+
+  /// No description provided for @notifStreakAtRiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak at risk!'**
+  String get notifStreakAtRiskTitle;
+
+  /// No description provided for @notifStreakAtRiskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {streak} of your streak — {remaining, plural, one{{remaining} review} other{{remaining} reviews}} to keep it'**
+  String notifStreakAtRiskBody(int streak, int remaining);
+
+  /// No description provided for @notifWeeklySummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out how you did this week!'**
+  String get notifWeeklySummaryBody;
+
+  /// No description provided for @notifDailyRemindersChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily study reminders'**
+  String get notifDailyRemindersChannelDescription;
+
+  /// No description provided for @notifStreakAlertsChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak Alerts'**
+  String get notifStreakAlertsChannelName;
+
+  /// No description provided for @notifStreakAlertsChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts to protect your streak'**
+  String get notifStreakAlertsChannelDescription;
+
+  /// No description provided for @notifWeeklySummaryChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly progress summary'**
+  String get notifWeeklySummaryChannelDescription;
 }
 
 class _AppLocalizationsDelegate

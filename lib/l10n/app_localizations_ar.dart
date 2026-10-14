@@ -1299,4 +1299,236 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get singleRunNoRepeatsDescription =>
       'طرح كل سؤال مرة واحدة دون إعادة جدولته في SRS';
+
+  @override
+  String get sessionModeDaily => 'المراجعة اليومية';
+
+  @override
+  String get sessionModeWeak => 'التركيز على نقاط الضعف';
+
+  @override
+  String get sessionModeNew => 'بطاقات جديدة';
+
+  @override
+  String get sessionModeChapter => 'فصل';
+
+  @override
+  String durationSecondsShort(int seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String durationMinutesSecondsShort(int minutes, int seconds) {
+    return '$minutes د $seconds ث';
+  }
+
+  @override
+  String get achievementGroupConsistency => 'المواظبة';
+
+  @override
+  String get achievementGroupVolume => 'الكمّ';
+
+  @override
+  String get achievementGroupMastery => 'الإتقان';
+
+  @override
+  String get achievementGroupCollection => 'المجموعة';
+
+  @override
+  String get achievementFirstStepsName => 'الخطوات الأولى';
+
+  @override
+  String get achievementFirstStepsDescription => 'أكمل جلستك الأولى';
+
+  @override
+  String get achievementStreak7Name => 'الأسبوع الأول';
+
+  @override
+  String get achievementStreak7Description => 'حقّق سلسلة من 7 أيام';
+
+  @override
+  String get achievementStreak30Name => 'شهر كامل';
+
+  @override
+  String get achievementStreak30Description => 'حقّق سلسلة من 30 يومًا';
+
+  @override
+  String get achievementStreak100Name => 'قائد المئة';
+
+  @override
+  String get achievementStreak100Description => 'حقّق سلسلة من 100 يوم';
+
+  @override
+  String get achievementGoal50Name => 'المواظب';
+
+  @override
+  String get achievementGoal50Description => 'حقّق هدفك اليومي 50 مرة';
+
+  @override
+  String get achievementEarlyBirdName => 'الطائر المبكر';
+
+  @override
+  String get achievementEarlyBirdDescription => 'أكمل جلسة قبل الساعة 09:00';
+
+  @override
+  String get achievementReviews100Name => 'المئة الأولى';
+
+  @override
+  String get achievementReviews100Description => 'أكمل 100 مراجعة';
+
+  @override
+  String get achievementReviews1000Name => 'المثابر';
+
+  @override
+  String get achievementReviews1000Description => 'أكمل 1000 مراجعة';
+
+  @override
+  String get achievementReviews10000Name => 'الآلة';
+
+  @override
+  String get achievementReviews10000Description => 'أكمل 10000 مراجعة';
+
+  @override
+  String get achievementPerfect20Name => 'بلا أخطاء';
+
+  @override
+  String get achievementPerfect20Description =>
+      'إجابات صحيحة بنسبة 100% في جلسة من 20 سؤالًا أو أكثر';
+
+  @override
+  String get achievementXp10000Name => 'جامع نقاط الخبرة';
+
+  @override
+  String get achievementXp10000Description => 'اجمع 10000 نقطة خبرة';
+
+  @override
+  String get achievementMastered50Name => 'أرض صلبة';
+
+  @override
+  String get achievementMastered50Description => 'أتقن 50 سؤالًا';
+
+  @override
+  String get achievementMastered500Name => 'الصخرة';
+
+  @override
+  String get achievementMastered500Description => 'أتقن 500 سؤال';
+
+  @override
+  String get achievementComeback25Name => 'العودة القوية';
+
+  @override
+  String get achievementComeback25Description => 'عالج 25 سؤالًا ضعيفًا';
+
+  @override
+  String get achievementTopicMasterName => 'سيد الموضوع';
+
+  @override
+  String get achievementTopicMasterDescription => 'أتقن موضوعًا واحدًا بالكامل';
+
+  @override
+  String get achievementPackCompleteName => 'حزمة مكتملة';
+
+  @override
+  String get achievementPackCompleteDescription => 'أتقن حزمة واحدة بالكامل';
+
+  @override
+  String get achievementFirstImportName => 'أمين المكتبة';
+
+  @override
+  String get achievementFirstImportDescription => 'استورد حزمتك الأولى';
+
+  @override
+  String get achievementPacks5Name => 'الجامع';
+
+  @override
+  String get achievementPacks5Description => 'امتلك 5 حزم نشطة';
+
+  @override
+  String get achievementExplorerName => 'المستكشف';
+
+  @override
+  String get achievementExplorerDescription =>
+      'استخدم البحث وتصفح الأسئلة والإحصاءات';
+
+  @override
+  String get notifReadyToLearnTitle => 'مستعد للتعلّم؟';
+
+  @override
+  String notifDueQuestionsBody(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤال جاهز',
+      many: '$count سؤالًا جاهزًا',
+      few: '$count أسئلة جاهزة',
+      two: 'سؤالان جاهزان',
+      one: 'سؤال واحد جاهز',
+      zero: 'لا توجد أسئلة جاهزة',
+    );
+    return '$_temp0 · ~$minutes دقيقة';
+  }
+
+  @override
+  String notifDueQuestionsWithWeakBody(int count, int minutes, int weakCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤال جاهز',
+      many: '$count سؤالًا جاهزًا',
+      few: '$count أسئلة جاهزة',
+      two: 'سؤالان جاهزان',
+      one: 'سؤال واحد جاهز',
+      zero: 'لا توجد أسئلة جاهزة',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      weakCount,
+      locale: localeName,
+      other: 'منها $weakCount سؤال ضعيف',
+      many: 'منها $weakCount سؤالًا ضعيفًا',
+      few: 'منها $weakCount أسئلة ضعيفة',
+      two: 'منها سؤالان ضعيفان',
+      one: 'منها سؤال ضعيف واحد',
+      zero: 'لا أسئلة ضعيفة بينها',
+    );
+    return '$_temp0 · ~$minutes دقيقة ($_temp1)';
+  }
+
+  @override
+  String get notifNewMaterialBody => 'حان وقت تعلّم شيء جديد';
+
+  @override
+  String get notifDailySessionWaitingBody => 'جلستك اليومية بانتظارك';
+
+  @override
+  String get notifStreakAtRiskTitle => 'سلسلتك في خطر!';
+
+  @override
+  String notifStreakAtRiskBody(int streak, int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining مراجعة',
+      many: '$remaining مراجعة',
+      few: '$remaining مراجعات',
+      two: 'مراجعتان',
+      one: 'مراجعة واحدة',
+      zero: '$remaining مراجعة',
+    );
+    return 'اليوم $streak من سلسلتك — $_temp0 للحفاظ عليها';
+  }
+
+  @override
+  String get notifWeeklySummaryBody => 'اطّلع على أدائك هذا الأسبوع!';
+
+  @override
+  String get notifDailyRemindersChannelDescription => 'تذكيرات يومية بالدراسة';
+
+  @override
+  String get notifStreakAlertsChannelName => 'تنبيهات السلسلة';
+
+  @override
+  String get notifStreakAlertsChannelDescription => 'تنبيهات لحماية سلسلتك';
+
+  @override
+  String get notifWeeklySummaryChannelDescription => 'ملخص أسبوعي للتقدّم';
 }

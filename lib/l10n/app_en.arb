@@ -766,5 +766,115 @@
     }
   },
   "singleRunNoRepeats": "Single Run (No Repeats)",
-  "singleRunNoRepeatsDescription": "Ask each question once without SRS re-queuing"
+  "singleRunNoRepeatsDescription": "Ask each question once without SRS re-queuing",
+  "sessionModeDaily": "Daily Review",
+  "sessionModeWeak": "Weak Focus",
+  "sessionModeNew": "New Cards",
+  "sessionModeChapter": "Chapter",
+  "durationSecondsShort": "{seconds}s",
+  "@durationSecondsShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutesSecondsShort": "{minutes}m {seconds}s",
+  "@durationMinutesSecondsShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementGroupConsistency": "Consistency",
+  "achievementGroupVolume": "Volume",
+  "achievementGroupMastery": "Mastery",
+  "achievementGroupCollection": "Collection",
+  "achievementFirstStepsName": "First Steps",
+  "achievementFirstStepsDescription": "Finish your first session",
+  "achievementStreak7Name": "Week One",
+  "achievementStreak7Description": "Reach a 7-day streak",
+  "achievementStreak30Name": "Monthly",
+  "achievementStreak30Description": "Reach a 30-day streak",
+  "achievementStreak100Name": "Centurion",
+  "achievementStreak100Description": "Reach a 100-day streak",
+  "achievementGoal50Name": "Regular",
+  "achievementGoal50Description": "Meet your daily goal 50 times",
+  "achievementEarlyBirdName": "Early Bird",
+  "achievementEarlyBirdDescription": "Finish a session before 09:00",
+  "achievementReviews100Name": "Century",
+  "achievementReviews100Description": "Complete 100 reviews",
+  "achievementReviews1000Name": "Grinder",
+  "achievementReviews1000Description": "Complete 1,000 reviews",
+  "achievementReviews10000Name": "Machine",
+  "achievementReviews10000Description": "Complete 10,000 reviews",
+  "achievementPerfect20Name": "Flawless",
+  "achievementPerfect20Description": "100% correct in a 20+ question session",
+  "achievementXp10000Name": "XP Collector",
+  "achievementXp10000Description": "Earn 10,000 XP",
+  "achievementMastered50Name": "Solid Ground",
+  "achievementMastered50Description": "Master 50 questions",
+  "achievementMastered500Name": "Rock",
+  "achievementMastered500Description": "Master 500 questions",
+  "achievementComeback25Name": "Comeback",
+  "achievementComeback25Description": "Cure 25 weak questions",
+  "achievementTopicMasterName": "Topic Master",
+  "achievementTopicMasterDescription": "Fully master one topic",
+  "achievementPackCompleteName": "Pack Complete",
+  "achievementPackCompleteDescription": "Fully master one pack",
+  "achievementFirstImportName": "Librarian",
+  "achievementFirstImportDescription": "Import your first pack",
+  "achievementPacks5Name": "Collector",
+  "achievementPacks5Description": "Have 5 active packs",
+  "achievementExplorerName": "Explorer",
+  "achievementExplorerDescription": "Use Search, Browser, and Stats",
+  "notifReadyToLearnTitle": "Ready to learn?",
+  "notifDueQuestionsBody": "{count, plural, one{{count} question ready} other{{count} questions ready}} · ~{minutes} min",
+  "@notifDueQuestionsBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notifDueQuestionsWithWeakBody": "{count, plural, one{{count} question ready} other{{count} questions ready}} · ~{minutes} min (including {weakCount, plural, one{{weakCount} weak} other{{weakCount} weak}})",
+  "@notifDueQuestionsWithWeakBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "weakCount": {
+        "type": "int"
+      }
+    }
+  },
+  "notifNewMaterialBody": "Time to learn something new",
+  "notifDailySessionWaitingBody": "Your daily session is waiting",
+  "notifStreakAtRiskTitle": "Streak at risk!",
+  "notifStreakAtRiskBody": "Day {streak} of your streak — {remaining, plural, one{{remaining} review} other{{remaining} reviews}} to keep it",
+  "@notifStreakAtRiskBody": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "notifWeeklySummaryBody": "Check out how you did this week!",
+  "notifDailyRemindersChannelDescription": "Daily study reminders",
+  "notifStreakAlertsChannelName": "Streak Alerts",
+  "notifStreakAlertsChannelDescription": "Alerts to protect your streak",
+  "notifWeeklySummaryChannelDescription": "Weekly progress summary"
 }

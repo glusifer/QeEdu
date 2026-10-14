@@ -1271,4 +1271,225 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get singleRunNoRepeatsDescription =>
       'Cada pregunta se hace una vez, sin volver a la cola SRS';
+
+  @override
+  String get sessionModeDaily => 'Repaso diario';
+
+  @override
+  String get sessionModeWeak => 'Puntos débiles';
+
+  @override
+  String get sessionModeNew => 'Tarjetas nuevas';
+
+  @override
+  String get sessionModeChapter => 'Capítulo';
+
+  @override
+  String durationSecondsShort(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String durationMinutesSecondsShort(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String get achievementGroupConsistency => 'Constancia';
+
+  @override
+  String get achievementGroupVolume => 'Volumen';
+
+  @override
+  String get achievementGroupMastery => 'Dominio';
+
+  @override
+  String get achievementGroupCollection => 'Colección';
+
+  @override
+  String get achievementFirstStepsName => 'Primeros pasos';
+
+  @override
+  String get achievementFirstStepsDescription => 'Termina tu primera sesión';
+
+  @override
+  String get achievementStreak7Name => 'Primera semana';
+
+  @override
+  String get achievementStreak7Description => 'Alcanza una racha de 7 días';
+
+  @override
+  String get achievementStreak30Name => 'Mensual';
+
+  @override
+  String get achievementStreak30Description => 'Alcanza una racha de 30 días';
+
+  @override
+  String get achievementStreak100Name => 'Centurión';
+
+  @override
+  String get achievementStreak100Description => 'Alcanza una racha de 100 días';
+
+  @override
+  String get achievementGoal50Name => 'Habitual';
+
+  @override
+  String get achievementGoal50Description => 'Cumple tu meta diaria 50 veces';
+
+  @override
+  String get achievementEarlyBirdName => 'Madrugador';
+
+  @override
+  String get achievementEarlyBirdDescription =>
+      'Termina una sesión antes de las 09:00';
+
+  @override
+  String get achievementReviews100Name => 'Centenario';
+
+  @override
+  String get achievementReviews100Description => 'Completa 100 repasos';
+
+  @override
+  String get achievementReviews1000Name => 'Incansable';
+
+  @override
+  String get achievementReviews1000Description => 'Completa 1000 repasos';
+
+  @override
+  String get achievementReviews10000Name => 'Máquina';
+
+  @override
+  String get achievementReviews10000Description => 'Completa 10 000 repasos';
+
+  @override
+  String get achievementPerfect20Name => 'Impecable';
+
+  @override
+  String get achievementPerfect20Description =>
+      '100 % de aciertos en una sesión de 20 o más preguntas';
+
+  @override
+  String get achievementXp10000Name => 'Coleccionista de XP';
+
+  @override
+  String get achievementXp10000Description => 'Gana 10 000 XP';
+
+  @override
+  String get achievementMastered50Name => 'Terreno firme';
+
+  @override
+  String get achievementMastered50Description => 'Domina 50 preguntas';
+
+  @override
+  String get achievementMastered500Name => 'Roca';
+
+  @override
+  String get achievementMastered500Description => 'Domina 500 preguntas';
+
+  @override
+  String get achievementComeback25Name => 'Remontada';
+
+  @override
+  String get achievementComeback25Description => 'Supera 25 preguntas débiles';
+
+  @override
+  String get achievementTopicMasterName => 'Maestro del tema';
+
+  @override
+  String get achievementTopicMasterDescription => 'Domina por completo un tema';
+
+  @override
+  String get achievementPackCompleteName => 'Paquete completo';
+
+  @override
+  String get achievementPackCompleteDescription =>
+      'Domina por completo un paquete';
+
+  @override
+  String get achievementFirstImportName => 'Bibliotecario';
+
+  @override
+  String get achievementFirstImportDescription => 'Importa tu primer paquete';
+
+  @override
+  String get achievementPacks5Name => 'Coleccionista';
+
+  @override
+  String get achievementPacks5Description => 'Ten 5 paquetes activos';
+
+  @override
+  String get achievementExplorerName => 'Explorador';
+
+  @override
+  String get achievementExplorerDescription =>
+      'Usa Búsqueda, Explorar preguntas y Estadísticas';
+
+  @override
+  String get notifReadyToLearnTitle => '¿Listo para aprender?';
+
+  @override
+  String notifDueQuestionsBody(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas listas',
+      one: '$count pregunta lista',
+    );
+    return '$_temp0 · ~$minutes min';
+  }
+
+  @override
+  String notifDueQuestionsWithWeakBody(int count, int minutes, int weakCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas listas',
+      one: '$count pregunta lista',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      weakCount,
+      locale: localeName,
+      other: '$weakCount débiles',
+      one: '$weakCount débil',
+    );
+    return '$_temp0 · ~$minutes min (incluidas $_temp1)';
+  }
+
+  @override
+  String get notifNewMaterialBody => 'Es hora de aprender algo nuevo';
+
+  @override
+  String get notifDailySessionWaitingBody => 'Tu sesión diaria te espera';
+
+  @override
+  String get notifStreakAtRiskTitle => '¡Tu racha está en riesgo!';
+
+  @override
+  String notifStreakAtRiskBody(int streak, int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining repasos',
+      one: '$remaining repaso',
+    );
+    return 'Día $streak de tu racha: $_temp0 para mantenerla';
+  }
+
+  @override
+  String get notifWeeklySummaryBody => '¡Mira cómo te fue esta semana!';
+
+  @override
+  String get notifDailyRemindersChannelDescription =>
+      'Recordatorios diarios de estudio';
+
+  @override
+  String get notifStreakAlertsChannelName => 'Alertas de racha';
+
+  @override
+  String get notifStreakAlertsChannelDescription =>
+      'Alertas para proteger tu racha';
+
+  @override
+  String get notifWeeklySummaryChannelDescription =>
+      'Resumen semanal del progreso';
 }

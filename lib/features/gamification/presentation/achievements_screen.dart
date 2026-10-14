@@ -6,6 +6,7 @@ import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
+import 'package:qe_edu/features/gamification/presentation/achievement_text.dart';
 
 final achievementsProvider = FutureProvider<List<Achievement>>((ref) async {
   final db = ref.watch(dbProvider);
@@ -47,7 +48,9 @@ class AchievementsScreen extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  QeSectionHeader(title: groupName),
+                  QeSectionHeader(
+                    title: context.l10n.achievementGroup(groupName),
+                  ),
                   const SizedBox(height: 8),
                   ...defs.map((def) {
                     final record = savedMap[def.code];
@@ -92,10 +95,10 @@ class _AchievementCard extends StatelessWidget {
     // For surprises, hide details if locked.
     final bool hideDetails = def.isSurprise && !isUnlocked;
 
-    final title = hideDetails ? '???' : def.name;
+    final title = hideDetails ? '???' : context.l10n.achievementName(def);
     final desc = hideDetails
         ? context.l10n.keepPlayingToDiscoverAchievement
-        : def.description;
+        : context.l10n.achievementDescription(def);
 
     final iconColor = isUnlocked
         ? context.qeColors.qeXp

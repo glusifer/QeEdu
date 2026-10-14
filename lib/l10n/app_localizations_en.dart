@@ -1242,4 +1242,220 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get singleRunNoRepeatsDescription =>
       'Ask each question once without SRS re-queuing';
+
+  @override
+  String get sessionModeDaily => 'Daily Review';
+
+  @override
+  String get sessionModeWeak => 'Weak Focus';
+
+  @override
+  String get sessionModeNew => 'New Cards';
+
+  @override
+  String get sessionModeChapter => 'Chapter';
+
+  @override
+  String durationSecondsShort(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String durationMinutesSecondsShort(int minutes, int seconds) {
+    return '${minutes}m ${seconds}s';
+  }
+
+  @override
+  String get achievementGroupConsistency => 'Consistency';
+
+  @override
+  String get achievementGroupVolume => 'Volume';
+
+  @override
+  String get achievementGroupMastery => 'Mastery';
+
+  @override
+  String get achievementGroupCollection => 'Collection';
+
+  @override
+  String get achievementFirstStepsName => 'First Steps';
+
+  @override
+  String get achievementFirstStepsDescription => 'Finish your first session';
+
+  @override
+  String get achievementStreak7Name => 'Week One';
+
+  @override
+  String get achievementStreak7Description => 'Reach a 7-day streak';
+
+  @override
+  String get achievementStreak30Name => 'Monthly';
+
+  @override
+  String get achievementStreak30Description => 'Reach a 30-day streak';
+
+  @override
+  String get achievementStreak100Name => 'Centurion';
+
+  @override
+  String get achievementStreak100Description => 'Reach a 100-day streak';
+
+  @override
+  String get achievementGoal50Name => 'Regular';
+
+  @override
+  String get achievementGoal50Description => 'Meet your daily goal 50 times';
+
+  @override
+  String get achievementEarlyBirdName => 'Early Bird';
+
+  @override
+  String get achievementEarlyBirdDescription => 'Finish a session before 09:00';
+
+  @override
+  String get achievementReviews100Name => 'Century';
+
+  @override
+  String get achievementReviews100Description => 'Complete 100 reviews';
+
+  @override
+  String get achievementReviews1000Name => 'Grinder';
+
+  @override
+  String get achievementReviews1000Description => 'Complete 1,000 reviews';
+
+  @override
+  String get achievementReviews10000Name => 'Machine';
+
+  @override
+  String get achievementReviews10000Description => 'Complete 10,000 reviews';
+
+  @override
+  String get achievementPerfect20Name => 'Flawless';
+
+  @override
+  String get achievementPerfect20Description =>
+      '100% correct in a 20+ question session';
+
+  @override
+  String get achievementXp10000Name => 'XP Collector';
+
+  @override
+  String get achievementXp10000Description => 'Earn 10,000 XP';
+
+  @override
+  String get achievementMastered50Name => 'Solid Ground';
+
+  @override
+  String get achievementMastered50Description => 'Master 50 questions';
+
+  @override
+  String get achievementMastered500Name => 'Rock';
+
+  @override
+  String get achievementMastered500Description => 'Master 500 questions';
+
+  @override
+  String get achievementComeback25Name => 'Comeback';
+
+  @override
+  String get achievementComeback25Description => 'Cure 25 weak questions';
+
+  @override
+  String get achievementTopicMasterName => 'Topic Master';
+
+  @override
+  String get achievementTopicMasterDescription => 'Fully master one topic';
+
+  @override
+  String get achievementPackCompleteName => 'Pack Complete';
+
+  @override
+  String get achievementPackCompleteDescription => 'Fully master one pack';
+
+  @override
+  String get achievementFirstImportName => 'Librarian';
+
+  @override
+  String get achievementFirstImportDescription => 'Import your first pack';
+
+  @override
+  String get achievementPacks5Name => 'Collector';
+
+  @override
+  String get achievementPacks5Description => 'Have 5 active packs';
+
+  @override
+  String get achievementExplorerName => 'Explorer';
+
+  @override
+  String get achievementExplorerDescription => 'Use Search, Browser, and Stats';
+
+  @override
+  String get notifReadyToLearnTitle => 'Ready to learn?';
+
+  @override
+  String notifDueQuestionsBody(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions ready',
+      one: '$count question ready',
+    );
+    return '$_temp0 · ~$minutes min';
+  }
+
+  @override
+  String notifDueQuestionsWithWeakBody(int count, int minutes, int weakCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions ready',
+      one: '$count question ready',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      weakCount,
+      locale: localeName,
+      other: '$weakCount weak',
+      one: '$weakCount weak',
+    );
+    return '$_temp0 · ~$minutes min (including $_temp1)';
+  }
+
+  @override
+  String get notifNewMaterialBody => 'Time to learn something new';
+
+  @override
+  String get notifDailySessionWaitingBody => 'Your daily session is waiting';
+
+  @override
+  String get notifStreakAtRiskTitle => 'Streak at risk!';
+
+  @override
+  String notifStreakAtRiskBody(int streak, int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$remaining reviews',
+      one: '$remaining review',
+    );
+    return 'Day $streak of your streak — $_temp0 to keep it';
+  }
+
+  @override
+  String get notifWeeklySummaryBody => 'Check out how you did this week!';
+
+  @override
+  String get notifDailyRemindersChannelDescription => 'Daily study reminders';
+
+  @override
+  String get notifStreakAlertsChannelName => 'Streak Alerts';
+
+  @override
+  String get notifStreakAlertsChannelDescription =>
+      'Alerts to protect your streak';
+
+  @override
+  String get notifWeeklySummaryChannelDescription => 'Weekly progress summary';
 }
