@@ -149,6 +149,7 @@ class SettingsScreen extends ConsumerWidget {
 
           QeDividerCategory(label: context.l10n.notifications),
           SwitchListTile(
+            secondary: const Icon(Icons.notifications_outlined),
             title: Text(context.l10n.dailyReminders),
             subtitle: Text(context.l10n.remindersWhenReviewsAreDue),
             value: notificationsEnabled,
@@ -187,6 +188,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           if (notificationsEnabled) ...[
             ListTile(
+              leading: const Icon(Icons.access_time),
               title: Text(context.l10n.reminderTime),
               subtitle: Text(notificationTime),
               trailing: const Icon(Icons.chevron_right),
@@ -212,6 +214,7 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
             SwitchListTile(
+              secondary: const Icon(Icons.local_fire_department_outlined),
               title: Text(context.l10n.streakAtRisk),
               subtitle: Text(context.l10n.alertWhenYouMightLoseYourStreak),
               value: streakAtRiskEnabled,
@@ -223,6 +226,7 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
             SwitchListTile(
+              secondary: const Icon(Icons.insights_outlined),
               title: Text(context.l10n.weeklySummary),
               subtitle: Text(context.l10n.progressReportEverySunday),
               value: weeklySummaryEnabled,
@@ -237,6 +241,7 @@ class SettingsScreen extends ConsumerWidget {
 
           QeDividerCategory(label: context.l10n.appearance),
           ListTile(
+            leading: const Icon(Icons.brightness_6_outlined),
             title: Text(context.l10n.themeMode),
             trailing: DropdownButton<ThemeMode>(
               value: themeMode,
@@ -262,6 +267,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           SwitchListTile(
+            secondary: const Icon(Icons.animation),
             title: Text(context.l10n.reduceMotion),
             value: reduceMotion,
             onChanged: (value) {
