@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/certifications/data/certifications_repository.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
@@ -14,16 +15,15 @@ class CertificationsScreen extends ConsumerWidget {
     final certsAsync = ref.watch(certificationsStreamProvider);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Certifications'),
+      appBar: QeAppBar(title: context.l10n.certifications),
       body: certsAsync.when(
         data: (certs) {
           if (certs.isEmpty) {
-            return const Center(
+            return Center(
               child: QeEmptyState(
                 icon: Icons.school,
-                title: 'No Certifications Yet',
-                hint:
-                    'Track an exam date and link packs to it so Library and Home can show your progress.',
+                title: context.l10n.noCertificationsYet,
+                hint: context.l10n.noCertificationsYetHint,
               ),
             );
           }
@@ -47,10 +47,13 @@ class CertificationsScreen extends ConsumerWidget {
                   title: Text(c.name),
                   subtitle: Text(
                     daysLeft == null
-                        ? 'No exam date set • ${c.status}'
+                        ? context.l10n.certificationNoExamDateStatus(c.status)
                         : daysLeft >= 0
-                        ? '$daysLeft days to exam • ${c.status}'
-                        : 'Exam date passed • ${c.status}',
+                        ? context.l10n.certificationDaysToExamStatus(
+                            daysLeft,
+                            c.status,
+                          )
+                        : context.l10n.certificationExamPassedStatus(c.status),
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => _showManageSheet(context, ref, c),
@@ -60,7 +63,8 @@ class CertificationsScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) =>
+            Center(child: Text(context.l10n.errorWithDetails(e.toString()))),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _createDialog(context, ref),
@@ -77,7 +81,7 @@ class CertificationsScreen extends ConsumerWidget {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, setState) => AlertDialog(
-          title: const Text('New Certification'),
+          title: Text(c.l10n.newCertification),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,14 +90,16 @@ class CertificationsScreen extends ConsumerWidget {
                 controller: controller,
                 autofocus: true,
                 maxLength: 80,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: InputDecoration(labelText: c.l10n.name),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                   examDate == null
-                      ? 'No exam date'
-                      : 'Exam: ${examDate!.toLocal().toString().split(' ').first}',
+                      ? c.l10n.noExamDate
+                      : c.l10n.examOnDate(
+                          examDate!.toLocal().toString().split(' ').first,
+                        ),
                 ),
                 trailing: const Icon(Icons.calendar_month),
                 onTap: () async {
@@ -111,11 +117,11 @@ class CertificationsScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, null),
-              child: const Text('Cancel'),
+              child: Text(c.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(c, controller.text.trim()),
-              child: const Text('Create'),
+              child: Text(c.l10n.create),
             ),
           ],
         ),
@@ -185,11 +191,11 @@ class _ManageCertificationSheet extends ConsumerWidget {
             ],
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text('Linked packs'),
+            child: Text(context.l10n.linkedPacks),
           ),
         ),
         Flexible(
@@ -220,11 +226,15 @@ class _ManageCertificationSheet extends ConsumerWidget {
                   },
                 ),
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('Error: $e')),
+                error: (e, _) => Center(
+                  child: Text(context.l10n.errorWithDetails(e.toString())),
+                ),
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('Error: $e')),
+            error: (e, _) => Center(
+              child: Text(context.l10n.errorWithDetails(e.toString())),
+            ),
           ),
         ),
         const SizedBox(height: 16),

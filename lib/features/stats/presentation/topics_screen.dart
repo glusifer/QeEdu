@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
@@ -17,7 +18,7 @@ class TopicsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Topic Accuracy'),
+      appBar: QeAppBar(title: context.l10n.topicAccuracy),
       body: FutureBuilder<List<TopicAccuracy>>(
         future: repo.getTopicAccuracy(),
         builder: (context, snapshot) {
@@ -28,10 +29,10 @@ class TopicsScreen extends ConsumerWidget {
           final topics = snapshot.data!;
 
           if (topics.isEmpty) {
-            return const Center(
+            return Center(
               child: QeEmptyState(
-                title: 'Insufficient data',
-                hint: 'Need at least 5 reviews per topic to show accuracy.',
+                title: context.l10n.insufficientData,
+                hint: context.l10n.needAtLeast5ReviewsPerTopic,
                 icon: Icons.bar_chart,
               ),
             );
@@ -80,7 +81,7 @@ class TopicsScreen extends ConsumerWidget {
                             style: theme.textTheme.titleSmall,
                           ),
                           Text(
-                            '${topic.reviewCount} reviews',
+                            context.l10n.reviewsCount(topic.reviewCount),
                             style: theme.textTheme.bodySmall,
                           ),
                         ],

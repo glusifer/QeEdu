@@ -542,6 +542,1614 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No forecast data'**
   String get noForecastData;
+
+  /// No description provided for @generatePackWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate Pack with AI'**
+  String get generatePackWithAi;
+
+  /// No description provided for @promptCopiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt copied to clipboard'**
+  String get promptCopiedToClipboard;
+
+  /// No description provided for @copyPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Prompt'**
+  String get copyPrompt;
+
+  /// No description provided for @createYourOwnStudyPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your own study packs'**
+  String get createYourOwnStudyPacks;
+
+  /// No description provided for @aiPromptStepCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the prompt using the button below.'**
+  String get aiPromptStepCopy;
+
+  /// No description provided for @aiPromptStepPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste it into your favorite AI model (ChatGPT, Claude, Gemini) along with your book chapter or study text.'**
+  String get aiPromptStepPaste;
+
+  /// No description provided for @aiPromptStepSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the AI\'s output as a .csv file.'**
+  String get aiPromptStepSave;
+
+  /// No description provided for @aiPromptStepImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the file into the Library.'**
+  String get aiPromptStepImport;
+
+  /// No description provided for @canonicalPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Canonical Prompt'**
+  String get canonicalPrompt;
+
+  /// No description provided for @newCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'New Collection'**
+  String get newCollection;
+
+  /// No description provided for @certifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Certifications'**
+  String get certifications;
+
+  /// No description provided for @packs.
+  ///
+  /// In en, this message translates to:
+  /// **'Packs'**
+  String get packs;
+
+  /// No description provided for @collections.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get collections;
+
+  /// No description provided for @searchPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Packs'**
+  String get searchPacks;
+
+  /// No description provided for @noPacksInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'No Packs Installed'**
+  String get noPacksInstalled;
+
+  /// No description provided for @noPacksInstalledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the + button to import a CSV pack.'**
+  String get noPacksInstalledHint;
+
+  /// No description provided for @noPacksMatchYourSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No packs match your search.'**
+  String get noPacksMatchYourSearch;
+
+  /// No description provided for @errorWithDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String errorWithDetails(String error);
+
+  /// No description provided for @uncategorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized'**
+  String get uncategorized;
+
+  /// No description provided for @renamePack.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename Pack'**
+  String get renamePack;
+
+  /// No description provided for @packTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack Title'**
+  String get packTitle;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @practiceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice All'**
+  String get practiceAll;
+
+  /// No description provided for @browseQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse Questions'**
+  String get browseQuestions;
+
+  /// No description provided for @myNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'My Notes'**
+  String get myNotes;
+
+  /// No description provided for @chapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get chapters;
+
+  /// No description provided for @noChaptersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No chapters found.'**
+  String get noChaptersFound;
+
+  /// No description provided for @chapterStatsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Qs • {mastery}% Mastered • {weak} Weak'**
+  String chapterStatsLine(int count, String mastery, int weak);
+
+  /// No description provided for @errorLoadingChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading chapters: {error}'**
+  String errorLoadingChapters(String error);
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
+
+  /// No description provided for @deletePackConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{title}\"? This will remove all associated questions and progress.'**
+  String deletePackConfirmation(String title);
+
+  /// No description provided for @chapterDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter Detail'**
+  String get chapterDetail;
+
+  /// No description provided for @chapterNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter not found'**
+  String get chapterNotFound;
+
+  /// No description provided for @chapterIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter Intro'**
+  String get chapterIntro;
+
+  /// No description provided for @summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get summary;
+
+  /// No description provided for @keyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Key Points'**
+  String get keyPoints;
+
+  /// No description provided for @whyEssential.
+  ///
+  /// In en, this message translates to:
+  /// **'Why Essential'**
+  String get whyEssential;
+
+  /// No description provided for @statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statistics;
+
+  /// No description provided for @totalQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Questions'**
+  String get totalQuestions;
+
+  /// No description provided for @dueForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Due for Review'**
+  String get dueForReview;
+
+  /// No description provided for @weak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get weak;
+
+  /// No description provided for @mastered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastered'**
+  String get mastered;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'N/A'**
+  String get notAvailable;
+
+  /// No description provided for @accuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get accuracy;
+
+  /// No description provided for @practiceThisChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice this chapter'**
+  String get practiceThisChapter;
+
+  /// No description provided for @practiceWeakInThisChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice weak in this chapter'**
+  String get practiceWeakInThisChapter;
+
+  /// No description provided for @questions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get questions;
+
+  /// No description provided for @filterQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Questions'**
+  String get filterQuestions;
+
+  /// No description provided for @topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get topic;
+
+  /// No description provided for @questionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Question Type'**
+  String get questionType;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @packQuestionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Question} other{{count} Questions}}'**
+  String packQuestionCount(int count);
+
+  /// No description provided for @importedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported: {date}'**
+  String importedOn(String date);
+
+  /// No description provided for @questionPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview: {uid}'**
+  String questionPreviewTitle(String uid);
+
+  /// No description provided for @removeFromStarred.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Starred'**
+  String get removeFromStarred;
+
+  /// No description provided for @addToStarred.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Starred'**
+  String get addToStarred;
+
+  /// No description provided for @explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get explanation;
+
+  /// No description provided for @emptyCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty Collection'**
+  String get emptyCollection;
+
+  /// No description provided for @emptyCollectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Star a question from Browse Questions to add it here.'**
+  String get emptyCollectionHint;
+
+  /// No description provided for @practice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get practice;
+
+  /// No description provided for @noCollectionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Collections Yet'**
+  String get noCollectionsYet;
+
+  /// No description provided for @noCollectionsYetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the star icon on any question to add it to your Starred collection, or create a new one below.'**
+  String get noCollectionsYetHint;
+
+  /// No description provided for @collectionQuestionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
+  String collectionQuestionCount(int count);
+
+  /// No description provided for @collectionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection name'**
+  String get collectionName;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @renameCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename Collection'**
+  String get renameCollection;
+
+  /// No description provided for @noCertificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Certifications Yet'**
+  String get noCertificationsYet;
+
+  /// No description provided for @noCertificationsYetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Track an exam date and link packs to it so Library and Home can show your progress.'**
+  String get noCertificationsYetHint;
+
+  /// No description provided for @certificationNoExamDateStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'No exam date set • {status}'**
+  String certificationNoExamDateStatus(String status);
+
+  /// No description provided for @certificationDaysToExamStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day to exam} other{{count} days to exam}} • {status}'**
+  String certificationDaysToExamStatus(int count, String status);
+
+  /// No description provided for @certificationExamPassedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam date passed • {status}'**
+  String certificationExamPassedStatus(String status);
+
+  /// No description provided for @newCertification.
+  ///
+  /// In en, this message translates to:
+  /// **'New Certification'**
+  String get newCertification;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @noExamDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No exam date'**
+  String get noExamDate;
+
+  /// No description provided for @examOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam: {date}'**
+  String examOnDate(String date);
+
+  /// No description provided for @linkedPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked packs'**
+  String get linkedPacks;
+
+  /// No description provided for @searchQuestionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search questions...'**
+  String get searchQuestionsHint;
+
+  /// No description provided for @searchLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Library'**
+  String get searchLibrary;
+
+  /// No description provided for @searchLibraryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a query to search across all questions.'**
+  String get searchLibraryHint;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No Results'**
+  String get noResults;
+
+  /// No description provided for @noResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try adjusting your search query.'**
+  String get noResultsHint;
+
+  /// No description provided for @failedToReadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to read file: {error}'**
+  String failedToReadFile(String error);
+
+  /// No description provided for @failedToLoadSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load sample: {error}'**
+  String failedToLoadSample(String error);
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String importFailed(String error);
+
+  /// No description provided for @pasteCsvText.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste CSV Text'**
+  String get pasteCsvText;
+
+  /// No description provided for @pasteQecsvDataHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your QE-CSV data here...'**
+  String get pasteQecsvDataHint;
+
+  /// No description provided for @parseText.
+  ///
+  /// In en, this message translates to:
+  /// **'Parse Text'**
+  String get parseText;
+
+  /// No description provided for @packAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack Already Exists'**
+  String get packAlreadyExists;
+
+  /// No description provided for @existingVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing Version: {version}'**
+  String existingVersion(String version);
+
+  /// No description provided for @importVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Version: {version}'**
+  String importVersion(String version);
+
+  /// No description provided for @validationReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation Report'**
+  String get validationReport;
+
+  /// No description provided for @foundQuestionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Found 1 question.} other{Found {count} questions.}}'**
+  String foundQuestionCount(int count);
+
+  /// No description provided for @importSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Successful!'**
+  String get importSuccessful;
+
+  /// No description provided for @saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get saving;
+
+  /// No description provided for @noExplanationProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'No explanation provided.'**
+  String get noExplanationProvided;
+
+  /// No description provided for @referenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: {reference}'**
+  String referenceLabel(String reference);
+
+  /// No description provided for @noScheduledReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled reviews'**
+  String get noScheduledReviews;
+
+  /// No description provided for @allScheduledReviewsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have completed all scheduled SRS reviews.'**
+  String get allScheduledReviewsDone;
+
+  /// No description provided for @startExtraPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Extra Practice'**
+  String get startExtraPractice;
+
+  /// No description provided for @sessionLearnedOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{learned} / {total}'**
+  String sessionLearnedOfTotal(int learned, int total);
+
+  /// No description provided for @sessionToRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to repeat'**
+  String sessionToRepeat(int count);
+
+  /// No description provided for @optionCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer'**
+  String get optionCorrectAnswer;
+
+  /// No description provided for @optionYourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get optionYourAnswer;
+
+  /// No description provided for @optionYourAnswerCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer · correct'**
+  String get optionYourAnswerCorrect;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get goodMorning;
+
+  /// No description provided for @goodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get goodAfternoon;
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get goodEvening;
+
+  /// No description provided for @couldNotLoadYourProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your progress'**
+  String get couldNotLoadYourProgress;
+
+  /// No description provided for @couldNotLoadYourProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your profile'**
+  String get couldNotLoadYourProfile;
+
+  /// No description provided for @yourDataIsSafeTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is safe. Try again.'**
+  String get yourDataIsSafeTryAgain;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @noPacksYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Packs Yet'**
+  String get noPacksYet;
+
+  /// No description provided for @importYourFirstPackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Import your first flashcard pack to start learning.'**
+  String get importYourFirstPackHint;
+
+  /// No description provided for @importPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Pack'**
+  String get importPack;
+
+  /// No description provided for @examCountdownToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get examCountdownToday;
+
+  /// No description provided for @examCountdownDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d'**
+  String examCountdownDays(int count);
+
+  /// No description provided for @streakSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak Saved!'**
+  String get streakSaved;
+
+  /// No description provided for @streakFreezeUsedYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'A streak freeze was used yesterday.'**
+  String get streakFreezeUsedYesterday;
+
+  /// No description provided for @activeSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Session'**
+  String get activeSession;
+
+  /// No description provided for @youHaveASessionInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a session in progress.'**
+  String get youHaveASessionInProgress;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @weakQuestionsNeedAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 weak question needs attention} other{{count} weak questions need attention}}'**
+  String weakQuestionsNeedAttention(int count);
+
+  /// No description provided for @achievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievements;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAll;
+
+  /// No description provided for @trophyRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Trophy Room'**
+  String get trophyRoom;
+
+  /// No description provided for @seeYourLearningMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'See your learning milestones'**
+  String get seeYourLearningMilestones;
+
+  /// No description provided for @continueLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue Learning'**
+  String get continueLearning;
+
+  /// No description provided for @continueSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue session'**
+  String get continueSession;
+
+  /// No description provided for @startDailySession.
+  ///
+  /// In en, this message translates to:
+  /// **'Start daily session'**
+  String get startDailySession;
+
+  /// No description provided for @goalCompletePracticeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal complete — practice more?'**
+  String get goalCompletePracticeMore;
+
+  /// No description provided for @allCaughtUpShort.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get allCaughtUpShort;
+
+  /// No description provided for @reviewsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {goal} reviews'**
+  String reviewsProgress(int done, int goal);
+
+  /// No description provided for @xpEarnedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'+{xp} XP today'**
+  String xpEarnedToday(int xp);
+
+  /// No description provided for @dueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now'**
+  String get dueNow;
+
+  /// No description provided for @newLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newLabel;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @accountAndProgression.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Progression'**
+  String get accountAndProgression;
+
+  /// No description provided for @reviewsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review/day} other{{count} reviews/day}}'**
+  String reviewsPerDay(int count);
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String reviewsCount(int count);
+
+  /// No description provided for @learning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get learning;
+
+  /// No description provided for @newQuestionsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'New questions per day'**
+  String get newQuestionsPerDay;
+
+  /// No description provided for @perDayValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/day'**
+  String perDayValue(int count);
+
+  /// No description provided for @sessionSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Session size'**
+  String get sessionSize;
+
+  /// No description provided for @questionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
+  String questionsCount(int count);
+
+  /// No description provided for @hesitationThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hesitation threshold'**
+  String get hesitationThreshold;
+
+  /// No description provided for @secondsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String secondsValue(int count);
+
+  /// No description provided for @fastAnswerThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast-answer threshold'**
+  String get fastAnswerThreshold;
+
+  /// No description provided for @maximumInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum interval'**
+  String get maximumInterval;
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysCount(int count);
+
+  /// No description provided for @weakQuestionInjection.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak-question injection'**
+  String get weakQuestionInjection;
+
+  /// No description provided for @percentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} %'**
+  String percentValue(int count);
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @systemAndData.
+  ///
+  /// In en, this message translates to:
+  /// **'System & Data'**
+  String get systemAndData;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup failed: {error}'**
+  String backupFailed(String error);
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore failed: {error}'**
+  String restoreFailed(String error);
+
+  /// No description provided for @autoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-backup'**
+  String get autoBackup;
+
+  /// No description provided for @autoBackupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up automatically once a day when the app closes'**
+  String get autoBackupDescription;
+
+  /// No description provided for @backupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup folder'**
+  String get backupFolder;
+
+  /// No description provided for @appStorageDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'App storage (default)'**
+  String get appStorageDefault;
+
+  /// No description provided for @chooseAutoBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose auto-backup folder'**
+  String get chooseAutoBackupFolder;
+
+  /// No description provided for @cannotWriteToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'The app can\'t write to that folder. Keeping the current one.'**
+  String get cannotWriteToFolder;
+
+  /// No description provided for @keepLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep last'**
+  String get keepLast;
+
+  /// No description provided for @backupsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 backup} other{{count} backups}}'**
+  String backupsCount(int count);
+
+  /// No description provided for @restoreFromAutoBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from auto-backup folder'**
+  String get restoreFromAutoBackupFolder;
+
+  /// No description provided for @autoBackupNoBackupYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Backs up once a day when the app closes. No backup yet.'**
+  String get autoBackupNoBackupYet;
+
+  /// No description provided for @autoBackupLastFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last auto-backup failed on {date}. It will retry when the app next closes.'**
+  String autoBackupLastFailed(String date);
+
+  /// No description provided for @lastBackupOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}'**
+  String lastBackupOn(String date);
+
+  /// No description provided for @noBackupsFoundInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups found in folder'**
+  String get noBackupsFoundInFolder;
+
+  /// No description provided for @restoreABackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get restoreABackup;
+
+  /// No description provided for @fileSizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String fileSizeKb(String size);
+
+  /// No description provided for @aboutQeEdu.
+  ///
+  /// In en, this message translates to:
+  /// **'About QE Edu'**
+  String get aboutQeEdu;
+
+  /// No description provided for @versionWithBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String versionWithBuild(String version, String build);
+
+  /// No description provided for @aboutAppDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Engineering certification preparation app utilizing spaced repetition.'**
+  String get aboutAppDescription;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get myProfile;
+
+  /// No description provided for @levelN.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String levelN(int level);
+
+  /// No description provided for @lifetimeXpValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{xp} Lifetime XP'**
+  String lifetimeXpValue(int xp);
+
+  /// No description provided for @lifetimeStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime Stats'**
+  String get lifetimeStats;
+
+  /// No description provided for @reviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviews;
+
+  /// No description provided for @bestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Streak'**
+  String get bestStreak;
+
+  /// No description provided for @activePacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Packs'**
+  String get activePacks;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get welcome;
+
+  /// No description provided for @onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Onboarding'**
+  String get onboarding;
+
+  /// No description provided for @welcomeToQeEdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to QE Edu!'**
+  String get welcomeToQeEdu;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get getStarted;
+
+  /// No description provided for @appFailedToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'qeEdu failed to start'**
+  String get appFailedToStart;
+
+  /// No description provided for @errorDetailsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Error details copied to clipboard'**
+  String get errorDetailsCopied;
+
+  /// No description provided for @copyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Details'**
+  String get copyDetails;
+
+  /// No description provided for @achievementUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievement Unlocked!'**
+  String get achievementUnlocked;
+
+  /// No description provided for @awesome.
+  ///
+  /// In en, this message translates to:
+  /// **'Awesome'**
+  String get awesome;
+
+  /// No description provided for @keepPlayingToDiscoverAchievement.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing to discover this achievement.'**
+  String get keepPlayingToDiscoverAchievement;
+
+  /// No description provided for @questionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Question Note'**
+  String get questionNote;
+
+  /// No description provided for @addYourPersonalNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your personal note here...'**
+  String get addYourPersonalNoteHint;
+
+  /// No description provided for @saveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Note'**
+  String get saveNote;
+
+  /// No description provided for @noNotesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Notes Yet'**
+  String get noNotesYet;
+
+  /// No description provided for @noNotesYetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a question in Browse Questions and tap the note icon to add your first note.'**
+  String get noNotesYetHint;
+
+  /// No description provided for @editNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get editNote;
+
+  /// No description provided for @hideExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide explanation'**
+  String get hideExplanation;
+
+  /// No description provided for @showExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show explanation'**
+  String get showExplanation;
+
+  /// No description provided for @sessionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Summary'**
+  String get sessionSummary;
+
+  /// No description provided for @couldNotLoadStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load statistics'**
+  String get couldNotLoadStatistics;
+
+  /// No description provided for @reviewsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews today'**
+  String get reviewsToday;
+
+  /// No description provided for @accuracy7d.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy (7d)'**
+  String get accuracy7d;
+
+  /// No description provided for @currentStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get currentStreak;
+
+  /// No description provided for @studyTime7d.
+  ///
+  /// In en, this message translates to:
+  /// **'Study time (7d)'**
+  String get studyTime7d;
+
+  /// No description provided for @lifetimeXp.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime XP'**
+  String get lifetimeXp;
+
+  /// No description provided for @activity14Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity (14 days)'**
+  String get activity14Days;
+
+  /// No description provided for @dueForecast14Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Due forecast (14 days)'**
+  String get dueForecast14Days;
+
+  /// No description provided for @deepDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Dives'**
+  String get deepDives;
+
+  /// No description provided for @retention.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention'**
+  String get retention;
+
+  /// No description provided for @matureVsYoungRetentionRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Mature vs young retention rates'**
+  String get matureVsYoungRetentionRates;
+
+  /// No description provided for @topics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get topics;
+
+  /// No description provided for @accuracyBreakdownByTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy breakdown by topic'**
+  String get accuracyBreakdownByTopic;
+
+  /// No description provided for @learningVelocity.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning Velocity'**
+  String get learningVelocity;
+
+  /// No description provided for @newCardsAndMasteryRate.
+  ///
+  /// In en, this message translates to:
+  /// **'New cards and mastery rate'**
+  String get newCardsAndMasteryRate;
+
+  /// No description provided for @heatmap.
+  ///
+  /// In en, this message translates to:
+  /// **'Heatmap'**
+  String get heatmap;
+
+  /// No description provided for @activityOverTheLast26Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity over the last 26 weeks'**
+  String get activityOverTheLast26Weeks;
+
+  /// No description provided for @sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get sessions;
+
+  /// No description provided for @historyOfCompletedSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'History of completed sessions'**
+  String get historyOfCompletedSessions;
+
+  /// No description provided for @durationMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String durationMinutesShort(int minutes);
+
+  /// No description provided for @durationHoursMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String durationHoursMinutesShort(int hours, int minutes);
+
+  /// No description provided for @matureRetentionInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Mature Retention (interval ≥ 7d)'**
+  String get matureRetentionInterval;
+
+  /// No description provided for @youngRetentionInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Young Retention (interval < 7d)'**
+  String get youngRetentionInterval;
+
+  /// No description provided for @insufficientData.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient data'**
+  String get insufficientData;
+
+  /// No description provided for @comparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparison'**
+  String get comparison;
+
+  /// No description provided for @mature.
+  ///
+  /// In en, this message translates to:
+  /// **'Mature'**
+  String get mature;
+
+  /// No description provided for @young.
+  ///
+  /// In en, this message translates to:
+  /// **'Young'**
+  String get young;
+
+  /// No description provided for @topicAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic Accuracy'**
+  String get topicAccuracy;
+
+  /// No description provided for @needAtLeast5ReviewsPerTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Need at least 5 reviews per topic to show accuracy.'**
+  String get needAtLeast5ReviewsPerTopic;
+
+  /// No description provided for @newCardsPerDay30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'New cards per day (30 days)'**
+  String get newCardsPerDay30Days;
+
+  /// No description provided for @masteredPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastered per week'**
+  String get masteredPerWeek;
+
+  /// No description provided for @newCardsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String newCardsCount(int count);
+
+  /// No description provided for @masteredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mastered'**
+  String masteredCount(int count);
+
+  /// No description provided for @weekShortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'W{week}'**
+  String weekShortLabel(String week);
+
+  /// No description provided for @activityHeatmap.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Heatmap'**
+  String get activityHeatmap;
+
+  /// No description provided for @last26Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 26 Weeks'**
+  String get last26Weeks;
+
+  /// No description provided for @weekdayMonShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayMonShort;
+
+  /// No description provided for @weekdayWedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayWedShort;
+
+  /// No description provided for @weekdayFriShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayFriShort;
+
+  /// No description provided for @heatmapLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get heatmapLess;
+
+  /// No description provided for @heatmapMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get heatmapMore;
+
+  /// No description provided for @reviewsOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review on {date}} other{{count} reviews on {date}}}'**
+  String reviewsOnDate(int count, String date);
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @inDaysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 day} other{+{count} days}}'**
+  String inDaysShort(int count);
+
+  /// No description provided for @dueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} due'**
+  String dueCount(int count);
+
+  /// No description provided for @sessionsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions History'**
+  String get sessionsHistory;
+
+  /// No description provided for @noSessionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Sessions Yet'**
+  String get noSessionsYet;
+
+  /// No description provided for @completedStudySessionsWillAppearHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed study sessions will appear here.'**
+  String get completedStudySessionsWillAppearHere;
+
+  /// No description provided for @xpGainedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'+{xp} XP'**
+  String xpGainedBadge(int xp);
+
+  /// No description provided for @correct.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get correct;
+
+  /// No description provided for @wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get wrong;
+
+  /// No description provided for @correctOutOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} / {total} correct'**
+  String correctOutOfTotal(int correct, int total);
+
+  /// No description provided for @xpEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'XP Earned'**
+  String get xpEarned;
+
+  /// No description provided for @streakMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak Multiplier x{multiplier}'**
+  String streakMultiplier(String multiplier);
+
+  /// No description provided for @levelUpNowLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level Up! You are now Level {level}'**
+  String levelUpNowLevel(int level);
+
+  /// No description provided for @reviewQuestionsAndAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Questions & Answers'**
+  String get reviewQuestionsAndAnswers;
+
+  /// No description provided for @filterAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String filterAllCount(int count);
+
+  /// No description provided for @filterIncorrectCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect ({count})'**
+  String filterIncorrectCount(int count);
+
+  /// No description provided for @filterCorrectCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct ({count})'**
+  String filterCorrectCount(int count);
+
+  /// No description provided for @yourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Answer'**
+  String get yourAnswer;
+
+  /// No description provided for @correctAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct Answer'**
+  String get correctAnswer;
+
+  /// No description provided for @weakPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak Practice'**
+  String get weakPractice;
+
+  /// No description provided for @allWeakQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'All weak questions'**
+  String get allWeakQuestions;
+
+  /// No description provided for @selectedPackTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected pack/topic'**
+  String get selectedPackTopic;
+
+  /// No description provided for @sessionScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope: {scope}'**
+  String sessionScope(String scope);
+
+  /// No description provided for @singleRunNoRepeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Single Run (No Repeats)'**
+  String get singleRunNoRepeats;
+
+  /// No description provided for @singleRunNoRepeatsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask each question once without SRS re-queuing'**
+  String get singleRunNoRepeatsDescription;
 }
 
 class _AppLocalizationsDelegate

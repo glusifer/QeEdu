@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/routes.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/certifications/data/certifications_repository.dart';
 import 'package:qe_edu/features/collections/presentation/collections_screen.dart';
@@ -35,25 +36,25 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     return Scaffold(
       appBar: QeAppBar(
-        title: 'Library',
+        title: context.l10n.library,
         actions: [
           if (_segment == _LibrarySegment.collections)
             IconButton(
               icon: const Icon(Icons.add),
-              tooltip: 'New Collection',
+              tooltip: context.l10n.newCollection,
               onPressed: () =>
                   CollectionsScreen.createCollectionDialog(context, ref),
             ),
           IconButton(
             icon: const Icon(Icons.school),
-            tooltip: 'Certifications',
+            tooltip: context.l10n.certifications,
             onPressed: () {
               context.push('/${QeRoutes.library}/certifications');
             },
           ),
           IconButton(
             icon: const Icon(Icons.auto_awesome),
-            tooltip: 'Generate Pack with AI',
+            tooltip: context.l10n.generatePackWithAi,
             onPressed: () {
               context.push('/${QeRoutes.library}/generate');
             },
@@ -67,16 +68,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             child: QeSegmented<_LibrarySegment>(
               selected: {_segment},
               onSelectionChanged: (s) => setState(() => _segment = s.first),
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: _LibrarySegment.packs,
-                  label: Text('Packs'),
-                  icon: Icon(Icons.library_books),
+                  label: Text(context.l10n.packs),
+                  icon: const Icon(Icons.library_books),
                 ),
                 ButtonSegment(
                   value: _LibrarySegment.collections,
-                  label: Text('Collections'),
-                  icon: Icon(Icons.bookmark),
+                  label: Text(context.l10n.collections),
+                  icon: const Icon(Icons.bookmark),
                 ),
               ],
             ),
@@ -119,10 +120,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 padding: const EdgeInsets.all(16.0),
                 child: TextField(
                   controller: _searchController,
-                  decoration: const InputDecoration(
-                    labelText: 'Search Packs',
-                    prefixIcon: Icon(Icons.search),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.searchPacks,
+                    prefixIcon: const Icon(Icons.search),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (val) {
                     setState(() {
@@ -132,18 +133,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ),
               ),
             if (packs.isEmpty)
-              const Expanded(
+              Expanded(
                 child: Center(
                   child: QeEmptyState(
-                    title: 'No Packs Installed',
-                    hint: 'Tap the + button to import a CSV pack.',
+                    title: context.l10n.noPacksInstalled,
+                    hint: context.l10n.noPacksInstalledHint,
                     icon: Icons.library_books,
                   ),
                 ),
               )
             else if (filteredPacks.isEmpty)
-              const Expanded(
-                child: Center(child: Text('No packs match your search.')),
+              Expanded(
+                child: Center(child: Text(context.l10n.noPacksMatchYourSearch)),
               )
             else
               Expanded(
@@ -165,7 +166,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
         child: Text(
-          'Error: $error',
+          context.l10n.errorWithDetails(error.toString()),
           style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
       ),
@@ -201,12 +202,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 )
                 .toList();
       if (matched.isEmpty) continue;
-      items.add(group.certification?.name ?? 'Uncategorized');
+      items.add(group.certification?.name ?? context.l10n.uncategorized);
       items.addAll(matched);
     }
 
     if (items.isEmpty) {
-      return const Center(child: Text('No packs match your search.'));
+      return Center(child: Text(context.l10n.noPacksMatchYourSearch));
     }
 
     return ListView.builder(
@@ -244,12 +245,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Rename Pack'),
+        title: Text(context.l10n.renamePack),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Pack Title',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: context.l10n.packTitle,
+            border: const OutlineInputBorder(),
           ),
           maxLength: 120,
           autofocus: true,
@@ -257,7 +258,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, null),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -266,7 +267,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 Navigator.pop(ctx, newTitle);
               }
             },
-            child: const Text('Save'),
+            child: Text(context.l10n.save),
           ),
         ],
       ),

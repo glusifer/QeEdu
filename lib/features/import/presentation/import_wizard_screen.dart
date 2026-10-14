@@ -14,6 +14,7 @@ import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/data/staging_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
+import 'package:qe_edu/l10n/app_localizations.dart';
 
 enum ImportStep {
   pick,
@@ -70,7 +71,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
 
   ImportNotifier(this.ref) : super(const ImportState());
 
-  Future<void> pickAndParse() async {
+  Future<void> pickAndParse(AppLocalizations l10n) async {
     state = state.copyWith(errorMsg: null);
     final picker = ref.read(filePickerProvider);
     final path = await picker.pickCsvFile();
@@ -80,16 +81,16 @@ class ImportNotifier extends StateNotifier<ImportState> {
 
     try {
       final content = await picker.readFileAsString(path);
-      await parseContent(content);
+      await parseContent(content, l10n);
     } catch (e) {
       state = state.copyWith(
         step: ImportStep.pick,
-        errorMsg: 'Failed to read file: $e',
+        errorMsg: l10n.failedToReadFile(e.toString()),
       );
     }
   }
 
-  Future<void> parseContent(String content) async {
+  Future<void> parseContent(String content, AppLocalizations l10n) async {
     try {
       // Run parser in an isolate
       final parsed = await Isolate.run(() async {
@@ -137,12 +138,12 @@ class ImportNotifier extends StateNotifier<ImportState> {
     } catch (e) {
       state = state.copyWith(
         step: ImportStep.pick,
-        errorMsg: 'Failed to read file: $e',
+        errorMsg: l10n.failedToReadFile(e.toString()),
       );
     }
   }
 
-  Future<void> loadSamplePack() async {
+  Future<void> loadSamplePack(AppLocalizations l10n) async {
     state = state.copyWith(
       step: ImportStep.parse,
       filePath: 'assets/packs/sample_pack.csv',
@@ -151,11 +152,11 @@ class ImportNotifier extends StateNotifier<ImportState> {
       final content = await rootBundle.loadString(
         'assets/packs/sample_pack.csv',
       );
-      await parseContent(content);
+      await parseContent(content, l10n);
     } catch (e) {
       state = state.copyWith(
         step: ImportStep.pick,
-        errorMsg: 'Failed to load sample: $e',
+        errorMsg: l10n.failedToLoadSample(e.toString()),
       );
     }
   }
@@ -172,7 +173,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
     state = const ImportState();
   }
 
-  Future<void> writeToDb() async {
+  Future<void> writeToDb(AppLocalizations l10n) async {
     final pack = state.parsedPack;
     if (pack == null || pack.hasErrors) return;
 
@@ -199,7 +200,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
     } catch (e) {
       state = state.copyWith(
         step: ImportStep.validationReport,
-        errorMsg: 'Import failed: $e',
+        errorMsg: l10n.importFailed(e.toString()),
       );
     }
   }
@@ -227,7 +228,9 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
     super.initState();
     if (widget.isSample) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read<ImportNotifier>(importProvider.notifier).loadSamplePack();
+        ref
+            .read<ImportNotifier>(importProvider.notifier)
+            .loadSamplePack(context.l10n);
       });
     }
   }
@@ -295,12 +298,12 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
               ElevatedButton.icon(
                 icon: const Icon(Icons.file_upload),
                 label: Text(context.l10n.pickQecsvFile),
-                onPressed: () => unawaited(notifier.pickAndParse()),
+                onPressed: () => unawaited(notifier.pickAndParse(context.l10n)),
               ),
               const SizedBox(height: 8),
               TextButton.icon(
                 icon: const Icon(Icons.content_paste),
-                label: const Text('Paste CSV Text'),
+                label: Text(context.l10n.pasteCsvText),
                 onPressed: () => notifier.switchToPaste(),
               ),
             ],
@@ -316,9 +319,9 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                 maxLines: null,
                 expands: true,
                 textAlignVertical: TextAlignVertical.top,
-                decoration: const InputDecoration(
-                  hintText: 'Paste your QE-CSV data here...',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  hintText: context.l10n.pasteQecsvDataHint,
+                  border: const OutlineInputBorder(),
                   alignLabelWithHint: true,
                 ),
               ),
@@ -336,10 +339,10 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                   onPressed: () {
                     final text = _pasteController.text.trim();
                     if (text.isNotEmpty) {
-                      notifier.parseContent(text);
+                      notifier.parseContent(text, context.l10n);
                     }
                   },
-                  child: const Text('Parse Text'),
+                  child: Text(context.l10n.parseText),
                 ),
               ],
             ),
@@ -370,12 +373,16 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Pack Already Exists',
+                context.l10n.packAlreadyExists,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 16),
-              Text('Existing Version: ${state.existingVersion}'),
-              Text('Import Version: ${state.parsedPack?.metadata?.version}'),
+              Text(context.l10n.existingVersion('${state.existingVersion}')),
+              Text(
+                context.l10n.importVersion(
+                  '${state.parsedPack?.metadata?.version}',
+                ),
+              ),
               const SizedBox(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -401,11 +408,11 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Validation Report',
+              context.l10n.validationReport,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
-            Text('Found ${pack.questions.length} questions.'),
+            Text(context.l10n.foundQuestionCount(pack.questions.length)),
             if (pack.findings.isNotEmpty) ...[
               const SizedBox(height: 16),
               Expanded(
@@ -441,7 +448,9 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                   child: Text(context.l10n.cancel),
                 ),
                 ElevatedButton(
-                  onPressed: pack.hasErrors ? null : notifier.writeToDb,
+                  onPressed: pack.hasErrors
+                      ? null
+                      : () => notifier.writeToDb(context.l10n),
                   child: Text(context.l10n.import),
                 ),
               ],
@@ -473,7 +482,7 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Import Successful!',
+                context.l10n.importSuccessful,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 24),

@@ -2,6 +2,7 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
 
@@ -83,7 +84,7 @@ class _AchievementSheetState extends State<AchievementSheet> {
           ),
           const SizedBox(height: 24),
           Text(
-            'Achievement Unlocked!',
+            context.l10n.achievementUnlocked,
             style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.primary,
             ),
@@ -108,7 +109,7 @@ class _AchievementSheetState extends State<AchievementSheet> {
           SizedBox(
             width: double.infinity,
             child: QePrimaryButton(
-              label: 'Awesome',
+              label: context.l10n.awesome,
               onPressed: () => Navigator.of(context).pop(),
             ),
           ),

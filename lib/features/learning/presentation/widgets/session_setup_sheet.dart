@@ -41,11 +41,11 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
     final theme = Theme.of(context);
 
     final String title = widget.mode == 'weak'
-        ? 'Weak Practice'
-        : 'Custom Practice';
+        ? context.l10n.weakPractice
+        : context.l10n.customPractice;
     final String scopeText = widget.mode == 'weak'
-        ? 'All weak questions'
-        : 'Selected pack/topic';
+        ? context.l10n.allWeakQuestions
+        : context.l10n.selectedPackTopic;
 
     final maxBound = widget.maxAvailable != null && widget.maxAvailable! > 0
         ? widget.maxAvailable!
@@ -65,13 +65,16 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
           children: [
             Text(title, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
-            Text('Scope: $scopeText', style: theme.textTheme.bodyMedium),
+            Text(
+              context.l10n.sessionScope(scopeText),
+              style: theme.textTheme.bodyMedium,
+            ),
             const SizedBox(height: 24),
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    'Session Size',
+                    context.l10n.sessionSize,
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
@@ -100,10 +103,8 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
               ),
               const SizedBox(height: 8),
               SwitchListTile(
-                title: const Text('Single Run (No Repeats)'),
-                subtitle: const Text(
-                  'Ask each question once without SRS re-queuing',
-                ),
+                title: Text(context.l10n.singleRunNoRepeats),
+                subtitle: Text(context.l10n.singleRunNoRepeatsDescription),
                 value: _disableSrsRepeats,
                 onChanged: (val) => setState(() => _disableSrsRepeats = val),
                 contentPadding: EdgeInsets.zero,

@@ -21,7 +21,7 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: QeAppBar(
-        title: 'My Profile',
+        title: context.l10n.myProfile,
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
@@ -32,9 +32,9 @@ class ProfileScreen extends ConsumerWidget {
       body: stats.error != null
           ? QeErrorState(
               icon: Icons.error_outline,
-              title: "Couldn't load your profile",
-              hint: 'Your data is safe. Try again.',
-              buttonLabel: 'Retry',
+              title: context.l10n.couldNotLoadYourProfile,
+              hint: context.l10n.yourDataIsSafeTryAgain,
+              buttonLabel: context.l10n.retry,
               onButtonPressed: () =>
                   ref.read(statsDashboardProvider.notifier).retry(),
             )
@@ -62,24 +62,24 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: QeSpace.md),
                       Text(
-                        'Level $level',
+                        context.l10n.levelN(level),
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       Text(
-                        '${stats.lifetimeXp} Lifetime XP',
+                        context.l10n.lifetimeXpValue(stats.lifetimeXp),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: QeSpace.lg),
-                const QeSectionHeader(title: 'Lifetime Stats'),
+                QeSectionHeader(title: context.l10n.lifetimeStats),
                 Row(
                   children: [
                     Expanded(
                       child: QeStatTile(
                         value: '${stats.lifetimeReviews}',
-                        caption: 'Reviews',
+                        caption: context.l10n.reviews,
                         icon: Icons.repeat,
                       ),
                     ),
@@ -87,7 +87,7 @@ class ProfileScreen extends ConsumerWidget {
                     Expanded(
                       child: QeStatTile(
                         value: '${stats.streakBest}',
-                        caption: 'Best Streak',
+                        caption: context.l10n.bestStreak,
                         icon: Icons.local_fire_department,
                         iconColor: context.qeColors.qeStreak,
                       ),
@@ -100,7 +100,7 @@ class ProfileScreen extends ConsumerWidget {
                     Expanded(
                       child: QeStatTile(
                         value: '${stats.masteredCount}',
-                        caption: 'Mastered',
+                        caption: context.l10n.mastered,
                         icon: Icons.verified,
                         iconColor: context.qeColors.qeMastered,
                       ),
@@ -109,7 +109,7 @@ class ProfileScreen extends ConsumerWidget {
                     Expanded(
                       child: QeStatTile(
                         value: '${stats.weakCount}',
-                        caption: 'Weak',
+                        caption: context.l10n.weak,
                         icon: Icons.warning_amber,
                         iconColor: context.qeColors.qeWarning,
                       ),
@@ -117,7 +117,7 @@ class ProfileScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: QeSpace.lg),
-                const QeSectionHeader(title: 'Active Packs'),
+                QeSectionHeader(title: context.l10n.activePacks),
                 FutureBuilder(
                   future: db.select(db.packs).get(),
                   builder: (context, snapshot) {
@@ -137,7 +137,9 @@ class ProfileScreen extends ConsumerWidget {
                             (p) => ListTile(
                               leading: const Icon(Icons.library_books),
                               title: Text(p.title),
-                              subtitle: Text('${p.questionCount} questions'),
+                              subtitle: Text(
+                                context.l10n.questionsCount(p.questionCount),
+                              ),
                             ),
                           )
                           .toList(),

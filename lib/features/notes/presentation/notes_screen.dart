@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/question_uid_formatter.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/notes/data/notes_repository.dart';
@@ -16,16 +17,15 @@ class NotesScreen extends ConsumerWidget {
     final notesAsync = ref.watch(allNotesProvider(packId));
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'My Notes'),
+      appBar: QeAppBar(title: context.l10n.myNotes),
       body: notesAsync.when(
         data: (notes) {
           if (notes.isEmpty) {
-            return const Center(
+            return Center(
               child: QeEmptyState(
                 icon: Icons.notes_rounded,
-                title: 'No Notes Yet',
-                hint:
-                    'Open a question in Browse Questions and tap the note icon to add your first note.',
+                title: context.l10n.noNotesYet,
+                hint: context.l10n.noNotesYetHint,
               ),
             );
           }
@@ -36,7 +36,8 @@ class NotesScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) =>
+            Center(child: Text(context.l10n.errorWithDetails('$e'))),
       ),
     );
   }
@@ -98,7 +99,7 @@ class _NoteCardState extends State<_NoteCard> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Edit note',
+                  tooltip: context.l10n.editNote,
                   icon: const Icon(Icons.edit_note_rounded),
                   color: theme.colorScheme.primary,
                   onPressed: () => NoteEditorSheet.show(context, q.id),
@@ -164,8 +165,8 @@ class _NoteCardState extends State<_NoteCard> {
                       const SizedBox(width: 4),
                       Text(
                         _showExplanation
-                            ? 'Hide explanation'
-                            : 'Show explanation',
+                            ? context.l10n.hideExplanation
+                            : context.l10n.showExplanation,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

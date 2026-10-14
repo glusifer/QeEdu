@@ -14,6 +14,7 @@ import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/backup/data/restore_flow.dart';
 import 'package:qe_edu/features/backup/presentation/backup_providers.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
+import 'package:qe_edu/l10n/app_localizations.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -44,14 +45,14 @@ class SettingsScreen extends ConsumerWidget {
     final autoBackupKeepN = settings.autoBackupKeepN;
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Settings'),
+      appBar: QeAppBar(title: context.l10n.settings),
       body: ListView(
         children: [
-          const QeDividerCategory(label: 'Account & Progression'),
+          QeDividerCategory(label: context.l10n.accountAndProgression),
           ListTile(
             leading: const Icon(Icons.flag),
             title: Text(context.l10n.dailyGoal),
-            subtitle: Text('$dailyGoal reviews/day'),
+            subtitle: Text(context.l10n.reviewsPerDay(dailyGoal)),
             trailing: const Icon(Icons.chevron_right),
             onTap: () async {
               // Simple dialog to update daily goal
@@ -65,7 +66,7 @@ class SettingsScreen extends ConsumerWidget {
                         .map(
                           (v) => DropdownMenuItem(
                             value: v,
-                            child: Text('$v reviews'),
+                            child: Text(context.l10n.reviewsCount(v)),
                           ),
                         )
                         .toList(),
@@ -78,31 +79,31 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
-          const QeDividerCategory(label: 'Learning'),
+          QeDividerCategory(label: context.l10n.learning),
           _IntPickerTile(
             icon: Icons.fiber_new,
-            title: 'New questions per day',
+            title: context.l10n.newQuestionsPerDay,
             value: settings.dailyNewLimit,
             options: const [0, 5, 10, 15, 20, 30, 50],
-            suffix: '/day',
+            format: context.l10n.perDayValue,
             onChanged: (v) =>
                 _applyLearning(ref, () => settings.setDailyNewLimit(v)),
           ),
           _IntPickerTile(
             icon: Icons.format_list_numbered,
-            title: 'Session size',
+            title: context.l10n.sessionSize,
             value: settings.sessionSize,
             options: const [5, 10, 20, 30, 50, 100],
-            suffix: ' questions',
+            format: context.l10n.questionsCount,
             onChanged: (v) =>
                 _applyLearning(ref, () => settings.setSessionSize(v)),
           ),
           _IntPickerTile(
             icon: Icons.hourglass_bottom,
-            title: 'Hesitation threshold',
+            title: context.l10n.hesitationThreshold,
             value: settings.hesitationThresholdSec,
             options: const [10, 15, 20, 25, 30, 45, 60],
-            suffix: ' s',
+            format: context.l10n.secondsValue,
             onChanged: (v) => _applyLearning(
               ref,
               () => settings.setHesitationThresholdSec(v),
@@ -110,28 +111,28 @@ class SettingsScreen extends ConsumerWidget {
           ),
           _IntPickerTile(
             icon: Icons.bolt,
-            title: 'Fast-answer threshold',
+            title: context.l10n.fastAnswerThreshold,
             value: settings.fastThresholdSec,
             options: const [3, 4, 5, 6, 8, 10, 15],
-            suffix: ' s',
+            format: context.l10n.secondsValue,
             onChanged: (v) =>
                 _applyLearning(ref, () => settings.setFastThresholdSec(v)),
           ),
           _IntPickerTile(
             icon: Icons.calendar_month,
-            title: 'Maximum interval',
+            title: context.l10n.maximumInterval,
             value: settings.maxIntervalDays,
             options: const [30, 90, 180, 365, 730, 36500],
-            suffix: ' days',
+            format: context.l10n.daysCount,
             onChanged: (v) =>
                 _applyLearning(ref, () => settings.setMaxIntervalDays(v)),
           ),
           _IntPickerTile(
             icon: Icons.error_outline,
-            title: 'Weak-question injection',
+            title: context.l10n.weakQuestionInjection,
             value: (settings.weakInjectionPct * 100).toInt(),
             options: const [0, 10, 20, 30, 40],
-            suffix: ' %',
+            format: context.l10n.percentValue,
             onChanged: (v) => _applyLearning(
               ref,
               () => settings.setWeakInjectionPct(v / 100.0),
@@ -146,7 +147,7 @@ class SettingsScreen extends ConsumerWidget {
                 _applyLearning(ref, () => settings.setGentleSteps(v)),
           ),
 
-          const QeDividerCategory(label: 'Notifications'),
+          QeDividerCategory(label: context.l10n.notifications),
           SwitchListTile(
             title: Text(context.l10n.dailyReminders),
             subtitle: Text(context.l10n.remindersWhenReviewsAreDue),
@@ -234,7 +235,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
 
-          const QeDividerCategory(label: 'Appearance'),
+          QeDividerCategory(label: context.l10n.appearance),
           ListTile(
             title: Text(context.l10n.themeMode),
             trailing: DropdownButton<ThemeMode>(
@@ -268,7 +269,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
 
-          const QeDividerCategory(label: 'System & Data'),
+          QeDividerCategory(label: context.l10n.systemAndData),
           ListTile(
             leading: const Icon(Icons.backup),
             title: Text(context.l10n.createBackup),
@@ -293,20 +294,20 @@ class SettingsScreen extends ConsumerWidget {
                 }
               } catch (e) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text('Backup failed: $e')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.l10n.backupFailed('$e'))),
+                  );
                 }
               }
             },
           ),
           SwitchListTile(
             secondary: const Icon(Icons.schedule),
-            title: const Text('Auto-backup'),
+            title: Text(context.l10n.autoBackup),
             subtitle: Text(
               autoBackupEnabled
-                  ? _backupStatusText(backupStatus)
-                  : 'Back up automatically once a day when the app closes',
+                  ? _backupStatusText(context.l10n, backupStatus)
+                  : context.l10n.autoBackupDescription,
               style: backupStatus?.lastRunFailed == true && autoBackupEnabled
                   ? TextStyle(color: Theme.of(context).colorScheme.error)
                   : null,
@@ -318,16 +319,16 @@ class SettingsScreen extends ConsumerWidget {
           if (autoBackupEnabled) ...[
             ListTile(
               leading: const Icon(Icons.folder_open),
-              title: const Text('Backup folder'),
+              title: Text(context.l10n.backupFolder),
               subtitle: Text(
                 settings.autoBackupFolder == null
-                    ? 'App storage (default)'
+                    ? context.l10n.appStorageDefault
                     : autoBackupFolder ?? '',
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () async {
                 final folder = await FilePicker.platform.getDirectoryPath(
-                  dialogTitle: 'Choose auto-backup folder',
+                  dialogTitle: context.l10n.chooseAutoBackupFolder,
                 );
                 if (folder == null) return;
                 // Scoped storage leaves many picked folders read-only to the
@@ -335,12 +336,7 @@ class SettingsScreen extends ConsumerWidget {
                 if (!await BackupService.isWritable(folder)) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          "The app can't write to that folder. "
-                          'Keeping the current one.',
-                        ),
-                      ),
+                      SnackBar(content: Text(context.l10n.cannotWriteToFolder)),
                     );
                   }
                   return;
@@ -353,16 +349,16 @@ class SettingsScreen extends ConsumerWidget {
             ),
             _IntPickerTile(
               icon: Icons.layers,
-              title: 'Keep last',
+              title: context.l10n.keepLast,
               value: autoBackupKeepN,
               options: const [3, 5, 10, 20],
-              suffix: ' backups',
+              format: context.l10n.backupsCount,
               onChanged: (v) =>
                   _applyLearning(ref, () => settings.setAutoBackupKeepN(v)),
             ),
             ListTile(
               leading: const Icon(Icons.history),
-              title: const Text('Restore from auto-backup folder'),
+              title: Text(context.l10n.restoreFromAutoBackupFolder),
               onTap: () =>
                   _showFolderBackupPicker(context, ref, autoBackupFolder),
             ),
@@ -424,9 +420,9 @@ class SettingsScreen extends ConsumerWidget {
                 }
               } catch (e) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text('Restore failed: $e')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.l10n.restoreFailed('$e'))),
+                  );
                 }
               }
             },
@@ -450,19 +446,18 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  static String _backupStatusText(BackupStatus? status) {
+  static String _backupStatusText(AppLocalizations l10n, BackupStatus? status) {
     String day(DateTime d) =>
         '${d.year}-${d.month.toString().padLeft(2, '0')}-'
         '${d.day.toString().padLeft(2, '0')}';
     if (status == null ||
         (status.lastOkAt == null && status.failedAt == null)) {
-      return 'Backs up once a day when the app closes. No backup yet.';
+      return l10n.autoBackupNoBackupYet;
     }
     if (status.lastRunFailed) {
-      return 'Last auto-backup failed on ${day(status.failedAt!)}. '
-          'It will retry when the app next closes.';
+      return l10n.autoBackupLastFailed(day(status.failedAt!));
     }
-    return 'Last backup: ${day(status.lastOkAt!)}';
+    return l10n.lastBackupOn(day(status.lastOkAt!));
   }
 
   Future<void> _showFolderBackupPicker(
@@ -479,7 +474,7 @@ class SettingsScreen extends ConsumerWidget {
 
     if (backups.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No backups found in folder')),
+        SnackBar(content: Text(context.l10n.noBackupsFoundInFolder)),
       );
       return;
     }
@@ -495,11 +490,11 @@ class SettingsScreen extends ConsumerWidget {
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: Text(
-              'Restore a backup',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              context.l10n.restoreABackup,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
           ),
           Flexible(
@@ -512,7 +507,7 @@ class SettingsScreen extends ConsumerWidget {
                 return ListTile(
                   leading: const Icon(Icons.archive),
                   title: Text(dateFormat.format(b.modified)),
-                  subtitle: Text('$sizeKb KB'),
+                  subtitle: Text(context.l10n.fileSizeKb(sizeKb)),
                   onTap: () => Navigator.pop(context, b),
                 );
               },
@@ -573,9 +568,9 @@ class SettingsScreen extends ConsumerWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Restore failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.restoreFailed('$e'))),
+        );
       }
     }
   }
@@ -587,7 +582,7 @@ class _IntPickerTile extends StatelessWidget {
   final String title;
   final int value;
   final List<int> options;
-  final String suffix;
+  final String Function(int value) format;
   final ValueChanged<int> onChanged;
 
   const _IntPickerTile({
@@ -595,7 +590,7 @@ class _IntPickerTile extends StatelessWidget {
     required this.title,
     required this.value,
     required this.options,
-    required this.suffix,
+    required this.format,
     required this.onChanged,
   });
 
@@ -604,7 +599,7 @@ class _IntPickerTile extends StatelessWidget {
     return ListTile(
       leading: Icon(icon),
       title: Text(title),
-      subtitle: Text('$value$suffix'),
+      subtitle: Text(format(value)),
       trailing: const Icon(Icons.chevron_right),
       onTap: () async {
         final picked = await showDialog<int>(
@@ -618,7 +613,7 @@ class _IntPickerTile extends StatelessWidget {
                   value: opt,
                   // ignore: deprecated_member_use
                   groupValue: value,
-                  title: Text('$opt$suffix'),
+                  title: Text(format(opt)),
                   // ignore: deprecated_member_use
                   onChanged: (v) => Navigator.of(c).pop(v),
                 ),

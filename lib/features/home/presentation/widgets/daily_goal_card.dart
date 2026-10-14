@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 class DailyGoalCard extends StatelessWidget {
@@ -26,11 +27,13 @@ class DailyGoalCard extends StatelessWidget {
 
     String ctaText;
     if (queueSize > 0) {
-      ctaText = reviewsDone > 0 ? 'Continue session' : 'Start daily session';
+      ctaText = reviewsDone > 0
+          ? context.l10n.continueSession
+          : context.l10n.startDailySession;
     } else if (goalMet) {
-      ctaText = 'Goal complete — practice more?';
+      ctaText = context.l10n.goalCompletePracticeMore;
     } else {
-      ctaText = 'All caught up';
+      ctaText = context.l10n.allCaughtUpShort;
     }
 
     return QeHeroCard(
@@ -53,17 +56,20 @@ class DailyGoalCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Daily Goal', style: theme.textTheme.titleMedium),
+                    Text(
+                      context.l10n.dailyGoal,
+                      style: theme.textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 4),
                     Text(
-                      '$reviewsDone / $dailyGoal reviews',
+                      context.l10n.reviewsProgress(reviewsDone, dailyGoal),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '+$xpEarned XP today',
+                      context.l10n.xpEarnedToday(xpEarned),
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontFamily: QeFonts.mono,
                         color: context.qeColors.qeXp,

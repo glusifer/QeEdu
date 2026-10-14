@@ -25,30 +25,30 @@ class HomeScreen extends ConsumerWidget {
 
     // Greeting based on time
     final hour = ref.watch(clockProvider).now().hour;
-    String greeting = 'Good morning';
+    String greeting = context.l10n.goodMorning;
     if (hour >= 12 && hour < 17) {
-      greeting = 'Good afternoon';
+      greeting = context.l10n.goodAfternoon;
     } else if (hour >= 17) {
-      greeting = 'Good evening';
+      greeting = context.l10n.goodEvening;
     }
 
     if (homeState.error != null) {
       return Scaffold(
-        appBar: const QeAppBar(title: 'Home'),
+        appBar: QeAppBar(title: context.l10n.home),
         body: QeErrorState(
           icon: Icons.error_outline,
-          title: "Couldn't load your progress",
-          hint: 'Your data is safe. Try again.',
-          buttonLabel: 'Retry',
+          title: context.l10n.couldNotLoadYourProgress,
+          hint: context.l10n.yourDataIsSafeTryAgain,
+          buttonLabel: context.l10n.retry,
           onButtonPressed: () => ref.read(homeStateProvider.notifier).retry(),
         ),
       );
     }
 
     if (homeState.isLoading) {
-      return const Scaffold(
-        appBar: QeAppBar(title: 'Home'),
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        appBar: QeAppBar(title: context.l10n.home),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -70,10 +70,9 @@ class HomeScreen extends ConsumerWidget {
                   children: [
                     QeEmptyState(
                       icon: Icons.library_books,
-                      title: 'No Packs Yet',
-                      hint:
-                          'Import your first flashcard pack to start learning.',
-                      buttonLabel: 'Import Pack',
+                      title: context.l10n.noPacksYet,
+                      hint: context.l10n.importYourFirstPackHint,
+                      buttonLabel: context.l10n.importPack,
                       onButtonPressed: () => context.go('/${QeRoutes.import}'),
                     ),
                     const SizedBox(height: 16),
@@ -105,7 +104,9 @@ class HomeScreen extends ConsumerWidget {
                             final days = DateTime.fromMillisecondsSinceEpoch(
                               nearestExam.examDate!,
                             ).difference(ref.read(clockProvider).now()).inDays;
-                            return days <= 0 ? 'today' : '${days}d';
+                            return days <= 0
+                                ? context.l10n.examCountdownToday
+                                : context.l10n.examCountdownDays(days);
                           }(),
                         ),
                       ),
@@ -131,11 +132,11 @@ class HomeScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Streak Saved!',
+                                    context.l10n.streakSaved,
                                     style: theme.textTheme.titleSmall,
                                   ),
                                   Text(
-                                    'A streak freeze was used yesterday.',
+                                    context.l10n.streakFreezeUsedYesterday,
                                     style: theme.textTheme.bodySmall,
                                   ),
                                 ],
@@ -170,11 +171,11 @@ class HomeScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Active Session',
+                                    context.l10n.activeSession,
                                     style: theme.textTheme.titleMedium,
                                   ),
                                   Text(
-                                    'You have a session in progress.',
+                                    context.l10n.youHaveASessionInProgress,
                                     style: theme.textTheme.bodySmall,
                                   ),
                                 ],
@@ -191,7 +192,7 @@ class HomeScreen extends ConsumerWidget {
                                   },
                                 );
                               },
-                              child: const Text('Continue'),
+                              child: Text(context.l10n.continueAction),
                             ),
                           ],
                         ),
@@ -228,7 +229,9 @@ class HomeScreen extends ConsumerWidget {
                             const SizedBox(width: 16),
                             Expanded(
                               child: Text(
-                                '${homeState.weakCount} weak questions need attention',
+                                context.l10n.weakQuestionsNeedAttention(
+                                  homeState.weakCount,
+                                ),
                                 style: theme.textTheme.bodyMedium,
                               ),
                             ),
@@ -254,8 +257,8 @@ class HomeScreen extends ConsumerWidget {
                     // Achievement teaser
                     const SizedBox(height: 24),
                     QeSectionHeader(
-                      title: 'Achievements',
-                      actionLabel: 'View all',
+                      title: context.l10n.achievements,
+                      actionLabel: context.l10n.viewAll,
                       onAction: () => context.go('/achievements'),
                     ),
                     const SizedBox(height: 8),
@@ -276,11 +279,11 @@ class HomeScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Trophy Room',
+                                    context.l10n.trophyRoom,
                                     style: theme.textTheme.titleMedium,
                                   ),
                                   Text(
-                                    'See your learning milestones',
+                                    context.l10n.seeYourLearningMilestones,
                                     style: theme.textTheme.bodySmall,
                                   ),
                                 ],

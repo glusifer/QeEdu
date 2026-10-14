@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/features/notes/data/notes_repository.dart';
 
 class NoteEditorSheet extends ConsumerStatefulWidget {
@@ -79,9 +80,12 @@ class _NoteEditorSheetState extends ConsumerState<NoteEditorSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Question Note',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  context.l10n.questionNote,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -95,15 +99,15 @@ class _NoteEditorSheetState extends ConsumerState<NoteEditorSheet> {
               maxLines: 5,
               minLines: 3,
               autofocus: true,
-              decoration: const InputDecoration(
-                hintText: 'Add your personal note here...',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                hintText: context.l10n.addYourPersonalNoteHint,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _saveNote,
-              child: const Text('Save Note'),
+              child: Text(context.l10n.saveNote),
             ),
           ],
         ),

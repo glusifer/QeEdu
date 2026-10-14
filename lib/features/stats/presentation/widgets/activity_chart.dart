@@ -112,7 +112,7 @@ class ActivityChart extends StatelessWidget {
             touchTooltipData: BarTouchTooltipData(
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 return BarTooltipItem(
-                  '${rod.toY.toInt()} reviews',
+                  context.l10n.reviewsCount(rod.toY.toInt()),
                   theme.textTheme.bodySmall!.copyWith(color: Colors.white),
                 );
               },

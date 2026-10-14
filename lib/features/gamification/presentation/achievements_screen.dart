@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
 
@@ -20,10 +21,11 @@ class AchievementsScreen extends ConsumerWidget {
     final dataAsync = ref.watch(achievementsProvider);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Achievements'),
+      appBar: QeAppBar(title: context.l10n.achievements),
       body: dataAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('Error: $err')),
+        error: (err, stack) =>
+            Center(child: Text(context.l10n.errorWithDetails('$err'))),
         data: (saved) {
           final Map<String, Achievement> savedMap = {
             for (var a in saved) a.code: a,
@@ -92,7 +94,7 @@ class _AchievementCard extends StatelessWidget {
 
     final title = hideDetails ? '???' : def.name;
     final desc = hideDetails
-        ? 'Keep playing to discover this achievement.'
+        ? context.l10n.keepPlayingToDiscoverAchievement
         : def.description;
 
     final iconColor = isUnlocked

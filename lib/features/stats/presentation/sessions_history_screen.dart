@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/session_history_repository.dart';
 import 'package:qe_edu/features/stats/domain/session_display_helpers.dart';
@@ -18,15 +19,15 @@ class SessionsHistoryScreen extends ConsumerWidget {
     final sessionsAsync = ref.watch(sessionHistoryProvider);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Sessions History'),
+      appBar: QeAppBar(title: context.l10n.sessionsHistory),
       body: sessionsAsync.when(
         data: (sessions) {
           if (sessions.isEmpty) {
-            return const Center(
+            return Center(
               child: QeEmptyState(
                 icon: Icons.history_rounded,
-                title: 'No Sessions Yet',
-                hint: 'Completed study sessions will appear here.',
+                title: context.l10n.noSessionsYet,
+                hint: context.l10n.completedStudySessionsWillAppearHere,
               ),
             );
           }
@@ -38,7 +39,8 @@ class SessionsHistoryScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text('Error: $err')),
+        error: (err, _) =>
+            Center(child: Text(context.l10n.errorWithDetails(err.toString()))),
       ),
     );
   }
@@ -158,7 +160,7 @@ class _SessionCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '+${session.xpEarned} XP',
+                      context.l10n.xpGainedBadge(session.xpEarned),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colors.qeXp,
                         fontWeight: FontWeight.bold,

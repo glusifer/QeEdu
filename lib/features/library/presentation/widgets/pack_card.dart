@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 class PackCard extends StatelessWidget {
@@ -71,9 +72,9 @@ class PackCard extends StatelessWidget {
                             }
                           },
                           itemBuilder: (context) => [
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'rename',
-                              child: Text('Rename'),
+                              child: Text(context.l10n.rename),
                             ),
                           ],
                         ),
@@ -103,7 +104,7 @@ class PackCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        '${pack.questionCount} Questions',
+                        context.l10n.packQuestionCount(pack.questionCount),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.secondary,
                         ),
@@ -112,7 +113,7 @@ class PackCard extends StatelessWidget {
                   ),
                   Flexible(
                     child: Text(
-                      'Imported: $dateStr',
+                      context.l10n.importedOn(dateStr),
                       style: theme.textTheme.bodySmall,
                       overflow: TextOverflow.ellipsis,
                     ),

@@ -16,14 +16,14 @@ class VelocityScreen extends ConsumerWidget {
     final repo = ref.watch(statsRepositoryProvider);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Learning Velocity'),
+      appBar: QeAppBar(title: context.l10n.learningVelocity),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // ST-12: New cards/day (30 d)
-            const QeSectionHeader(title: 'New cards per day (30 days)'),
+            QeSectionHeader(title: context.l10n.newCardsPerDay30Days),
             const SizedBox(height: 8),
             QePanel(
               child: FutureBuilder<List<DailyStatSummary>>(
@@ -42,7 +42,7 @@ class VelocityScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // ST-11: Learning velocity (mastered per ISO week)
-            const QeSectionHeader(title: 'Mastered per week'),
+            QeSectionHeader(title: context.l10n.masteredPerWeek),
             const SizedBox(height: 8),
             QePanel(
               child: FutureBuilder<List<WeeklyVelocity>>(
@@ -169,7 +169,7 @@ class _NewCardsChart extends StatelessWidget {
             touchTooltipData: BarTouchTooltipData(
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 return BarTooltipItem(
-                  '${rod.toY.toInt()} new',
+                  context.l10n.newCardsCount(rod.toY.toInt()),
                   theme.textTheme.bodySmall!.copyWith(color: Colors.white),
                 );
               },
@@ -262,7 +262,7 @@ class _VelocityChart extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'W${parts[1]}',
+                      context.l10n.weekShortLabel(parts[1]),
                       style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
                     ),
                   );
@@ -287,7 +287,7 @@ class _VelocityChart extends StatelessWidget {
             touchTooltipData: BarTouchTooltipData(
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 return BarTooltipItem(
-                  '${rod.toY.toInt()} mastered',
+                  context.l10n.masteredCount(rod.toY.toInt()),
                   theme.textTheme.bodySmall!.copyWith(color: Colors.white),
                 );
               },

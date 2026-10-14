@@ -39,7 +39,7 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
 
     return Scaffold(
       appBar: QeAppBar(
-        title: 'Questions',
+        title: context.l10n.questions,
         actions: [
           IconButton(
             icon: Icon(
@@ -91,7 +91,8 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, s) => Center(child: Text('Error: $e')),
+        error: (e, s) =>
+            Center(child: Text(context.l10n.errorWithDetails(e.toString()))),
       ),
     );
   }

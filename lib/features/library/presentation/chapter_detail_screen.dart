@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
@@ -31,11 +32,11 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Chapter Detail'),
+      appBar: QeAppBar(title: context.l10n.chapterDetail),
       body: statsAsync.when(
         data: (stats) {
           if (stats == null) {
-            return const Center(child: Text('Chapter not found'));
+            return Center(child: Text(context.l10n.chapterNotFound));
           }
 
           if (!stats.topic.introSeen && !_hasMarkedSeen) {
@@ -63,14 +64,14 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
               const SizedBox(height: 16),
               if (hasIntroContent)
                 QeExpansionCard(
-                  title: 'Chapter Intro',
+                  title: context.l10n.chapterIntro,
                   initiallyExpanded: _isIntroExpanded,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (stats.topic.summary.isNotEmpty) ...[
                         Text(
-                          'Summary',
+                          context.l10n.summary,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -81,7 +82,7 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                       ],
                       if (stats.topic.keyPoints.isNotEmpty) ...[
                         Text(
-                          'Key Points',
+                          context.l10n.keyPoints,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -92,7 +93,7 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                       ],
                       if (stats.topic.whyEssential.isNotEmpty) ...[
                         Text(
-                          'Why Essential',
+                          context.l10n.whyEssential,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -105,7 +106,7 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                 ),
               const SizedBox(height: 24),
               Text(
-                'Statistics',
+                context.l10n.statistics,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -121,24 +122,27 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                 children: [
                   QeMetricTile(
                     value: '${stats.totalQuestions}',
-                    label: 'Total Questions',
+                    label: context.l10n.totalQuestions,
                   ),
-                  QeMetricTile(value: '${stats.due}', label: 'Due for Review'),
+                  QeMetricTile(
+                    value: '${stats.due}',
+                    label: context.l10n.dueForReview,
+                  ),
                   QeMetricTile(
                     value: '${stats.weak}',
-                    label: 'Weak',
+                    label: context.l10n.weak,
                     accent: context.qeColors.qeWarning,
                   ),
                   QeMetricTile(
                     value: '${stats.mastered}',
-                    label: 'Mastered',
+                    label: context.l10n.mastered,
                     accent: context.qeColors.qeMastered,
                   ),
                   QeMetricTile(
                     value: stats.accuracy != null
                         ? '${stats.accuracy!.toStringAsFixed(1)}%'
-                        : 'N/A',
-                    label: 'Accuracy',
+                        : context.l10n.notAvailable,
+                    label: context.l10n.accuracy,
                     accent: context.qeColors.qeSuccess,
                   ),
                 ],
@@ -164,7 +168,7 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                   );
                 },
                 icon: const Icon(Icons.play_arrow),
-                label: const Text('Practice this chapter'),
+                label: Text(context.l10n.practiceThisChapter),
               ),
               if (stats.weak > 0) ...[
                 const SizedBox(height: 12),
@@ -188,14 +192,15 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                     );
                   },
                   icon: const Icon(Icons.trending_down),
-                  label: const Text('Practice weak in this chapter'),
+                  label: Text(context.l10n.practiceWeakInThisChapter),
                 ),
               ],
             ],
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, s) => Center(child: Text('Error: $e')),
+        error: (e, s) =>
+            Center(child: Text(context.l10n.errorWithDetails(e.toString()))),
       ),
     );
   }

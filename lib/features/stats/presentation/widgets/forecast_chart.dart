@@ -83,7 +83,7 @@ class ForecastChart extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        'Today',
+                        context.l10n.today,
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 10,
                         ),
@@ -118,9 +118,11 @@ class ForecastChart extends StatelessWidget {
           barTouchData: BarTouchData(
             touchTooltipData: BarTouchTooltipData(
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                final label = groupIndex == 0 ? 'Today' : '+$groupIndex days';
+                final label = groupIndex == 0
+                    ? context.l10n.today
+                    : context.l10n.inDaysShort(groupIndex);
                 return BarTooltipItem(
-                  '${rod.toY.toInt()} due\n$label',
+                  '${context.l10n.dueCount(rod.toY.toInt())}\n$label',
                   theme.textTheme.bodySmall!.copyWith(color: Colors.white),
                 );
               },

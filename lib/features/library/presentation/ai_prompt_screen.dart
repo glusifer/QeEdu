@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 const String _canonicalPrompt =
@@ -97,38 +98,34 @@ class AiPromptScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Generate Pack with AI'),
+      appBar: QeAppBar(title: context.l10n.generatePackWithAi),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Clipboard.setData(const ClipboardData(text: _canonicalPrompt));
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Prompt copied to clipboard')),
+            SnackBar(content: Text(context.l10n.promptCopiedToClipboard)),
           );
         },
         icon: const Icon(Icons.copy),
-        label: const Text('Copy Prompt'),
+        label: Text(context.l10n.copyPrompt),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
           Text(
-            'Create your own study packs',
+            context.l10n.createYourOwnStudyPacks,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 16),
-          _buildStep(context, '1', 'Copy the prompt using the button below.'),
-          _buildStep(
-            context,
-            '2',
-            'Paste it into your favorite AI model (ChatGPT, Claude, Gemini) along with your book chapter or study text.',
-          ),
-          _buildStep(context, '3', 'Save the AI\'s output as a .csv file.'),
-          _buildStep(context, '4', 'Import the file into the Library.'),
+          _buildStep(context, '1', context.l10n.aiPromptStepCopy),
+          _buildStep(context, '2', context.l10n.aiPromptStepPaste),
+          _buildStep(context, '3', context.l10n.aiPromptStepSave),
+          _buildStep(context, '4', context.l10n.aiPromptStepImport),
           const SizedBox(height: 32),
           Text(
-            'Canonical Prompt',
+            context.l10n.canonicalPrompt,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),

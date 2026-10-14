@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
@@ -15,7 +16,7 @@ class RetentionScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Retention'),
+      appBar: QeAppBar(title: context.l10n.retention),
       body: FutureBuilder<RetentionData>(
         future: repo.getRetention(30),
         builder: (context, snapshot) {
@@ -36,21 +37,21 @@ class RetentionScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Mature Retention (interval ≥ 7d)',
+                        context.l10n.matureRetentionInterval,
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         data.matureRate != null
                             ? '${(data.matureRate! * 100).toStringAsFixed(1)}%'
-                            : 'Insufficient data',
+                            : context.l10n.insufficientData,
                         style: theme.textTheme.displaySmall?.copyWith(
                           fontFamily: QeFonts.mono,
                           color: theme.colorScheme.primary,
                         ),
                       ),
                       Text(
-                        '${data.matureCount} reviews',
+                        context.l10n.reviewsCount(data.matureCount),
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -64,21 +65,21 @@ class RetentionScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Young Retention (interval < 7d)',
+                        context.l10n.youngRetentionInterval,
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         data.youngRate != null
                             ? '${(data.youngRate! * 100).toStringAsFixed(1)}%'
-                            : 'Insufficient data',
+                            : context.l10n.insufficientData,
                         style: theme.textTheme.displaySmall?.copyWith(
                           fontFamily: QeFonts.mono,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                       Text(
-                        '${data.youngCount} reviews',
+                        context.l10n.reviewsCount(data.youngCount),
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -92,16 +93,19 @@ class RetentionScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Comparison', style: theme.textTheme.titleSmall),
+                        Text(
+                          context.l10n.comparison,
+                          style: theme.textTheme.titleSmall,
+                        ),
                         const SizedBox(height: 12),
                         _RetentionBar(
-                          label: 'Mature',
+                          label: context.l10n.mature,
                           value: data.matureRate!,
                           color: theme.colorScheme.primary,
                         ),
                         const SizedBox(height: 8),
                         _RetentionBar(
-                          label: 'Young',
+                          label: context.l10n.young,
                           value: data.youngRate!,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

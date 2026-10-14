@@ -51,7 +51,7 @@ class _FilterSheetState extends State<FilterSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Filter Questions',
+                  context.l10n.filterQuestions,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 TextButton(
@@ -66,7 +66,10 @@ class _FilterSheetState extends State<FilterSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            const Text('Topic', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              context.l10n.topic,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             Wrap(
               spacing: 8,
               children: widget.availableTopics.map((t) {
@@ -80,9 +83,9 @@ class _FilterSheetState extends State<FilterSheet> {
               }).toList(),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Question Type',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.questionType,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             Wrap(
               spacing: 8,

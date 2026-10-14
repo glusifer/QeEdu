@@ -119,7 +119,7 @@ class PackDetailScreen extends ConsumerWidget {
                                 );
                               },
                               icon: const Icon(Icons.play_arrow),
-                              label: const Text('Practice All'),
+                              label: Text(context.l10n.practiceAll),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -137,7 +137,7 @@ class PackDetailScreen extends ConsumerWidget {
                                 );
                               },
                               icon: const Icon(Icons.list),
-                              label: const Text('Browse Questions'),
+                              label: Text(context.l10n.browseQuestions),
                             ),
                           ),
                         ],
@@ -154,11 +154,11 @@ class PackDetailScreen extends ConsumerWidget {
                           '/${QeRoutes.library}/${pack.id}/notes',
                         ),
                         icon: const Icon(Icons.notes_rounded),
-                        label: const Text('My Notes'),
+                        label: Text(context.l10n.myNotes),
                       ),
                       const SizedBox(height: 32),
                       Text(
-                        'Chapters',
+                        context.l10n.chapters,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -171,10 +171,10 @@ class PackDetailScreen extends ConsumerWidget {
               statsAsync.when(
                 data: (chapterStats) {
                   if (chapterStats.isEmpty) {
-                    return const SliverToBoxAdapter(
+                    return SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Text('No chapters found.'),
+                        padding: const EdgeInsets.all(16.0),
+                        child: Text(context.l10n.noChaptersFound),
                       ),
                     );
                   }
@@ -205,7 +205,11 @@ class PackDetailScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  '${stats.totalQuestions} Qs • ${stats.masteryPercent.toStringAsFixed(0)}% Mastered • ${stats.weakQuestions} Weak',
+                                  context.l10n.chapterStatsLine(
+                                    stats.totalQuestions,
+                                    stats.masteryPercent.toStringAsFixed(0),
+                                    stats.weakQuestions,
+                                  ),
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
@@ -222,7 +226,11 @@ class PackDetailScreen extends ConsumerWidget {
                   child: Center(child: CircularProgressIndicator()),
                 ),
                 error: (e, s) => SliverToBoxAdapter(
-                  child: Center(child: Text('Error loading chapters: $e')),
+                  child: Center(
+                    child: Text(
+                      context.l10n.errorLoadingChapters(e.toString()),
+                    ),
+                  ),
                 ),
               ),
               const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
@@ -230,12 +238,12 @@ class PackDetailScreen extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const Scaffold(
-        appBar: QeAppBar(title: 'Loading...'),
-        body: Center(child: CircularProgressIndicator()),
+      loading: () => Scaffold(
+        appBar: QeAppBar(title: context.l10n.loading),
+        body: const Center(child: CircularProgressIndicator()),
       ),
       error: (e, s) => Scaffold(
-        appBar: const QeAppBar(title: 'Error'),
+        appBar: QeAppBar(title: context.l10n.error),
         body: Center(child: Text(e.toString())),
       ),
     );
@@ -251,9 +259,7 @@ class PackDetailScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(context.l10n.deletePack),
-        content: Text(
-          'Are you sure you want to delete "$title"? This will remove all associated questions and progress.',
-        ),
+        content: Text(context.l10n.deletePackConfirmation(title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),

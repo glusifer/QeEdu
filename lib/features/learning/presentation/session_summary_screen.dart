@@ -101,7 +101,10 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                       Expanded(
                         child: Column(
                           children: [
-                            Text('Accuracy', style: theme.textTheme.titleSmall),
+                            Text(
+                              context.l10n.accuracy,
+                              style: theme.textTheme.titleSmall,
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               '${(accuracy * 100).toStringAsFixed(0)}%',
@@ -122,7 +125,10 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                       Expanded(
                         child: Column(
                           children: [
-                            Text('Correct', style: theme.textTheme.titleSmall),
+                            Text(
+                              context.l10n.correct,
+                              style: theme.textTheme.titleSmall,
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               '${widget.correctAnswers}',
@@ -143,7 +149,10 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                       Expanded(
                         child: Column(
                           children: [
-                            Text('Wrong', style: theme.textTheme.titleSmall),
+                            Text(
+                              context.l10n.wrong,
+                              style: theme.textTheme.titleSmall,
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               '$incorrectAnswers',
@@ -164,7 +173,10 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                 QePanel(
                   child: Column(
                     children: [
-                      Text('Accuracy', style: theme.textTheme.titleMedium),
+                      Text(
+                        context.l10n.accuracy,
+                        style: theme.textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         '${(accuracy * 100).toStringAsFixed(0)}%',
@@ -174,7 +186,10 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                         ),
                       ),
                       Text(
-                        '${widget.correctAnswers} / ${widget.totalQuestions} correct',
+                        context.l10n.correctOutOfTotal(
+                          widget.correctAnswers,
+                          widget.totalQuestions,
+                        ),
                         style: theme.textTheme.bodyMedium,
                       ),
                     ],
@@ -188,7 +203,10 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                 glow: leveledUp,
                 child: Column(
                   children: [
-                    Text('XP Earned', style: theme.textTheme.titleMedium),
+                    Text(
+                      context.l10n.xpEarned,
+                      style: theme.textTheme.titleMedium,
+                    ),
                     SizedBox(height: widget.isSingleRun ? 4 : 8),
                     Text(
                       '+${widget.finalXp}',
@@ -205,14 +223,16 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                     ),
                     if (widget.currentStreak >= 7)
                       Text(
-                        'Streak Multiplier x${widget.currentStreak >= 30 ? 1.2 : 1.1}',
+                        context.l10n.streakMultiplier(
+                          '${widget.currentStreak >= 30 ? 1.2 : 1.1}',
+                        ),
                         style: theme.textTheme.bodySmall,
                       ),
                     if (leveledUp)
                       Padding(
                         padding: const EdgeInsets.only(top: 8.0),
                         child: Text(
-                          'Level Up! You are now Level $newLevel',
+                          context.l10n.levelUpNowLevel(newLevel),
                           style: theme.textTheme.titleSmall?.copyWith(
                             color: context.qeColors.qeSuccess,
                           ),
@@ -226,7 +246,7 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
               if (widget.isSingleRun && widget.userResponses.isNotEmpty) ...[
                 const SizedBox(height: 28),
                 Text(
-                  'Review Questions & Answers',
+                  context.l10n.reviewQuestionsAndAnswers,
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
@@ -237,14 +257,22 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                   child: Row(
                     children: [
                       FilterChip(
-                        label: Text('All (${widget.userResponses.length})'),
+                        label: Text(
+                          context.l10n.filterAllCount(
+                            widget.userResponses.length,
+                          ),
+                        ),
                         selected: _filter == 'all',
                         onSelected: (_) => setState(() => _filter = 'all'),
                       ),
                       const SizedBox(width: 8),
                       FilterChip(
                         label: Text(
-                          'Incorrect (${widget.userResponses.where((i) => !i.isCorrect).length})',
+                          context.l10n.filterIncorrectCount(
+                            widget.userResponses
+                                .where((i) => !i.isCorrect)
+                                .length,
+                          ),
                         ),
                         selected: _filter == 'incorrect',
                         onSelected: (_) =>
@@ -254,7 +282,11 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
                       const SizedBox(width: 8),
                       FilterChip(
                         label: Text(
-                          'Correct (${widget.userResponses.where((i) => i.isCorrect).length})',
+                          context.l10n.filterCorrectCount(
+                            widget.userResponses
+                                .where((i) => i.isCorrect)
+                                .length,
+                          ),
                         ),
                         selected: _filter == 'correct',
                         onSelected: (_) => setState(() => _filter = 'correct'),
@@ -351,9 +383,9 @@ class _QuestionReviewCard extends StatelessWidget {
             if (isUserSelected && item.isCorrect) {
               bgColor = Colors.green.withValues(alpha: 0.12);
               borderColor = Colors.green;
-              trailingWidget = const Text(
-                '✅ Your Answer',
-                style: TextStyle(
+              trailingWidget = Text(
+                '✅ ${context.l10n.yourAnswer}',
+                style: const TextStyle(
                   color: Colors.green,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
@@ -362,9 +394,9 @@ class _QuestionReviewCard extends StatelessWidget {
             } else if (isUserSelected && !item.isCorrect) {
               bgColor = Colors.red.withValues(alpha: 0.12);
               borderColor = Colors.red;
-              trailingWidget = const Text(
-                '❌ Your Answer',
-                style: TextStyle(
+              trailingWidget = Text(
+                '❌ ${context.l10n.yourAnswer}',
+                style: const TextStyle(
                   color: Colors.red,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
@@ -373,9 +405,9 @@ class _QuestionReviewCard extends StatelessWidget {
             } else if (isCorrectOption) {
               bgColor = Colors.green.withValues(alpha: 0.08);
               borderColor = Colors.green.shade300;
-              trailingWidget = const Text(
-                '✅ Correct Answer',
-                style: TextStyle(
+              trailingWidget = Text(
+                '✅ ${context.l10n.correctAnswer}',
+                style: const TextStyle(
                   color: Colors.green,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
@@ -423,7 +455,7 @@ class _QuestionReviewCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Explanation',
+                        context.l10n.explanation,
                         style: theme.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),

@@ -238,4 +238,1037 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noForecastData => 'Sin datos de previsión';
+
+  @override
+  String get generatePackWithAi => 'Generar paquete con IA';
+
+  @override
+  String get promptCopiedToClipboard => 'Prompt copiado al portapapeles';
+
+  @override
+  String get copyPrompt => 'Copiar prompt';
+
+  @override
+  String get createYourOwnStudyPacks => 'Crea tus propios paquetes de estudio';
+
+  @override
+  String get aiPromptStepCopy => 'Copia el prompt con el botón de abajo.';
+
+  @override
+  String get aiPromptStepPaste =>
+      'Pégalo en tu modelo de IA favorito (ChatGPT, Claude, Gemini) junto con el capítulo del libro o el texto de estudio.';
+
+  @override
+  String get aiPromptStepSave =>
+      'Guarda la respuesta de la IA como archivo .csv.';
+
+  @override
+  String get aiPromptStepImport => 'Importa el archivo en la Biblioteca.';
+
+  @override
+  String get canonicalPrompt => 'Prompt canónico';
+
+  @override
+  String get newCollection => 'Nueva colección';
+
+  @override
+  String get certifications => 'Certificaciones';
+
+  @override
+  String get packs => 'Paquetes';
+
+  @override
+  String get collections => 'Colecciones';
+
+  @override
+  String get searchPacks => 'Buscar paquetes';
+
+  @override
+  String get noPacksInstalled => 'No hay paquetes instalados';
+
+  @override
+  String get noPacksInstalledHint =>
+      'Toca el botón + para importar un paquete CSV.';
+
+  @override
+  String get noPacksMatchYourSearch =>
+      'Ningún paquete coincide con tu búsqueda.';
+
+  @override
+  String errorWithDetails(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get uncategorized => 'Sin categoría';
+
+  @override
+  String get renamePack => 'Renombrar paquete';
+
+  @override
+  String get packTitle => 'Título del paquete';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get practiceAll => 'Practicar todo';
+
+  @override
+  String get browseQuestions => 'Explorar preguntas';
+
+  @override
+  String get myNotes => 'Mis notas';
+
+  @override
+  String get chapters => 'Capítulos';
+
+  @override
+  String get noChaptersFound => 'No se encontraron capítulos.';
+
+  @override
+  String chapterStatsLine(int count, String mastery, int weak) {
+    return '$count preg. • $mastery% dominado • $weak débiles';
+  }
+
+  @override
+  String errorLoadingChapters(String error) {
+    return 'Error al cargar los capítulos: $error';
+  }
+
+  @override
+  String get loading => 'Cargando...';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String deletePackConfirmation(String title) {
+    return '¿Seguro que quieres eliminar «$title»? Se eliminarán todas las preguntas y el progreso asociados.';
+  }
+
+  @override
+  String get chapterDetail => 'Detalle del capítulo';
+
+  @override
+  String get chapterNotFound => 'Capítulo no encontrado';
+
+  @override
+  String get chapterIntro => 'Introducción del capítulo';
+
+  @override
+  String get summary => 'Resumen';
+
+  @override
+  String get keyPoints => 'Puntos clave';
+
+  @override
+  String get whyEssential => 'Por qué es esencial';
+
+  @override
+  String get statistics => 'Estadísticas';
+
+  @override
+  String get totalQuestions => 'Total de preguntas';
+
+  @override
+  String get dueForReview => 'Pendientes de repaso';
+
+  @override
+  String get weak => 'Débiles';
+
+  @override
+  String get mastered => 'Dominadas';
+
+  @override
+  String get notAvailable => 'N/D';
+
+  @override
+  String get accuracy => 'Precisión';
+
+  @override
+  String get practiceThisChapter => 'Practicar este capítulo';
+
+  @override
+  String get practiceWeakInThisChapter =>
+      'Practicar las débiles de este capítulo';
+
+  @override
+  String get questions => 'Preguntas';
+
+  @override
+  String get filterQuestions => 'Filtrar preguntas';
+
+  @override
+  String get topic => 'Tema';
+
+  @override
+  String get questionType => 'Tipo de pregunta';
+
+  @override
+  String get rename => 'Renombrar';
+
+  @override
+  String packQuestionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas',
+      one: '1 pregunta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importedOn(String date) {
+    return 'Importado: $date';
+  }
+
+  @override
+  String questionPreviewTitle(String uid) {
+    return 'Vista previa: $uid';
+  }
+
+  @override
+  String get removeFromStarred => 'Quitar de Destacadas';
+
+  @override
+  String get addToStarred => 'Añadir a Destacadas';
+
+  @override
+  String get explanation => 'Explicación';
+
+  @override
+  String get emptyCollection => 'Colección vacía';
+
+  @override
+  String get emptyCollectionHint =>
+      'Marca una pregunta con estrella en Explorar preguntas para añadirla aquí.';
+
+  @override
+  String get practice => 'Practicar';
+
+  @override
+  String get noCollectionsYet => 'Aún no hay colecciones';
+
+  @override
+  String get noCollectionsYetHint =>
+      'Toca la estrella de cualquier pregunta para añadirla a Destacadas o crea una colección nueva.';
+
+  @override
+  String collectionQuestionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas',
+      one: '1 pregunta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get collectionName => 'Nombre de la colección';
+
+  @override
+  String get create => 'Crear';
+
+  @override
+  String get renameCollection => 'Renombrar colección';
+
+  @override
+  String get noCertificationsYet => 'Aún no hay certificaciones';
+
+  @override
+  String get noCertificationsYetHint =>
+      'Registra la fecha del examen y vincula paquetes para ver tu progreso en Biblioteca e Inicio.';
+
+  @override
+  String certificationNoExamDateStatus(String status) {
+    return 'Sin fecha de examen • $status';
+  }
+
+  @override
+  String certificationDaysToExamStatus(int count, String status) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días para el examen',
+      one: '1 día para el examen',
+    );
+    return '$_temp0 • $status';
+  }
+
+  @override
+  String certificationExamPassedStatus(String status) {
+    return 'La fecha del examen ya pasó • $status';
+  }
+
+  @override
+  String get newCertification => 'Nueva certificación';
+
+  @override
+  String get name => 'Nombre';
+
+  @override
+  String get noExamDate => 'Sin fecha de examen';
+
+  @override
+  String examOnDate(String date) {
+    return 'Examen: $date';
+  }
+
+  @override
+  String get linkedPacks => 'Paquetes vinculados';
+
+  @override
+  String get searchQuestionsHint => 'Buscar preguntas...';
+
+  @override
+  String get searchLibrary => 'Buscar en la biblioteca';
+
+  @override
+  String get searchLibraryHint =>
+      'Escribe una consulta para buscar en todas las preguntas.';
+
+  @override
+  String get noResults => 'Sin resultados';
+
+  @override
+  String get noResultsHint => 'Prueba a ajustar tu búsqueda.';
+
+  @override
+  String failedToReadFile(String error) {
+    return 'No se pudo leer el archivo: $error';
+  }
+
+  @override
+  String failedToLoadSample(String error) {
+    return 'No se pudo cargar el ejemplo: $error';
+  }
+
+  @override
+  String importFailed(String error) {
+    return 'Error de importación: $error';
+  }
+
+  @override
+  String get pasteCsvText => 'Pegar texto CSV';
+
+  @override
+  String get pasteQecsvDataHint => 'Pega aquí tus datos QE-CSV...';
+
+  @override
+  String get parseText => 'Analizar texto';
+
+  @override
+  String get packAlreadyExists => 'El paquete ya existe';
+
+  @override
+  String existingVersion(String version) {
+    return 'Versión existente: $version';
+  }
+
+  @override
+  String importVersion(String version) {
+    return 'Versión a importar: $version';
+  }
+
+  @override
+  String get validationReport => 'Informe de validación';
+
+  @override
+  String foundQuestionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se encontraron $count preguntas.',
+      one: 'Se encontró 1 pregunta.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSuccessful => '¡Importación completada!';
+
+  @override
+  String get saving => 'Guardando…';
+
+  @override
+  String get noExplanationProvided => 'No hay explicación.';
+
+  @override
+  String referenceLabel(String reference) {
+    return 'Referencia: $reference';
+  }
+
+  @override
+  String get noScheduledReviews => 'No hay repasos programados';
+
+  @override
+  String get allScheduledReviewsDone =>
+      'Has completado todos los repasos SRS programados.';
+
+  @override
+  String get startExtraPractice => 'Práctica adicional';
+
+  @override
+  String sessionLearnedOfTotal(int learned, int total) {
+    return '$learned / $total';
+  }
+
+  @override
+  String sessionToRepeat(int count) {
+    return '$count por repetir';
+  }
+
+  @override
+  String get optionCorrectAnswer => 'Respuesta correcta';
+
+  @override
+  String get optionYourAnswer => 'Tu respuesta';
+
+  @override
+  String get optionYourAnswerCorrect => 'Tu respuesta · correcta';
+
+  @override
+  String get goodMorning => 'Buenos días';
+
+  @override
+  String get goodAfternoon => 'Buenas tardes';
+
+  @override
+  String get goodEvening => 'Buenas noches';
+
+  @override
+  String get couldNotLoadYourProgress => 'No se pudo cargar tu progreso';
+
+  @override
+  String get couldNotLoadYourProfile => 'No se pudo cargar tu perfil';
+
+  @override
+  String get yourDataIsSafeTryAgain =>
+      'Tus datos están a salvo. Inténtalo de nuevo.';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get noPacksYet => 'Aún no hay paquetes';
+
+  @override
+  String get importYourFirstPackHint =>
+      'Importa tu primer paquete de tarjetas para empezar a aprender.';
+
+  @override
+  String get importPack => 'Importar paquete';
+
+  @override
+  String get examCountdownToday => 'hoy';
+
+  @override
+  String examCountdownDays(int count) {
+    return '$count d';
+  }
+
+  @override
+  String get streakSaved => '¡Racha salvada!';
+
+  @override
+  String get streakFreezeUsedYesterday => 'Ayer se usó un congelador de racha.';
+
+  @override
+  String get activeSession => 'Sesión activa';
+
+  @override
+  String get youHaveASessionInProgress => 'Tienes una sesión en curso.';
+
+  @override
+  String get continueAction => 'Continuar';
+
+  @override
+  String weakQuestionsNeedAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas débiles requieren atención',
+      one: '1 pregunta débil requiere atención',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get achievements => 'Logros';
+
+  @override
+  String get viewAll => 'Ver todo';
+
+  @override
+  String get trophyRoom => 'Sala de trofeos';
+
+  @override
+  String get seeYourLearningMilestones => 'Consulta tus hitos de aprendizaje';
+
+  @override
+  String get continueLearning => 'Continuar aprendiendo';
+
+  @override
+  String get continueSession => 'Continuar sesión';
+
+  @override
+  String get startDailySession => 'Iniciar sesión diaria';
+
+  @override
+  String get goalCompletePracticeMore => 'Meta cumplida — ¿practicar más?';
+
+  @override
+  String get allCaughtUpShort => 'Todo al día';
+
+  @override
+  String reviewsProgress(int done, int goal) {
+    return '$done / $goal repasos';
+  }
+
+  @override
+  String xpEarnedToday(int xp) {
+    return '+$xp XP hoy';
+  }
+
+  @override
+  String get dueNow => 'Pendientes';
+
+  @override
+  String get newLabel => 'Nuevas';
+
+  @override
+  String get settings => 'Ajustes';
+
+  @override
+  String get accountAndProgression => 'Cuenta y progreso';
+
+  @override
+  String reviewsPerDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repasos/día',
+      one: '1 repaso/día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repasos',
+      one: '1 repaso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learning => 'Aprendizaje';
+
+  @override
+  String get newQuestionsPerDay => 'Preguntas nuevas por día';
+
+  @override
+  String perDayValue(int count) {
+    return '$count/día';
+  }
+
+  @override
+  String get sessionSize => 'Tamaño de la sesión';
+
+  @override
+  String questionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas',
+      one: '1 pregunta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hesitationThreshold => 'Umbral de vacilación';
+
+  @override
+  String secondsValue(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get fastAnswerThreshold => 'Umbral de respuesta rápida';
+
+  @override
+  String get maximumInterval => 'Intervalo máximo';
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weakQuestionInjection => 'Inclusión de preguntas débiles';
+
+  @override
+  String percentValue(int count) {
+    return '$count %';
+  }
+
+  @override
+  String get notifications => 'Notificaciones';
+
+  @override
+  String get appearance => 'Apariencia';
+
+  @override
+  String get systemAndData => 'Sistema y datos';
+
+  @override
+  String backupFailed(String error) {
+    return 'Error en la copia de seguridad: $error';
+  }
+
+  @override
+  String restoreFailed(String error) {
+    return 'Error en la restauración: $error';
+  }
+
+  @override
+  String get autoBackup => 'Copia de seguridad automática';
+
+  @override
+  String get autoBackupDescription =>
+      'Copia de seguridad automática una vez al día al cerrar la app';
+
+  @override
+  String get backupFolder => 'Carpeta de copias de seguridad';
+
+  @override
+  String get appStorageDefault => 'Almacenamiento de la app (predeterminado)';
+
+  @override
+  String get chooseAutoBackupFolder => 'Elige la carpeta de copias automáticas';
+
+  @override
+  String get cannotWriteToFolder =>
+      'La app no puede escribir en esa carpeta. Se mantiene la actual.';
+
+  @override
+  String get keepLast => 'Conservar las últimas';
+
+  @override
+  String backupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copias',
+      one: '1 copia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreFromAutoBackupFolder =>
+      'Restaurar desde la carpeta de copias automáticas';
+
+  @override
+  String get autoBackupNoBackupYet =>
+      'Se hace una copia al día al cerrar la app. Aún no hay copias.';
+
+  @override
+  String autoBackupLastFailed(String date) {
+    return 'La última copia automática falló el $date. Se reintentará la próxima vez que se cierre la app.';
+  }
+
+  @override
+  String lastBackupOn(String date) {
+    return 'Última copia: $date';
+  }
+
+  @override
+  String get noBackupsFoundInFolder => 'No se encontraron copias en la carpeta';
+
+  @override
+  String get restoreABackup => 'Restaurar una copia';
+
+  @override
+  String fileSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String get aboutQeEdu => 'Acerca de QE Edu';
+
+  @override
+  String versionWithBuild(String version, String build) {
+    return 'Versión $version ($build)';
+  }
+
+  @override
+  String get aboutAppDescription =>
+      'App de preparación para certificaciones de ingeniería basada en repetición espaciada.';
+
+  @override
+  String get myProfile => 'Mi perfil';
+
+  @override
+  String levelN(int level) {
+    return 'Nivel $level';
+  }
+
+  @override
+  String lifetimeXpValue(int xp) {
+    return '$xp XP en total';
+  }
+
+  @override
+  String get lifetimeStats => 'Estadísticas totales';
+
+  @override
+  String get reviews => 'Repasos';
+
+  @override
+  String get bestStreak => 'Mejor racha';
+
+  @override
+  String get activePacks => 'Paquetes activos';
+
+  @override
+  String get welcome => 'Bienvenido';
+
+  @override
+  String get onboarding => 'Introducción';
+
+  @override
+  String get welcomeToQeEdu => '¡Bienvenido a QE Edu!';
+
+  @override
+  String get getStarted => 'Empezar';
+
+  @override
+  String get appFailedToStart => 'qeEdu no pudo iniciarse';
+
+  @override
+  String get errorDetailsCopied =>
+      'Detalles del error copiados al portapapeles';
+
+  @override
+  String get copyDetails => 'Copiar detalles';
+
+  @override
+  String get achievementUnlocked => '¡Logro desbloqueado!';
+
+  @override
+  String get awesome => 'Genial';
+
+  @override
+  String get keepPlayingToDiscoverAchievement =>
+      'Sigue practicando para descubrir este logro.';
+
+  @override
+  String get questionNote => 'Nota de la pregunta';
+
+  @override
+  String get addYourPersonalNoteHint => 'Añade tu nota personal aquí...';
+
+  @override
+  String get saveNote => 'Guardar nota';
+
+  @override
+  String get noNotesYet => 'Aún no hay notas';
+
+  @override
+  String get noNotesYetHint =>
+      'Abre una pregunta en Explorar preguntas y toca el icono de nota para añadir tu primera nota.';
+
+  @override
+  String get editNote => 'Editar nota';
+
+  @override
+  String get hideExplanation => 'Ocultar explicación';
+
+  @override
+  String get showExplanation => 'Mostrar explicación';
+
+  @override
+  String get sessionSummary => 'Resumen de la sesión';
+
+  @override
+  String get couldNotLoadStatistics => 'No se pudieron cargar las estadísticas';
+
+  @override
+  String get reviewsToday => 'Repasos hoy';
+
+  @override
+  String get accuracy7d => 'Precisión (7 d)';
+
+  @override
+  String get currentStreak => 'Racha actual';
+
+  @override
+  String get studyTime7d => 'Tiempo de estudio (7 d)';
+
+  @override
+  String get lifetimeXp => 'XP total';
+
+  @override
+  String get activity14Days => 'Actividad (14 días)';
+
+  @override
+  String get dueForecast14Days => 'Previsión de pendientes (14 días)';
+
+  @override
+  String get deepDives => 'Análisis detallado';
+
+  @override
+  String get retention => 'Retención';
+
+  @override
+  String get matureVsYoungRetentionRates =>
+      'Retención de tarjetas maduras frente a jóvenes';
+
+  @override
+  String get topics => 'Temas';
+
+  @override
+  String get accuracyBreakdownByTopic => 'Precisión por tema';
+
+  @override
+  String get learningVelocity => 'Velocidad de aprendizaje';
+
+  @override
+  String get newCardsAndMasteryRate => 'Tarjetas nuevas y ritmo de dominio';
+
+  @override
+  String get heatmap => 'Mapa de calor';
+
+  @override
+  String get activityOverTheLast26Weeks =>
+      'Actividad de las últimas 26 semanas';
+
+  @override
+  String get sessions => 'Sesiones';
+
+  @override
+  String get historyOfCompletedSessions => 'Historial de sesiones completadas';
+
+  @override
+  String durationMinutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHoursMinutesShort(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get matureRetentionInterval => 'Retención madura (intervalo ≥ 7 d)';
+
+  @override
+  String get youngRetentionInterval => 'Retención joven (intervalo < 7 d)';
+
+  @override
+  String get insufficientData => 'Datos insuficientes';
+
+  @override
+  String get comparison => 'Comparación';
+
+  @override
+  String get mature => 'Maduras';
+
+  @override
+  String get young => 'Jóvenes';
+
+  @override
+  String get topicAccuracy => 'Precisión por tema';
+
+  @override
+  String get needAtLeast5ReviewsPerTopic =>
+      'Se necesitan al menos 5 repasos por tema para mostrar la precisión.';
+
+  @override
+  String get newCardsPerDay30Days => 'Tarjetas nuevas por día (30 días)';
+
+  @override
+  String get masteredPerWeek => 'Dominadas por semana';
+
+  @override
+  String newCardsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuevas',
+      one: '1 nueva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String masteredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dominadas',
+      one: '1 dominada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekShortLabel(String week) {
+    return 'S$week';
+  }
+
+  @override
+  String get activityHeatmap => 'Mapa de calor de actividad';
+
+  @override
+  String get last26Weeks => 'Últimas 26 semanas';
+
+  @override
+  String get weekdayMonShort => 'lun';
+
+  @override
+  String get weekdayWedShort => 'mié';
+
+  @override
+  String get weekdayFriShort => 'vie';
+
+  @override
+  String get heatmapLess => 'Menos';
+
+  @override
+  String get heatmapMore => 'Más';
+
+  @override
+  String reviewsOnDate(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repasos el $date',
+      one: '1 repaso el $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get today => 'Hoy';
+
+  @override
+  String inDaysShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count días',
+      one: '+1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sessionsHistory => 'Historial de sesiones';
+
+  @override
+  String get noSessionsYet => 'Aún no hay sesiones';
+
+  @override
+  String get completedStudySessionsWillAppearHere =>
+      'Las sesiones de estudio completadas aparecerán aquí.';
+
+  @override
+  String xpGainedBadge(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get correct => 'Correctas';
+
+  @override
+  String get wrong => 'Incorrectas';
+
+  @override
+  String correctOutOfTotal(int correct, int total) {
+    return '$correct / $total correctas';
+  }
+
+  @override
+  String get xpEarned => 'XP obtenidos';
+
+  @override
+  String streakMultiplier(String multiplier) {
+    return 'Multiplicador de racha x$multiplier';
+  }
+
+  @override
+  String levelUpNowLevel(int level) {
+    return '¡Subes de nivel! Ahora eres nivel $level';
+  }
+
+  @override
+  String get reviewQuestionsAndAnswers => 'Revisar preguntas y respuestas';
+
+  @override
+  String filterAllCount(int count) {
+    return 'Todas ($count)';
+  }
+
+  @override
+  String filterIncorrectCount(int count) {
+    return 'Incorrectas ($count)';
+  }
+
+  @override
+  String filterCorrectCount(int count) {
+    return 'Correctas ($count)';
+  }
+
+  @override
+  String get yourAnswer => 'Tu respuesta';
+
+  @override
+  String get correctAnswer => 'Respuesta correcta';
+
+  @override
+  String get weakPractice => 'Práctica de débiles';
+
+  @override
+  String get allWeakQuestions => 'Todas las preguntas débiles';
+
+  @override
+  String get selectedPackTopic => 'Paquete/tema seleccionado';
+
+  @override
+  String sessionScope(String scope) {
+    return 'Alcance: $scope';
+  }
+
+  @override
+  String get singleRunNoRepeats => 'Una pasada (sin repeticiones)';
+
+  @override
+  String get singleRunNoRepeatsDescription =>
+      'Cada pregunta se hace una vez, sin volver a la cola SRS';
 }

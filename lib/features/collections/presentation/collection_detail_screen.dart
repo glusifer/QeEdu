@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/router/routes.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
 import 'package:qe_edu/features/library/presentation/widgets/question_preview_sheet.dart';
@@ -28,11 +29,11 @@ class CollectionDetailScreen extends ConsumerWidget {
       body: questionsAsync.when(
         data: (questions) {
           if (questions.isEmpty) {
-            return const Center(
+            return Center(
               child: QeEmptyState(
                 icon: Icons.bookmark_border,
-                title: 'Empty Collection',
-                hint: 'Star a question from Browse Questions to add it here.',
+                title: context.l10n.emptyCollection,
+                hint: context.l10n.emptyCollectionHint,
               ),
             );
           }
@@ -53,12 +54,13 @@ class CollectionDetailScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) =>
+            Center(child: Text(context.l10n.errorWithDetails(e.toString()))),
       ),
       floatingActionButton: questionsAsync.valueOrNull?.isNotEmpty ?? false
           ? FloatingActionButton.extended(
               icon: const Icon(Icons.play_arrow),
-              label: const Text('Practice'),
+              label: Text(context.l10n.practice),
               onPressed: () async {
                 final ids = await ref
                     .read(collectionsRepositoryProvider)

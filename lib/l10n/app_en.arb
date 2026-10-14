@@ -72,5 +72,699 @@
   "about": "About",
   "noData": "No Data",
   "noActivityDataYet": "No activity data yet",
-  "noForecastData": "No forecast data"
+  "noForecastData": "No forecast data",
+  "generatePackWithAi": "Generate Pack with AI",
+  "promptCopiedToClipboard": "Prompt copied to clipboard",
+  "copyPrompt": "Copy Prompt",
+  "createYourOwnStudyPacks": "Create your own study packs",
+  "aiPromptStepCopy": "Copy the prompt using the button below.",
+  "aiPromptStepPaste": "Paste it into your favorite AI model (ChatGPT, Claude, Gemini) along with your book chapter or study text.",
+  "aiPromptStepSave": "Save the AI's output as a .csv file.",
+  "aiPromptStepImport": "Import the file into the Library.",
+  "canonicalPrompt": "Canonical Prompt",
+  "newCollection": "New Collection",
+  "certifications": "Certifications",
+  "packs": "Packs",
+  "collections": "Collections",
+  "searchPacks": "Search Packs",
+  "noPacksInstalled": "No Packs Installed",
+  "noPacksInstalledHint": "Tap the + button to import a CSV pack.",
+  "noPacksMatchYourSearch": "No packs match your search.",
+  "errorWithDetails": "Error: {error}",
+  "@errorWithDetails": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "uncategorized": "Uncategorized",
+  "renamePack": "Rename Pack",
+  "packTitle": "Pack Title",
+  "save": "Save",
+  "practiceAll": "Practice All",
+  "browseQuestions": "Browse Questions",
+  "myNotes": "My Notes",
+  "chapters": "Chapters",
+  "noChaptersFound": "No chapters found.",
+  "chapterStatsLine": "{count} Qs • {mastery}% Mastered • {weak} Weak",
+  "@chapterStatsLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mastery": {
+        "type": "String"
+      },
+      "weak": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLoadingChapters": "Error loading chapters: {error}",
+  "@errorLoadingChapters": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loading": "Loading...",
+  "error": "Error",
+  "deletePackConfirmation": "Are you sure you want to delete \"{title}\"? This will remove all associated questions and progress.",
+  "@deletePackConfirmation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterDetail": "Chapter Detail",
+  "chapterNotFound": "Chapter not found",
+  "chapterIntro": "Chapter Intro",
+  "summary": "Summary",
+  "keyPoints": "Key Points",
+  "whyEssential": "Why Essential",
+  "statistics": "Statistics",
+  "totalQuestions": "Total Questions",
+  "dueForReview": "Due for Review",
+  "weak": "Weak",
+  "mastered": "Mastered",
+  "notAvailable": "N/A",
+  "accuracy": "Accuracy",
+  "practiceThisChapter": "Practice this chapter",
+  "practiceWeakInThisChapter": "Practice weak in this chapter",
+  "questions": "Questions",
+  "filterQuestions": "Filter Questions",
+  "topic": "Topic",
+  "questionType": "Question Type",
+  "rename": "Rename",
+  "packQuestionCount": "{count, plural, =1{1 Question} other{{count} Questions}}",
+  "@packQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importedOn": "Imported: {date}",
+  "@importedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "questionPreviewTitle": "Preview: {uid}",
+  "@questionPreviewTitle": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFromStarred": "Remove from Starred",
+  "addToStarred": "Add to Starred",
+  "explanation": "Explanation",
+  "emptyCollection": "Empty Collection",
+  "emptyCollectionHint": "Star a question from Browse Questions to add it here.",
+  "practice": "Practice",
+  "noCollectionsYet": "No Collections Yet",
+  "noCollectionsYetHint": "Tap the star icon on any question to add it to your Starred collection, or create a new one below.",
+  "collectionQuestionCount": "{count, plural, =1{1 question} other{{count} questions}}",
+  "@collectionQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionName": "Collection name",
+  "create": "Create",
+  "renameCollection": "Rename Collection",
+  "noCertificationsYet": "No Certifications Yet",
+  "noCertificationsYetHint": "Track an exam date and link packs to it so Library and Home can show your progress.",
+  "certificationNoExamDateStatus": "No exam date set • {status}",
+  "@certificationNoExamDateStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationDaysToExamStatus": "{count, plural, =1{1 day to exam} other{{count} days to exam}} • {status}",
+  "@certificationDaysToExamStatus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationExamPassedStatus": "Exam date passed • {status}",
+  "@certificationExamPassedStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "newCertification": "New Certification",
+  "name": "Name",
+  "noExamDate": "No exam date",
+  "examOnDate": "Exam: {date}",
+  "@examOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "linkedPacks": "Linked packs",
+  "searchQuestionsHint": "Search questions...",
+  "searchLibrary": "Search Library",
+  "searchLibraryHint": "Type a query to search across all questions.",
+  "noResults": "No Results",
+  "noResultsHint": "Try adjusting your search query.",
+  "failedToReadFile": "Failed to read file: {error}",
+  "@failedToReadFile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToLoadSample": "Failed to load sample: {error}",
+  "@failedToLoadSample": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importFailed": "Import failed: {error}",
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pasteCsvText": "Paste CSV Text",
+  "pasteQecsvDataHint": "Paste your QE-CSV data here...",
+  "parseText": "Parse Text",
+  "packAlreadyExists": "Pack Already Exists",
+  "existingVersion": "Existing Version: {version}",
+  "@existingVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "importVersion": "Import Version: {version}",
+  "@importVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "validationReport": "Validation Report",
+  "foundQuestionCount": "{count, plural, =1{Found 1 question.} other{Found {count} questions.}}",
+  "@foundQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSuccessful": "Import Successful!",
+  "saving": "Saving…",
+  "noExplanationProvided": "No explanation provided.",
+  "referenceLabel": "Reference: {reference}",
+  "@referenceLabel": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "noScheduledReviews": "No scheduled reviews",
+  "allScheduledReviewsDone": "You have completed all scheduled SRS reviews.",
+  "startExtraPractice": "Start Extra Practice",
+  "sessionLearnedOfTotal": "{learned} / {total}",
+  "@sessionLearnedOfTotal": {
+    "placeholders": {
+      "learned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionToRepeat": "{count} to repeat",
+  "@sessionToRepeat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "optionCorrectAnswer": "Correct answer",
+  "optionYourAnswer": "Your answer",
+  "optionYourAnswerCorrect": "Your answer · correct",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "couldNotLoadYourProgress": "Couldn't load your progress",
+  "couldNotLoadYourProfile": "Couldn't load your profile",
+  "yourDataIsSafeTryAgain": "Your data is safe. Try again.",
+  "retry": "Retry",
+  "noPacksYet": "No Packs Yet",
+  "importYourFirstPackHint": "Import your first flashcard pack to start learning.",
+  "importPack": "Import Pack",
+  "examCountdownToday": "today",
+  "examCountdownDays": "{count}d",
+  "@examCountdownDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakSaved": "Streak Saved!",
+  "streakFreezeUsedYesterday": "A streak freeze was used yesterday.",
+  "activeSession": "Active Session",
+  "youHaveASessionInProgress": "You have a session in progress.",
+  "continueAction": "Continue",
+  "weakQuestionsNeedAttention": "{count, plural, =1{1 weak question needs attention} other{{count} weak questions need attention}}",
+  "@weakQuestionsNeedAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achievements": "Achievements",
+  "viewAll": "View all",
+  "trophyRoom": "Trophy Room",
+  "seeYourLearningMilestones": "See your learning milestones",
+  "continueLearning": "Continue Learning",
+  "continueSession": "Continue session",
+  "startDailySession": "Start daily session",
+  "goalCompletePracticeMore": "Goal complete — practice more?",
+  "allCaughtUpShort": "All caught up",
+  "reviewsProgress": "{done} / {goal} reviews",
+  "@reviewsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "xpEarnedToday": "+{xp} XP today",
+  "@xpEarnedToday": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "dueNow": "Due now",
+  "newLabel": "New",
+  "settings": "Settings",
+  "accountAndProgression": "Account & Progression",
+  "reviewsPerDay": "{count, plural, =1{1 review/day} other{{count} reviews/day}}",
+  "@reviewsPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsCount": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "learning": "Learning",
+  "newQuestionsPerDay": "New questions per day",
+  "perDayValue": "{count}/day",
+  "@perDayValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionSize": "Session size",
+  "questionsCount": "{count, plural, =1{1 question} other{{count} questions}}",
+  "@questionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hesitationThreshold": "Hesitation threshold",
+  "secondsValue": "{count} s",
+  "@secondsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fastAnswerThreshold": "Fast-answer threshold",
+  "maximumInterval": "Maximum interval",
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weakQuestionInjection": "Weak-question injection",
+  "percentValue": "{count} %",
+  "@percentValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifications": "Notifications",
+  "appearance": "Appearance",
+  "systemAndData": "System & Data",
+  "backupFailed": "Backup failed: {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreFailed": "Restore failed: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackup": "Auto-backup",
+  "autoBackupDescription": "Back up automatically once a day when the app closes",
+  "backupFolder": "Backup folder",
+  "appStorageDefault": "App storage (default)",
+  "chooseAutoBackupFolder": "Choose auto-backup folder",
+  "cannotWriteToFolder": "The app can't write to that folder. Keeping the current one.",
+  "keepLast": "Keep last",
+  "backupsCount": "{count, plural, =1{1 backup} other{{count} backups}}",
+  "@backupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFromAutoBackupFolder": "Restore from auto-backup folder",
+  "autoBackupNoBackupYet": "Backs up once a day when the app closes. No backup yet.",
+  "autoBackupLastFailed": "Last auto-backup failed on {date}. It will retry when the app next closes.",
+  "@autoBackupLastFailed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastBackupOn": "Last backup: {date}",
+  "@lastBackupOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noBackupsFoundInFolder": "No backups found in folder",
+  "restoreABackup": "Restore a backup",
+  "fileSizeKb": "{size} KB",
+  "@fileSizeKb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutQeEdu": "About QE Edu",
+  "versionWithBuild": "Version {version} ({build})",
+  "@versionWithBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutAppDescription": "Engineering certification preparation app utilizing spaced repetition.",
+  "myProfile": "My Profile",
+  "levelN": "Level {level}",
+  "@levelN": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "lifetimeXpValue": "{xp} Lifetime XP",
+  "@lifetimeXpValue": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "lifetimeStats": "Lifetime Stats",
+  "reviews": "Reviews",
+  "bestStreak": "Best Streak",
+  "activePacks": "Active Packs",
+  "welcome": "Welcome",
+  "onboarding": "Onboarding",
+  "welcomeToQeEdu": "Welcome to QE Edu!",
+  "getStarted": "Get Started",
+  "appFailedToStart": "qeEdu failed to start",
+  "errorDetailsCopied": "Error details copied to clipboard",
+  "copyDetails": "Copy Details",
+  "achievementUnlocked": "Achievement Unlocked!",
+  "awesome": "Awesome",
+  "keepPlayingToDiscoverAchievement": "Keep playing to discover this achievement.",
+  "questionNote": "Question Note",
+  "addYourPersonalNoteHint": "Add your personal note here...",
+  "saveNote": "Save Note",
+  "noNotesYet": "No Notes Yet",
+  "noNotesYetHint": "Open a question in Browse Questions and tap the note icon to add your first note.",
+  "editNote": "Edit note",
+  "hideExplanation": "Hide explanation",
+  "showExplanation": "Show explanation",
+  "sessionSummary": "Session Summary",
+  "couldNotLoadStatistics": "Couldn't load statistics",
+  "reviewsToday": "Reviews today",
+  "accuracy7d": "Accuracy (7d)",
+  "currentStreak": "Current streak",
+  "studyTime7d": "Study time (7d)",
+  "lifetimeXp": "Lifetime XP",
+  "activity14Days": "Activity (14 days)",
+  "dueForecast14Days": "Due forecast (14 days)",
+  "deepDives": "Deep Dives",
+  "retention": "Retention",
+  "matureVsYoungRetentionRates": "Mature vs young retention rates",
+  "topics": "Topics",
+  "accuracyBreakdownByTopic": "Accuracy breakdown by topic",
+  "learningVelocity": "Learning Velocity",
+  "newCardsAndMasteryRate": "New cards and mastery rate",
+  "heatmap": "Heatmap",
+  "activityOverTheLast26Weeks": "Activity over the last 26 weeks",
+  "sessions": "Sessions",
+  "historyOfCompletedSessions": "History of completed sessions",
+  "durationMinutesShort": "{minutes}m",
+  "@durationMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutesShort": "{hours}h {minutes}m",
+  "@durationHoursMinutesShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "matureRetentionInterval": "Mature Retention (interval ≥ 7d)",
+  "youngRetentionInterval": "Young Retention (interval < 7d)",
+  "insufficientData": "Insufficient data",
+  "comparison": "Comparison",
+  "mature": "Mature",
+  "young": "Young",
+  "topicAccuracy": "Topic Accuracy",
+  "needAtLeast5ReviewsPerTopic": "Need at least 5 reviews per topic to show accuracy.",
+  "newCardsPerDay30Days": "New cards per day (30 days)",
+  "masteredPerWeek": "Mastered per week",
+  "newCardsCount": "{count} new",
+  "@newCardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masteredCount": "{count} mastered",
+  "@masteredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekShortLabel": "W{week}",
+  "@weekShortLabel": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "activityHeatmap": "Activity Heatmap",
+  "last26Weeks": "Last 26 Weeks",
+  "weekdayMonShort": "Mon",
+  "weekdayWedShort": "Wed",
+  "weekdayFriShort": "Fri",
+  "heatmapLess": "Less",
+  "heatmapMore": "More",
+  "reviewsOnDate": "{count, plural, =1{1 review on {date}} other{{count} reviews on {date}}}",
+  "@reviewsOnDate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "today": "Today",
+  "inDaysShort": "{count, plural, =1{+1 day} other{+{count} days}}",
+  "@inDaysShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueCount": "{count} due",
+  "@dueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsHistory": "Sessions History",
+  "noSessionsYet": "No Sessions Yet",
+  "completedStudySessionsWillAppearHere": "Completed study sessions will appear here.",
+  "xpGainedBadge": "+{xp} XP",
+  "@xpGainedBadge": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "correct": "Correct",
+  "wrong": "Wrong",
+  "correctOutOfTotal": "{correct} / {total} correct",
+  "@correctOutOfTotal": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "xpEarned": "XP Earned",
+  "streakMultiplier": "Streak Multiplier x{multiplier}",
+  "@streakMultiplier": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "levelUpNowLevel": "Level Up! You are now Level {level}",
+  "@levelUpNowLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewQuestionsAndAnswers": "Review Questions & Answers",
+  "filterAllCount": "All ({count})",
+  "@filterAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterIncorrectCount": "Incorrect ({count})",
+  "@filterIncorrectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterCorrectCount": "Correct ({count})",
+  "@filterCorrectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yourAnswer": "Your Answer",
+  "correctAnswer": "Correct Answer",
+  "weakPractice": "Weak Practice",
+  "allWeakQuestions": "All weak questions",
+  "selectedPackTopic": "Selected pack/topic",
+  "sessionScope": "Scope: {scope}",
+  "@sessionScope": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "singleRunNoRepeats": "Single Run (No Repeats)",
+  "singleRunNoRepeatsDescription": "Ask each question once without SRS re-queuing"
 }

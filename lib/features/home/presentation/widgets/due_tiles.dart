@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 
 class DueTiles extends StatelessWidget {
@@ -24,7 +25,7 @@ class DueTiles extends StatelessWidget {
         Expanded(
           child: _buildTile(
             context,
-            'Due now',
+            context.l10n.dueNow,
             dueNow.toString(),
             Icons.schedule,
           ),
@@ -33,7 +34,7 @@ class DueTiles extends StatelessWidget {
         Expanded(
           child: _buildTile(
             context,
-            'New',
+            context.l10n.newLabel,
             newAvailable.toString(),
             Icons.fiber_new,
           ),
@@ -42,7 +43,7 @@ class DueTiles extends StatelessWidget {
         Expanded(
           child: _buildTile(
             context,
-            'Weak',
+            context.l10n.weak,
             weakCount.toString(),
             Icons.trending_down,
             color: context.qeColors.qeWarning,

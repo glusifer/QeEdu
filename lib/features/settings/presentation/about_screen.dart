@@ -34,7 +34,7 @@ class _AboutScreenState extends State<AboutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const QeAppBar(title: 'About QE Edu'),
+      appBar: QeAppBar(title: context.l10n.aboutQeEdu),
       body: ListView(
         padding: const EdgeInsets.all(QeSpace.lg),
         children: [
@@ -59,15 +59,12 @@ class _AboutScreenState extends State<AboutScreen> {
           ),
           Center(
             child: Text(
-              'Version $_version ($_buildNumber)',
+              context.l10n.versionWithBuild(_version, _buildNumber),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
           const SizedBox(height: QeSpace.xl),
-          const Text(
-            'Engineering certification preparation app utilizing spaced repetition.',
-            textAlign: TextAlign.center,
-          ),
+          Text(context.l10n.aboutAppDescription, textAlign: TextAlign.center),
           const SizedBox(height: QeSpace.xl),
           ListTile(
             leading: const Icon(Icons.description),

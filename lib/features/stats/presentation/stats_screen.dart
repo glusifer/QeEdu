@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
@@ -33,12 +34,12 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final state = ref.watch(statsDashboardProvider);
     if (state.error != null) {
       return Scaffold(
-        appBar: const QeAppBar(title: 'Statistics'),
+        appBar: QeAppBar(title: context.l10n.statistics),
         body: QeErrorState(
           icon: Icons.error_outline,
-          title: "Couldn't load statistics",
-          hint: 'Your data is safe. Try again.',
-          buttonLabel: 'Retry',
+          title: context.l10n.couldNotLoadStatistics,
+          hint: context.l10n.yourDataIsSafeTryAgain,
+          buttonLabel: context.l10n.retry,
           onButtonPressed: () =>
               ref.read(statsDashboardProvider.notifier).retry(),
         ),
@@ -46,14 +47,14 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     }
 
     if (state.isLoading) {
-      return const Scaffold(
-        appBar: QeAppBar(title: 'Statistics'),
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        appBar: QeAppBar(title: context.l10n.statistics),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Statistics'),
+      appBar: QeAppBar(title: context.l10n.statistics),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -65,14 +66,14 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 Expanded(
                   child: QeMetricTile(
                     value: state.reviewsToday.toString(),
-                    label: 'Reviews today',
+                    label: context.l10n.reviewsToday,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: QeMetricTile(
                     value: _formatAccuracy(state.accuracy7d),
-                    label: 'Accuracy (7d)',
+                    label: context.l10n.accuracy7d,
                     accent: context.qeColors.qeSuccess,
                   ),
                 ),
@@ -86,7 +87,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 Expanded(
                   child: QeMetricTile(
                     value: '${state.streakCurrent}',
-                    label: 'Current streak',
+                    label: context.l10n.currentStreak,
                     accent: context.qeColors.qeStreak,
                   ),
                 ),
@@ -94,7 +95,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 Expanded(
                   child: QeMetricTile(
                     value: '${state.streakBest}',
-                    label: 'Best streak',
+                    label: context.l10n.bestStreak,
                     accent: context.qeColors.qeStreak,
                   ),
                 ),
@@ -108,7 +109,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 Expanded(
                   child: QeMetricTile(
                     value: '${state.masteredCount}',
-                    label: 'Mastered',
+                    label: context.l10n.mastered,
                     accent: context.qeColors.qeMastered,
                   ),
                 ),
@@ -116,7 +117,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 Expanded(
                   child: QeMetricTile(
                     value: '${state.weakCount}',
-                    label: 'Weak',
+                    label: context.l10n.weak,
                     accent: context.qeColors.qeWarning,
                   ),
                 ),
@@ -129,15 +130,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               children: [
                 Expanded(
                   child: QeMetricTile(
-                    value: _formatTime(state.timeStudied7dMs),
-                    label: 'Study time (7d)',
+                    value: _formatTime(context, state.timeStudied7dMs),
+                    label: context.l10n.studyTime7d,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: QeMetricTile(
                     value: '${state.lifetimeXp}',
-                    label: 'Lifetime XP',
+                    label: context.l10n.lifetimeXp,
                     accent: context.qeColors.qeXp,
                   ),
                 ),
@@ -146,51 +147,51 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             const SizedBox(height: 24),
 
             // ── ST-8 Activity chart ──
-            const QeSectionHeader(title: 'Activity (14 days)'),
+            QeSectionHeader(title: context.l10n.activity14Days),
             const SizedBox(height: 8),
             QePanel(child: ActivityChart(data: state.activityData)),
             const SizedBox(height: 24),
 
             // ── ST-9 Forecast chart ──
-            const QeSectionHeader(title: 'Due forecast (14 days)'),
+            QeSectionHeader(title: context.l10n.dueForecast14Days),
             const SizedBox(height: 8),
             QePanel(child: ForecastChart(data: state.forecastData)),
             const SizedBox(height: 24),
 
             // ── Deep Dives ──
-            const QeSectionHeader(title: 'Deep Dives'),
+            QeSectionHeader(title: context.l10n.deepDives),
             const SizedBox(height: 8),
             _DeepDiveTile(
-              title: 'Retention',
-              subtitle: 'Mature vs young retention rates',
+              title: context.l10n.retention,
+              subtitle: context.l10n.matureVsYoungRetentionRates,
               icon: Icons.memory,
               onTap: () => context.go('/stats/retention'),
             ),
             const SizedBox(height: 8),
             _DeepDiveTile(
-              title: 'Topics',
-              subtitle: 'Accuracy breakdown by topic',
+              title: context.l10n.topics,
+              subtitle: context.l10n.accuracyBreakdownByTopic,
               icon: Icons.subject,
               onTap: () => context.go('/stats/topics'),
             ),
             const SizedBox(height: 8),
             _DeepDiveTile(
-              title: 'Learning Velocity',
-              subtitle: 'New cards and mastery rate',
+              title: context.l10n.learningVelocity,
+              subtitle: context.l10n.newCardsAndMasteryRate,
               icon: Icons.speed,
               onTap: () => context.go('/stats/velocity'),
             ),
             const SizedBox(height: 8),
             _DeepDiveTile(
-              title: 'Heatmap',
-              subtitle: 'Activity over the last 26 weeks',
+              title: context.l10n.heatmap,
+              subtitle: context.l10n.activityOverTheLast26Weeks,
               icon: Icons.calendar_month,
               onTap: () => context.go('/stats/heatmap'),
             ),
             const SizedBox(height: 8),
             _DeepDiveTile(
-              title: 'Sessions',
-              subtitle: 'History of completed sessions',
+              title: context.l10n.sessions,
+              subtitle: context.l10n.historyOfCompletedSessions,
               icon: Icons.history,
               onTap: () => context.go('/stats/sessions'),
             ),
@@ -206,12 +207,12 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     return '${(accuracy * 100).toStringAsFixed(0)}%';
   }
 
-  String _formatTime(int ms) {
+  String _formatTime(BuildContext context, int ms) {
     final minutes = ms ~/ 60000;
-    if (minutes < 60) return '${minutes}m';
+    if (minutes < 60) return context.l10n.durationMinutesShort(minutes);
     final hours = minutes ~/ 60;
     final remaining = minutes % 60;
-    return '${hours}h ${remaining}m';
+    return context.l10n.durationHoursMinutesShort(hours, remaining);
   }
 }
 

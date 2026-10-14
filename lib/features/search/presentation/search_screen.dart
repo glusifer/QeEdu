@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/search/data/search_repository.dart';
@@ -65,7 +66,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           autofocus: true,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
           decoration: InputDecoration(
-            hintText: 'Search questions...',
+            hintText: context.l10n.searchQuestionsHint,
             hintStyle: TextStyle(
               color: Theme.of(
                 context,
@@ -90,20 +91,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ],
       ),
       body: _query.isEmpty
-          ? const Center(
+          ? Center(
               child: QeEmptyState(
-                title: 'Search Library',
-                hint: 'Type a query to search across all questions.',
+                title: context.l10n.searchLibrary,
+                hint: context.l10n.searchLibraryHint,
                 icon: Icons.search,
               ),
             )
           : searchResults.when(
               data: (results) {
                 if (results.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: QeEmptyState(
-                      title: 'No Results',
-                      hint: 'Try adjusting your search query.',
+                      title: context.l10n.noResults,
+                      hint: context.l10n.noResultsHint,
                       icon: Icons.search_off,
                     ),
                   );
@@ -140,7 +141,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, st) => Center(
                 child: Text(
-                  'Error: $e',
+                  context.l10n.errorWithDetails(e.toString()),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),

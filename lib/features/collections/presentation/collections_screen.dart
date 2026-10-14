@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
 
@@ -18,12 +19,11 @@ class CollectionsScreen extends ConsumerWidget {
     return collectionsAsync.when(
       data: (collections) {
         if (collections.isEmpty) {
-          return const Center(
+          return Center(
             child: QeEmptyState(
               icon: Icons.bookmark_border,
-              title: 'No Collections Yet',
-              hint:
-                  'Tap the star icon on any question to add it to your Starred collection, or create a new one below.',
+              title: context.l10n.noCollectionsYet,
+              hint: context.l10n.noCollectionsYetHint,
             ),
           );
         }
@@ -41,7 +41,7 @@ class CollectionsScreen extends ConsumerWidget {
                 leading: const Icon(Icons.bookmark),
                 title: Text(c.collection.name),
                 subtitle: Text(
-                  '${c.questionCount} question${c.questionCount == 1 ? '' : 's'}',
+                  context.l10n.collectionQuestionCount(c.questionCount),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(
@@ -55,7 +55,8 @@ class CollectionsScreen extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Error: $e')),
+      error: (e, _) =>
+          Center(child: Text(context.l10n.errorWithDetails(e.toString()))),
     );
   }
 
@@ -67,21 +68,21 @@ class CollectionsScreen extends ConsumerWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('New Collection'),
+        title: Text(c.l10n.newCollection),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 60,
-          decoration: const InputDecoration(labelText: 'Collection name'),
+          decoration: InputDecoration(labelText: c.l10n.collectionName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, null),
-            child: const Text('Cancel'),
+            child: Text(c.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, controller.text.trim()),
-            child: const Text('Create'),
+            child: Text(c.l10n.create),
           ),
         ],
       ),
@@ -104,7 +105,7 @@ class CollectionsScreen extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.edit),
-              title: const Text('Rename'),
+              title: Text(context.l10n.rename),
               onTap: () async {
                 Navigator.pop(context);
                 final controller = TextEditingController(
@@ -113,7 +114,7 @@ class CollectionsScreen extends ConsumerWidget {
                 final name = await showDialog<String>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Rename Collection'),
+                    title: Text(ctx.l10n.renameCollection),
                     content: TextField(
                       controller: controller,
                       autofocus: true,
@@ -122,12 +123,12 @@ class CollectionsScreen extends ConsumerWidget {
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, null),
-                        child: const Text('Cancel'),
+                        child: Text(ctx.l10n.cancel),
                       ),
                       FilledButton(
                         onPressed: () =>
                             Navigator.pop(ctx, controller.text.trim()),
-                        child: const Text('Save'),
+                        child: Text(ctx.l10n.save),
                       ),
                     ],
                   ),
@@ -145,7 +146,7 @@ class CollectionsScreen extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.error,
               ),
               title: Text(
-                'Delete',
+                context.l10n.delete,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               onTap: () async {

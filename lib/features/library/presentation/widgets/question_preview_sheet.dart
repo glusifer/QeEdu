@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/question_uid_formatter.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
 
@@ -51,7 +52,9 @@ class QuestionPreviewSheet extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Preview: ${formatQuestionUid(q.questionUid)}',
+                  context.l10n.questionPreviewTitle(
+                    formatQuestionUid(q.questionUid),
+                  ),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -62,7 +65,9 @@ class QuestionPreviewSheet extends ConsumerWidget {
                   isStarred ? Icons.star : Icons.star_border,
                   color: isStarred ? theme.colorScheme.primary : null,
                 ),
-                tooltip: isStarred ? 'Remove from Starred' : 'Add to Starred',
+                tooltip: isStarred
+                    ? context.l10n.removeFromStarred
+                    : context.l10n.addToStarred,
                 onPressed: () async {
                   await ref
                       .read(collectionsRepositoryProvider)
@@ -90,9 +95,9 @@ class QuestionPreviewSheet extends ConsumerWidget {
             ),
           if (q.explanation.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text(
-              'Explanation',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.explanation,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(q.explanation),

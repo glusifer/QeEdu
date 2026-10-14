@@ -15,7 +15,7 @@ class HeatmapScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: const QeAppBar(title: 'Activity Heatmap'),
+      appBar: QeAppBar(title: context.l10n.activityHeatmap),
       body: FutureBuilder<List<HeatmapDay>>(
         future: repo.getHeatmapData(),
         builder: (context, snapshot) {
@@ -38,7 +38,10 @@ class HeatmapScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Last 26 Weeks', style: theme.textTheme.titleMedium),
+                Text(
+                  context.l10n.last26Weeks,
+                  style: theme.textTheme.titleMedium,
+                ),
                 const SizedBox(height: 16),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -47,16 +50,16 @@ class HeatmapScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Weekday labels
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          _Label(''),
-                          _Label('Mon'),
-                          _Label(''),
-                          _Label('Wed'),
-                          _Label(''),
-                          _Label('Fri'),
-                          _Label(''),
+                          const _Label(''),
+                          _Label(context.l10n.weekdayMonShort),
+                          const _Label(''),
+                          _Label(context.l10n.weekdayWedShort),
+                          const _Label(''),
+                          _Label(context.l10n.weekdayFriShort),
+                          const _Label(''),
                         ],
                       ),
                       const SizedBox(width: 8),
@@ -70,7 +73,10 @@ class HeatmapScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text('Less', style: theme.textTheme.bodySmall),
+                    Text(
+                      context.l10n.heatmapLess,
+                      style: theme.textTheme.bodySmall,
+                    ),
                     const SizedBox(width: 4),
                     const _LegendBox(0),
                     const _LegendBox(1),
@@ -78,7 +84,10 @@ class HeatmapScreen extends ConsumerWidget {
                     const _LegendBox(3),
                     const _LegendBox(4),
                     const SizedBox(width: 4),
-                    Text('More', style: theme.textTheme.bodySmall),
+                    Text(
+                      context.l10n.heatmapMore,
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ],
@@ -143,7 +152,10 @@ class HeatmapScreen extends ConsumerWidget {
               }
 
               return Tooltip(
-                message: '${dayData.reviewsDone} reviews on ${dayData.dateKey}',
+                message: context.l10n.reviewsOnDate(
+                  dayData.reviewsDone,
+                  dayData.dateKey,
+                ),
                 child: Container(
                   width: 14,
                   height: 14,
