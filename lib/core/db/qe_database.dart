@@ -233,8 +233,7 @@ final dbProvider = Provider<QeDatabase>((ref) {
   return db;
 });
 
-/// The database file in the app documents folder. The Android home-screen
-/// widget reads the same file (`QeWidgetDataHelper.kt`).
+/// The database file in the app documents folder.
 const qeDatabaseFileName = 'qe_edu.sqlite';
 
 LazyDatabase _openConnection() {

@@ -2,11 +2,4 @@
 <resources>
     <!-- App launcher name (phone home screen label) -->
     <string name="app_name">QE Edu</string>
-
-    <!-- F9-12: QE Edu home-screen widget strings -->
-    <string name="widget_description">QE Edu — streak, due count, one-tap session</string>
-    <string name="widget_streak_label">streak</string>
-    <string name="widget_due_label">due</string>
-    <string name="widget_start_label">Start Session</string>
-    <string name="widget_no_data">Open QE Edu to start</string>
 </resources>

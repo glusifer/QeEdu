@@ -1,4 +1,3 @@
-import 'dart:async' show unawaited;
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -22,7 +21,6 @@ import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 // F9-12: Trigger Android home-screen widget refresh after session ends.
-import 'package:qe_edu/features/widget/data/android_widget_updater.dart';
 
 typedef _SavedAnswer = ({
   List<Question> queue,
@@ -576,8 +574,6 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         userResponses: updatedResponses,
         lastSelectedIndices: null,
       );
-      // F9-12: Trigger immediate Android widget refresh (no-op on non-Android).
-      unawaited(AndroidWidgetUpdater.refresh());
     } else {
       state = state.copyWith(
         status: SessionStatus.answering,
@@ -606,8 +602,6 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       );
     }
     state = state.copyWith(status: SessionStatus.abandoned);
-    // F9-12: Widget refresh on abandon so due counts stay accurate.
-    unawaited(AndroidWidgetUpdater.refresh());
   }
 
   Future<void> toggleWeakFlag() async {

@@ -30,9 +30,8 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- F9-12: deep-link intent filter for qeedu:// scheme (M29 registered).
-                 Allows the home-screen widget's "Start Session" button to cold-start
-                 the app at the correct screen. -->
+            <!-- qeedu:// links (e.g. qeedu://session/daily) open the matching
+                 screen; see lib/core/router/deep_links.dart. -->
             <intent-filter android:autoVerify="false">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -40,18 +39,6 @@
                 <data android:scheme="qeedu"/>
             </intent-filter>
         </activity>
-
-        <!-- F9-12: Glance home-screen widget receiver -->
-        <receiver
-            android:name=".widget.QeWidgetReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/qe_widget_info"/>
-        </receiver>
 
         <!-- flutter_local_notifications: deliver scheduled reminders and
              re-arm them after a reboot or app update. -->

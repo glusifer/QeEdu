@@ -3,7 +3,7 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'routes.dart';
 
 /// Redirects for locations that arrive from outside the app (audit F-02,
-/// F-31): reminder payloads, the home-screen widget and `qeedu://` links.
+/// F-31): reminder payloads and `qeedu://` links.
 ///
 /// - `qeedu://session/daily` reaches the router as `/session/daily` from a
 ///   notification and as `/daily` from an OS deep link (the URI host,
