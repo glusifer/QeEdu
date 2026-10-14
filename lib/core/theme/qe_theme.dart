@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'qe_colors.dart';
 import 'qe_tokens.dart';
 
@@ -175,6 +176,16 @@ class QeTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        // The bar is transparent, so Flutter can't infer the status-bar
+        // icon colour from it and picks light icons: invisible on the light
+        // theme. Set it from the scheme instead.
+        systemOverlayStyle: colorScheme.brightness == Brightness.light
+            ? SystemUiOverlayStyle.dark.copyWith(
+                statusBarColor: Colors.transparent,
+              )
+            : SystemUiOverlayStyle.light.copyWith(
+                statusBarColor: Colors.transparent,
+              ),
       ),
       extensions: [qeColors],
     );

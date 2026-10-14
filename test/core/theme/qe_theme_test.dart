@@ -26,5 +26,24 @@ void main() {
       // v2 "Deep Titanium" dark identity (Emerald success).
       expect(qeColors!.qeSuccess, const Color(0xFF00E676));
     });
+
+    test('status-bar icons contrast with each theme', () {
+      expect(
+        QeTheme
+            .lightTheme
+            .appBarTheme
+            .systemOverlayStyle
+            ?.statusBarIconBrightness,
+        Brightness.dark,
+      );
+      expect(
+        QeTheme
+            .darkTheme
+            .appBarTheme
+            .systemOverlayStyle
+            ?.statusBarIconBrightness,
+        Brightness.light,
+      );
+    });
   });
 }
