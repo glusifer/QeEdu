@@ -179,7 +179,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveYourProgressAndSettingsToAQebackupFile =>
-      'احفظ تقدمك وإعداداتك في ملف ⁦.qebackup⁩';
+      'احفظ تقدمك وإعداداتك في ملف بامتداد qebackup';
 
   @override
   String get backupSavedSuccessfully => 'تم حفظ النسخة الاحتياطية بنجاح';
@@ -189,7 +189,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restoreProgressFromAQebackupFileRequiresRestart =>
-      'استعادة التقدم من ملف ⁦.qebackup⁩ (يتطلب إعادة التشغيل)';
+      'استعادة التقدم من ملف بامتداد qebackup (يتطلب إعادة التشغيل)';
 
   @override
   String get restoreBackup2 => 'استعادة من نسخة احتياطية';

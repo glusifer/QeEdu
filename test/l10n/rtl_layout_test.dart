@@ -73,14 +73,17 @@ void main() {
     expect(column.left - icon.right, greaterThanOrEqualTo(8));
   });
 
-  test('".qebackup" is isolated left-to-right in Arabic', () {
+  test('Arabic never starts a word with ".qebackup"', () {
+    // A leading dot is direction-neutral and lands at the wrong end in RTL
+    // (".qebackup" showed as "qebackup."), so Arabic names the extension
+    // without it.
     final ar =
         jsonDecode(File('lib/l10n/app_ar.arb').readAsStringSync())
             as Map<String, dynamic>;
     for (final entry in ar.entries) {
       final v = entry.value;
-      if (v is String && v.contains('.qebackup')) {
-        expect(v, contains('⁦.qebackup⁩'), reason: entry.key);
+      if (v is String) {
+        expect(v, isNot(contains('.qebackup')), reason: entry.key);
       }
     }
   });
