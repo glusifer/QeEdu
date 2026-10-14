@@ -42,11 +42,11 @@ void main() {
     await tester.pumpWidget(_arabic(PackCard(pack: pack, onTap: () {})));
     await tester.pumpAndSettle();
     for (final text in [pack.title, pack.description]) {
-      expect(
-        tester.widget<Text>(find.text(text)).textDirection,
-        TextDirection.ltr,
-        reason: text,
-      );
+      final widget = tester.widget<Text>(find.text(text));
+      expect(widget.textDirection, TextDirection.ltr, reason: text);
+      // ...but still starts at the UI's start edge (the right), not against
+      // the version badge ("v1Welcome to qeEdu").
+      expect(widget.textAlign, TextAlign.right, reason: text);
     }
   });
 

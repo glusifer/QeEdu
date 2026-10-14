@@ -40,6 +40,7 @@ class PackCard extends StatelessWidget {
                     child: Text(
                       pack.title,
                       textDirection: contentDirection(pack.title),
+                      textAlign: contentAlign(context),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -89,6 +90,7 @@ class PackCard extends StatelessWidget {
                 Text(
                   pack.description,
                   textDirection: contentDirection(pack.description),
+                  textAlign: contentAlign(context),
                   style: theme.textTheme.bodyMedium,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
