@@ -4,6 +4,11 @@ import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 
+/// Whether bar [i] of [count] gets a date label: every third bar, counted
+/// back from today so the last bar is always labelled and no two labels
+/// sit on neighbouring bars ("13/1014/10" before).
+bool showActivityDateLabel(int i, int count) => (count - 1 - i) % 3 == 0;
+
 /// ST-8: Activity chart showing reviews/day for the last 14 days.
 /// Bar colored qeSuccess (green) when goalMet, else primary.
 class ActivityChart extends StatelessWidget {
@@ -77,8 +82,7 @@ class ActivityChart extends StatelessWidget {
                 getTitlesWidget: (value, meta) {
                   final i = value.toInt();
                   if (i < 0 || i >= data.length) return const SizedBox.shrink();
-                  // Show every other label to avoid crowding
-                  if (i % 3 != 0 && i != data.length - 1) {
+                  if (!showActivityDateLabel(i, data.length)) {
                     return const SizedBox.shrink();
                   }
                   final key = data[i].dateKey;
