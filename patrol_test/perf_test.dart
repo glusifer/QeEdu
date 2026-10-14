@@ -118,6 +118,12 @@ void main() {
     final db = QeDatabase();
     await _seed(db);
     _report('seed_ms', seedClock.elapsedMilliseconds);
+    // Seeding runs in the app process too; this separates its peak from the
+    // app's own.
+    _report(
+      'max_rss_after_seed_mb',
+      (ProcessInfo.maxRss / 1e6).toStringAsFixed(0),
+    );
 
     // 2. Search latency straight on the repository (budget < 200 ms).
     final search = SearchRepository(db);
