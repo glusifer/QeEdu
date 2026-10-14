@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
+
+import 'package:archive/archive_io.dart';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -6,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,6 +38,25 @@ void main() {
   Future<String?> meta(String key) async => (await (db.select(
     db.appMeta,
   )..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+
+  test(
+    'the backup manifest records the installed app version (F-28)',
+    () async {
+      PackageInfo.setMockInitialValues(
+        appName: 'QE Edu',
+        packageName: 'com.qualityedify.qe_edu',
+        version: '9.8.7',
+        buildNumber: '42',
+        buildSignature: '',
+      );
+      final zip = await service.createBackupArchive();
+      final archive = ZipDecoder().decodeBytes(File(zip).readAsBytesSync());
+      final manifest =
+          jsonDecode(utf8.decode(archive.findFile('manifest.json')!.content))
+              as Map<String, dynamic>;
+      expect(manifest['appVersion'], '9.8.7+42');
+    },
+  );
 
   test('a successful run writes the archive and records it', () async {
     final folder = p.join(root.path, 'backups');

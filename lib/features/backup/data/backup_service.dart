@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:file_picker/file_picker.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -33,6 +34,16 @@ class BackupService {
   final Directory? tempDir;
 
   BackupService(this._db, this._clock, {this.tempDir});
+
+  /// The installed version, e.g. `1.0.0+1` (audit F-28: it was hard-coded).
+  static Future<String> _appVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      return '${info.version}+${info.buildNumber}';
+    } catch (_) {
+      return 'unknown';
+    }
+  }
 
   /// Where auto-backups go unless the user picked a folder that passed
   /// [isWritable]: the app's own external files folder, which needs no
@@ -196,7 +207,7 @@ class BackupService {
       // 3. Manifest
       final manifest = {
         'format': 1,
-        'appVersion': '1.1.0',
+        'appVersion': await _appVersion(),
         'schemaVersion': _db.schemaVersion,
         'createdAt': _clock.now().toIso8601String(),
       };
