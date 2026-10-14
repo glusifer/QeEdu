@@ -17,7 +17,7 @@ import 'package:qe_edu/main.dart' as app;
 /// database (budgets: docs/performance.md). Skipped unless built with
 /// `--dart-define=QE_PERF=true`, so the normal device gate stays fast:
 ///
-///   dart pub global run patrol_cli:main test --release \
+///   dart pub global run patrol_cli:main test --profile \
 ///     -t patrol_test/perf_test.dart --dart-define=QE_PERF=true
 ///
 /// Results are printed as `QE_PERF key=value` lines.
