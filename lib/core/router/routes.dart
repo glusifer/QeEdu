@@ -2,7 +2,6 @@
 class QeRoutes {
   const QeRoutes._();
 
-  static const String onboarding = 'onboarding';
   static const String home = 'home';
   static const String library = 'library';
   static const String aiPrompt = 'aiPrompt';

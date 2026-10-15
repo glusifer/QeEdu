@@ -107,30 +107,6 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Router redirects to onboarding if not completed', (
-    WidgetTester tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({'onboarding_completed': false});
-    final prefs = await SharedPreferences.getInstance();
-    final mockNotificationEngine = MockNotificationEngine();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          notificationEngineProvider.overrideWithValue(mockNotificationEngine),
-        ],
-        child: const QeApp(),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-
-    // Onboarding page shows the welcome message and Get Started.
-    expect(find.text('Onboarding'), findsOneWidget);
-    expect(find.text('Get Started'), findsOneWidget);
-  });
-
   testWidgets('Sample-pack link opens the import wizard in sample mode', (
     WidgetTester tester,
   ) async {

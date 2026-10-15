@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/presentation/app_restart_scope.dart';
-import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
@@ -433,17 +432,18 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
+          QeDividerCategory(label: context.l10n.about),
           ListTile(
-            leading: const Icon(Icons.replay),
-            title: Text(context.l10n.replayOnboarding),
-            subtitle: Text(context.l10n.viewTheIntroductoryScreensAgain),
-            onTap: () {
-              context.push('/${QeRoutes.onboarding}');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.info),
-            title: Text(context.l10n.about),
+            leading: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Image.asset(
+                'assets/images/logo.png',
+                width: 24,
+                height: 24,
+                fit: BoxFit.contain,
+              ),
+            ),
+            title: Text(context.l10n.aboutQeEdu),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/profile/settings/about'),
           ),

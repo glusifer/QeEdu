@@ -59,6 +59,7 @@ flutter:
 
   assets:
     - assets/packs/
+    - assets/images/
 
   # v2 "Deep Titanium" redesign (docs/qeEdu_initial_plan.md §8). Both are
   # variable fonts (single file, multiple weight axes) — SIL Open Font

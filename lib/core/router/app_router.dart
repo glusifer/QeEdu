@@ -25,14 +25,11 @@ import '../../features/library/presentation/library_screen.dart';
 import '../../features/library/presentation/pack_detail_screen.dart';
 import '../../features/library/presentation/question_browser_screen.dart';
 import '../../features/notes/presentation/notes_screen.dart';
-// Screens
-import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/stats/presentation/heatmap_screen.dart';
 import '../../features/stats/presentation/velocity_screen.dart';
-import '../settings/settings_providers.dart';
 import 'app_shell.dart';
 import 'deep_links.dart';
 import 'routes.dart';
@@ -40,45 +37,18 @@ import 'routes.dart';
 /// Persistent root navigator key preventing overlay key collisions during state changes.
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
-class _GoRouterRefreshListenable extends ChangeNotifier {
-  _GoRouterRefreshListenable(Ref ref) {
-    ref.listen<bool>(onboardingProvider, (_, _) {
-      notifyListeners();
-    });
-  }
-}
-
 /// The main router provider for the app.
 final routerProvider = Provider<GoRouter>((ref) {
-  final refreshListenable = _GoRouterRefreshListenable(ref);
-
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/${QeRoutes.home}',
-    refreshListenable: refreshListenable,
     debugLogDiagnostics: kDebugMode,
     redirect: (context, state) {
       final external = deepLinkRedirect(state.matchedLocation, state.extra);
       if (external != null) return external;
-
-      final onboardingCompleted = ref.read(onboardingProvider);
-      final isOnboarding = state.matchedLocation == '/${QeRoutes.onboarding}';
-
-      if (!onboardingCompleted && !isOnboarding) {
-        return '/${QeRoutes.onboarding}';
-      }
-
-      if (onboardingCompleted && isOnboarding) {
-        return '/${QeRoutes.home}';
-      }
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/${QeRoutes.onboarding}',
-        name: QeRoutes.onboarding,
-        builder: (context, state) => const OnboardingScreen(),
-      ),
       GoRoute(
         path: '/${QeRoutes.session}',
         name: QeRoutes.session,

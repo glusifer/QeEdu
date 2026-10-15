@@ -47,27 +47,30 @@ class ProfileScreen extends ConsumerWidget {
                   glow: true,
                   child: Column(
                     children: [
-                      CircleAvatar(
-                        radius: 40,
-                        backgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.primaryContainer,
-                        child: Icon(
-                          Icons.person,
-                          size: 40,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onPrimaryContainer,
-                        ),
-                      ),
-                      const SizedBox(height: QeSpace.md),
                       Text(
                         context.l10n.levelN(level),
-                        style: Theme.of(context).textTheme.headlineSmall,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              fontSize:
+                                  (Theme.of(
+                                        context,
+                                      ).textTheme.headlineSmall?.fontSize ??
+                                      24) *
+                                  1.2,
+                            ),
                       ),
+                      const SizedBox(height: QeSpace.xs),
                       Text(
                         context.l10n.lifetimeXpValue(stats.lifetimeXp),
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontSize:
+                                  (Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium?.fontSize ??
+                                      16) *
+                                  1.2,
+                            ),
                       ),
                     ],
                   ),

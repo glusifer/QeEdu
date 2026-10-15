@@ -10,7 +10,6 @@ class SettingsService {
   static const String _kThemeMode = 'theme_mode';
   static const String _kReduceMotion = 'reduce_motion';
   static const String _kDailyGoal = 'daily_goal';
-  static const String _kOnboardingCompleted = 'onboarding_completed';
 
   ThemeMode get themeMode {
     final value = _prefs.getString(_kThemeMode);
@@ -39,12 +38,6 @@ class SettingsService {
 
   Future<void> setDailyGoal(int value) async {
     await _prefs.setInt(_kDailyGoal, value);
-  }
-
-  bool get onboardingCompleted => _prefs.getBool(_kOnboardingCompleted) ?? true;
-
-  Future<void> setOnboardingCompleted(bool value) async {
-    await _prefs.setBool(_kOnboardingCompleted, value);
   }
 
   // --- Notifications ---

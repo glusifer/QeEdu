@@ -51,23 +51,6 @@ final reduceMotionProvider = NotifierProvider<ReduceMotionNotifier, bool>(
   ReduceMotionNotifier.new,
 );
 
-/// Notifier for Onboarding completion status.
-class OnboardingNotifier extends Notifier<bool> {
-  @override
-  bool build() {
-    return ref.watch(settingsServiceProvider).onboardingCompleted;
-  }
-
-  Future<void> completeOnboarding() async {
-    await ref.read(settingsServiceProvider).setOnboardingCompleted(true);
-    state = true;
-  }
-}
-
-final onboardingProvider = NotifierProvider<OnboardingNotifier, bool>(
-  OnboardingNotifier.new,
-);
-
 class DailyGoalNotifier extends Notifier<int> {
   @override
   int build() => ref.watch(settingsServiceProvider).dailyGoal;

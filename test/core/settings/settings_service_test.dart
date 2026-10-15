@@ -23,7 +23,6 @@ void main() {
         expect(service.themeMode, ThemeMode.system);
         expect(service.reduceMotion, false);
         expect(service.dailyGoal, 20);
-        expect(service.onboardingCompleted, true);
         expect(service.hesitationThresholdSec, 25);
         expect(service.fastThresholdSec, 6);
         expect(service.maxIntervalDays, 36500);
@@ -66,15 +65,6 @@ void main() {
 
       await service.setDailyGoal(25);
       expect(service.dailyGoal, 25);
-    });
-
-    test('round-trips onboardingCompleted correctly', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final service = SettingsService(prefs);
-
-      await service.setOnboardingCompleted(true);
-      expect(service.onboardingCompleted, true);
     });
 
     test('enforces fast < hesitation invariant on setters (FR-C1)', () async {
