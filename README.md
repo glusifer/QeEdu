@@ -49,8 +49,9 @@ multiple-choice questions scheduled by a spaced-repetition algorithm (QE-SR).
 - Local notifications: a daily reminder at the time you choose, a
   streak-at-risk reminder at 21:30 and a weekly summary.
 - Backup: one-tap `.qebackup` export, optional automatic backups to a folder,
-  and a restore that checks the file and rolls back if anything fails. Android
-  system backup also includes your progress.
+  and a restore that checks the file and rolls back if anything fails. A
+  safety copy is made before a pack update, a pack deletion or a restore, with
+  Undo. Android system backup also includes your progress.
 - Languages: English, Russian, Spanish, German and Arabic (right-to-left).
 
 ---
