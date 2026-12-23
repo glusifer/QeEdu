@@ -612,10 +612,7 @@ class _UpdatePreview extends StatelessWidget {
               runSpacing: 8,
               children: [
                 OutlinedButton(onPressed: onCancel, child: Text(l10n.cancel)),
-                ElevatedButton(
-                  onPressed: onUpdate,
-                  child: Text(l10n.updatePack),
-                ),
+                FilledButton(onPressed: onUpdate, child: Text(l10n.updatePack)),
               ],
             ),
           ],
