@@ -164,11 +164,47 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// No description provided for @overwrite.
+  /// No description provided for @updatePack.
   ///
   /// In en, this message translates to:
-  /// **'Overwrite'**
-  String get overwrite;
+  /// **'Update pack'**
+  String get updatePack;
+
+  /// No description provided for @updateAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new question} other{{count} new questions}}'**
+  String updateAddedCount(int count);
+
+  /// No description provided for @updateChangedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 changed question} other{{count} changed questions}}'**
+  String updateChangedCount(int count);
+
+  /// No description provided for @updateRemovedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 removed question} other{{count} removed questions}}'**
+  String updateRemovedCount(int count);
+
+  /// No description provided for @updateNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'The questions are the same as in the installed pack.'**
+  String get updateNoChanges;
+
+  /// No description provided for @updateKeepsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress, notes and stars are kept. Removed questions are hidden, and return with their progress if a later version includes them.'**
+  String get updateKeepsProgress;
+
+  /// No description provided for @updateFileIsOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is older than the installed pack.'**
+  String get updateFileIsOlder;
 
   /// No description provided for @perfectNoErrorsOrWarnings.
   ///

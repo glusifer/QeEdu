@@ -10,7 +10,34 @@
   "pickQecsvFile": "Pick QE-CSV File",
   "parsingAndValidating": "Parsing and Validating...",
   "cancel": "Cancel",
-  "overwrite": "Overwrite",
+  "updatePack": "Update pack",
+  "updateAddedCount": "{count, plural, =1{1 new question} other{{count} new questions}}",
+  "@updateAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateChangedCount": "{count, plural, =1{1 changed question} other{{count} changed questions}}",
+  "@updateChangedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateRemovedCount": "{count, plural, =1{1 removed question} other{{count} removed questions}}",
+  "@updateRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateNoChanges": "The questions are the same as in the installed pack.",
+  "updateKeepsProgress": "Your progress, notes and stars are kept. Removed questions are hidden, and return with their progress if a later version includes them.",
+  "updateFileIsOlder": "This file is older than the installed pack.",
   "perfectNoErrorsOrWarnings": "Perfect! No errors or warnings.",
   "import": "Import",
   "writingToDatabase": "Writing to Database...",

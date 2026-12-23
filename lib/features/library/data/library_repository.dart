@@ -119,7 +119,9 @@ class LibraryRepository {
           );
         }
       }
-      return map.values.toList()
+      // A chapter whose questions were all removed by a pack update only
+      // exists to keep their progress.
+      return map.values.where((c) => c.totalQuestions > 0).toList()
         ..sort((a, b) => a.topic.sortOrder.compareTo(b.topic.sortOrder));
     });
   }

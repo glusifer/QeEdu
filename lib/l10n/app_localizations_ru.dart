@@ -39,7 +39,56 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cancel => 'Отмена';
 
   @override
-  String get overwrite => 'Перезаписать';
+  String get updatePack => 'Обновить набор';
+
+  @override
+  String updateAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count нового вопроса',
+      many: '$count новых вопросов',
+      few: '$count новых вопроса',
+      one: '$count новый вопрос',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateChangedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count изменённого вопроса',
+      many: '$count изменённых вопросов',
+      few: '$count изменённых вопроса',
+      one: '$count изменённый вопрос',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateRemovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count удалённого вопроса',
+      many: '$count удалённых вопросов',
+      few: '$count удалённых вопроса',
+      one: '$count удалённый вопрос',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateNoChanges => 'Вопросы такие же, как в установленном наборе.';
+
+  @override
+  String get updateKeepsProgress =>
+      'Прогресс, заметки и избранное сохранятся. Удалённые вопросы будут скрыты и вернутся вместе с прогрессом, если появятся в новой версии.';
+
+  @override
+  String get updateFileIsOlder => 'Этот файл старее установленного набора.';
 
   @override
   String get perfectNoErrorsOrWarnings =>

@@ -17,9 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The session header is one line ("12 / 20 · 3 to repeat").
 - More of the interface is translated into Russian, Spanish, German and
   Arabic.
+- Importing a pack that is already installed shows how many questions are
+  new, changed and removed before anything is written.
 - Hosted CI was replaced by a local check script (`tool/check.dart`).
 
 ### Fixed
+- Updating a pack keeps progress, notes, stars and certification links.
+  Questions the new version removed are hidden instead of deleted.
+- An interrupted import leaves the installed pack as it was.
 - Scheduling follows docs/algorithm.md: each answer is recorded once, option
   order and re-asked questions behave as specified, one definition of
   "mastered".

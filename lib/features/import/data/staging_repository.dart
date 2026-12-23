@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/import/domain/content_hash.dart';
+import 'package:qe_edu/features/import/domain/diff_service.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 import 'package:qe_edu/features/import/domain/validation_finding.dart';
 
@@ -184,8 +185,24 @@ class StagingRepository {
     return results;
   }
 
-  /// Commits a staged batch in chunks of 500 questions per transaction.
-  /// Updates batch.committedChunks after each chunk and marks batch 'committed' when complete.
+  /// Counts what committing [batchId] would do to the installed pack.
+  Future<DiffResult> previewUpdate(int batchId) async {
+    final batch = await getBatch(batchId);
+    if (batch == null) throw Exception('Batch $batchId not found');
+    return DiffService(
+      _db,
+    ).computeAndApplyDiff(batchId: batchId, packUid: batch.packUid);
+  }
+
+  /// Commits a staged batch and marks it 'committed'.
+  ///
+  /// An installed pack is updated in place, matched by pack id, chapter name
+  /// and question id, so schedules, notes, stars and links stay attached
+  /// (audit C-01). Questions the new version no longer has are deactivated, not
+  /// deleted: their progress is there if a later version brings them back.
+  ///
+  /// Everything happens in one transaction: an import that is interrupted
+  /// leaves the installed pack exactly as it was (audit O-04).
   Future<void> commitBatchChunked({
     required int batchId,
     required ParsedPack pack,
@@ -198,129 +215,216 @@ class StagingRepository {
     if (meta == null) throw Exception('Cannot commit pack without metadata');
 
     final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final total = pack.questions.length;
 
-    // Set batch state to committing
-    await (_db.update(_db.importBatches)..where((b) => b.id.equals(batchId)))
-        .write(const ImportBatchesCompanion(state: Value('committing')));
+    await _db.transaction(() async {
+      final existing = await (_db.select(
+        _db.packs,
+      )..where((p) => p.packUid.equals(meta.packId))).getSingleOrNull();
 
-    // 1. Upsert Pack
-    final packId = await _db
-        .into(_db.packs)
-        .insert(
-          PacksCompanion.insert(
-            packUid: meta.packId,
-            title: meta.title,
-            certification: Value(meta.certification),
-            version: Value(meta.version),
-            schemaVersion:
-                pack.chapterIntros.isNotEmpty || meta.overview.isNotEmpty
-                ? 2
-                : 1,
-            language: Value(meta.language),
-            author: Value(meta.author),
-            description: Value(meta.description),
-            overview: Value(meta.overview),
-            questionCount: pack.questions.length,
-            importedAt: nowMs,
-            updatedAt: nowMs,
+      final packId = await _writePack(existing, pack, meta, nowMs);
+      final topicIds = await _writeTopics(packId, pack);
+
+      int processed = 0;
+      await DiffService(_db).walk(
+        batchId: batchId,
+        packId: existing?.id,
+        onPage: (page) async {
+          await _db.batch((b) {
+            for (final change in page) {
+              final liveId = change.liveId;
+              if (change.action == 'add') {
+                b.insert(
+                  _db.questions,
+                  _questionCompanion(change, packId, topicIds),
+                );
+              } else if (change.action == 'update') {
+                b.update(
+                  _db.questions,
+                  _questionCompanion(
+                    change,
+                    packId,
+                    topicIds,
+                  ).copyWith(updatedAt: Value(nowMs)),
+                  where: (q) => q.id.equals(liveId!),
+                );
+              }
+            }
+          });
+          processed += page.length;
+          onProgress?.call(processed, total);
+        },
+      );
+
+      if (existing != null) await _deactivateMissing(packId, batchId, nowMs);
+
+      await _db.learningDao.ensureReviewStatesExist();
+
+      await (_db.update(
+        _db.importBatches,
+      )..where((b) => b.id.equals(batchId))).write(
+        ImportBatchesCompanion(
+          state: const Value('committed'),
+          committedChunks: Value(processed),
+          totalsJson: Value(
+            jsonEncode({
+              if (batch.totalsJson != null)
+                ...jsonDecode(batch.totalsJson!) as Map<String, dynamic>,
+              'title': meta.title,
+            }),
           ),
-          mode: InsertMode.insertOrReplace,
-        );
-
-    // 2. Discover and Upsert Topics
-    final topicNames = pack.questions.map((q) => q.topic).toSet();
-    final topicIdMap = <String, int>{};
-    int sortOrder = 0;
-    for (final topicName in topicNames) {
-      final intro = pack.chapterIntros[topicName];
-      final tid = await _db
-          .into(_db.topics)
-          .insert(
-            TopicsCompanion.insert(
-              packId: packId,
-              name: topicName,
-              sortOrder: sortOrder++,
-              summary: intro != null
-                  ? Value(intro.summary)
-                  : const Value.absent(),
-              keyPoints: intro != null
-                  ? Value(intro.keyPoints)
-                  : const Value.absent(),
-              whyEssential: intro != null
-                  ? Value(intro.whyEssential)
-                  : const Value.absent(),
-            ),
-            mode: InsertMode.insertOrReplace,
-          );
-      topicIdMap[topicName] = tid;
-    }
-
-    final stagedRows = await getStagedQuestions(batchId);
-    int startIndex = batch.committedChunks;
-    const int chunkSize = 500;
-
-    while (startIndex < stagedRows.length) {
-      final endIndex = (startIndex + chunkSize > stagedRows.length)
-          ? stagedRows.length
-          : startIndex + chunkSize;
-
-      final chunk = stagedRows.sublist(startIndex, endIndex);
-
-      await _db.transaction(() async {
-        for (final row in chunk) {
-          if (row.action == 'skip') continue;
-
-          final jsonMap = jsonDecode(row.canonicalJson) as Map<String, dynamic>;
-          final topicName = jsonMap['topic'] as String? ?? '';
-          final tid = topicIdMap[topicName] ?? topicIdMap.values.first;
-
-          final qId = await _db
-              .into(_db.questions)
-              .insert(
-                QuestionsCompanion.insert(
-                  packId: packId,
-                  topicId: tid,
-                  questionUid: jsonMap['id'] as String? ?? '',
-                  contentHash: row.contentHash,
-                  qtype: jsonMap['type'] as String? ?? 'mcq',
-                  stem: jsonMap['question'] as String? ?? '',
-                  optionsJson: jsonEncode(jsonMap['options'] ?? []),
-                  correctJson: jsonEncode(jsonMap['correctIndices'] ?? []),
-                  explanation: Value(jsonMap['explanation'] as String? ?? ''),
-                  subtopic: Value(jsonMap['subtopic'] as String? ?? ''),
-                  difficulty: Value(jsonMap['difficulty'] as int? ?? 3),
-                  tags: Value((jsonMap['tags'] as List?)?.join(',') ?? ''),
-                  reference: Value(jsonMap['reference'] as String? ?? ''),
-                  mediaJson: Value(jsonMap['mediaJson'] as String? ?? '[]'),
-                ),
-                mode: InsertMode.insertOrReplace,
-              );
-
-          // Ensure review_state exists for question
-          await _db
-              .into(_db.reviewStates)
-              .insert(
-                ReviewStatesCompanion.insert(
-                  questionId: Value(qId),
-                  srsState: 'fresh',
-                ),
-                mode: InsertMode.insertOrIgnore,
-              );
-        }
-
-        await (_db.update(_db.importBatches)
-              ..where((b) => b.id.equals(batchId)))
-            .write(ImportBatchesCompanion(committedChunks: Value(endIndex)));
-      });
-
-      onProgress?.call(endIndex, stagedRows.length);
-      startIndex = endIndex;
-    }
-
-    // Mark completed
-    await (_db.update(_db.importBatches)..where((b) => b.id.equals(batchId)))
-        .write(const ImportBatchesCompanion(state: Value('committed')));
+        ),
+      );
+    });
   }
+
+  /// Inserts the pack, or updates [existing] and returns its id. The import
+  /// date stays, because new cards are introduced in that order.
+  Future<int> _writePack(
+    Pack? existing,
+    ParsedPack pack,
+    ParsedMetadata meta,
+    int nowMs,
+  ) async {
+    final companion = PacksCompanion.insert(
+      packUid: meta.packId,
+      title: meta.title,
+      certification: Value(meta.certification),
+      version: Value(meta.version),
+      schemaVersion: pack.chapterIntros.isNotEmpty || meta.overview.isNotEmpty
+          ? 2
+          : 1,
+      language: Value(meta.language),
+      author: Value(meta.author),
+      description: Value(meta.description),
+      overview: Value(meta.overview),
+      questionCount: pack.questions.length,
+      importedAt: nowMs,
+      updatedAt: nowMs,
+    );
+    if (existing == null) return _db.into(_db.packs).insert(companion);
+
+    final renamed = await _wasRenamed(existing);
+    await (_db.update(_db.packs)..where((p) => p.id.equals(existing.id))).write(
+      companion.copyWith(
+        importedAt: const Value.absent(),
+        title: renamed ? const Value.absent() : null,
+      ),
+    );
+    return existing.id;
+  }
+
+  /// Whether the learner gave [pack] a title other than the one it was last
+  /// imported with. Older batches only have that title in
+  /// sourceName.
+  Future<bool> _wasRenamed(Pack pack) async {
+    final last = await _lastCommittedBatch(pack.packUid);
+    if (last == null) return false;
+    final totals = last.totalsJson == null
+        ? const <String, dynamic>{}
+        : jsonDecode(last.totalsJson!) as Map<String, dynamic>;
+    return pack.title != (totals['title'] ?? last.sourceName);
+  }
+
+  /// Inserts new chapters and updates known ones in place, which keeps their
+  /// "intro seen" mark. Returns chapter name -> topic id.
+  Future<Map<String, int>> _writeTopics(int packId, ParsedPack pack) async {
+    final known = {
+      for (final t in await (_db.select(
+        _db.topics,
+      )..where((t) => t.packId.equals(packId))).get())
+        t.name: t.id,
+    };
+    final ids = <String, int>{};
+    for (final name in pack.questions.map((q) => q.topic).toSet()) {
+      final intro = pack.chapterIntros[name];
+      final companion = TopicsCompanion.insert(
+        packId: packId,
+        name: name,
+        sortOrder: ids.length,
+        summary: Value(intro?.summary ?? ''),
+        keyPoints: Value(intro?.keyPoints ?? ''),
+        whyEssential: Value(intro?.whyEssential ?? ''),
+      );
+      final knownId = known[name];
+      if (knownId == null) {
+        ids[name] = await _db.into(_db.topics).insert(companion);
+      } else {
+        await (_db.update(
+          _db.topics,
+        )..where((t) => t.id.equals(knownId))).write(companion);
+        ids[name] = knownId;
+      }
+    }
+    return ids;
+  }
+
+  QuestionsCompanion _questionCompanion(
+    StagedChange change,
+    int packId,
+    Map<String, int> topicIds,
+  ) {
+    final json = change.json;
+    return QuestionsCompanion.insert(
+      packId: packId,
+      topicId: topicIds[change.topicName] ?? topicIds.values.first,
+      questionUid: change.questionUid,
+      contentHash: change.row.contentHash,
+      qtype: json['type'] as String? ?? 'mcq',
+      stem: json['question'] as String? ?? '',
+      optionsJson: jsonEncode(json['options'] ?? []),
+      correctJson: jsonEncode(json['correctIndices'] ?? []),
+      explanation: Value(json['explanation'] as String? ?? ''),
+      subtopic: Value(json['subtopic'] as String? ?? ''),
+      difficulty: Value(json['difficulty'] as int? ?? 3),
+      tags: Value((json['tags'] as List?)?.join(',') ?? ''),
+      reference: Value(json['reference'] as String? ?? ''),
+      mediaJson: Value(json['mediaJson'] as String? ?? '[]'),
+      isActive: const Value(true),
+    );
+  }
+
+  /// Hides the questions of [packId] that batch [batchId] doesn't contain, and
+  /// drops chapters nothing belongs to any more.
+  Future<void> _deactivateMissing(int packId, int batchId, int nowMs) async {
+    await _db.customUpdate(
+      '''
+      UPDATE questions SET is_active = 0, updated_at = ?
+      WHERE pack_id = ? AND is_active = 1 AND question_uid NOT IN (
+        SELECT json_extract(canonical_json, '\$.id')
+        FROM staged_questions WHERE batch_id = ?
+      )
+      ''',
+      variables: [
+        Variable.withInt(nowMs),
+        Variable.withInt(packId),
+        Variable.withInt(batchId),
+      ],
+      updates: {_db.questions},
+      updateKind: UpdateKind.update,
+    );
+    await _db.customUpdate(
+      '''
+      DELETE FROM topics WHERE pack_id = ?
+      AND id NOT IN (SELECT topic_id FROM questions WHERE pack_id = ?)
+      ''',
+      variables: [Variable.withInt(packId), Variable.withInt(packId)],
+      updates: {_db.topics},
+      updateKind: UpdateKind.delete,
+    );
+  }
+
+  Future<ImportBatch?> _lastCommittedBatch(String packUid) =>
+      (_db.select(_db.importBatches)
+            ..where(
+              (b) => b.packUid.equals(packUid) & b.state.equals('committed'),
+            )
+            ..orderBy([
+              (b) => OrderingTerm.desc(b.createdAt),
+              (b) => OrderingTerm.desc(b.id),
+            ])
+            ..limit(1))
+          .getSingleOrNull();
 
   /// Cancels any staged/validated batches older than 24 hours.
   Future<int> runJanitor() async {
@@ -336,27 +440,13 @@ class StagingRepository {
 
   /// Checks if the pack has a recent committed import batch that can be undone.
   Future<bool> canUndoImport(String packUid) async {
-    final batch =
-        await (_db.select(_db.importBatches)
-              ..where(
-                (b) => b.packUid.equals(packUid) & b.state.equals('committed'),
-              )
-              ..orderBy([(b) => OrderingTerm.desc(b.createdAt)])
-              ..limit(1))
-            .getSingleOrNull();
+    final batch = await _lastCommittedBatch(packUid);
     return batch != null;
   }
 
   /// Undoes the last committed import batch for a pack, reverting added questions.
   Future<void> undoLastImport(String packUid) async {
-    final batch =
-        await (_db.select(_db.importBatches)
-              ..where(
-                (b) => b.packUid.equals(packUid) & b.state.equals('committed'),
-              )
-              ..orderBy([(b) => OrderingTerm.desc(b.createdAt)])
-              ..limit(1))
-            .getSingleOrNull();
+    final batch = await _lastCommittedBatch(packUid);
 
     if (batch == null) return;
 

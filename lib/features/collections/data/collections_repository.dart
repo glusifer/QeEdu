@@ -37,15 +37,10 @@ class CollectionsRepository {
     return query.watch().asyncMap((rows) async {
       final result = <CollectionWithCount>[];
       for (final c in rows) {
-        final count =
-            await (db.selectOnly(db.collectionItems)
-                  ..addColumns([db.collectionItems.questionId.count()])
-                  ..where(db.collectionItems.collectionId.equals(c.id)))
-                .map(
-                  (row) => row.read(db.collectionItems.questionId.count()) ?? 0,
-                )
-                .getSingle();
-        result.add(CollectionWithCount(collection: c, questionCount: count));
+        final ids = await getQuestionIds(c.id);
+        result.add(
+          CollectionWithCount(collection: c, questionCount: ids.length),
+        );
       }
       return result;
     });
@@ -153,6 +148,7 @@ class CollectionsRepository {
             innerJoin(db.topics, db.topics.id.equalsExp(db.questions.topicId)),
           ])
           ..where(db.collectionItems.collectionId.equals(collectionId))
+          ..where(db.questions.isActive.equals(true))
           ..orderBy([
             OrderingTerm(
               expression: db.collectionItems.addedAt,
@@ -172,18 +168,28 @@ class CollectionsRepository {
     });
   }
 
+  /// The collection's questions, newest first, without those a pack update
+  /// removed.
   Future<List<int>> getQuestionIds(int collectionId) async {
-    final rows =
-        await (db.select(db.collectionItems)
-              ..where((t) => t.collectionId.equals(collectionId))
-              ..orderBy([
-                (t) => OrderingTerm(
-                  expression: t.addedAt,
-                  mode: OrderingMode.desc,
-                ),
-              ]))
-            .get();
-    return rows.map((r) => r.questionId).toList();
+    final id = db.collectionItems.questionId;
+    final query =
+        db.selectOnly(db.collectionItems).join([
+            innerJoin(
+              db.questions,
+              db.questions.id.equalsExp(id),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([id])
+          ..where(db.collectionItems.collectionId.equals(collectionId))
+          ..where(db.questions.isActive.equals(true))
+          ..orderBy([
+            OrderingTerm(
+              expression: db.collectionItems.addedAt,
+              mode: OrderingMode.desc,
+            ),
+          ]);
+    return query.map((row) => row.read(id)!).get();
   }
 }
 

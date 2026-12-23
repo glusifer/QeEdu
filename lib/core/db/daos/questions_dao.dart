@@ -17,13 +17,15 @@ class QuestionsDao extends DatabaseAccessor<QeDatabase>
   QuestionsDao(super.db);
 
   Stream<List<Question>> watchQuestionsForPack(int packId) {
-    return (select(questions)..where((t) => t.packId.equals(packId))).watch();
+    return (select(
+      questions,
+    )..where((t) => t.packId.equals(packId) & t.isActive.equals(true))).watch();
   }
 
   Stream<List<QuestionWithTopic>> watchQuestionsWithTopics(int packId) {
-    final query = select(questions).join([
-      innerJoin(topics, topics.id.equalsExp(questions.topicId)),
-    ])..where(questions.packId.equals(packId));
+    final query = select(questions).join(
+      [innerJoin(topics, topics.id.equalsExp(questions.topicId))],
+    )..where(questions.packId.equals(packId) & questions.isActive.equals(true));
 
     return query.watch().map((rows) {
       return rows.map((row) {

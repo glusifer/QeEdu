@@ -20,22 +20,27 @@ class ImportRepository {
     return existing?.version;
   }
 
-  /// Writes a fully parsed pack to the database using the DB-first chunked staging pipeline.
+  /// Installs [pack], or updates it in place when it is already installed (see
+  /// [StagingRepository.commitBatchChunked]). [batchId] is the batch the pack
+  /// was staged into; without it the pack is staged here.
   /// Progress callback is invoked between 500-question batches.
   Future<void> writeNewPack(
     ParsedPack pack, {
+    int? batchId,
     void Function(int processed, int total)? onProgress,
   }) async {
     final meta = pack.metadata;
     if (meta == null) throw Exception('Cannot write pack without metadata');
 
     final stagingRepo = StagingRepository(_db);
-    final batchId = await stagingRepo.createBatch(
-      sourceType: 'csv',
-      sourceName: meta.title,
-      packUid: meta.packId,
-    );
-    await stagingRepo.stageParsedPack(batchId, pack);
+    if (batchId == null) {
+      batchId = await stagingRepo.createBatch(
+        sourceType: 'csv',
+        sourceName: meta.title,
+        packUid: meta.packId,
+      );
+      await stagingRepo.stageParsedPack(batchId, pack);
+    }
     await stagingRepo.commitBatchChunked(
       batchId: batchId,
       pack: pack,
