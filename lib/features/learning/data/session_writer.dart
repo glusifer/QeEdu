@@ -82,13 +82,7 @@ class SessionWriter {
       );
 
       if (goalNewlyMet) {
-        await db.learningDao.recordAnswerStats(
-          dateKey: keyForDate,
-          isCorrect: false,
-          wasNew: false,
-          responseMs: 0,
-          xpEarned: 30,
-        );
+        await db.learningDao.addBonusXp(dateKey: keyForDate, xp: 30);
         currentTotalXp += 30;
         await db
             .into(db.appMeta)

@@ -363,6 +363,17 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     });
   }
 
+  /// Adds bonus XP to a day that already has answers. Bonus XP is not an
+  /// answer, so no review or accuracy counter moves (audit C-07).
+  Future<void> addBonusXp({required String dateKey, required int xp}) async {
+    await customUpdate(
+      'UPDATE daily_stats SET xp_earned = xp_earned + ? WHERE date_key = ?',
+      variables: [Variable.withInt(xp), Variable.withString(dateKey)],
+      updates: {dailyStats},
+      updateKind: UpdateKind.update,
+    );
+  }
+
   Future<Session?> getActiveSession() async {
     final query = select(sessions)
       ..where((t) => t.state.equals('active'))
