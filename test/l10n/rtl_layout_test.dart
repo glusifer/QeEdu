@@ -1,18 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/qe_option_tile.dart';
 import 'package:qe_edu/features/library/presentation/widgets/pack_card.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
+import 'package:qe_edu/l10n/localizations_delegates.dart';
 
 /// Arabic (RTL) layout details from the Phase 4 device screenshots.
 Widget _arabic(Widget child) => MaterialApp(
   locale: const Locale('ar'),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: qeLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   theme: QeTheme.lightTheme,
   home: Scaffold(body: child),

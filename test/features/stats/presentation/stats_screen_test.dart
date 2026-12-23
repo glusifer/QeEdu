@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 import 'package:qe_edu/features/stats/presentation/stats_screen.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
+import 'package:qe_edu/l10n/localizations_delegates.dart';
 
 void main() {
   testWidgets('StatsScreen renders its tiles correctly', (
@@ -34,7 +35,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: QeTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: qeLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const StatsScreen(),
         ),

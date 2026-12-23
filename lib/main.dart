@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/app.dart';
 import 'package:qe_edu/core/logging/qe_log.dart';
 import 'package:qe_edu/core/presentation/app_restart_scope.dart';

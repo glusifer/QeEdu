@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
@@ -8,6 +8,7 @@ import 'package:qe_edu/features/home/presentation/widgets/due_tiles.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/qe_option_tile.dart';
 import 'package:qe_edu/features/library/presentation/widgets/pack_card.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
+import 'package:qe_edu/l10n/localizations_delegates.dart';
 
 /// Layout at 200 % font size on a phone-width screen (Phase 4 device
 /// screenshots, font_scale 2.0).
@@ -17,7 +18,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: qeLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: QeTheme.lightTheme,
       home: MediaQuery(

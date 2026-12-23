@@ -59,7 +59,7 @@ multiple-choice questions scheduled by a spaced-repetition algorithm (QE-SR).
 ## Getting started
 
 ### Prerequisites
-- Flutter 3.44.1 / Dart 3.12.1 (pinned in `.metadata`)
+- Flutter 3.50.0 / Dart 3.14.0 (pinned in `.metadata`)
 - Android SDK and an Android phone or emulator
 
 ### Run it

@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
@@ -14,6 +14,7 @@ import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/presentation/import_wizard_screen.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:qe_edu/l10n/app_localizations_en.dart';
+import 'package:qe_edu/l10n/localizations_delegates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 String _csv(int version, List<String> rows) =>
@@ -76,7 +77,7 @@ void main() {
         child: MaterialApp(
           theme: QeTheme.lightTheme,
           locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: qeLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: MediaQuery.withClampedTextScaling(
             minScaleFactor: textScale,

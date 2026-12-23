@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/app_router.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
@@ -10,6 +10,7 @@ import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
+import 'package:qe_edu/l10n/localizations_delegates.dart';
 
 /// The root widget of the qeEdu application.
 class QeApp extends ConsumerStatefulWidget {
@@ -116,7 +117,7 @@ class _QeAppState extends ConsumerState<QeApp> {
       reduceMotion: reduceMotion,
       child: MaterialApp.router(
         title: 'QE Edu',
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: qeLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         debugShowCheckedModeBanner: false,
         theme: QeTheme.lightTheme,

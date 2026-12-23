@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/presentation/app_restart_scope.dart';
@@ -16,6 +16,7 @@ import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/library/presentation/pack_detail_screen.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
+import 'package:qe_edu/l10n/localizations_delegates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _TickingClock implements Clock {
@@ -232,7 +233,7 @@ class _App extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp.router(
     routerConfig: _router,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: qeLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
   );
 }

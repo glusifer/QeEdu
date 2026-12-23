@@ -3,7 +3,7 @@
 First off, thank you for considering contributing to qeEdu! It's people like you that make qeEdu a great tool for the engineering community.
 
 ## Development Setup
-1. **Prerequisites:** Flutter SDK (`^3.12.1`) and Dart.
+1. **Prerequisites:** Flutter 3.50.0 (Dart 3.14.0).
 2. **Clone the repo:** `git clone https://github.com/glusifer/QeEdu.git`
 3. **Install Dependencies:** `flutter pub get`
 4. **Code Generation:** `dart run build_runner build --delete-conflicting-outputs`

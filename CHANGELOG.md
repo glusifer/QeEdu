@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Importing a pack that is already installed shows how many questions are
   new, changed and removed before anything is written.
 - Hosted CI was replaced by a local check script (`tool/check.dart`).
+- Built with Flutter 3.50.0. Material widgets now come from the separate
+  `material_ui` package; go_router moved to 18, the Android Gradle plugin to
+  9.3.1, Gradle to 9.5.0 and Kotlin to 2.4.20. `custom_lint` and
+  `riverpod_lint` were dropped because they crash on Dart 3.14.
 
 ### Fixed
 - Updating a pack keeps progress, notes, stars and certification links.

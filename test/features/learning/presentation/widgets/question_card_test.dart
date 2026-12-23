@@ -1,13 +1,14 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/qe_option_tile.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/question_card.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
+import 'package:qe_edu/l10n/localizations_delegates.dart';
 
 Question _question() => Question(
   id: 1,
@@ -37,7 +38,7 @@ Widget _card({
   child: MaterialApp(
     theme: QeTheme.lightTheme,
     locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: qeLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SingleChildScrollView(
@@ -110,7 +111,7 @@ void main() {
   testWidgets('a wrong pick is labelled as your answer (U-7)', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: qeLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: QeTheme.lightTheme,
         home: Scaffold(
