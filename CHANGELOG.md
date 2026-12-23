@@ -33,6 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Android system backup keeps the study database.
 - Release builds are signed with the Play upload key only.
 - The backup file records the real app version.
+- Missed days are recorded on the right dates: the last completed day stays
+  completed, and opening the app between midnight and 04:00 no longer ends a
+  streak.
 - Reaching the daily goal no longer counts as an extra wrong answer in the
   day's statistics.
 

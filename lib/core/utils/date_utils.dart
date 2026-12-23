@@ -18,11 +18,16 @@ DateTime logicalDayEnd(DateTime now) {
 
 /// Computes the date key for a given local date based on the logical day (starts 04:00 AM).
 /// Typically used to track daily goals and intake limits per local timezone.
-String dateKey(DateTime localDate) {
-  final start = logicalDayStart(localDate);
-  final year = start.year.toString().padLeft(4, '0');
-  final month = start.month.toString().padLeft(2, '0');
-  final day = start.day.toString().padLeft(2, '0');
+String dateKey(DateTime localDate) =>
+    calendarDateKey(logicalDayStart(localDate));
+
+/// The `yyyy-MM-dd` key of [date]'s own calendar date. Use it for a date that
+/// already names a logical day (such as a parsed key): [dateKey] would read
+/// its midnight as the day before.
+String calendarDateKey(DateTime date) {
+  final year = date.year.toString().padLeft(4, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
   return '$year-$month-$day';
 }
 
