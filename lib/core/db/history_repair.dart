@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
 
@@ -24,17 +25,28 @@ Future<void> repairHistoryOnce(QeDatabase db) => db.transaction(() async {
   ''');
 
   // The goal bonus counted as one more answer than the log has for that day.
-  await db.customStatement('''
-    WITH logged AS MATERIALIZED (
-      SELECT date(reviewed_at / 1000, 'unixepoch', 'localtime', '-4 hours')
-        AS day, COUNT(*) AS answers
-      FROM review_log GROUP BY day
-    )
-    UPDATE daily_stats SET reviews_done = reviews_done - 1
-    WHERE goal_met = 1 AND (date_key, reviews_done) IN (
-      SELECT day, answers + 1 FROM logged
-    )
-  ''');
+  // Days are worked out here, not in SQL: 'localtime' is missing from some
+  // SQLite builds, and there it silently gives no date at all.
+  final reviewedAt = db.reviewLog.reviewedAt;
+  final logged = <String, int>{};
+  for (final row in await (db.selectOnly(
+    db.reviewLog,
+  )..addColumns([reviewedAt])).get()) {
+    final day = dateKey(
+      DateTime.fromMillisecondsSinceEpoch(row.read(reviewedAt)!),
+    );
+    logged[day] = (logged[day] ?? 0) + 1;
+  }
+  final metDays = await (db.select(
+    db.dailyStats,
+  )..where((t) => t.goalMet.equals(true))).get();
+  for (final day in metDays) {
+    final answers = logged[day.dateKey];
+    if (answers == null || day.reviewsDone != answers + 1) continue;
+    await (db.update(db.dailyStats)
+          ..where((t) => t.dateKey.equals(day.dateKey)))
+        .write(DailyStatsCompanion(reviewsDone: Value(answers)));
+  }
 
   // A completed day read as missed had also reset the streak. Count it again
   // from the days; it is only raised, never lowered.
