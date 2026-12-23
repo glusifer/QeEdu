@@ -168,7 +168,8 @@ void main() {
     // Real file and database work: real time has to pass, and the test's own
     // clock has to move for what was started inside it.
     Future<void> settleUntil(bool Function() done) async {
-      for (var i = 0; i < 100 && !done(); i++) {
+      final watch = Stopwatch()..start();
+      while (!done() && watch.elapsed < const Duration(seconds: 30)) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );

@@ -57,6 +57,22 @@ void main() {
     await temp.delete(recursive: true);
   });
 
+  /// Lets real file and database work run until [done], for at most 30 s. How
+  /// long an update takes depends on the machine, so no fixed delay is safe.
+  Future<void> waitFor(
+    WidgetTester tester,
+    Future<bool> Function() done,
+  ) async {
+    final watch = Stopwatch()..start();
+    while (watch.elapsed < const Duration(seconds: 30)) {
+      if ((await tester.runAsync(done))!) return;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+  }
+
   Future<ProviderContainer> openPreview(
     WidgetTester tester,
     String csv, {
@@ -107,11 +123,11 @@ void main() {
     expect(find.textContaining('are kept'), findsOneWidget);
     expect(find.textContaining('older'), findsNothing);
 
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Update pack'));
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    });
-    await tester.pump();
+    await tester.tap(find.text('Update pack'));
+    await waitFor(
+      tester,
+      () async => find.text('Import Successful!').evaluate().isNotEmpty,
+    );
 
     expect(find.text('Import Successful!'), findsOneWidget);
     expect(find.text('Undo update'), findsOneWidget);
@@ -137,16 +153,12 @@ void main() {
 
     await tester.tap(find.text('Update pack'));
     await tester.pumpWidget(const SizedBox());
-    for (var i = 0; i < 50; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      await tester.pump(const Duration(milliseconds: 10));
-    }
+    Future<int> version() async =>
+        (await db.select(db.packs).getSingle()).version;
+    await waitFor(tester, () async => await version() == 3);
 
     expect(tester.takeException(), isNull);
-    final pack = await tester.runAsync(() => db.select(db.packs).getSingle());
-    expect(pack!.version, 3);
+    expect(await tester.runAsync(version), 3);
   });
 
   testWidgets('says when the file is older or changes nothing', (tester) async {
