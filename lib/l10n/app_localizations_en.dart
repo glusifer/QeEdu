@@ -877,6 +877,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get undo => 'Undo';
+
+  @override
+  String get undoUpdate => 'Undo update';
+
+  @override
+  String get undoing => 'Undoing…';
+
+  @override
+  String packDeleted(String title) {
+    return '\"$title\" deleted';
+  }
+
+  @override
+  String get deletingPack => 'Deleting pack…';
+
+  @override
+  String get safetyCopies => 'Safety copies';
+
+  @override
+  String get safetyCopiesDescription =>
+      'Made automatically before a pack update, a pack deletion or a restore. The last 3 are kept.';
+
+  @override
+  String get noSafetyCopies => 'No safety copies yet';
+
+  @override
   String restoreFailed(String error) {
     return 'Restore failed: $error';
   }

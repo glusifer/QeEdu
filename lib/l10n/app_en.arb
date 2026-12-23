@@ -502,6 +502,21 @@
       }
     }
   },
+  "undo": "Undo",
+  "undoUpdate": "Undo update",
+  "undoing": "Undoing…",
+  "packDeleted": "\"{title}\" deleted",
+  "@packDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deletingPack": "Deleting pack…",
+  "safetyCopies": "Safety copies",
+  "safetyCopiesDescription": "Made automatically before a pack update, a pack deletion or a restore. The last 3 are kept.",
+  "noSafetyCopies": "No safety copies yet",
   "restoreFailed": "Restore failed: {error}",
   "@restoreFailed": {
     "placeholders": {

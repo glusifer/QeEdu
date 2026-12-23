@@ -887,6 +887,33 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get undoUpdate => 'Aktualisierung rückgängig machen';
+
+  @override
+  String get undoing => 'Wird rückgängig gemacht…';
+
+  @override
+  String packDeleted(String title) {
+    return '„$title“ gelöscht';
+  }
+
+  @override
+  String get deletingPack => 'Paket wird gelöscht…';
+
+  @override
+  String get safetyCopies => 'Sicherheitskopien';
+
+  @override
+  String get safetyCopiesDescription =>
+      'Werden automatisch vor dem Aktualisieren oder Löschen eines Pakets und vor einer Wiederherstellung erstellt. Die letzten 3 bleiben erhalten.';
+
+  @override
+  String get noSafetyCopies => 'Noch keine Sicherheitskopien';
+
+  @override
   String restoreFailed(String error) {
     return 'Wiederherstellung fehlgeschlagen: $error';
   }

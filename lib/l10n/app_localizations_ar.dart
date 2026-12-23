@@ -920,6 +920,33 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get undo => 'تراجع';
+
+  @override
+  String get undoUpdate => 'التراجع عن التحديث';
+
+  @override
+  String get undoing => 'جارٍ التراجع…';
+
+  @override
+  String packDeleted(String title) {
+    return 'تم حذف \"$title\"';
+  }
+
+  @override
+  String get deletingPack => 'جارٍ حذف الحزمة…';
+
+  @override
+  String get safetyCopies => 'نسخ الأمان';
+
+  @override
+  String get safetyCopiesDescription =>
+      'تُنشأ تلقائيًا قبل تحديث حزمة أو حذفها وقبل الاستعادة. يُحتفظ بآخر 3 نسخ.';
+
+  @override
+  String get noSafetyCopies => 'لا توجد نسخ أمان بعد';
+
+  @override
   String restoreFailed(String error) {
     return 'فشلت الاستعادة: $error';
   }

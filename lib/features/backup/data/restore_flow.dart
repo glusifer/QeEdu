@@ -22,7 +22,11 @@ class RestoreFlow {
   /// Prompts the user to pick a backup file and attempts to restore it.
   /// Throws [RestoreException] if validation fails.
   /// Needs the current [QeDatabase] to check schema versions and close it.
-  static Future<bool> pickAndRestore(QeDatabase currentDb, Clock clock) async {
+  static Future<bool> pickAndRestore(
+    QeDatabase currentDb,
+    Clock clock, {
+    Future<void> Function()? beforeSwap,
+  }) async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['qebackup'],
@@ -33,7 +37,12 @@ class RestoreFlow {
     }
 
     final backupFile = File(result.files.single.path!);
-    return await executeRestore(backupFile, currentDb, clock);
+    return await executeRestore(
+      backupFile,
+      currentDb,
+      clock,
+      beforeSwap: beforeSwap,
+    );
   }
 
   /// The only files a backup contains (see BackupService).
@@ -43,6 +52,9 @@ class RestoreFlow {
   /// version, settings), and only then closes the live database and swaps
   /// the file in, rolling back on failure. Returns true on success; the
   /// caller must then restart the app's providers.
+  ///
+  /// [beforeSwap] runs once the backup is known to be good, while the live
+  /// database is still open.
   static Future<bool> executeRestore(
     File backupFile,
     QeDatabase currentDb,
@@ -50,6 +62,7 @@ class RestoreFlow {
     Directory? tempDir,
     Directory? appDocDir,
     SharedPreferences? prefs,
+    Future<void> Function()? beforeSwap,
   }) async {
     tempDir ??= await getTemporaryDirectory();
     final restoreId = clock.now().millisecondsSinceEpoch;
@@ -124,6 +137,8 @@ class RestoreFlow {
           throw RestoreException('Invalid backup format: unreadable settings');
         }
       }
+
+      await beforeSwap?.call();
 
       // 5. Swap. The WAL and shared-memory files go with the old database:
       // left behind, SQLite would replay them onto the restored one.

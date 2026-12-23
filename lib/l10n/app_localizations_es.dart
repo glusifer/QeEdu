@@ -885,6 +885,33 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get undo => 'Deshacer';
+
+  @override
+  String get undoUpdate => 'Deshacer actualización';
+
+  @override
+  String get undoing => 'Deshaciendo…';
+
+  @override
+  String packDeleted(String title) {
+    return '«$title» eliminado';
+  }
+
+  @override
+  String get deletingPack => 'Eliminando paquete…';
+
+  @override
+  String get safetyCopies => 'Copias de seguridad previas';
+
+  @override
+  String get safetyCopiesDescription =>
+      'Se crean automáticamente antes de actualizar o eliminar un paquete o de restaurar. Se guardan las 3 últimas.';
+
+  @override
+  String get noSafetyCopies => 'Aún no hay copias previas';
+
+  @override
   String restoreFailed(String error) {
     return 'Error en la restauración: $error';
   }

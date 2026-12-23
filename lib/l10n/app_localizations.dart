@@ -1515,6 +1515,54 @@ abstract class AppLocalizations {
   /// **'Backup failed: {error}'**
   String backupFailed(String error);
 
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @undoUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo update'**
+  String get undoUpdate;
+
+  /// No description provided for @undoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Undoing…'**
+  String get undoing;
+
+  /// No description provided for @packDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" deleted'**
+  String packDeleted(String title);
+
+  /// No description provided for @deletingPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting pack…'**
+  String get deletingPack;
+
+  /// No description provided for @safetyCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety copies'**
+  String get safetyCopies;
+
+  /// No description provided for @safetyCopiesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Made automatically before a pack update, a pack deletion or a restore. The last 3 are kept.'**
+  String get safetyCopiesDescription;
+
+  /// No description provided for @noSafetyCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'No safety copies yet'**
+  String get noSafetyCopies;
+
   /// No description provided for @restoreFailed.
   ///
   /// In en, this message translates to:

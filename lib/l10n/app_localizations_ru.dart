@@ -905,6 +905,33 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get undo => 'Отменить';
+
+  @override
+  String get undoUpdate => 'Отменить обновление';
+
+  @override
+  String get undoing => 'Отмена…';
+
+  @override
+  String packDeleted(String title) {
+    return '«$title» удалён';
+  }
+
+  @override
+  String get deletingPack => 'Удаление набора…';
+
+  @override
+  String get safetyCopies => 'Страховочные копии';
+
+  @override
+  String get safetyCopiesDescription =>
+      'Создаются автоматически перед обновлением или удалением набора и перед восстановлением. Хранятся последние 3.';
+
+  @override
+  String get noSafetyCopies => 'Страховочных копий пока нет';
+
+  @override
   String restoreFailed(String error) {
     return 'Не удалось восстановить: $error';
   }

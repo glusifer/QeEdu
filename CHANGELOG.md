@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A safety copy of all study data is made before a pack update, a pack
+  deletion and a restore. The first two offer Undo right away; the last three
+  copies are under Settings, Safety copies.
+
 ### Changed
 - Android only: the iOS, Windows, Linux, macOS and web builds were removed.
 - The home-screen widget was removed.

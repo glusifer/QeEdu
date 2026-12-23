@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:isolate';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,8 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/services/file_picker_service.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
+import 'package:qe_edu/features/backup/presentation/undo_to_safety_copy.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/data/staging_repository.dart';
@@ -41,6 +44,9 @@ class ImportState {
   /// What the update would change, for the learner to confirm.
   final DiffResult? diff;
 
+  /// All study data as it was before the update, to undo it.
+  final File? safetyCopy;
+
   const ImportState({
     this.step = ImportStep.pick,
     this.filePath,
@@ -50,6 +56,7 @@ class ImportState {
     this.errorMsg,
     this.existingVersion,
     this.diff,
+    this.safetyCopy,
   });
 
   bool get isUpdate => existingVersion != null;
@@ -63,6 +70,7 @@ class ImportState {
     String? errorMsg,
     int? existingVersion,
     DiffResult? diff,
+    File? safetyCopy,
   }) {
     return ImportState(
       step: step ?? this.step,
@@ -73,6 +81,7 @@ class ImportState {
       errorMsg: errorMsg,
       existingVersion: existingVersion ?? this.existingVersion,
       diff: diff ?? this.diff,
+      safetyCopy: safetyCopy ?? this.safetyCopy,
     );
   }
 }
@@ -198,25 +207,35 @@ class ImportNotifier extends StateNotifier<ImportState> {
     state = state.copyWith(step: ImportStep.write, writeProgress: 0.0);
 
     try {
+      // Read now: leaving the screen disposes this notifier, and the import
+      // still has to finish.
       final repo = ref.read(importRepositoryProvider);
+      final db = ref.read(dbProvider);
+      final achEngine = ref.read(achievementEngineProvider);
+      final batchId = state.batchId;
+
+      if (state.isUpdate) {
+        final copy = await ref.read(safetyBackupProvider).create();
+        if (mounted) state = state.copyWith(safetyCopy: copy);
+      }
       await repo.writeNewPack(
         pack,
-        batchId: state.batchId,
+        batchId: batchId,
         onProgress: (processed, total) {
-          state = state.copyWith(writeProgress: processed / total);
+          if (mounted) state = state.copyWith(writeProgress: processed / total);
         },
       );
 
-      final db = ref.read(dbProvider);
       final activeCount = await db
           .select(db.packs)
           .get()
           .then((value) => value.where((p) => !p.isArchived).length);
-      final achEngine = ref.read(achievementEngineProvider);
       await achEngine.evaluateImport(activeCount);
 
+      if (!mounted) return;
       state = state.copyWith(step: ImportStep.complete, writeProgress: 1.0);
     } catch (e) {
+      if (!mounted) return;
       state = state.copyWith(
         step: ImportStep.validationReport,
         errorMsg: l10n.importFailed(e.toString()),
@@ -454,7 +473,9 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
             children: [
               Text(context.l10n.writingToDatabase),
               const SizedBox(height: 16),
-              LinearProgressIndicator(value: state.writeProgress),
+              LinearProgressIndicator(
+                value: state.writeProgress == 0 ? null : state.writeProgress,
+              ),
             ],
           ),
         );
@@ -479,6 +500,19 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                 onPressed: () => context.go('/library'),
                 child: Text(context.l10n.goToLibrary),
               ),
+              if (state.safetyCopy case final copy?) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  icon: const Icon(Icons.undo),
+                  label: Text(context.l10n.undoUpdate),
+                  onPressed: () => unawaited(
+                    undoToSafetyCopy(
+                      Navigator.of(context, rootNavigator: true).context,
+                      copy,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         );

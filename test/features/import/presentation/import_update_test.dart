@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +8,7 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/presentation/import_wizard_screen.dart';
@@ -28,18 +31,30 @@ ${rows.map((r) => '$r,A,B,A,Because,Audits').join('\n')}''';
 void main() {
   late QeDatabase db;
   late SharedPreferences prefs;
+  late Directory temp;
+  late SafetyBackupService safety;
 
   setUp(() async {
+    temp = await Directory.systemTemp.createTemp('import_update_test');
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     db = QeDatabase.forTesting(NativeDatabase.memory());
+    safety = SafetyBackupService(
+      db,
+      const SystemClock(),
+      folder: Directory('${temp.path}/safety'),
+      tempDir: temp,
+    );
     final v2 = await PackCsvParser().parseString(
       _csv(2, ['q1,single,One', 'q2,single,Two', 'q3,single,Three']),
     );
     await ImportRepository(db, const SystemClock()).writeNewPack(v2);
   });
 
-  tearDown(() => db.close());
+  tearDown(() async {
+    await db.close();
+    await temp.delete(recursive: true);
+  });
 
   Future<ProviderContainer> openPreview(
     WidgetTester tester,
@@ -51,6 +66,7 @@ void main() {
       overrides: [
         dbProvider.overrideWithValue(db),
         sharedPreferencesProvider.overrideWithValue(prefs),
+        safetyBackupProvider.overrideWithValue(safety),
       ],
     );
     addTearDown(container.dispose);
@@ -97,6 +113,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('Import Successful!'), findsOneWidget);
+    expect(find.text('Undo update'), findsOneWidget);
+    expect(await tester.runAsync(safety.list), hasLength(1));
     final questions = await tester.runAsync(
       () => db.select(db.questions).get(),
     );
@@ -109,6 +127,25 @@ void main() {
         'q4': 'Four true',
       },
     );
+  });
+
+  testWidgets('an update finishes when the learner leaves the screen', (
+    tester,
+  ) async {
+    await openPreview(tester, _csv(3, ['q1,single,Reworded']));
+
+    await tester.tap(find.text('Update pack'));
+    await tester.pumpWidget(const SizedBox());
+    for (var i = 0; i < 50; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+
+    expect(tester.takeException(), isNull);
+    final pack = await tester.runAsync(() => db.select(db.packs).getSingle());
+    expect(pack!.version, 3);
   });
 
   testWidgets('says when the file is older or changes nothing', (tester) async {
