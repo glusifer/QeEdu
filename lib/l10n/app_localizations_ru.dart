@@ -29,9 +29,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get startOver => 'Начать заново';
 
   @override
-  String get dragDropQecsvHere => 'Перетащите QE-CSV сюда';
-
-  @override
   String get pickQecsvFile => 'Выбрать файл QE-CSV';
 
   @override
@@ -267,16 +264,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Перезапустите приложение для применения восстановленных данных';
 
   @override
-  String get exitApp => 'Выйти из приложения';
-
-  @override
   String get restartApp => 'Перезапустить приложение';
-
-  @override
-  String get replayOnboarding => 'Повторить введение';
-
-  @override
-  String get viewTheIntroductoryScreensAgain => 'Показать вводные экраны снова';
 
   @override
   String get about => 'О приложении';
@@ -1069,18 +1057,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get activePacks => 'Активные пакеты';
 
   @override
-  String get welcome => 'Добро пожаловать';
-
-  @override
-  String get onboarding => 'Знакомство';
-
-  @override
-  String get welcomeToQeEdu => 'Добро пожаловать в QE Edu!';
-
-  @override
-  String get getStarted => 'Начать';
-
-  @override
   String get appFailedToStart => 'Не удалось запустить qeEdu';
 
   @override
@@ -1243,11 +1219,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String masteredCount(int count) {
     return 'Освоено: $count';
-  }
-
-  @override
-  String weekShortLabel(String week) {
-    return 'Н$week';
   }
 
   @override

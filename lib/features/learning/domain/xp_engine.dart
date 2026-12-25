@@ -69,9 +69,4 @@ class XpEngine {
     }
     return L - 1; // Return the largest valid L
   }
-
-  /// Helper to get the XP requirement for a specific level
-  static int xpForLevel(int L) {
-    return 250 * L * (L - 1);
-  }
 }

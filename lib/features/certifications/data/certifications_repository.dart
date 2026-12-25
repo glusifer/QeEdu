@@ -103,24 +103,6 @@ class CertificationsRepository {
     return rows.map((r) => r.packId).toSet();
   }
 
-  /// Maps packId -> certification name, for the Library grouping header.
-  /// Packs with no linked certification are simply absent from the map.
-  Future<Map<int, String>> getPackCertificationNames() async {
-    final query = db.select(db.certificationPacks).join([
-      innerJoin(
-        db.certifications,
-        db.certifications.id.equalsExp(db.certificationPacks.certId),
-      ),
-    ]);
-    final rows = await query.get();
-    return {
-      for (final r in rows)
-        r.readTable(db.certificationPacks).packId: r
-            .readTable(db.certifications)
-            .name,
-    };
-  }
-
   /// Groups all non-deleted packs by their linked certification, sorted by
   /// nearest exam date first; packs without a certification sort last.
   Stream<List<PackGroup>> watchPackGroups() {

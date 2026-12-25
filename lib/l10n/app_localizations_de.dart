@@ -29,9 +29,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get startOver => 'Von vorne beginnen';
 
   @override
-  String get dragDropQecsvHere => 'QE-CSV hier ablegen';
-
-  @override
   String get pickQecsvFile => 'QE-CSV-Datei auswählen';
 
   @override
@@ -263,17 +260,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bitte starte die App neu, um die wiederhergestellten Daten anzuwenden';
 
   @override
-  String get exitApp => 'App beenden';
-
-  @override
   String get restartApp => 'App neu starten';
-
-  @override
-  String get replayOnboarding => 'Einführung wiederholen';
-
-  @override
-  String get viewTheIntroductoryScreensAgain =>
-      'Einführungsbildschirme erneut anzeigen';
 
   @override
   String get about => 'Über die App';
@@ -1051,18 +1038,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get activePacks => 'Aktive Pakete';
 
   @override
-  String get welcome => 'Willkommen';
-
-  @override
-  String get onboarding => 'Einführung';
-
-  @override
-  String get welcomeToQeEdu => 'Willkommen bei QE Edu!';
-
-  @override
-  String get getStarted => 'Los geht\'s';
-
-  @override
   String get appFailedToStart => 'qeEdu konnte nicht gestartet werden';
 
   @override
@@ -1219,11 +1194,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String masteredCount(int count) {
     return '$count gemeistert';
-  }
-
-  @override
-  String weekShortLabel(String week) {
-    return 'KW$week';
   }
 
   @override

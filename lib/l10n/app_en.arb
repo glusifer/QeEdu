@@ -6,7 +6,6 @@
   "profile": "Profile",
   "importContent": "Import Content",
   "startOver": "Start Over",
-  "dragDropQecsvHere": "Drag & Drop QE-CSV Here",
   "pickQecsvFile": "Pick QE-CSV File",
   "parsingAndValidating": "Parsing and Validating...",
   "cancel": "Cancel",
@@ -92,10 +91,7 @@
   "restore": "Restore",
   "restoreSuccessful": "Restore Successful",
   "pleaseRestartTheAppToApplyTheRestoredData": "Please restart the app to apply the restored data",
-  "exitApp": "Exit App",
   "restartApp": "Restart app",
-  "replayOnboarding": "Replay Onboarding",
-  "viewTheIntroductoryScreensAgain": "View the introductory screens again",
   "about": "About",
   "noData": "No Data",
   "noActivityDataYet": "No activity data yet",
@@ -605,10 +601,6 @@
   "reviews": "Reviews",
   "bestStreak": "Best Streak",
   "activePacks": "Active Packs",
-  "welcome": "Welcome",
-  "onboarding": "Onboarding",
-  "welcomeToQeEdu": "Welcome to QE Edu!",
-  "getStarted": "Get Started",
   "appFailedToStart": "qeEdu failed to start",
   "errorDetailsCopied": "Error details copied to clipboard",
   "copyDetails": "Copy Details",
@@ -685,14 +677,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "weekShortLabel": "W{week}",
-  "@weekShortLabel": {
-    "placeholders": {
-      "week": {
-        "type": "String"
       }
     }
   },

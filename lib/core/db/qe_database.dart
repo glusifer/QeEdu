@@ -12,7 +12,6 @@ import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 import 'daos/learning_dao.dart';
 import 'daos/packs_dao.dart';
 import 'daos/questions_dao.dart';
-import 'daos/sessions_dao.dart';
 import 'history_repair.dart';
 import 'tables.dart';
 
@@ -39,7 +38,7 @@ part 'qe_database.g.dart';
     Certifications,
     CertificationPacks,
   ],
-  daos: [PacksDao, QuestionsDao, SessionsDao, LearningDao],
+  daos: [PacksDao, QuestionsDao, LearningDao],
 )
 class QeDatabase extends _$QeDatabase {
   QeDatabase() : super(_openConnection());

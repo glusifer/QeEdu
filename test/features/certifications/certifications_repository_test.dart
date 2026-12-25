@@ -189,17 +189,5 @@ void main() {
         expect(certified.last.certification!.id, farId);
       },
     );
-
-    test(
-      'getPackCertificationNames maps packId to certification name',
-      () async {
-        final packA = await insertPack('a');
-        final certId = await repo.createCertification(name: 'CKA');
-        await repo.linkPack(certId, packA);
-
-        final map = await repo.getPackCertificationNames();
-        expect(map[packA], 'CKA');
-      },
-    );
   });
 }

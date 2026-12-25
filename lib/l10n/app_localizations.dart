@@ -141,12 +141,6 @@ abstract class AppLocalizations {
   /// **'Start Over'**
   String get startOver;
 
-  /// No description provided for @dragDropQecsvHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag & Drop QE-CSV Here'**
-  String get dragDropQecsvHere;
-
   /// No description provided for @pickQecsvFile.
   ///
   /// In en, this message translates to:
@@ -532,29 +526,11 @@ abstract class AppLocalizations {
   /// **'Please restart the app to apply the restored data'**
   String get pleaseRestartTheAppToApplyTheRestoredData;
 
-  /// No description provided for @exitApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Exit App'**
-  String get exitApp;
-
   /// No description provided for @restartApp.
   ///
   /// In en, this message translates to:
   /// **'Restart app'**
   String get restartApp;
-
-  /// No description provided for @replayOnboarding.
-  ///
-  /// In en, this message translates to:
-  /// **'Replay Onboarding'**
-  String get replayOnboarding;
-
-  /// No description provided for @viewTheIntroductoryScreensAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'View the introductory screens again'**
-  String get viewTheIntroductoryScreensAgain;
 
   /// No description provided for @about.
   ///
@@ -1780,30 +1756,6 @@ abstract class AppLocalizations {
   /// **'Active Packs'**
   String get activePacks;
 
-  /// No description provided for @welcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome'**
-  String get welcome;
-
-  /// No description provided for @onboarding.
-  ///
-  /// In en, this message translates to:
-  /// **'Onboarding'**
-  String get onboarding;
-
-  /// No description provided for @welcomeToQeEdu.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to QE Edu!'**
-  String get welcomeToQeEdu;
-
-  /// No description provided for @getStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Get Started'**
-  String get getStarted;
-
   /// No description provided for @appFailedToStart.
   ///
   /// In en, this message translates to:
@@ -2091,12 +2043,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} mastered'**
   String masteredCount(int count);
-
-  /// No description provided for @weekShortLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'W{week}'**
-  String weekShortLabel(String week);
 
   /// No description provided for @activityHeatmap.
   ///
