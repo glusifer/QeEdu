@@ -4,7 +4,6 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
@@ -13,6 +12,7 @@ import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
 import 'package:qe_edu/features/learning/data/session_writer.dart';
 import 'package:qe_edu/features/learning/domain/answer_processor.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
+import 'package:qe_edu/features/learning/domain/learning_providers.dart';
 import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
@@ -696,14 +696,16 @@ class SessionArgs {
 final sessionStateProvider = StateNotifierProvider.autoDispose
     .family<SessionStateNotifier, SessionState, SessionArgs>((ref, args) {
       final db = ref.watch(dbProvider);
-      final config = ref.watch(srsConfigProvider);
+      // Read, not watched: a session keeps the settings it started with. A
+      // change would rebuild it and lose the learner's place.
+      final config = ref.read(srsConfigProvider);
       final queueBuilder = SessionQueueBuilder(db: db, config: config);
       final engine = QeSREngine(
         config: config,
-        useGentleSteps: ref.watch(gentleStepsProvider),
+        useGentleSteps: ref.read(gentleStepsProvider),
       );
       final gradeDeriver = GradeDeriver(config);
-      final streakEngine = ref.watch(streakEngineProvider);
+      final streakEngine = ref.read(streakEngineProvider);
 
       return SessionStateNotifier(
         db: db,

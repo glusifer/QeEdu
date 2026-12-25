@@ -105,3 +105,12 @@ Future<void> logAnswer(
         stateAfter: Value(stateAfter),
       ),
     );
+
+/// A question in review that is marked weak and isn't due.
+const weakReview = ReviewStatesCompanion(
+  srsState: Value('review'),
+  intervalDays: Value(5),
+  isWeak: Value(true),
+  lastReviewedAt: Value(0),
+  dueAt: Value(8640000000000000),
+);
