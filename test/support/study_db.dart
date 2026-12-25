@@ -89,6 +89,7 @@ Future<void> logAnswer(
   String kind = 'scheduled',
   String stateBefore = 'review',
   String stateAfter = 'review',
+  (int, int)? interval,
 }) => db
     .into(db.reviewLog)
     .insert(
@@ -103,6 +104,8 @@ Future<void> logAnswer(
         reviewKind: kind,
         stateBefore: Value(stateBefore),
         stateAfter: Value(stateAfter),
+        intervalBefore: Value(interval?.$1),
+        intervalAfter: Value(interval?.$2),
       ),
     );
 

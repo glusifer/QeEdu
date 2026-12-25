@@ -139,8 +139,10 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     final weakCount = await db.learningDao.getWeakCount();
 
     // Check yesterday's freeze consumed
-    final yesterday = logicalDayStart(now).subtract(const Duration(days: 1));
-    final yesterdayStr = dateKey(yesterday);
+    final today = logicalDayStart(now);
+    final yesterdayStr = calendarDateKey(
+      DateTime(today.year, today.month, today.day - 1),
+    );
     final yesterdayRow = await (db.select(
       db.dailyStats,
     )..where((t) => t.dateKey.equals(yesterdayStr))).getSingleOrNull();

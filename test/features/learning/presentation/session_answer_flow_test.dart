@@ -237,7 +237,7 @@ void main() {
 
     final stats = StatsRepository(db, clock);
     expect((await stats.getRetention(30)).matureRate, 1);
-    expect((await stats.getLearningVelocity(12)).single.count, 1);
+    expect((await stats.getLearningVelocity(12)).last.count, 1);
   });
 
   test('time away from the app is not response time (O-02)', () async {

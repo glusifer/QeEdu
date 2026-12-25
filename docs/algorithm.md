@@ -119,7 +119,8 @@ If answered `d` days late and correct, SM-2 credit for the extra elapsed time: e
 
 ## 13.7 Review cycles & the day boundary
 
-- **13.7.1** "Due today" = `due_at ≤ endOfToday(23:59:59.999 local)`. Overdue items remain due until answered.
+- **13.7.0** A study day starts at **04:00 local** and is named by the calendar date it starts on (`date_key`). "Today", "tomorrow" and "per day" mean this day everywhere: queues, limits, streaks, statistics and reminders.
+- **13.7.1** "Due today" = `due_at` falls before the next study day starts. Overdue items remain due until answered.
 - **13.7.2** New-question intake counts against `dailyNewLimit` per local `date_key` (count of `was_new` logs today).
 - **13.7.3** Nothing is ever auto-buried or auto-skipped; the queue never expires (rejected Anki's bury/leech-suspend automation — silent removal erodes trust).
 - **13.7.4** Clock changes/timezone travel: date_keys are computed from local time at the moment of the event; no retroactive rewrites (§15.6.3 for notifications).
@@ -187,7 +188,7 @@ Applied to the **session total** (per-answer sums + bonuses), rounded down: stre
 ## 13.12 Streaks & daily goal
 
 1. **13.12.1** A day is **complete** when `reviews_done(date_key) ≥ dailyGoalReviews` **or** (`reviews_done ≥ 1` ∧ no review/learning items remain due that day ∧ new intake exhausted `min(dailyNewLimit, fresh available)`) — the "small backlog day" clause so users with 3 due items can keep streaks by clearing them.
-2. **13.12.2** Day = local date_key; boundary midnight local (§11.2). Goal changes apply from the current day forward.
+2. **13.12.2** Day = local date_key, which starts at 04:00 (§13.7.0). Goal changes apply from the current day forward.
 3. **13.12.3** Evaluation is transactional with each review write; `streak_current`/`streak_best`/`daily_stats.goal_met` updated immediately (no end-of-day job needed for *completing*).
 4. **13.12.4 Freezes:** earn 1 per 7 consecutive completed days (at day 7, 14, …), stored max 2. Consumption check runs at first app open of a new day (§13.12.5): for each missed calendar day since `last_open_date_key` (exclusive) that broke completion, consume one freeze and write a `daily_stats` row (`goal_met=0, freeze_consumed=1`, streak preserved); if none left → `streak_current=0`. Multiple missed days consume multiple freezes in date order.
 5. **13.12.5** Trigger points for the catch-up evaluation: app bootstrap, app resume from background, and before any Home render where `last_open_date_key ≠ today`. Idempotent by design (keyed on date rows).

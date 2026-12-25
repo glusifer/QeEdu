@@ -41,23 +41,14 @@ class StreakEngine {
 
       if (dueLearning.isEmpty && dueReview.isEmpty) {
         // Also check new intake exhausted
-        final startOfTodayMs = DateTime.fromMillisecondsSinceEpoch(nowMs)
-            .copyWith(hour: 0, minute: 0, second: 0, millisecond: 0)
-            .millisecondsSinceEpoch;
-        final newSeenToday = await db.learningDao.getNewSeenToday(
-          startOfTodayMs,
+        final startOfToday = logicalDayStart(
+          DateTime.fromMillisecondsSinceEpoch(nowMs),
         );
-        final remainingNew = config.dailyNewLimit - newSeenToday;
-
-        if (remainingNew <= 0) {
-          isMet = true;
-        } else {
-          // Check if there are any fresh cards available to fulfill remainingNew
-          final freshAvailable = await db.learningDao.getNewCards(1);
-          if (freshAvailable.isEmpty) {
-            isMet = true;
-          }
-        }
+        final newLeft = await db.learningDao.getNewLeftToday(
+          config.dailyNewLimit,
+          startOfToday.millisecondsSinceEpoch,
+        );
+        isMet = newLeft == 0;
       }
     }
 

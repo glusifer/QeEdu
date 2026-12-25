@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/learning/domain/mastery.dart';
 import 'package:qe_edu/features/library/domain/chapter_detail_stats.dart';
 import 'package:qe_edu/features/library/domain/chapter_stats.dart';
@@ -153,14 +154,7 @@ class LibraryRepository {
     )..where((t) => t.id.equals(topicId))).getSingleOrNull();
     if (topic == null) return null;
 
-    final now = _clock.now();
-    final endOfTodayMs =
-        DateTime(
-          now.year,
-          now.month,
-          now.day,
-        ).add(const Duration(days: 1)).millisecondsSinceEpoch -
-        1;
+    final endOfTodayMs = logicalDayEnd(_clock.now()).millisecondsSinceEpoch;
 
     final qRows = await (_db.select(
       _db.questions,
@@ -178,9 +172,8 @@ class LibraryRepository {
       for (final r in reviews) {
         if (!r.isSuspended) {
           if (r.isWeak) weak++;
-          if (r.srsState == 'review' || r.srsState == 'learning') {
-            if (r.dueAt != null && r.dueAt! <= endOfTodayMs) due++;
-          }
+          final dueAt = r.srsState == 'fresh' ? null : r.dueAt;
+          if (dueAt != null && dueAt <= endOfTodayMs) due++;
           if (isReviewStateMastered(r)) mastered++;
         }
       }

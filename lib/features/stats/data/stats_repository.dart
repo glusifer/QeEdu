@@ -11,6 +11,32 @@ class StatsRepository {
   final Clock clock;
   const StatsRepository(this.db, this.clock);
 
+  /// The last [days] logical days, oldest first, today last. They start at
+  /// 04:00, like everything the study engine counts.
+  List<DateTime> _lastDays(int days) {
+    final today = logicalDayStart(clock.now());
+    return [
+      for (var i = days - 1; i >= 0; i--)
+        DateTime(today.year, today.month, today.day - i),
+    ];
+  }
+
+  String _firstKey(int days) => calendarDateKey(_lastDays(days).first);
+
+  /// When the first of the last [days] logical days started.
+  int _firstMs(int days) => dueFrom(clock.now(), 1 - days);
+
+  /// Each of the last [days] days with its row, if there was any activity.
+  Future<List<(DateTime, DailyStat?)>> _dailyRows(int days) async {
+    final rows = await (db.select(
+      db.dailyStats,
+    )..where((t) => t.dateKey.isBiggerOrEqualValue(_firstKey(days)))).get();
+    final byKey = {for (final row in rows) row.dateKey: row};
+    return [
+      for (final day in _lastDays(days)) (day, byKey[calendarDateKey(day)]),
+    ];
+  }
+
   // ── ST-1: Reviews today / total ──
   Future<int> getReviewsToday(String dateKey) async {
     final row = await (db.select(
@@ -28,15 +54,14 @@ class StatsRepository {
 
   // ── ST-2: Accuracy (window days) ──
   Future<double?> getAccuracy(int windowDays) async {
-    final cutoff = clock.now().subtract(Duration(days: windowDays));
-    final cutoffKey = dateKey(cutoff);
-
     final correctExp = db.dailyStats.correctDone.sum();
     final reviewsExp = db.dailyStats.reviewsDone.sum();
 
     final query = db.selectOnly(db.dailyStats)
       ..addColumns([correctExp, reviewsExp])
-      ..where(db.dailyStats.dateKey.isBiggerOrEqualValue(cutoffKey));
+      ..where(
+        db.dailyStats.dateKey.isBiggerOrEqualValue(_firstKey(windowDays)),
+      );
 
     final result = await query.getSingle();
     final correct = result.read(correctExp) ?? 0;
@@ -63,13 +88,12 @@ class StatsRepository {
 
   // ── ST-5: Time studied (window days) ──
   Future<int> getTimeStudiedMs(int windowDays) async {
-    final cutoff = clock.now().subtract(Duration(days: windowDays));
-    final cutoffKey = dateKey(cutoff);
-
     final exp = db.dailyStats.timeMs.sum();
     final query = db.selectOnly(db.dailyStats)
       ..addColumns([exp])
-      ..where(db.dailyStats.dateKey.isBiggerOrEqualValue(cutoffKey));
+      ..where(
+        db.dailyStats.dateKey.isBiggerOrEqualValue(_firstKey(windowDays)),
+      );
 
     final result = await query.getSingle();
     return result.read(exp) ?? 0;
@@ -115,77 +139,54 @@ class StatsRepository {
 
   // ── ST-8: Activity chart (last N days) ──
   /// Returns a list of daily stat summaries for the last [days] days.
-  Future<List<DailyStatSummary>> getActivityData(int days) async {
-    final now = clock.now();
-    final result = <DailyStatSummary>[];
-
-    for (int i = days - 1; i >= 0; i--) {
-      final date = now.subtract(Duration(days: i));
-      final key = dateKey(date);
-
-      final row = await (db.select(
-        db.dailyStats,
-      )..where((t) => t.dateKey.equals(key))).getSingleOrNull();
-
-      result.add(
-        DailyStatSummary(
-          dateKey: key,
-          reviewsDone: row?.reviewsDone ?? 0,
-          goalMet: row?.goalMet ?? false,
-          xpEarned: row?.xpEarned ?? 0,
-        ),
-      );
-    }
-
-    return result;
-  }
+  Future<List<DailyStatSummary>> getActivityData(int days) async => [
+    for (final (day, row) in await _dailyRows(days))
+      DailyStatSummary(
+        dateKey: calendarDateKey(day),
+        reviewsDone: row?.reviewsDone ?? 0,
+        goalMet: row?.goalMet ?? false,
+        xpEarned: row?.xpEarned ?? 0,
+      ),
+  ];
 
   // ── ST-9: Due forecast (next N days) ──
-  /// Returns forecast of due cards per day for the next [days] days.
+  /// Returns forecast of due cards per day for the next [days] days. Today
+  /// includes everything overdue, so it matches the number on Home.
   Future<List<ForecastDay>> getDueForecast(int days) async {
     final now = clock.now();
-    final result = <ForecastDay>[];
+    final today = logicalDayStart(now);
+    final countExp = db.reviewStates.questionId.count();
+    final rows =
+        await (_activeReviewStates()
+              ..addColumns([db.reviewStates.dueAt, countExp])
+              ..where(
+                db.reviewStates.isSuspended.equals(false) &
+                    db.reviewStates.srsState.equals('fresh').not() &
+                    db.reviewStates.dueAt.isSmallerThanValue(
+                      dueFrom(now, days),
+                    ),
+              )
+              ..groupBy([db.reviewStates.dueAt]))
+            .get();
 
-    for (int i = 0; i < days; i++) {
-      final date = DateTime(
-        now.year,
-        now.month,
-        now.day,
-      ).add(Duration(days: i));
-      final startMs = date.millisecondsSinceEpoch;
-      final endMs =
-          date.add(const Duration(days: 1)).millisecondsSinceEpoch - 1;
-
-      final countExp = db.reviewStates.questionId.count();
-      final query = _activeReviewStates()
-        ..addColumns([countExp])
-        ..where(
-          db.reviewStates.isSuspended.equals(false) &
-              db.reviewStates.srsState.isIn([
-                'review',
-                'learning',
-                'relearning',
-              ]),
-        );
-
-      if (i == 0) {
-        // Day 0 includes overdue (dueAt <= end of today)
-        query.where(db.reviewStates.dueAt.isSmallerOrEqualValue(endMs));
-      } else {
-        // Future days: dueAt within that day
-        query.where(
-          db.reviewStates.dueAt.isBiggerOrEqualValue(startMs) &
-              db.reviewStates.dueAt.isSmallerOrEqualValue(endMs),
-        );
+    final counts = List.filled(days, 0);
+    for (final row in rows) {
+      final dueAt = row.read(db.reviewStates.dueAt)!;
+      var day = 0;
+      while (dueAt >= dueFrom(now, day + 1)) {
+        day++;
       }
-
-      final row = await query.getSingle();
-      final count = row.read(countExp) ?? 0;
-
-      result.add(ForecastDay(dateKey: dateKey(date), dueCount: count));
+      counts[day] += row.read(countExp)!;
     }
-
-    return result;
+    return [
+      for (final (i, count) in counts.indexed)
+        ForecastDay(
+          dateKey: calendarDateKey(
+            DateTime(today.year, today.month, today.day + i),
+          ),
+          dueCount: count,
+        ),
+    ];
   }
 
   // ── ST-15: XP today ──
@@ -206,10 +207,7 @@ class StatsRepository {
   // ── ST-3: Retention rate (mature / young) over window ──
   /// Returns mature (interval >= 7d) and young (< 7d) retention rates.
   Future<RetentionData> getRetention(int windowDays) async {
-    final cutoffMs = clock
-        .now()
-        .subtract(Duration(days: windowDays))
-        .millisecondsSinceEpoch;
+    final cutoffMs = _firstMs(windowDays);
 
     // Mature retention
     final matureTotalExp = db.reviewLog.id.count();
@@ -255,10 +253,7 @@ class StatsRepository {
 
   // ── ST-10: Topic accuracy (90 day window, min 5 reviews) ──
   Future<List<TopicAccuracy>> getTopicAccuracy() async {
-    final cutoffMs = clock
-        .now()
-        .subtract(const Duration(days: 90))
-        .millisecondsSinceEpoch;
+    final cutoffMs = _firstMs(90);
 
     final totalExp = db.reviewLog.id.count();
     final correctExp = db.reviewLog.wasCorrect.cast<int>().sum();
@@ -304,100 +299,65 @@ class StatsRepository {
   }
 
   // ── ST-11: Learning velocity (mastered per ISO week) ──
+  /// Questions that reached the mastery interval in each of the last [weeks]
+  /// weeks, oldest first. Empty when there were none at all.
   Future<List<WeeklyVelocity>> getLearningVelocity(int weeks) async {
-    final cutoffMs = clock
-        .now()
-        .subtract(Duration(days: weeks * 7))
-        .millisecondsSinceEpoch;
-
+    final today = logicalDayStart(clock.now());
+    // Back to the Monday that starts the first week.
+    final sinceMonday = today.weekday - 1 + (weeks - 1) * 7;
     final minReviewedAtExp = db.reviewLog.reviewedAt.min();
     final query = db.selectOnly(db.reviewLog)
       ..addColumns([db.reviewLog.questionId, minReviewedAtExp])
       ..where(
-        db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+        db.reviewLog.reviewedAt.isBiggerOrEqualValue(
+              _firstMs(sinceMonday + 1),
+            ) &
             db.reviewLog.intervalBefore.isSmallerThanValue(30) &
             db.reviewLog.intervalAfter.isBiggerOrEqualValue(30),
       )
       ..groupBy([db.reviewLog.questionId]);
 
     final rows = await query.get();
+    if (rows.isEmpty) return const [];
 
-    // Group by ISO week
-    final Map<String, int> weekCounts = {};
+    final counts = {
+      for (var week = 0; week < weeks; week++)
+        isoWeekKey(
+          DateTime(today.year, today.month, today.day - sinceMonday + week * 7),
+        ): 0,
+    };
     for (final row in rows) {
-      final ms = row.read(minReviewedAtExp)!;
-      final date = DateTime.fromMillisecondsSinceEpoch(ms);
-      final weekKey = _isoWeekKey(date);
-      weekCounts[weekKey] = (weekCounts[weekKey] ?? 0) + 1;
+      final at = DateTime.fromMillisecondsSinceEpoch(
+        row.read(minReviewedAtExp)!,
+      );
+      counts.update(isoWeekKey(logicalDayStart(at)), (n) => n + 1);
     }
-
-    final sorted = weekCounts.entries.toList()
-      ..sort((a, b) => a.key.compareTo(b.key));
-
-    return sorted
-        .map((e) => WeeklyVelocity(weekKey: e.key, count: e.value))
-        .toList();
+    return [
+      for (final MapEntry(:key, :value) in counts.entries)
+        WeeklyVelocity(weekKey: key, count: value),
+    ];
   }
 
   // ── ST-12: New cards/day (30 days) ──
-  Future<List<DailyStatSummary>> getNewPerDay(int days) async {
-    final now = clock.now();
-    final result = <DailyStatSummary>[];
-
-    for (int i = days - 1; i >= 0; i--) {
-      final date = now.subtract(Duration(days: i));
-      final key = dateKey(date);
-
-      final row = await (db.select(
-        db.dailyStats,
-      )..where((t) => t.dateKey.equals(key))).getSingleOrNull();
-
-      result.add(
-        DailyStatSummary(
-          dateKey: key,
-          reviewsDone:
-              row?.newSeen ?? 0, // reusing reviewsDone field for newSeen
-          goalMet: row?.goalMet ?? false,
-          xpEarned: row?.xpEarned ?? 0,
-        ),
-      );
-    }
-
-    return result;
-  }
+  Future<List<DailyStatSummary>> getNewPerDay(int days) async => [
+    for (final (day, row) in await _dailyRows(days))
+      DailyStatSummary(
+        dateKey: calendarDateKey(day),
+        reviewsDone: row?.newSeen ?? 0, // reusing reviewsDone field for newSeen
+        goalMet: row?.goalMet ?? false,
+        xpEarned: row?.xpEarned ?? 0,
+      ),
+  ];
 
   // ── ST-13: Heatmap (26 weeks = 182 days) ──
-  Future<List<HeatmapDay>> getHeatmapData() async {
-    final now = clock.now();
-    final result = <HeatmapDay>[];
-
-    for (int i = 181; i >= 0; i--) {
-      final date = now.subtract(Duration(days: i));
-      final key = dateKey(date);
-
-      final row = await (db.select(
-        db.dailyStats,
-      )..where((t) => t.dateKey.equals(key))).getSingleOrNull();
-
-      result.add(
-        HeatmapDay(
-          dateKey: key,
-          weekday: date.weekday,
-          reviewsDone: row?.reviewsDone ?? 0,
-        ),
-      );
-    }
-
-    return result;
-  }
-
-  String _isoWeekKey(DateTime date) {
-    // Simple ISO week approximation
-    final jan1 = DateTime(date.year, 1, 1);
-    final dayOfYear = date.difference(jan1).inDays + 1;
-    final weekNumber = ((dayOfYear - date.weekday + 10) / 7).floor();
-    return '${date.year}-W${weekNumber.toString().padLeft(2, '0')}';
-  }
+  Future<List<HeatmapDay>> getHeatmapData() async => [
+    for (final (day, row) in await _dailyRows(182))
+      HeatmapDay(
+        dateKey: calendarDateKey(day),
+        weekday: day.weekday,
+        reviewsDone: row?.reviewsDone ?? 0,
+      ),
+  ];
 }
 
 /// Summary of one day's stats for chart rendering.
