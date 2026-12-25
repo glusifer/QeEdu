@@ -334,7 +334,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
 
   Future<Session?> getActiveSession() async {
     final query = select(sessions)
-      ..where((t) => t.state.equals('active'))
+      ..where((t) => t.state.equals(SessionRowState.active.name))
       ..orderBy([(t) => OrderingTerm.desc(t.startedAt)])
       ..limit(1);
     return await query.getSingleOrNull();
@@ -343,12 +343,12 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
   Future<void> abandonStaleSessions(int olderThanMs, int nowMs) async {
     await (update(sessions)..where(
           (t) =>
-              t.state.equals('active') &
+              t.state.equals(SessionRowState.active.name) &
               t.startedAt.isSmallerThanValue(olderThanMs),
         ))
         .write(
           SessionsCompanion(
-            state: const Value('abandoned'),
+            state: Value(SessionRowState.abandoned.name),
             endedAt: Value(nowMs),
           ),
         );

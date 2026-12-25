@@ -1345,6 +1345,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sessionModeChapter => 'Kapitel';
 
   @override
+  String get sessionModeCollection => 'Sammlung';
+
+  @override
   String durationSecondsShort(int seconds) {
     return '$seconds Sek.';
   }

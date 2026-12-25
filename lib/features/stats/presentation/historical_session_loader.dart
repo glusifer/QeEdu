@@ -38,13 +38,12 @@ class HistoricalSessionLoader extends ConsumerWidget {
         final items = snapshot.data ?? [];
 
         return SessionSummaryScreen(
-          totalQuestions: session.plannedCount > 0
-              ? session.plannedCount
-              : session.answeredCount,
+          // Repeats count as answers, so plannedCount can be lower than
+          // correctCount.
+          totalQuestions: session.answeredCount,
           correctAnswers: session.correctCount,
           finalXp: session.xpEarned,
           currentStreak: 0, // Not available for historical
-          previousXp: 0, // Avoid calculating previous XP historically
           userResponses: items,
           isSingleRun: true, // enables question review list for history
         );

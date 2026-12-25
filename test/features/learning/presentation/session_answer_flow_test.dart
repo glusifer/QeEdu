@@ -13,6 +13,7 @@ import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
+import 'package:qe_edu/features/stats/data/session_history_repository.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 
 /// End-to-end tests through [SessionStateNotifier.answer], which reloads the
@@ -214,6 +215,22 @@ void main() {
     final log = await db.select(db.reviewLog).getSingle();
     expect(log.responseMs, 5000);
     expect(log.grade, isNot('hard'));
+  });
+
+  test('a finished session appears in the history (O-05)', () async {
+    await seedQuestions(1);
+    final notifier = await startSession(MutableClock(start));
+    // A wrong answer comes back once, then the learning steps run out.
+    for (final correct in [false, true, true]) {
+      await notifier.reveal(correct, selectedIndices: [0]);
+      await notifier.answer();
+    }
+
+    final past = (await SessionHistoryRepository(
+      db,
+    ).getFinishedSessions()).single;
+    expect(past.id, notifier.sessionId);
+    expect((past.answeredCount, past.correctCount), (3, 2));
   });
 
   test('answers feed the Retention and Velocity screens (C-06)', () async {

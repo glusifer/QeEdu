@@ -14,6 +14,7 @@ void main() {
       expect(modeLabel(en, 'weak'), 'Weak Focus');
       expect(modeLabel(en, 'new'), 'New Cards');
       expect(modeLabel(en, 'chapter'), 'Chapter');
+      expect(modeLabel(en, 'collection'), 'Collection'); // G-09
     });
 
     test('passes unknown modes through', () {

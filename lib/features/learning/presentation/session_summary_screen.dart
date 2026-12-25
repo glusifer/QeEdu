@@ -19,7 +19,10 @@ class SessionSummaryScreen extends ConsumerStatefulWidget {
   final int correctAnswers;
   final int finalXp;
   final int currentStreak;
-  final int previousXp;
+
+  /// Total XP before this session. Null for a past session opened from the
+  /// history: whether it brought a new level isn't known.
+  final int? previousXp;
   final List<QuestionReviewItem> userResponses;
   final bool isSingleRun;
 
@@ -29,7 +32,7 @@ class SessionSummaryScreen extends ConsumerStatefulWidget {
     required this.correctAnswers,
     required this.finalXp,
     required this.currentStreak,
-    required this.previousXp,
+    this.previousXp,
     this.userResponses = const [],
     this.isSingleRun = false,
   });
@@ -63,11 +66,12 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final previousLevel = XpEngine.calculateLevel(widget.previousXp);
+    final previousXp = widget.previousXp;
     final newLevel = XpEngine.calculateLevel(
-      widget.previousXp + widget.finalXp,
+      (previousXp ?? 0) + widget.finalXp,
     );
-    final leveledUp = newLevel > previousLevel;
+    final leveledUp =
+        previousXp != null && newLevel > XpEngine.calculateLevel(previousXp);
 
     final accuracy = widget.totalQuestions > 0
         ? widget.correctAnswers / widget.totalQuestions
@@ -85,7 +89,7 @@ class _SessionSummaryScreenState extends ConsumerState<SessionSummaryScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.sessionComplete),
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: previousXp == null,
       ),
       body: SafeArea(
         child: SingleChildScrollView(

@@ -1373,6 +1373,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sessionModeChapter => 'Глава';
 
   @override
+  String get sessionModeCollection => 'Коллекция';
+
+  @override
   String durationSecondsShort(int seconds) {
     return '$seconds с';
   }

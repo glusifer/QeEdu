@@ -359,6 +359,7 @@
   "sessionModeWeak": "Слабые места",
   "sessionModeNew": "Новые карточки",
   "sessionModeChapter": "Глава",
+  "sessionModeCollection": "Коллекция",
   "durationSecondsShort": "{seconds} с",
   "durationMinutesSecondsShort": "{minutes} мин {seconds} с",
   "achievementGroupConsistency": "Постоянство",

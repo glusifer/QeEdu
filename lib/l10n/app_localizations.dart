@@ -2260,6 +2260,12 @@ abstract class AppLocalizations {
   /// **'Chapter'**
   String get sessionModeChapter;
 
+  /// No description provided for @sessionModeCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get sessionModeCollection;
+
   /// No description provided for @durationSecondsShort.
   ///
   /// In en, this message translates to:

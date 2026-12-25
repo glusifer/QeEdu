@@ -1397,6 +1397,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sessionModeChapter => 'فصل';
 
   @override
+  String get sessionModeCollection => 'مجموعة';
+
+  @override
   String durationSecondsShort(int seconds) {
     return '$seconds ث';
   }

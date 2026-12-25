@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/db/tables.dart' show SessionRowState;
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
@@ -180,7 +181,8 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       final sessionRow = await (db.select(
         db.sessions,
       )..where((t) => t.id.equals(args.resumeSessionId!))).getSingleOrNull();
-      if (sessionRow != null && sessionRow.state == 'active') {
+      if (sessionRow != null &&
+          sessionRow.state == SessionRowState.active.name) {
         _sessionId = sessionRow.id;
         initialAnsweredCount = sessionRow.answeredCount;
         initialCorrectCount = sessionRow.correctCount;
@@ -254,7 +256,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
             SessionsCompanion.insert(
               startedAt: now.millisecondsSinceEpoch,
               mode: args.mode,
-              state: 'active',
+              state: SessionRowState.active.name,
               queueJson: jsonEncode(queue.map((q) => q.id).toList()),
               plannedCount: Value(queue.length),
             ),
@@ -535,7 +537,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
           db.sessions,
         )..where((t) => t.id.equals(_sessionId!))).write(
           SessionsCompanion(
-            state: const Value('finished'),
+            state: Value(SessionRowState.finished.name),
             endedAt: Value(now.millisecondsSinceEpoch),
             xpEarned: Value(finalSessionXp),
           ),
@@ -613,7 +615,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         db.sessions,
       )..where((t) => t.id.equals(_sessionId!))).write(
         SessionsCompanion(
-          state: const Value('abandoned'),
+          state: Value(SessionRowState.abandoned.name),
           endedAt: Value(clock.now().millisecondsSinceEpoch),
         ),
       );

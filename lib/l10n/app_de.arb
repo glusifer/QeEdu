@@ -359,6 +359,7 @@
   "sessionModeWeak": "Schwächen-Fokus",
   "sessionModeNew": "Neue Karten",
   "sessionModeChapter": "Kapitel",
+  "sessionModeCollection": "Sammlung",
   "durationSecondsShort": "{seconds} Sek.",
   "durationMinutesSecondsShort": "{minutes} Min. {seconds} Sek.",
   "achievementGroupConsistency": "Beständigkeit",

@@ -359,6 +359,7 @@
   "sessionModeWeak": "التركيز على نقاط الضعف",
   "sessionModeNew": "بطاقات جديدة",
   "sessionModeChapter": "فصل",
+  "sessionModeCollection": "مجموعة",
   "durationSecondsShort": "{seconds} ث",
   "durationMinutesSecondsShort": "{minutes} د {seconds} ث",
   "achievementGroupConsistency": "المواظبة",

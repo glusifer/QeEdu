@@ -813,6 +813,7 @@
   "sessionModeWeak": "Weak Focus",
   "sessionModeNew": "New Cards",
   "sessionModeChapter": "Chapter",
+  "sessionModeCollection": "Collection",
   "durationSecondsShort": "{seconds}s",
   "@durationSecondsShort": {
     "placeholders": {

@@ -8,7 +8,11 @@ final sessionHistoryRepositoryProvider = Provider<SessionHistoryRepository>((
   return SessionHistoryRepository(ref.watch(dbProvider));
 });
 
-final sessionHistoryProvider = FutureProvider<List<Session>>((ref) async {
+/// Read again each time the screen opens, so a session finished meanwhile is
+/// in it.
+final sessionHistoryProvider = FutureProvider.autoDispose<List<Session>>((
+  ref,
+) async {
   final repo = ref.watch(sessionHistoryRepositoryProvider);
-  return repo.getCompletedSessions();
+  return repo.getFinishedSessions();
 });

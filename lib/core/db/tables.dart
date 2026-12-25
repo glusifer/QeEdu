@@ -87,6 +87,9 @@ class ReviewStates extends Table {
   Set<Column> get primaryKey => {questionId};
 }
 
+/// The values [Sessions.state] takes, stored by name.
+enum SessionRowState { active, finished, abandoned }
+
 @DataClassName('Session')
 class Sessions extends Table {
   IntColumn get id => integer().autoIncrement()();

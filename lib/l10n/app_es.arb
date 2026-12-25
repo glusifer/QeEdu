@@ -359,6 +359,7 @@
   "sessionModeWeak": "Puntos débiles",
   "sessionModeNew": "Tarjetas nuevas",
   "sessionModeChapter": "Capítulo",
+  "sessionModeCollection": "Colección",
   "durationSecondsShort": "{seconds} s",
   "durationMinutesSecondsShort": "{minutes} min {seconds} s",
   "achievementGroupConsistency": "Constancia",
