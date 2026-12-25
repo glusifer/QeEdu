@@ -58,3 +58,38 @@ class QeMetricTile extends StatelessWidget {
     );
   }
 }
+
+/// [tiles] side by side in equal columns, two on a phone and four where there
+/// is room. A row is as tall as its tallest tile, so large text fits.
+class QeMetricGrid extends StatelessWidget {
+  final List<QeMetricTile> tiles;
+
+  const QeMetricGrid({super.key, required this.tiles});
+
+  static const double _gap = 12;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final columns = constraints.maxWidth >= 600 ? 4 : 2;
+      return Column(
+        spacing: _gap,
+        children: [
+          for (var i = 0; i < tiles.length; i += columns)
+            IntrinsicHeight(
+              child: Row(
+                spacing: _gap,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var j = i; j < i + columns; j++)
+                    Expanded(
+                      child: j < tiles.length ? tiles[j] : const SizedBox(),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}

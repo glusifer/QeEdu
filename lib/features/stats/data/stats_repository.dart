@@ -259,17 +259,25 @@ class StatsRepository {
     final correctExp = db.reviewLog.wasCorrect.cast<int>().sum();
 
     final query = db.selectOnly(db.reviewLog)
-      ..addColumns([db.topics.id, db.topics.name, totalExp, correctExp])
+      ..addColumns([
+        db.topics.id,
+        db.topics.name,
+        db.packs.id,
+        db.packs.title,
+        totalExp,
+        correctExp,
+      ])
       ..join([
         innerJoin(
           db.questions,
           db.questions.id.equalsExp(db.reviewLog.questionId),
         ),
         innerJoin(db.topics, db.topics.id.equalsExp(db.questions.topicId)),
+        innerJoin(db.packs, db.packs.id.equalsExp(db.topics.packId)),
       ])
       ..where(db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs))
       ..where(db.questions.isActive.equals(true))
-      ..groupBy([db.topics.id, db.topics.name]);
+      ..groupBy([db.topics.id]);
 
     final rows = await query.get();
 
@@ -286,9 +294,10 @@ class StatsRepository {
         TopicAccuracy(
           topicId: topicId,
           topicName: topicName,
+          packId: row.read(db.packs.id)!,
+          packTitle: row.read(db.packs.title)!,
           accuracy: correct / total,
           reviewCount: total,
-          weakCount: 0,
         ),
       );
     }
@@ -402,16 +411,18 @@ class RetentionData {
 class TopicAccuracy {
   final int topicId;
   final String topicName;
+  final int packId;
+  final String packTitle;
   final double accuracy;
   final int reviewCount;
-  final int weakCount;
 
   const TopicAccuracy({
     required this.topicId,
     required this.topicName,
+    required this.packId,
+    required this.packTitle,
     required this.accuracy,
     required this.reviewCount,
-    required this.weakCount,
   });
 }
 

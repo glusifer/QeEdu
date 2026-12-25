@@ -60,87 +60,45 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ── Metric tiles row 1 ──
-            Row(
-              children: [
-                Expanded(
-                  child: QeMetricTile(
-                    value: state.reviewsToday.toString(),
-                    label: context.l10n.reviewsToday,
-                  ),
+            QeMetricGrid(
+              tiles: [
+                QeMetricTile(
+                  value: state.reviewsToday.toString(),
+                  label: context.l10n.reviewsToday,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: QeMetricTile(
-                    value: _formatAccuracy(state.accuracy7d),
-                    label: context.l10n.accuracy7d,
-                    accent: context.qeColors.qeSuccess,
-                  ),
+                QeMetricTile(
+                  value: _formatAccuracy(state.accuracy7d),
+                  label: context.l10n.accuracy7d,
+                  accent: context.qeColors.qeSuccess,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // ── Metric tiles row 2 ──
-            Row(
-              children: [
-                Expanded(
-                  child: QeMetricTile(
-                    value: '${state.streakCurrent}',
-                    label: context.l10n.currentStreak,
-                    accent: context.qeColors.qeStreak,
-                  ),
+                QeMetricTile(
+                  value: '${state.streakCurrent}',
+                  label: context.l10n.currentStreak,
+                  accent: context.qeColors.qeStreak,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: QeMetricTile(
-                    value: '${state.streakBest}',
-                    label: context.l10n.bestStreak,
-                    accent: context.qeColors.qeStreak,
-                  ),
+                QeMetricTile(
+                  value: '${state.streakBest}',
+                  label: context.l10n.bestStreak,
+                  accent: context.qeColors.qeStreak,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // ── Metric tiles row 3 ──
-            Row(
-              children: [
-                Expanded(
-                  child: QeMetricTile(
-                    value: '${state.masteredCount}',
-                    label: context.l10n.mastered,
-                    accent: context.qeColors.qeMastered,
-                  ),
+                QeMetricTile(
+                  value: '${state.masteredCount}',
+                  label: context.l10n.mastered,
+                  accent: context.qeColors.qeMastered,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: QeMetricTile(
-                    value: '${state.weakCount}',
-                    label: context.l10n.weak,
-                    accent: context.qeColors.qeWarning,
-                  ),
+                QeMetricTile(
+                  value: '${state.weakCount}',
+                  label: context.l10n.weak,
+                  accent: context.qeColors.qeWarning,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // ── Metric tiles row 4 ──
-            Row(
-              children: [
-                Expanded(
-                  child: QeMetricTile(
-                    value: _formatTime(context, state.timeStudied7dMs),
-                    label: context.l10n.studyTime7d,
-                  ),
+                QeMetricTile(
+                  value: _formatTime(context, state.timeStudied7dMs),
+                  label: context.l10n.studyTime7d,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: QeMetricTile(
-                    value: '${state.lifetimeXp}',
-                    label: context.l10n.lifetimeXp,
-                    accent: context.qeColors.qeXp,
-                  ),
+                QeMetricTile(
+                  value: '${state.lifetimeXp}',
+                  label: context.l10n.lifetimeXp,
+                  accent: context.qeColors.qeXp,
                 ),
               ],
             ),

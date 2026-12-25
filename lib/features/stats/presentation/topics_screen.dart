@@ -1,103 +1,118 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 
+final _topicAccuracyProvider = FutureProvider.autoDispose<List<TopicAccuracy>>(
+  (ref) => ref.watch(statsRepositoryProvider).getTopicAccuracy(),
+);
+
 /// S-42: Topic accuracy table per §14.6.
-/// Sorted ascending by accuracy (weakest first).
-/// Rows tap → question browser filtered by topic (future).
+/// Sorted ascending by accuracy (weakest first); a tap opens the chapter.
 class TopicsScreen extends ConsumerWidget {
   const TopicsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.watch(statsRepositoryProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: QeAppBar(title: context.l10n.topicAccuracy),
-      body: FutureBuilder<List<TopicAccuracy>>(
-        future: repo.getTopicAccuracy(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: ref
+          .watch(_topicAccuracyProvider)
+          .when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) =>
+                Center(child: Text(context.l10n.errorWithDetails('$e'))),
+            data: (topics) {
+              if (topics.isEmpty) {
+                return Center(
+                  child: QeEmptyState(
+                    title: context.l10n.insufficientData,
+                    hint: context.l10n.needAtLeast5ReviewsPerTopic,
+                    icon: Icons.bar_chart,
+                  ),
+                );
+              }
 
-          final topics = snapshot.data!;
+              return ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: topics.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final topic = topics[index];
+                  final pct = (topic.accuracy * 100).toStringAsFixed(0);
+                  final accuracyColor = topic.accuracy >= 0.8
+                      ? context.qeColors.qeSuccess
+                      : topic.accuracy >= 0.6
+                      ? context.qeColors.qeWarning
+                      : theme.colorScheme.error;
 
-          if (topics.isEmpty) {
-            return Center(
-              child: QeEmptyState(
-                title: context.l10n.insufficientData,
-                hint: context.l10n.needAtLeast5ReviewsPerTopic,
-                icon: Icons.bar_chart,
-              ),
-            );
-          }
-
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: topics.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final topic = topics[index];
-              final pct = (topic.accuracy * 100).toStringAsFixed(0);
-              final accuracyColor = topic.accuracy >= 0.8
-                  ? context.qeColors.qeSuccess
-                  : topic.accuracy >= 0.6
-                  ? context.qeColors.qeWarning
-                  : theme.colorScheme.error;
-
-              return QePanel(
-                child: Row(
-                  children: [
-                    // Accuracy circle
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: accuracyColor.withValues(alpha: 0.15),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        '$pct%',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: accuracyColor,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                  return InkWell(
+                    borderRadius: QeBorderRadius.lg,
+                    onTap: () => context.push(
+                      '/${QeRoutes.library}/${topic.packId}'
+                      '/chapter/${topic.topicId}',
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    child: QePanel(
+                      child: Row(
                         children: [
-                          Text(
-                            topic.topicName,
-                            style: theme.textTheme.titleSmall,
+                          // Accuracy circle
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: accuracyColor.withValues(alpha: 0.15),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '$pct%',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: accuracyColor,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                          Text(
-                            context.l10n.reviewsCount(topic.reviewCount),
-                            style: theme.textTheme.bodySmall,
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  topic.topicName,
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                                // Two packs can have a chapter of the same name.
+                                Text(
+                                  topic.packTitle,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                Text(
+                                  context.l10n.reviewsCount(topic.reviewCount),
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ],
-                ),
+                  );
+                },
               );
             },
-          );
-        },
-      ),
+          ),
     );
   }
 }
