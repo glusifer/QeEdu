@@ -73,13 +73,14 @@ class HomeScreen extends ConsumerWidget {
                       title: context.l10n.noPacksYet,
                       hint: context.l10n.importYourFirstPackHint,
                       buttonLabel: context.l10n.importPack,
-                      onButtonPressed: () => context.go('/${QeRoutes.import}'),
+                      onButtonPressed: () =>
+                          context.push('/${QeRoutes.import}'),
                     ),
                     const SizedBox(height: 16),
                     TextButton(
                       onPressed: () {
                         // Navigate to import and pass the sample pack flag
-                        context.go(
+                        context.push(
                           '/${QeRoutes.import}',
                           extra: {'sample': true},
                         );
@@ -259,11 +260,11 @@ class HomeScreen extends ConsumerWidget {
                     QeSectionHeader(
                       title: context.l10n.achievements,
                       actionLabel: context.l10n.viewAll,
-                      onAction: () => context.go('/achievements'),
+                      onAction: () => context.push('/achievements'),
                     ),
                     const SizedBox(height: 8),
                     InkWell(
-                      onTap: () => context.go('/achievements'),
+                      onTap: () => context.push('/achievements'),
                       borderRadius: QeBorderRadius.lg,
                       child: QePanel(
                         child: Row(
