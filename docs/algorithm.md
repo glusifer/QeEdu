@@ -198,7 +198,7 @@ Practice sessions (mode `custom`/`weak`) may serve items that are not due. An it
 1. **13.13.1 Not due, correct:** state, `learning_step`, `interval_days`, `due_at`, ease and `repetitions` stay as they are; only `consecutive_correct` grows, so practice can still cure a weak flag (§13.8.2). The scheduled gap hasn't passed, so the answer is no evidence that a longer one would work: without this rule, five rounds in one evening moved a card from 1 day to about 130.
 2. **13.13.2 Not due, incorrect:** the normal rules apply (lapse, relearning). Forgetting early is real evidence.
 3. **13.13.3 Due:** the normal rules apply, whatever the session mode.
-4. **13.13.4** `review_kind` = `extra` when the item was not due. `fresh` intake in custom practice still counts against dailyNewLimit; when the limit is hit, custom practice serves due→weak→**already-seen** items ordered by longest-un-reviewed, never extra fresh ones.
+4. **13.13.4** `review_kind` = `extra` when the item was not due. Practice serves due→weak→**already-seen** items ordered by longest-un-reviewed. Fresh items fill what is left only when the learner switched on "Include new questions"; that explicit choice isn't held to dailyNewLimit, but it counts against it.
 
 ## 13.14 Reserved for future (not built)
 

@@ -205,7 +205,11 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       }
     } else {
       if (args.mode == 'weak') {
-        queue = await queueBuilder.buildWeakQueue(args.limit ?? 20);
+        queue = await queueBuilder.buildWeakQueue(
+          args.limit ?? 20,
+          packId: args.packId,
+          topicId: args.topicId,
+        );
       } else if (args.mode == 'collection') {
         queue = await queueBuilder.buildCollectionQueue(
           args.questionIds ?? const [],

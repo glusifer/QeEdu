@@ -227,7 +227,7 @@ void main() {
   );
 
   test(
-    'getCustomPracticeCards respects includeNew and remainingNew cap',
+    'getCustomPracticeCards serves new questions only with includeNew',
     () async {
       final packId = await database.packsDao.insertPack(
         PacksCompanion.insert(
@@ -265,19 +265,19 @@ void main() {
             ),
           );
 
-      // Case 1: remainingNew = 0, includeNew = false -> fresh card ignored
+      // Case 1: includeNew = false -> fresh card ignored
       final resWithoutNew = await database.learningDao.getCustomPracticeCards(
         10,
-        0,
+        dueBeforeMs: 0,
         packId: packId,
         includeNew: false,
       );
       expect(resWithoutNew, isEmpty);
 
-      // Case 2: remainingNew = 0, includeNew = true -> fresh card served
+      // Case 2: includeNew = true -> fresh card served
       final resWithNew = await database.learningDao.getCustomPracticeCards(
         10,
-        0,
+        dueBeforeMs: 0,
         packId: packId,
         includeNew: true,
       );

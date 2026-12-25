@@ -67,8 +67,7 @@ class SessionQueueBuilder {
     if (queue.isEmpty) {
       final extraCards = await db.learningDao.getCustomPracticeCards(
         config.sessionSize,
-        remainingNew,
-        includeNew: false,
+        dueBeforeMs: dueFrom(now, 1),
       );
       queue.addAll(extraCards);
     }
@@ -82,10 +81,15 @@ class SessionQueueBuilder {
     return interleave(queue);
   }
 
-  Future<List<Question>> buildWeakQueue(int limit, {int? topicId}) async {
+  Future<List<Question>> buildWeakQueue(
+    int limit, {
+    int? packId,
+    int? topicId,
+  }) async {
     final queue = await db.learningDao.getWeakPracticeCards(
       limit,
       [],
+      packId: packId,
       topicId: topicId,
     );
     return interleave(queue);
@@ -98,15 +102,9 @@ class SessionQueueBuilder {
     int? topicId,
     bool includeNew = false,
   }) async {
-    final startOfToday = logicalDayStart(now);
-    final newSeenToday = await db.learningDao.getNewSeenToday(
-      startOfToday.millisecondsSinceEpoch,
-    );
-    final remainingNew = config.dailyNewLimit - newSeenToday;
-
     final queue = await db.learningDao.getCustomPracticeCards(
       limit,
-      remainingNew,
+      dueBeforeMs: dueFrom(now, 1),
       packId: packId,
       topicId: topicId,
       includeNew: includeNew,

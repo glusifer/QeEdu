@@ -170,7 +170,7 @@ void main() {
     expect(
       (await dao.getCustomPracticeCards(
         10,
-        10,
+        dueBeforeMs: nowMs,
         includeNew: true,
       )).map((q) => q.questionUid),
       ['q1'],
