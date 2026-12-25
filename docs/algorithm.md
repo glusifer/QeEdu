@@ -21,6 +21,7 @@ This chapter is the complete behavioral specification of scheduling, grading, we
 | `maxIntervalDays` | 365 ⚙ | 30–730 | cap |
 | `hesitationThresholdMs` | 25,000 ⚙ | 10–60 s | correct-but-slow boundary |
 | `fastThresholdMs` | 6,000 ⚙ | 3–15 s | easy-eligibility boundary |
+| `readingFreeChars` / `readingCharsPerSecond` | 200 / 15 | fixed | reading time added for long questions (§13.5.2) |
 | `dailyNewLimit` | 15 ⚙ | 0–50 | new questions/day |
 | `sessionSize` | 20 ⚙ | 5–100 | default session length |
 | `weakInjectionPct` | 20 ⚙ | 0–40 | % of session reserved for weak items |
@@ -70,9 +71,11 @@ There are **no manual grade buttons** (§13.5.6). Grade is computed:
 | Condition | Grade |
 |---|---|
 | incorrect | `again` |
-| correct ∧ responseMs > hesitationThresholdMs | `hard` |
+| correct ∧ responseMs > hesitationThresholdMs + reading time | `hard` |
 | correct ∧ responseMs ≤ fastThresholdMs ∧ consecutive_correct(before this answer) ≥ 2 | `easy` |
 | correct otherwise | `good` |
+
+   Reading time = 1 s per 15 characters of stem and options beyond the first 200, so a long question isn't graded `hard` for its length. Response time excludes the time the app is off screen.
 
 3. **13.5.3** Multi-answer questions use the same table (commit moment = Confirm tap).
 4. **13.5.4** The derived grade is shown subtly on the reveal ("Scheduled: 6 days") but never as judgment ("too slow!" is forbidden copy).

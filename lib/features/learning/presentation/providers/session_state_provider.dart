@@ -277,6 +277,21 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   Future<void>? _saving;
   bool _advancing = false;
 
+  DateTime? _pausedAt;
+
+  /// The app left the screen: that time isn't thinking time.
+  void pauseTimer() => _pausedAt ??= clock.now();
+
+  void resumeTimer() {
+    final pausedAt = _pausedAt;
+    _pausedAt = null;
+    final startedAt = state.questionStartTime;
+    if (pausedAt == null || startedAt == null) return;
+    state = state.copyWith(
+      questionStartTime: startedAt.add(clock.now().difference(pausedAt)),
+    );
+  }
+
   /// Shows the result and saves the answer at once: revealing is the commit
   /// moment (spec §13.4.2/§13.4.3), so closing the session before "Next"
   /// can't discard an answer the user has already seen.

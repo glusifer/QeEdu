@@ -29,6 +29,7 @@ class SessionWriter {
   }) async {
     final keyForDate = dateKey(now);
     final wasNew = oldSnapshot.srsState == SrsState.fresh;
+    final storedMs = responseMs.clamp(0, 120000); // spec §13.4.2
     bool goalNewlyMet = false;
 
     await db.transaction(() async {
@@ -60,7 +61,7 @@ class SessionWriter {
         dateKey: keyForDate,
         isCorrect: isCorrect,
         wasNew: wasNew,
-        responseMs: responseMs.clamp(0, 120000), // Cap at 120s
+        responseMs: storedMs,
         xpEarned: outcome.answerXp,
       );
 
@@ -116,7 +117,7 @@ class SessionWriter {
               reviewedAt: now.millisecondsSinceEpoch,
               wasCorrect: isCorrect,
               grade: outcome.grade.name,
-              responseMs: responseMs,
+              responseMs: storedMs,
               wasNew: wasNew,
               reviewKind: outcome.reviewKind,
               stateBefore: Value(oldSnapshot.srsState.name),

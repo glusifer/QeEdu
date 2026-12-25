@@ -51,6 +51,8 @@ class AnswerProcessor {
       isCorrect: isCorrect,
       responseMs: responseMs,
       beforeState: oldSnapshot,
+      // The options' JSON adds only a few quotes and commas.
+      textLength: question.stem.length + question.optionsJson.length,
     );
 
     final newSnapshot = engine.processAnswer(

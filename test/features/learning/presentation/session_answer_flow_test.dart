@@ -214,6 +214,37 @@ void main() {
     expect(log.grade, isNot('hard'));
   });
 
+  test('time away from the app is not response time (O-02)', () async {
+    await seedQuestions(1);
+    final clock = MutableClock(start);
+    final notifier = await startSession(clock);
+
+    clock.advance(const Duration(seconds: 4));
+    notifier.pauseTimer();
+    clock.advance(const Duration(minutes: 30));
+    notifier.resumeTimer();
+    clock.advance(const Duration(seconds: 3));
+    await notifier.reveal(true, selectedIndices: [0]);
+
+    final log = await db.select(db.reviewLog).getSingle();
+    expect(log.responseMs, 7000);
+    expect(log.grade, 'good');
+  });
+
+  test(
+    'a stored response time is at most two minutes (spec §13.4.2)',
+    () async {
+      await seedQuestions(1);
+      final clock = MutableClock(start);
+      final notifier = await startSession(clock);
+
+      clock.advance(const Duration(minutes: 9));
+      await notifier.reveal(true, selectedIndices: [0]);
+
+      expect((await db.select(db.reviewLog).getSingle()).responseMs, 120000);
+    },
+  );
+
   test('the answer and the session row commit together (F-21)', () async {
     await seedQuestions(2);
     final notifier = await startSession(MutableClock(start));

@@ -17,6 +17,11 @@ class SrsConfig {
   final int maxIntervalDays;
   final int hesitationThresholdMs;
   final int fastThresholdMs;
+
+  /// Question text this long is read within [hesitationThresholdMs]; longer
+  /// text adds a second per [readingCharsPerSecond] characters.
+  final int readingFreeChars;
+  final int readingCharsPerSecond;
   final int dailyNewLimit;
   final int sessionSize;
   final int weakInjectionPct;
@@ -51,6 +56,8 @@ class SrsConfig {
     this.maxIntervalDays = 365,
     this.hesitationThresholdMs = 25000,
     this.fastThresholdMs = 6000,
+    this.readingFreeChars = 200,
+    this.readingCharsPerSecond = 15,
     this.dailyNewLimit = 15,
     this.sessionSize = 20,
     this.weakInjectionPct = 20,

@@ -396,6 +396,21 @@ void main() {
       );
     });
 
+    test('reading a long question is not hesitating (O-02)', () {
+      Grade gradeAt(int ms, int textLength) => deriver.deriveGrade(
+        isCorrect: true,
+        responseMs: ms,
+        textLength: textLength,
+        beforeState: const ReviewSnapshot(srsState: SrsState.review),
+      );
+
+      // 500 characters: 20 s of reading on top of the 25 s.
+      expect(gradeAt(45000, 500), Grade.good);
+      expect(gradeAt(45001, 500), Grade.hard);
+      expect(gradeAt(25000, 200), Grade.good);
+      expect(gradeAt(25001, 200), Grade.hard);
+    });
+
     test('correct, fast, and consecutive >= 2 is easy', () {
       expect(
         deriver.deriveGrade(
