@@ -443,6 +443,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topic => 'Topic';
 
   @override
+  String chapterAndQuestion(int chapter, int question) {
+    return 'Chapter $chapter, Question $question';
+  }
+
+  @override
+  String get questionTypeSingle => 'One answer';
+
+  @override
+  String get questionTypeMulti => 'Several answers';
+
+  @override
+  String get questionTypeTrueFalse => 'True or false';
+
+  @override
   String get questionType => 'Question Type';
 
   @override

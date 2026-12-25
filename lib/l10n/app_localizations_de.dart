@@ -450,6 +450,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get topic => 'Thema';
 
   @override
+  String chapterAndQuestion(int chapter, int question) {
+    return 'Kapitel $chapter, Frage $question';
+  }
+
+  @override
+  String get questionTypeSingle => 'Eine Antwort';
+
+  @override
+  String get questionTypeMulti => 'Mehrere Antworten';
+
+  @override
+  String get questionTypeTrueFalse => 'Wahr oder falsch';
+
+  @override
   String get questionType => 'Fragetyp';
 
   @override

@@ -179,7 +179,14 @@ void main() {
     expect(await stats.getWeakCount(), 0);
     expect((await stats.getDueForecast(1)).single.dueCount, 0);
     expect(await SearchRepository(db).search('Stem q2'), isEmpty);
-    expect(await library.watchQuestions(packId).first, hasLength(1));
+    expect(
+      await db.questionsDao.watchCount((
+        packId: packId,
+        topicId: null,
+        qtype: null,
+      )).first,
+      1,
+    );
     expect(
       (await library.watchChapterStats(packId).first).map((c) => c.topic.name),
       ['Audits'],

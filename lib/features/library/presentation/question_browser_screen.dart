@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
@@ -20,8 +21,13 @@ class QuestionBrowserScreen extends ConsumerStatefulWidget {
 }
 
 class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
-  String? _selectedTopic;
-  String? _selectedType;
+  late QuestionFilter _filter = (
+    packId: widget.packId,
+    topicId: null,
+    qtype: null,
+  );
+
+  bool get _isFiltered => _filter.topicId != null || _filter.qtype != null;
 
   @override
   void initState() {
@@ -35,7 +41,7 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final questionsAsync = ref.watch(questionsStreamProvider(widget.packId));
+    final count = ref.watch(questionCountProvider(_filter));
 
     return Scaffold(
       appBar: QeAppBar(
@@ -44,45 +50,37 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
           IconButton(
             icon: Icon(
               Icons.filter_list,
-              color: (_selectedTopic != null || _selectedType != null)
-                  ? Theme.of(context).colorScheme.primary
-                  : null,
+              color: _isFiltered ? Theme.of(context).colorScheme.primary : null,
             ),
-            onPressed: () => _openFilterSheet(questionsAsync.valueOrNull ?? []),
+            tooltip: context.l10n.filterQuestions,
+            onPressed: _openFilterSheet,
           ),
         ],
       ),
-      body: questionsAsync.when(
-        data: (allQuestions) {
-          if (allQuestions.isEmpty) {
-            return Center(child: Text(context.l10n.noQuestionsFound));
-          }
-
-          final questions = allQuestions.where((q) {
-            if (_selectedTopic != null && q.topic.name != _selectedTopic) {
-              return false;
-            }
-            if (_selectedType != null && q.question.qtype != _selectedType) {
-              return false;
-            }
-            return true;
-          }).toList();
-
-          if (questions.isEmpty) {
-            return Center(child: Text(context.l10n.noQuestionsMatchTheFilters));
-          }
-
-          return ListView.builder(
-            itemCount: questions.length,
-            itemBuilder: (context, index) {
-              final qt = questions[index];
-              return QuestionRow(
-                questionWithTopic: qt,
-                onTap: () => QuestionPreviewSheet.show(context, qt),
-              );
-            },
-          );
-        },
+      body: count.when(
+        data: (count) => count == 0
+            ? Center(
+                child: Text(
+                  _isFiltered
+                      ? context.l10n.noQuestionsMatchTheFilters
+                      : context.l10n.noQuestionsFound,
+                ),
+              )
+            : Scrollbar(
+                child: ListView.builder(
+                  // A new filter starts at the top.
+                  key: ValueKey(_filter),
+                  itemCount: count,
+                  // Every row gets two lines for the question. With one known
+                  // height, a jump to the end skips the rows in between.
+                  prototypeItem: const ListTile(
+                    title: Text('\n'),
+                    subtitle: Text(''),
+                  ),
+                  itemBuilder: (context, index) =>
+                      _QuestionAt(filter: _filter, index: index),
+                ),
+              ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, s) =>
             Center(child: Text(context.l10n.errorWithDetails(e.toString()))),
@@ -90,17 +88,17 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
     );
   }
 
-  void _openFilterSheet(List<QuestionWithTopic> allQuestions) async {
-    if (allQuestions.isEmpty) return;
-
-    final topics =
-        allQuestions.map((q) => q.topic.name.toString()).toSet().toList()
-          ..sort();
-    final types =
-        allQuestions.map((q) => q.question.qtype.toString()).toSet().toList()
-          ..sort();
-
-    final result = await showModalBottomSheet<Map<String, String?>>(
+  Future<void> _openFilterSheet() async {
+    final chapters = await ref
+        .read(libraryRepositoryProvider)
+        .watchChapterStats(widget.packId)
+        .first;
+    final types = await ref
+        .read(dbProvider)
+        .questionsDao
+        .getTypes(widget.packId);
+    if (!mounted) return;
+    final result = await showModalBottomSheet<QuestionFilter>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -108,18 +106,37 @@ class _QuestionBrowserScreenState extends ConsumerState<QuestionBrowserScreen> {
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
       builder: (context) => FilterSheet(
-        availableTopics: topics,
-        availableTypes: types,
-        selectedTopic: _selectedTopic,
-        selectedType: _selectedType,
+        topics: [for (final c in chapters) c.topic],
+        types: types,
+        selected: _filter,
       ),
     );
+    if (result != null && mounted) setState(() => _filter = result);
+  }
+}
 
-    if (result != null) {
-      setState(() {
-        _selectedTopic = result['topic'];
-        _selectedType = result['type'];
-      });
-    }
+/// The question at [index] of the list, from the page that holds it.
+class _QuestionAt extends ConsumerWidget {
+  final QuestionFilter filter;
+  final int index;
+
+  const _QuestionAt({required this.filter, required this.index});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final question = ref
+        .watch(
+          questionPageProvider((
+            filter: filter,
+            page: index ~/ questionPageSize,
+          )),
+        )
+        .valueOrNull
+        ?.elementAtOrNull(index % questionPageSize);
+    if (question == null) return const SizedBox.shrink(); // still loading
+    return QuestionRow(
+      questionWithTopic: question,
+      onTap: () => QuestionPreviewSheet.show(context, question),
+    );
   }
 }

@@ -1,18 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:qe_edu/core/db/daos/questions_dao.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/features/learning/domain/qtypes.dart';
+import 'package:qe_edu/l10n/app_localizations.dart';
 
 class FilterSheet extends StatefulWidget {
-  final List<String> availableTopics;
-  final List<String> availableTypes;
-  final String? selectedTopic;
-  final String? selectedType;
+  final List<Topic> topics;
+  final List<String> types;
+  final QuestionFilter selected;
 
   const FilterSheet({
     super.key,
-    required this.availableTopics,
-    required this.availableTypes,
-    this.selectedTopic,
-    this.selectedType,
+    required this.topics,
+    required this.types,
+    required this.selected,
   });
 
   @override
@@ -20,15 +22,8 @@ class FilterSheet extends StatefulWidget {
 }
 
 class _FilterSheetState extends State<FilterSheet> {
-  String? _topic;
-  String? _type;
-
-  @override
-  void initState() {
-    super.initState();
-    _topic = widget.selectedTopic;
-    _type = widget.selectedType;
-  }
+  late int? _topicId = widget.selected.topicId;
+  late String? _type = widget.selected.qtype;
 
   @override
   Widget build(BuildContext context) {
@@ -48,16 +43,17 @@ class _FilterSheetState extends State<FilterSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  context.l10n.filterQuestions,
-                  style: Theme.of(context).textTheme.titleLarge,
+                Expanded(
+                  child: Text(
+                    context.l10n.filterQuestions,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
                 TextButton(
                   onPressed: () {
                     setState(() {
-                      _topic = null;
+                      _topicId = null;
                       _type = null;
                     });
                   },
@@ -72,12 +68,12 @@ class _FilterSheetState extends State<FilterSheet> {
             ),
             Wrap(
               spacing: 8,
-              children: widget.availableTopics.map((t) {
+              children: widget.topics.map((t) {
                 return ChoiceChip(
-                  label: Text(t),
-                  selected: _topic == t,
+                  label: Text(t.name),
+                  selected: _topicId == t.id,
                   onSelected: (selected) {
-                    setState(() => _topic = selected ? t : null);
+                    setState(() => _topicId = selected ? t.id : null);
                   },
                 );
               }).toList(),
@@ -89,9 +85,9 @@ class _FilterSheetState extends State<FilterSheet> {
             ),
             Wrap(
               spacing: 8,
-              children: widget.availableTypes.map((t) {
+              children: widget.types.map((t) {
                 return ChoiceChip(
-                  label: Text(t),
+                  label: Text(_typeLabel(context.l10n, t)),
                   selected: _type == t,
                   onSelected: (selected) {
                     setState(() => _type = selected ? t : null);
@@ -104,7 +100,11 @@ class _FilterSheetState extends State<FilterSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.pop(context, {'topic': _topic, 'type': _type});
+                  Navigator.pop<QuestionFilter>(context, (
+                    packId: widget.selected.packId,
+                    topicId: _topicId,
+                    qtype: _type,
+                  ));
                 },
                 child: Text(context.l10n.applyFilters),
               ),
@@ -114,4 +114,12 @@ class _FilterSheetState extends State<FilterSheet> {
       ),
     );
   }
+
+  static String _typeLabel(AppLocalizations l10n, String type) =>
+      switch (type) {
+        QTypes.single => l10n.questionTypeSingle,
+        QTypes.multi => l10n.questionTypeMulti,
+        QTypes.truefalse => l10n.questionTypeTrueFalse,
+        _ => type,
+      };
 }

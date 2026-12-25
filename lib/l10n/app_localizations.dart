@@ -880,6 +880,30 @@ abstract class AppLocalizations {
   /// **'Topic'**
   String get topic;
 
+  /// No description provided for @chapterAndQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {chapter}, Question {question}'**
+  String chapterAndQuestion(int chapter, int question);
+
+  /// No description provided for @questionTypeSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'One answer'**
+  String get questionTypeSingle;
+
+  /// No description provided for @questionTypeMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'Several answers'**
+  String get questionTypeMulti;
+
+  /// No description provided for @questionTypeTrueFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'True or false'**
+  String get questionTypeTrueFalse;
+
   /// No description provided for @questionType.
   ///
   /// In en, this message translates to:

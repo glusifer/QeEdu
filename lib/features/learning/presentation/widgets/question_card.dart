@@ -199,11 +199,9 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                     const Spacer(),
                     Consumer(
                       builder: (context, ref, child) {
-                        final noteAsync = ref.watch(
-                          questionNoteProvider(widget.question.id),
+                        final hasNote = ref.watch(
+                          hasNoteProvider(widget.question.id),
                         );
-                        final hasNote =
-                            noteAsync.valueOrNull?.isNotEmpty ?? false;
 
                         return IconButton(
                           icon: Icon(

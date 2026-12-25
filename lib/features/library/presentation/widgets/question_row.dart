@@ -21,21 +21,26 @@ class QuestionRow extends ConsumerWidget {
     final q = questionWithTopic.question;
     final t = questionWithTopic.topic;
 
-    final noteAsync = ref.watch(questionNoteProvider(q.id));
-    final hasNote = noteAsync.valueOrNull?.isNotEmpty ?? false;
+    final hasNote = ref.watch(hasNoteProvider(q.id));
     final isStarred = ref.watch(isStarredProvider(q.id));
 
     return ListTile(
       onTap: onTap,
-      title: Text(
-        formatQuestionUid(q.questionUid),
-        style: const TextStyle(fontWeight: FontWeight.bold),
+      title: Text(q.stem, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        '${formatQuestionUid(context.l10n, q.questionUid)} • ${t.name}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
-      subtitle: Text('${t.name} • ${q.qtype}'),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (hasNote) const Icon(Icons.note, size: 16, color: Colors.blue),
+          if (hasNote)
+            Icon(
+              Icons.note,
+              size: 16,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
           const SizedBox(width: 4),
           IconButton(
             visualDensity: VisualDensity.compact,

@@ -78,9 +78,14 @@ void main() {
       ),
     );
 
-    final questions = await questionsDao.watchQuestionsForPack(packId).first;
-    expect(questions.length, 1);
-    expect(questions.first.questionUid, 'q-1');
+    final questions = await questionsDao
+        .watchPage(
+          (packId: packId, topicId: null, qtype: null),
+          limit: 10,
+          offset: 0,
+        )
+        .first;
+    expect(questions.single.question.questionUid, 'q-1');
   });
 
   test('WAL + FK pragmas verified', () async {

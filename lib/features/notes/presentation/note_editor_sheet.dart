@@ -50,7 +50,6 @@ class _NoteEditorSheetState extends ConsumerState<NoteEditorSheet> {
     final repo = ref.read(notesRepositoryProvider);
     await repo.saveNote(widget.questionId, _controller.text);
     if (mounted) {
-      ref.invalidate(questionNoteProvider(widget.questionId));
       Navigator.of(context).pop();
     }
   }

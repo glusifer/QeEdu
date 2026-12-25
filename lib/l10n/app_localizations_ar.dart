@@ -452,6 +452,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get topic => 'الموضوع';
 
   @override
+  String chapterAndQuestion(int chapter, int question) {
+    return 'الفصل $chapter، السؤال $question';
+  }
+
+  @override
+  String get questionTypeSingle => 'إجابة واحدة';
+
+  @override
+  String get questionTypeMulti => 'عدة إجابات';
+
+  @override
+  String get questionTypeTrueFalse => 'صح أو خطأ';
+
+  @override
   String get questionType => 'نوع السؤال';
 
   @override

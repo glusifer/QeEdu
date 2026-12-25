@@ -184,6 +184,20 @@
   "questions": "Questions",
   "filterQuestions": "Filter Questions",
   "topic": "Topic",
+  "chapterAndQuestion": "Chapter {chapter}, Question {question}",
+  "@chapterAndQuestion": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      },
+      "question": {
+        "type": "int"
+      }
+    }
+  },
+  "questionTypeSingle": "One answer",
+  "questionTypeMulti": "Several answers",
+  "questionTypeTrueFalse": "True or false",
   "questionType": "Question Type",
   "rename": "Rename",
   "packQuestionCount": "{count, plural, =1{1 Question} other{{count} Questions}}",

@@ -50,7 +50,7 @@ class QuestionPreviewSheet extends ConsumerWidget {
               Expanded(
                 child: Text(
                   context.l10n.questionPreviewTitle(
-                    formatQuestionUid(q.questionUid),
+                    formatQuestionUid(context.l10n, q.questionUid),
                   ),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,

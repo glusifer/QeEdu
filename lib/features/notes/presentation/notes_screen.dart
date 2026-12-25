@@ -80,7 +80,7 @@ class _NoteCardState extends State<_NoteCard> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        formatQuestionUid(q.questionUid),
+                        formatQuestionUid(context.l10n, q.questionUid),
                         style: theme.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: theme.colorScheme.primary,

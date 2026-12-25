@@ -451,6 +451,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get topic => 'Тема';
 
   @override
+  String chapterAndQuestion(int chapter, int question) {
+    return 'Глава $chapter, вопрос $question';
+  }
+
+  @override
+  String get questionTypeSingle => 'Один ответ';
+
+  @override
+  String get questionTypeMulti => 'Несколько ответов';
+
+  @override
+  String get questionTypeTrueFalse => 'Верно или неверно';
+
+  @override
   String get questionType => 'Тип вопроса';
 
   @override

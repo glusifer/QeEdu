@@ -18,22 +18,34 @@ final packsStreamProvider = StreamProvider<List<Pack>>((ref) {
   return repo.watchAllPacks();
 });
 
-final questionsStreamProvider =
-    StreamProvider.family<List<QuestionWithTopic>, int>((ref, packId) {
+const questionPageSize = 50;
+
+final questionCountProvider = StreamProvider.autoDispose
+    .family<int, QuestionFilter>(
+      (ref, filter) => ref.watch(dbProvider).questionsDao.watchCount(filter),
+    );
+
+/// One page of the question browser; only the pages on screen are kept.
+final questionPageProvider = StreamProvider.autoDispose
+    .family<List<QuestionWithTopic>, ({QuestionFilter filter, int page})>(
+      (ref, key) => ref
+          .watch(dbProvider)
+          .questionsDao
+          .watchPage(
+            key.filter,
+            limit: questionPageSize,
+            offset: key.page * questionPageSize,
+          ),
+    );
+
+final chapterStatsProvider = StreamProvider.autoDispose
+    .family<List<ChapterStats>, int>((ref, packId) {
       final repo = ref.watch(libraryRepositoryProvider);
-      return repo.watchQuestions(packId);
+      return repo.watchChapterStats(packId);
     });
 
-final chapterStatsProvider = StreamProvider.family<List<ChapterStats>, int>((
-  ref,
-  packId,
-) {
-  final repo = ref.watch(libraryRepositoryProvider);
-  return repo.watchChapterStats(packId);
-});
-
-final chapterDetailStatsProvider =
-    StreamProvider.family<ChapterDetailStats?, int>((ref, topicId) {
+final chapterDetailStatsProvider = StreamProvider.autoDispose
+    .family<ChapterDetailStats?, int>((ref, topicId) {
       final repo = ref.watch(libraryRepositoryProvider);
       return repo.watchChapterDetailStats(topicId);
     });
@@ -50,10 +62,6 @@ class LibraryRepository {
 
   Future<void> deletePack(int id) async {
     await _db.packsDao.deletePack(id);
-  }
-
-  Stream<List<QuestionWithTopic>> watchQuestions(int packId) {
-    return _db.questionsDao.watchQuestionsWithTopics(packId);
   }
 
   Future<void> renamePack(int packId, String newTitle) async {
