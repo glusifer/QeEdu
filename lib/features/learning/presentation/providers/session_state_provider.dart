@@ -21,8 +21,6 @@ import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 
-// F9-12: Trigger Android home-screen widget refresh after session ends.
-
 typedef _SavedAnswer = ({
   List<Question> queue,
   int answeredCount,
@@ -397,10 +395,10 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     if (!args.disableSrsRepeats) {
       if (outcome.next.srsState == SrsState.learning ||
           outcome.next.srsState == SrsState.relearning) {
+        // Steps due today come back in this session; the one-day step waits
+        // for tomorrow (spec §13.6.2).
         if (outcome.next.dueAt != null &&
-            outcome.next.dueAt! <=
-                now.millisecondsSinceEpoch + 1440 * 60 * 1000) {
-          // H2 Fix: Insert at currentIndex + gap
+            outcome.next.dueAt! < dueFrom(now, 1)) {
           final gap = config.sameSessionGapCards;
           final insertIndex = (state.currentIndex + 1 + gap)
               .clamp(0, updatedQueue.length)

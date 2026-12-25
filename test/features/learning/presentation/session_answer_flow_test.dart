@@ -177,6 +177,28 @@ void main() {
     expect(rs.intervalDays, 13);
   });
 
+  test(
+    'the one-day learning step waits for tomorrow (O-01, spec §13.6.2)',
+    () async {
+      await seedQuestions(1);
+      final clock = MutableClock(start);
+      final notifier = await startSession(clock);
+
+      // Standard steps: same session, 10 minutes, 1 day.
+      for (var i = 0; i < 2; i++) {
+        clock.advance(const Duration(seconds: 10));
+        await notifier.reveal(true, selectedIndices: [0]);
+        await notifier.answer();
+      }
+
+      expect(notifier.state.status, SessionStatus.finished);
+      final rs = await db.select(db.reviewStates).getSingle();
+      expect(rs.srsState, 'learning');
+      expect(rs.learningStep, 2);
+      expect(rs.dueAt, DateTime(2026, 3, 11, 4).millisecondsSinceEpoch);
+    },
+  );
+
   test('response time stops at reveal, not at Next (F-05)', () async {
     await seedQuestions(2);
     final clock = MutableClock(start);
