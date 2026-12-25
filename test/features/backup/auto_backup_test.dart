@@ -70,6 +70,27 @@ void main() {
     expect(await meta('backup_last_at'), isNotNull);
   });
 
+  test('backups leave no copies in the temporary folder (C-33)', () async {
+    final temp = Directory(p.join(root.path, 'tmp'));
+    final longAgo = DateTime.now().subtract(const Duration(days: 2));
+    final shared = await File(p.join(temp.path, 'qe_1.qebackup')).create();
+    await shared.setLastModified(longAgo);
+    final sharedToday = await File(p.join(temp.path, 'qe_2.qebackup')).create();
+    final notOurs = await File(p.join(temp.path, 'other.txt')).create();
+    await notOurs.setLastModified(longAgo);
+
+    await service.runAutoBackup(folder: p.join(root.path, 'b'), keepN: 5);
+
+    expect(
+      temp.listSync().map((e) => e.path),
+      unorderedEquals([sharedToday.path, notOurs.path]),
+    );
+    expect(
+      Directory(p.join(root.path, 'b')).listSync().single.path,
+      endsWith('.qebackup'),
+    );
+  });
+
   test('a folder the app cannot write is recorded as a failure and retried '
       'next time', () async {
     // A path below a regular file can never be created.
