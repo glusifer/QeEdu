@@ -492,6 +492,7 @@
   },
   "undo": "Undo",
   "undoUpdate": "Undo update",
+  "restoring": "Restoring…",
   "undoing": "Undoing…",
   "packDeleted": "\"{title}\" deleted",
   "@packDeleted": {

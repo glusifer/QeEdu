@@ -905,6 +905,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get undoUpdate => 'Deshacer actualización';
 
   @override
+  String get restoring => 'Restaurando…';
+
+  @override
   String get undoing => 'Deshaciendo…';
 
   @override

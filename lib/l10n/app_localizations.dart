@@ -1558,6 +1558,12 @@ abstract class AppLocalizations {
   /// **'Undo update'**
   String get undoUpdate;
 
+  /// No description provided for @restoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get restoring;
+
   /// No description provided for @undoing.
   ///
   /// In en, this message translates to:

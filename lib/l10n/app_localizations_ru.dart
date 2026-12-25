@@ -925,6 +925,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get undoUpdate => 'Отменить обновление';
 
   @override
+  String get restoring => 'Восстановление…';
+
+  @override
   String get undoing => 'Отмена…';
 
   @override

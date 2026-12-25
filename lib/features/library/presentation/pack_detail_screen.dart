@@ -6,7 +6,7 @@ import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
-import 'package:qe_edu/features/backup/presentation/undo_to_safety_copy.dart';
+import 'package:qe_edu/features/backup/presentation/restore_and_restart.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/core/presentation/app_restart_scope.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
@@ -13,6 +12,7 @@ import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/backup/data/restore_flow.dart';
 import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
 import 'package:qe_edu/features/backup/presentation/backup_providers.dart';
+import 'package:qe_edu/features/backup/presentation/restore_and_restart.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 
@@ -367,61 +367,10 @@ class SettingsScreen extends ConsumerWidget {
               context.l10n.restoreProgressFromAQebackupFileRequiresRestart,
             ),
             onTap: () async {
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (c) => AlertDialog(
-                  title: Text(context.l10n.restoreBackup2),
-                  content: Text(
-                    context
-                        .l10n
-                        .thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed,
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(c, false),
-                      child: Text(context.l10n.cancel),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(c, true),
-                      child: Text(context.l10n.restore),
-                    ),
-                  ],
-                ),
-              );
-
-              if (confirmed != true) return;
-
-              try {
-                final db = ref.read(dbProvider);
-                final success = await RestoreFlow.pickAndRestore(
-                  db,
-                  ref.read(clockProvider),
-                  beforeSwap: ref.read(safetyBackupProvider).create,
-                );
-                if (success && context.mounted) {
-                  await showDialog<void>(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (c) => AlertDialog(
-                      title: Text(context.l10n.restoreSuccessful),
-                      content: Text(
-                        context.l10n.pleaseRestartTheAppToApplyTheRestoredData,
-                      ),
-                      actions: [
-                        FilledButton(
-                          onPressed: () => AppRestartScope.restart(c),
-                          child: Text(context.l10n.restartApp),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.l10n.restoreFailed('$e'))),
-                  );
-                }
+              if (!await _confirmRestore(context)) return;
+              final file = await RestoreFlow.pickFile();
+              if (file != null && context.mounted) {
+                await restoreBackup(context, file);
               }
             },
           ),
@@ -527,61 +476,34 @@ class SettingsScreen extends ConsumerWidget {
 
     if (chosen == null || !context.mounted) return;
 
+    if (await _confirmRestore(context) && context.mounted) {
+      await restoreBackup(context, chosen.file);
+    }
+  }
+
+  Future<bool> _confirmRestore(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(context.l10n.restoreBackup2),
+        title: Text(c.l10n.restoreBackup2),
         content: Text(
-          context
+          c
               .l10n
               .thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: Text(context.l10n.cancel),
+            child: Text(c.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: Text(context.l10n.restore),
+            child: Text(c.l10n.restore),
           ),
         ],
       ),
     );
-    if (confirmed != true || !context.mounted) return;
-
-    try {
-      final success = await RestoreFlow.executeRestore(
-        chosen.file,
-        ref.read(dbProvider),
-        ref.read(clockProvider),
-        beforeSwap: ref.read(safetyBackupProvider).create,
-      );
-      if (success && context.mounted) {
-        await showDialog<void>(
-          context: context,
-          barrierDismissible: false,
-          builder: (c) => AlertDialog(
-            title: Text(context.l10n.restoreSuccessful),
-            content: Text(
-              context.l10n.pleaseRestartTheAppToApplyTheRestoredData,
-            ),
-            actions: [
-              FilledButton(
-                onPressed: () => AppRestartScope.restart(c),
-                child: Text(context.l10n.restartApp),
-              ),
-            ],
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.restoreFailed('$e'))),
-        );
-      }
-    }
+    return confirmed ?? false;
   }
 }
 

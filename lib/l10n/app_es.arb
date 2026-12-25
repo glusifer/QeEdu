@@ -242,6 +242,7 @@
   "backupFailed": "Error en la copia de seguridad: {error}",
   "undo": "Deshacer",
   "undoUpdate": "Deshacer actualización",
+  "restoring": "Restaurando…",
   "undoing": "Deshaciendo…",
   "packDeleted": "«{title}» eliminado",
   "deletingPack": "Eliminando paquete…",

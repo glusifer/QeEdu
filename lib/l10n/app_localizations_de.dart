@@ -907,6 +907,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get undoUpdate => 'Aktualisierung rückgängig machen';
 
   @override
+  String get restoring => 'Wird wiederhergestellt…';
+
+  @override
   String get undoing => 'Wird rückgängig gemacht…';
 
   @override

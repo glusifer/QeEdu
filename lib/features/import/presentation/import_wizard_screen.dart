@@ -11,7 +11,7 @@ import 'package:qe_edu/core/services/file_picker_service.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
-import 'package:qe_edu/features/backup/presentation/undo_to_safety_copy.dart';
+import 'package:qe_edu/features/backup/presentation/restore_and_restart.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/data/staging_repository.dart';

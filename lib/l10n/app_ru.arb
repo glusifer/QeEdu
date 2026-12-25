@@ -242,6 +242,7 @@
   "backupFailed": "Не удалось создать резервную копию: {error}",
   "undo": "Отменить",
   "undoUpdate": "Отменить обновление",
+  "restoring": "Восстановление…",
   "undoing": "Отмена…",
   "packDeleted": "«{title}» удалён",
   "deletingPack": "Удаление набора…",

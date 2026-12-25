@@ -242,6 +242,7 @@
   "backupFailed": "فشل النسخ الاحتياطي: {error}",
   "undo": "تراجع",
   "undoUpdate": "التراجع عن التحديث",
+  "restoring": "جارٍ الاستعادة…",
   "undoing": "جارٍ التراجع…",
   "packDeleted": "تم حذف \"{title}\"",
   "deletingPack": "جارٍ حذف الحزمة…",

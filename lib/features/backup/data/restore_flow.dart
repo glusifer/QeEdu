@@ -13,36 +13,25 @@ import '../../../core/utils/clock.dart';
 
 class RestoreException implements Exception {
   final String message;
-  RestoreException(this.message);
+
+  /// The live database was already closed, so nothing works until the app
+  /// starts over. The data itself is as it was before.
+  final bool needsRestart;
+
+  RestoreException(this.message, {this.needsRestart = false});
   @override
   String toString() => message;
 }
 
 class RestoreFlow {
-  /// Prompts the user to pick a backup file and attempts to restore it.
-  /// Throws [RestoreException] if validation fails.
-  /// Needs the current [QeDatabase] to check schema versions and close it.
-  static Future<bool> pickAndRestore(
-    QeDatabase currentDb,
-    Clock clock, {
-    Future<void> Function()? beforeSwap,
-  }) async {
+  /// Lets the learner pick a backup file; null when they cancel.
+  static Future<File?> pickFile() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['qebackup'],
     );
-
-    if (result == null || result.files.single.path == null) {
-      return false; // User canceled
-    }
-
-    final backupFile = File(result.files.single.path!);
-    return await executeRestore(
-      backupFile,
-      currentDb,
-      clock,
-      beforeSwap: beforeSwap,
-    );
+    final path = result?.files.single.path;
+    return path == null ? null : File(path);
   }
 
   /// The only files a backup contains (see BackupService).
@@ -70,6 +59,7 @@ class RestoreFlow {
     await workDir.create();
 
     final swapped = <File, File>{}; // live file -> its pre-restore copy
+    var closed = false;
     try {
       // 1. Extract only the expected names; refuse any path (zip-slip).
       final Archive archive;
@@ -144,6 +134,7 @@ class RestoreFlow {
       // left behind, SQLite would replay them onto the restored one.
       appDocDir ??= await getApplicationDocumentsDirectory();
       final liveDb = File(p.join(appDocDir.path, qeDatabaseFileName));
+      closed = true;
       await currentDb.close();
       for (final suffix in const ['', '-wal', '-shm']) {
         final f = File('${liveDb.path}$suffix');
@@ -190,7 +181,7 @@ class RestoreFlow {
         }
       }
       if (e is RestoreException) rethrow;
-      throw RestoreException('Restore failed: $e');
+      throw RestoreException('Restore failed: $e', needsRestart: closed);
     } finally {
       if (await workDir.exists()) {
         await workDir.delete(recursive: true);

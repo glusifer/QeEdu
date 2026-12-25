@@ -242,6 +242,7 @@
   "backupFailed": "Sicherung fehlgeschlagen: {error}",
   "undo": "Rückgängig",
   "undoUpdate": "Aktualisierung rückgängig machen",
+  "restoring": "Wird wiederhergestellt…",
   "undoing": "Wird rückgängig gemacht…",
   "packDeleted": "„{title}“ gelöscht",
   "deletingPack": "Paket wird gelöscht…",

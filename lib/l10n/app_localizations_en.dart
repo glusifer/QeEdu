@@ -897,6 +897,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undoUpdate => 'Undo update';
 
   @override
+  String get restoring => 'Restoring…';
+
+  @override
   String get undoing => 'Undoing…';
 
   @override

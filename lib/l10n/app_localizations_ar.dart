@@ -940,6 +940,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get undoUpdate => 'التراجع عن التحديث';
 
   @override
+  String get restoring => 'جارٍ الاستعادة…';
+
+  @override
   String get undoing => 'جارٍ التراجع…';
 
   @override
