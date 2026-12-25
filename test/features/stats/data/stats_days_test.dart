@@ -109,7 +109,9 @@ void main() {
       await seedPack(db);
       await logAnswer(db, 1, DateTime(2025, 12, 30, 12), interval: (20, 45));
       expect(
-        (await stats.getLearningVelocity(4)).map((w) => (w.weekKey, w.count)),
+        (await stats.getLearningVelocity(
+          4,
+        )).map((w) => (isoWeekKey(w.monday), w.count)),
         [('2025-W52', 0), ('2026-W01', 1), ('2026-W02', 0), ('2026-W03', 0)],
       );
     },

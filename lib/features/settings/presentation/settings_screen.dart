@@ -1,7 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
@@ -436,7 +435,6 @@ class SettingsScreen extends ConsumerWidget {
       return;
     }
 
-    final dateFormat = DateFormat('MMM d, yyyy • HH:mm');
     final chosen = await showModalBottomSheet<BackupFileInfo>(
       context: context,
       isScrollControlled: true,
@@ -463,7 +461,7 @@ class SettingsScreen extends ConsumerWidget {
                 final sizeKb = (b.bytes / 1024).toStringAsFixed(0);
                 return ListTile(
                   leading: const Icon(Icons.archive),
-                  title: Text(dateFormat.format(b.modified)),
+                  title: Text(context.dateAndTime(b.modified)),
                   subtitle: Text(context.l10n.fileSizeKb(sizeKb)),
                   onTap: () => Navigator.pop(context, b),
                 );

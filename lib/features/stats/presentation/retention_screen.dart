@@ -6,84 +6,41 @@ import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 
+final _retentionProvider = FutureProvider.autoDispose<RetentionData>(
+  (ref) => ref.watch(statsRepositoryProvider).getRetention(30),
+);
+
 /// S-41: Retention detail screen showing mature vs young retention.
 class RetentionScreen extends ConsumerWidget {
   const RetentionScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.watch(statsRepositoryProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: QeAppBar(title: context.l10n.retention),
-      body: FutureBuilder<RetentionData>(
-        future: repo.getRetention(30),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          final data = snapshot.data!;
-
+      body: QeAsyncView(
+        value: ref.watch(_retentionProvider),
+        onRetry: () => ref.invalidate(_retentionProvider),
+        builder: (data) {
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Mature retention card
-                QePanel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.matureRetentionInterval,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        data.matureRate != null
-                            ? '${(data.matureRate! * 100).toStringAsFixed(1)}%'
-                            : context.l10n.insufficientData,
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          fontFamily: QeFonts.mono,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      Text(
-                        context.l10n.reviewsCount(data.matureCount),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
+                _RetentionCard(
+                  title: context.l10n.matureRetentionInterval,
+                  rate: data.matureRate,
+                  count: data.matureCount,
+                  color: theme.colorScheme.primary,
                 ),
                 const SizedBox(height: 16),
-
-                // Young retention card
-                QePanel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.youngRetentionInterval,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        data.youngRate != null
-                            ? '${(data.youngRate! * 100).toStringAsFixed(1)}%'
-                            : context.l10n.insufficientData,
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          fontFamily: QeFonts.mono,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      Text(
-                        context.l10n.reviewsCount(data.youngCount),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
+                _RetentionCard(
+                  title: context.l10n.youngRetentionInterval,
+                  rate: data.youngRate,
+                  count: data.youngCount,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(height: 24),
 
@@ -116,6 +73,50 @@ class RetentionScreen extends ConsumerWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _RetentionCard extends StatelessWidget {
+  final String title;
+  final double? rate;
+  final int count;
+  final Color color;
+
+  const _RetentionCard({
+    required this.title,
+    required this.rate,
+    required this.count,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return QePanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: text.titleMedium),
+          const SizedBox(height: 8),
+          if (rate case final rate?)
+            Text(
+              '${(rate * 100).toStringAsFixed(1)}%',
+              style: text.displaySmall?.copyWith(
+                fontFamily: QeFonts.mono,
+                color: color,
+              ),
+            )
+          else
+            Text(
+              context.l10n.insufficientData,
+              style: text.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          Text(context.l10n.reviewsCount(count), style: text.bodySmall),
+        ],
       ),
     );
   }

@@ -24,95 +24,92 @@ class TopicsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: QeAppBar(title: context.l10n.topicAccuracy),
-      body: ref
-          .watch(_topicAccuracyProvider)
-          .when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) =>
-                Center(child: Text(context.l10n.errorWithDetails('$e'))),
-            data: (topics) {
-              if (topics.isEmpty) {
-                return Center(
-                  child: QeEmptyState(
-                    title: context.l10n.insufficientData,
-                    hint: context.l10n.needAtLeast5ReviewsPerTopic,
-                    icon: Icons.bar_chart,
-                  ),
-                );
-              }
+      body: QeAsyncView(
+        value: ref.watch(_topicAccuracyProvider),
+        onRetry: () => ref.invalidate(_topicAccuracyProvider),
+        builder: (topics) {
+          if (topics.isEmpty) {
+            return Center(
+              child: QeEmptyState(
+                title: context.l10n.insufficientData,
+                hint: context.l10n.needAtLeast5ReviewsPerTopic,
+                icon: Icons.bar_chart,
+              ),
+            );
+          }
 
-              return ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: topics.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final topic = topics[index];
-                  final pct = (topic.accuracy * 100).toStringAsFixed(0);
-                  final accuracyColor = topic.accuracy >= 0.8
-                      ? context.qeColors.qeSuccess
-                      : topic.accuracy >= 0.6
-                      ? context.qeColors.qeWarning
-                      : theme.colorScheme.error;
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: topics.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final topic = topics[index];
+              final pct = (topic.accuracy * 100).toStringAsFixed(0);
+              final accuracyColor = topic.accuracy >= 0.8
+                  ? context.qeColors.qeSuccess
+                  : topic.accuracy >= 0.6
+                  ? context.qeColors.qeWarning
+                  : theme.colorScheme.error;
 
-                  return InkWell(
-                    borderRadius: QeBorderRadius.lg,
-                    onTap: () => context.push(
-                      '/${QeRoutes.library}/${topic.packId}'
-                      '/chapter/${topic.topicId}',
-                    ),
-                    child: QePanel(
-                      child: Row(
-                        children: [
-                          // Accuracy circle
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: accuracyColor.withValues(alpha: 0.15),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              '$pct%',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: accuracyColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+              return InkWell(
+                borderRadius: QeBorderRadius.lg,
+                onTap: () => context.push(
+                  '/${QeRoutes.library}/${topic.packId}'
+                  '/chapter/${topic.topicId}',
+                ),
+                child: QePanel(
+                  child: Row(
+                    children: [
+                      // Accuracy circle
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: accuracyColor.withValues(alpha: 0.15),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          '$pct%',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: accuracyColor,
+                            fontWeight: FontWeight.bold,
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  topic.topicName,
-                                  style: theme.textTheme.titleSmall,
-                                ),
-                                // Two packs can have a chapter of the same name.
-                                Text(
-                                  topic.packTitle,
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                                Text(
-                                  context.l10n.reviewsCount(topic.reviewCount),
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  );
-                },
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              topic.topicName,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            // Two packs can have a chapter of the same name.
+                            Text(
+                              topic.packTitle,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                            Text(
+                              context.l10n.reviewsCount(topic.reviewCount),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
               );
             },
-          ),
+          );
+        },
+      ),
     );
   }
 }

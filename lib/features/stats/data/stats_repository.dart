@@ -329,12 +329,11 @@ class StatsRepository {
     final rows = await query.get();
     if (rows.isEmpty) return const [];
 
-    final counts = {
+    final mondays = [
       for (var week = 0; week < weeks; week++)
-        isoWeekKey(
-          DateTime(today.year, today.month, today.day - sinceMonday + week * 7),
-        ): 0,
-    };
+        DateTime(today.year, today.month, today.day - sinceMonday + week * 7),
+    ];
+    final counts = {for (final monday in mondays) isoWeekKey(monday): 0};
     for (final row in rows) {
       final at = DateTime.fromMillisecondsSinceEpoch(
         row.read(minReviewedAtExp)!,
@@ -342,8 +341,8 @@ class StatsRepository {
       counts.update(isoWeekKey(logicalDayStart(at)), (n) => n + 1);
     }
     return [
-      for (final MapEntry(:key, :value) in counts.entries)
-        WeeklyVelocity(weekKey: key, count: value),
+      for (final monday in mondays)
+        WeeklyVelocity(monday: monday, count: counts[isoWeekKey(monday)]!),
     ];
   }
 
@@ -428,10 +427,11 @@ class TopicAccuracy {
 
 /// Weekly learning velocity.
 class WeeklyVelocity {
-  final String weekKey;
+  /// The first day of the week.
+  final DateTime monday;
   final int count;
 
-  const WeeklyVelocity({required this.weekKey, required this.count});
+  const WeeklyVelocity({required this.monday, required this.count});
 }
 
 /// One day of heatmap data.

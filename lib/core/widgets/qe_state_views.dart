@@ -78,7 +78,8 @@ class _QeStateBase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      // Scrolls when large text or a low, wide screen leaves too little room.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           vertical: QeSpace.xxl,
           horizontal: QeSpace.lg,

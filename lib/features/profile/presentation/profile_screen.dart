@@ -7,6 +7,7 @@ import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
+import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -17,7 +18,11 @@ class ProfileScreen extends ConsumerWidget {
     final stats = ref.watch(statsDashboardProvider);
     // One level formula app-wide (spec §13.11.4), same as the session summary.
     final level = XpEngine.calculateLevel(stats.lifetimeXp);
-    final db = ref.watch(dbProvider);
+    final activePacks = [
+      for (final pack
+          in ref.watch(packsStreamProvider).valueOrNull ?? const <Pack>[])
+        if (!pack.isArchived) pack,
+    ];
 
     return Scaffold(
       appBar: QeAppBar(
@@ -121,34 +126,17 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: QeSpace.lg),
                 QeSectionHeader(title: context.l10n.activePacks),
-                FutureBuilder(
-                  future: db.select(db.packs).get(),
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) {
-                      return const CircularProgressIndicator();
-                    }
-                    final packs = snapshot.data as List<Pack>;
-                    final activePacks = packs
-                        .where((p) => !p.isArchived)
-                        .toList();
-                    if (activePacks.isEmpty) {
-                      return Text(context.l10n.noActivePacks);
-                    }
-                    return Column(
-                      children: activePacks
-                          .map(
-                            (p) => ListTile(
-                              leading: const Icon(Icons.library_books),
-                              title: Text(p.title),
-                              subtitle: Text(
-                                context.l10n.questionsCount(p.questionCount),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    );
-                  },
-                ),
+                if (activePacks.isEmpty)
+                  Text(context.l10n.noActivePacks)
+                else
+                  for (final pack in activePacks)
+                    ListTile(
+                      leading: const Icon(Icons.library_books),
+                      title: Text(pack.title),
+                      subtitle: Text(
+                        context.l10n.questionsCount(pack.questionCount),
+                      ),
+                    ),
               ],
             ),
     );
