@@ -49,35 +49,13 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         children: [
           QeDividerCategory(label: context.l10n.accountAndProgression),
-          ListTile(
-            leading: const Icon(Icons.flag),
-            title: Text(context.l10n.dailyGoal),
-            subtitle: Text(context.l10n.reviewsPerDay(dailyGoal)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () async {
-              // Simple dialog to update daily goal
-              final goal = await showDialog<int>(
-                context: context,
-                builder: (c) => AlertDialog(
-                  title: Text(context.l10n.setDailyGoal),
-                  content: DropdownButton<int>(
-                    value: dailyGoal,
-                    items: [10, 20, 30, 50, 100]
-                        .map(
-                          (v) => DropdownMenuItem(
-                            value: v,
-                            child: Text(context.l10n.reviewsCount(v)),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) => Navigator.of(c).pop(v),
-                  ),
-                ),
-              );
-              if (goal != null) {
-                await ref.read(dailyGoalProvider.notifier).updateGoal(goal);
-              }
-            },
+          _IntPickerTile(
+            icon: Icons.flag,
+            title: context.l10n.dailyGoal,
+            value: dailyGoal,
+            options: const [10, 20, 30, 50, 100],
+            format: context.l10n.reviewsPerDay,
+            onChanged: ref.read(dailyGoalProvider.notifier).updateGoal,
           ),
           QeDividerCategory(label: context.l10n.learning),
           _IntPickerTile(
@@ -130,7 +108,7 @@ class SettingsScreen extends ConsumerWidget {
           _IntPickerTile(
             icon: Icons.error_outline,
             title: context.l10n.weakQuestionInjection,
-            value: (settings.weakInjectionPct * 100).toInt(),
+            value: (settings.weakInjectionPct * 100).round(),
             options: const [0, 10, 20, 30, 40],
             format: context.l10n.percentValue,
             onChanged: (v) => _applyLearning(
@@ -638,7 +616,7 @@ class _IntPickerTile extends StatelessWidget {
           builder: (c) => SimpleDialog(
             title: Text(title),
             children: [
-              for (final opt in {...options, value})
+              for (final opt in {...options, value}.toList()..sort())
                 // ignore: deprecated_member_use
                 RadioListTile<int>(
                   value: opt,

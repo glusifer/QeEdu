@@ -35,6 +35,8 @@ This chapter is the complete behavioral specification of scheduling, grading, we
 | `fuzzPct` | 0.05 | fixed | deterministic interval fuzz |
 | `dailyGoalReviews` | 20 ⚙ | 5–200 | streak goal |
 
+**What a fresh install uses.** Three settings start from another value than the engine constant above, on purpose (FR-H3, resolution A): `maxIntervalDays` 36,500 (no one-year cap for lifelong learning), `dailyNewLimit` 10 (a manageable load for dense codebooks) and the Gentle steps (for working professionals).
+
 ## 13.2 Question lifecycle overview
 
 ```

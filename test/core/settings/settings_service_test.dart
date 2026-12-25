@@ -27,6 +27,7 @@ void main() {
         expect(service.maxIntervalDays, 36500);
         expect(service.dailyNewLimit, 10);
         expect(service.gentleSteps, true);
+        expect(service.weakInjectionPct, 0.20); // spec §13.1 (O-14)
       },
     );
 
