@@ -183,7 +183,7 @@ Completion bonus +20 (only if planned queue exhausted); daily-goal-crossed bonus
 Applied to the **session total** (per-answer sums + bonuses), rounded down: streak 0–6 ×1.0; 7–29 ×1.1; ≥ 30 ×1.2. Multiplier uses the streak value at session start.
 
 ### 13.11.4 Levels
-`level(xp)` = largest L ≥ 1 with `cumulativeXp ≥ 250 × L × (L−1)`. (L1=0, L2=500, L3=1,500, L4=3,000, L5=5,000 … quadratic — early levels fast, later levels steady.) Level-up detection compares before/after session totals → B-04. XP never decreases; no XP for suspended-question operations, imports, or app usage (XP = retrieval work only, §4.6).
+`level(xp)` = largest L ≥ 1 with `cumulativeXp ≥ 250 × L × (L−1)`. (L1=0, L2=500, L3=1,500, L4=3,000, L5=5,000 … quadratic — early levels fast, later levels steady.) Level-up detection compares before/after session totals → B-04. The sum of `daily_stats.xp_earned` is the only record of all XP; a session bonus goes to the day of its last answer. XP never decreases; no XP for suspended-question operations, imports, or app usage (XP = retrieval work only, §4.6).
 
 ## 13.12 Streaks & daily goal
 

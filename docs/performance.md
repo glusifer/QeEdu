@@ -2,6 +2,22 @@
 
 This document records the results of the **M28 Performance Hardening** milestone. It certifies that the qeEdu application respects the performance budgets established in §2.3 and the checklist in §19.7 of the `qeEdu_initial_plan.md` under stress-test conditions (50,000 generated questions).
 
+## After the optimization (2026-12-25)
+
+Measured in the Flutter test VM on a server, not on a phone: compare the
+columns with each other, not with the budgets below. The phone measurement
+has not been repeated yet.
+
+| What | Before | After |
+| :--- | :--- | :--- |
+| Database after importing 49,000 questions | 67.3 MB | 28.9 MB |
+| Checking a file with 39,200 warnings | 5.75 s | 1.2 s |
+| Importing 49,000 questions | about 8 s | about 8 s |
+| Images in the app | 35.7 MB | 0.56 MB |
+
+The question browser reads one page at a time instead of the whole pack, and the
+dashboards reload once per change and not while a session covers them.
+
 ## Android measurement (Phase 4, 2026-10-14)
 
 Measured on a Samsung Galaxy Z Fold5 (Android 16), profile mode, with
@@ -14,7 +30,7 @@ answers in a daily session. How to run it is in the test's header comment.
 | Start to interactive Home ≤ 1.5 s | 232 ms | ✅ |
 | Frames ≤ 16 ms | 0–3 of ~750 frames over 16 ms; worst 20.9 ms; median 4.5 ms | ✅ (near) |
 | Peak RSS ≤ 400 MB | 398 MB and 422 MB in two runs; 333–385 MB after the session | ⚠️ at the limit |
-| DB ≤ ~1 KB/question | 21.1 MB, ~0.42 KB/question | ✅ |
+| DB ≤ ~1 KB/question | 21.1 MB, ~0.42 KB/question (seeded, not imported) | ✅ |
 
 The peak includes the test process itself (Patrol instrumentation and the
 heap left from seeding 50,000 rows, 322 MB right after seeding), so the
