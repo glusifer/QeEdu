@@ -43,12 +43,7 @@ class CollectionDetailScreen extends ConsumerWidget {
               final qt = questions[index];
               return QuestionRow(
                 questionWithTopic: qt,
-                onTap: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (context) =>
-                      QuestionPreviewSheet(questionWithTopic: qt),
-                ),
+                onTap: () => QuestionPreviewSheet.show(context, qt),
               );
             },
           );
