@@ -135,7 +135,17 @@ void main() {
       VALUES (5, 1, 0);
       INSERT INTO sessions (id, started_at, mode, state, queue_json)
       VALUES (1, 0, 'daily', 'active', '[1]');
+      INSERT INTO import_batches (id, source_type, source_name, pack_uid,
+                                  state, created_at)
+      VALUES (1, 'csv', 'pack.csv', 'pack-1', 'committed', 0);
+      WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n
+                              WHERE i < 5000)
+      INSERT INTO staged_questions (batch_id, row_no, canonical_json,
+                                    content_hash, validation_json, "action")
+      SELECT 1, i, printf('%.1000c', 'x'), 'h', '[]', 'add' FROM n;
     ''');
+    int pages() => raw.select('PRAGMA page_count').single.values.single! as int;
+    final before = pages();
     // The dump has no full-text tables, triggers or indexes: v9 made those
     // with plain SQL.
     await old.close();
@@ -157,6 +167,10 @@ void main() {
         'idx_collection_items_question_id',
       ]),
     );
+    // The copies that past imports left behind are gone (C-20).
+    expect(raw.select('SELECT * FROM staged_questions'), isEmpty);
+    expect(pages(), lessThan(before ~/ 5));
+
     final fresh = sqlite3.openInMemory();
     final freshDb = QeDatabase.forTesting(NativeDatabase.opened(fresh));
     await freshDb.customSelect('SELECT 1').get();

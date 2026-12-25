@@ -89,7 +89,27 @@ class ImportState {
 class ImportNotifier extends StateNotifier<ImportState> {
   final Ref ref;
 
-  ImportNotifier(this.ref) : super(const ImportState());
+  final StagingRepository _staging;
+
+  ImportNotifier(this.ref)
+    : _staging = ref.read(stagingRepositoryProvider),
+      super(const ImportState());
+
+  /// The staged pack that is waiting for the learner's decision.
+  int? _undecided;
+
+  void _discardUndecided() {
+    final batchId = _undecided;
+    _undecided = null;
+    // Should this fail, the next import cleans up.
+    if (batchId != null) _staging.discardBatch(batchId).ignore();
+  }
+
+  @override
+  void dispose() {
+    _discardUndecided();
+    super.dispose();
+  }
 
   Future<void> pickAndParse(AppLocalizations l10n) async {
     state = state.copyWith(errorMsg: null);
@@ -111,6 +131,8 @@ class ImportNotifier extends StateNotifier<ImportState> {
   }
 
   Future<void> parseContent(String content, AppLocalizations l10n) async {
+    // Also ends the paste step, whose button could be tapped twice (G-11).
+    state = state.copyWith(step: ImportStep.parse);
     try {
       // Run parser in an isolate
       final parsed = await Isolate.run(() async {
@@ -119,13 +141,18 @@ class ImportNotifier extends StateNotifier<ImportState> {
       });
 
       // Stage parsed pack into persistent DB staging tables
-      final stagingRepo = ref.read(stagingRepositoryProvider);
-      final batchId = await stagingRepo.createBatch(
+      if (!mounted) return;
+      final repo = ref.read(importRepositoryProvider);
+      await _staging.runJanitor();
+      final batchId = await _staging.createBatch(
         sourceType: 'csv',
         sourceName: state.filePath ?? 'pasted.csv',
         packUid: parsed.metadata?.packId ?? 'unknown',
       );
-      await stagingRepo.stageParsedPack(batchId, parsed);
+      await _staging.stageParsedPack(batchId, parsed);
+      _undecided = batchId;
+      // The learner left meanwhile.
+      if (!mounted) return _discardUndecided();
 
       if (parsed.hasErrors || parsed.metadata == null) {
         state = state.copyWith(
@@ -136,10 +163,13 @@ class ImportNotifier extends StateNotifier<ImportState> {
         return;
       }
 
-      final repo = ref.read(importRepositoryProvider);
       final existingVersion = await repo.getExistingPackVersion(
         parsed.metadata!.packId,
       );
+      final diff = existingVersion == null
+          ? null
+          : await _staging.previewUpdate(batchId);
+      if (!mounted) return;
 
       if (existingVersion != null) {
         state = state.copyWith(
@@ -147,7 +177,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
           parsedPack: parsed,
           batchId: batchId,
           existingVersion: existingVersion,
-          diff: await stagingRepo.previewUpdate(batchId),
+          diff: diff,
         );
       } else {
         state = state.copyWith(
@@ -157,6 +187,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
       state = state.copyWith(
         step: ImportStep.pick,
         errorMsg: l10n.failedToReadFile(e.toString()),
@@ -197,6 +228,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
   }
 
   void reset() {
+    _discardUndecided();
     state = const ImportState();
   }
 
@@ -213,6 +245,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
       final db = ref.read(dbProvider);
       final achEngine = ref.read(achievementEngineProvider);
       final batchId = state.batchId;
+      _undecided = null;
 
       if (state.isUpdate) {
         final copy = await ref.read(safetyBackupProvider).create();
@@ -235,7 +268,8 @@ class ImportNotifier extends StateNotifier<ImportState> {
       if (!mounted) return;
       state = state.copyWith(step: ImportStep.complete, writeProgress: 1.0);
     } catch (e) {
-      if (!mounted) return;
+      _undecided = state.batchId;
+      if (!mounted) return _discardUndecided();
       state = state.copyWith(
         step: ImportStep.validationReport,
         errorMsg: l10n.importFailed(e.toString()),

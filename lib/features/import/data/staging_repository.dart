@@ -133,13 +133,6 @@ class StagingRepository {
     });
   }
 
-  /// Returns a stream of the target import batch.
-  Stream<ImportBatch?> watchBatch(int batchId) {
-    return (_db.select(
-      _db.importBatches,
-    )..where((b) => b.id.equals(batchId))).watchSingleOrNull();
-  }
-
   /// Returns the current import batch record.
   Future<ImportBatch?> getBatch(int batchId) async {
     return (_db.select(
@@ -194,7 +187,8 @@ class StagingRepository {
     ).computeAndApplyDiff(batchId: batchId, packUid: batch.packUid);
   }
 
-  /// Commits a staged batch and marks it 'committed'.
+  /// Commits a staged batch, marks it 'committed' and drops its staged rows,
+  /// which are a second copy of the pack.
   ///
   /// An installed pack is updated in place, matched by pack id, chapter name
   /// and question id, so schedules, notes, stars and links stay attached
@@ -260,6 +254,7 @@ class StagingRepository {
 
       await _db.learningDao.ensureReviewStatesExist();
 
+      await _deleteStagedRows(batchId);
       await (_db.update(
         _db.importBatches,
       )..where((b) => b.id.equals(batchId))).write(
@@ -426,52 +421,37 @@ class StagingRepository {
             ..limit(1))
           .getSingleOrNull();
 
-  /// Cancels any staged/validated batches older than 24 hours.
-  Future<int> runJanitor() async {
+  Future<void> _deleteStagedRows(int batchId) => (_db.delete(
+    _db.stagedQuestions,
+  )..where((q) => q.batchId.equals(batchId))).go();
+
+  /// Forgets a batch the learner decided not to import.
+  Future<void> discardBatch(int batchId) => _db.transaction(() async {
+    await _deleteStagedRows(batchId);
+    await (_db.update(_db.importBatches)..where((b) => b.id.equals(batchId)))
+        .write(const ImportBatchesCompanion(state: Value('cancelled')));
+  });
+
+  /// Cancels batches older than 24 hours that never got committed, as when the
+  /// app was closed during an import, and drops their staged rows.
+  Future<int> runJanitor() => _db.transaction(() async {
     final cutoff =
         DateTime.now().millisecondsSinceEpoch - (24 * 60 * 60 * 1000);
-    return (_db.update(_db.importBatches)..where(
-          (b) =>
-              b.state.isIn(['staged', 'validated']) &
-              b.createdAt.isSmallerThanValue(cutoff),
+    final cancelled =
+        await (_db.update(_db.importBatches)..where(
+              (b) =>
+                  b.state.isIn(['staged', 'validated']) &
+                  b.createdAt.isSmallerThanValue(cutoff),
+            ))
+            .write(const ImportBatchesCompanion(state: Value('cancelled')));
+    await (_db.delete(_db.stagedQuestions)..where(
+          (q) => q.batchId.isInQuery(
+            _db.selectOnly(_db.importBatches)
+              ..addColumns([_db.importBatches.id])
+              ..where(_db.importBatches.state.equals('cancelled')),
+          ),
         ))
-        .write(const ImportBatchesCompanion(state: Value('cancelled')));
-  }
-
-  /// Checks if the pack has a recent committed import batch that can be undone.
-  Future<bool> canUndoImport(String packUid) async {
-    final batch = await _lastCommittedBatch(packUid);
-    return batch != null;
-  }
-
-  /// Undoes the last committed import batch for a pack, reverting added questions.
-  Future<void> undoLastImport(String packUid) async {
-    final batch = await _lastCommittedBatch(packUid);
-
-    if (batch == null) return;
-
-    final stagedRows = await getStagedQuestions(batch.id);
-
-    final pack = await (_db.select(
-      _db.packs,
-    )..where((p) => p.packUid.equals(packUid))).getSingleOrNull();
-
-    if (pack == null) return;
-
-    await _db.transaction(() async {
-      for (final sq in stagedRows) {
-        if (sq.action == 'add') {
-          final jsonMap = jsonDecode(sq.canonicalJson) as Map<String, dynamic>;
-          final qUid = jsonMap['id'] as String? ?? '';
-          await (_db.delete(_db.questions)..where(
-                (q) => q.packId.equals(pack.id) & q.questionUid.equals(qUid),
-              ))
-              .go();
-        }
-      }
-
-      await (_db.update(_db.importBatches)..where((b) => b.id.equals(batch.id)))
-          .write(const ImportBatchesCompanion(state: Value('cancelled')));
-    });
-  }
+        .go();
+    return cancelled;
+  });
 }

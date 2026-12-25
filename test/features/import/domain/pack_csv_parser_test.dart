@@ -148,5 +148,29 @@ id,type,question,option_a,option_b,correct
       expect(pack.questions.length, 2000);
       expect(stopwatch.elapsedMilliseconds, lessThan(1000));
     });
+
+    test('takes 50,000 questions with warnings, not one more '
+        '(N-01, C-32)', () async {
+      // No type and no explanation are a warning each.
+      String csv(int questions) {
+        final sb = StringBuffer(
+          '# schema: qe-csv/1\n# pack_id: test\n# title: Test\n'
+          '# version: 1\n# language: en\n'
+          'id,type,question,option_a,option_b,correct\n',
+        );
+        for (var i = 0; i < questions; i++) {
+          sb.writeln('q$i,,Q,A,B,A');
+        }
+        return sb.toString();
+      }
+
+      final pack = await PackCsvParser().parseString(csv(50000));
+      expect(pack.hasErrors, isFalse);
+      expect(pack.questions, hasLength(50000));
+      expect(pack.findings, hasLength(100000));
+
+      final tooMany = await PackCsvParser().parseString(csv(50001));
+      expect(tooMany.findings.single.code, FindingCode.e021);
+    });
   });
 }

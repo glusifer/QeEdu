@@ -149,10 +149,16 @@ class QeDatabase extends _$QeDatabase {
           }
           await _createParentIndexes();
         }
+        if (from >= 5 && from < 10) {
+          // Every import used to leave a second copy of its pack behind.
+          await customStatement('DELETE FROM staged_questions');
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
         await customStatement('PRAGMA journal_mode=WAL;');
+
+        if (details.hadUpgrade) await compact();
 
         // Auto-heal guard: only run auto-heal if orphaned question rows exist
         final orphanCheck = await customSelect(
@@ -179,6 +185,26 @@ class QeDatabase extends _$QeDatabase {
       },
     );
   }
+
+  /// Gives the space of deleted rows back to the phone once it is worth
+  /// rewriting the file. SQLite on its own only keeps it for later rows.
+  Future<void> compact() async {
+    Future<int> pragma(String name) async =>
+        (await customSelect('PRAGMA $name').getSingle()).data.values.single
+            as int;
+    final free = await pragma('freelist_count') * await pragma('page_size');
+    if (free < compactFrom) return;
+    try {
+      await customStatement('VACUUM');
+    } catch (e) {
+      // Needs as much free space again as the data takes. Without it the
+      // file just stays larger.
+      debugPrint('[Database] Compacting failed: $e');
+    }
+  }
+
+  /// The unused space, in bytes, that [compact] acts on.
+  static const compactFrom = 4 * 1024 * 1024;
 
   /// Without these, opening a pack or a chapter reads every question, and
   /// deleting a question reads every row that could point at it.
