@@ -206,7 +206,7 @@ void main() {
     await repository.writeNewPack(_pack([_q('q1'), _q('q2')]));
     await repository.writeNewPack(_pack([_q('q1')], version: 2));
 
-    expect(await db.learningDao.getNewCount(), 1);
+    expect(await db.learningDao.getNewLeftToday(10, 0), 1);
     expect((await db.learningDao.getNewCards(10)).map((q) => q.questionUid), [
       'q1',
     ]);

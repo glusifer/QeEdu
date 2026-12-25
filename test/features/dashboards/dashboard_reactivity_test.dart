@@ -14,6 +14,8 @@ import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:qe_edu/l10n/localizations_delegates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/study_db.dart';
+
 /// Home, Stats and Profile follow the database (audit F-06), show an error
 /// instead of spinning forever (F-20), and use one level formula (F-10).
 void main() {
@@ -67,6 +69,22 @@ void main() {
 
     await eventually(
       () => container.read(homeStateProvider).reviewsDoneToday == 1,
+    );
+  });
+
+  test('Home offers only the new questions left today (G-01)', () async {
+    await seedPack(db, chapters: {'T': 30});
+    container.listen(homeStateProvider, (_, _) {});
+    await eventually(() => !container.read(homeStateProvider).isLoading);
+    // The daily limit is 10 by default.
+    expect(container.read(homeStateProvider).newAvailableCount, 10);
+
+    for (var id = 1; id <= 10; id++) {
+      await logAnswer(db, id, DateTime.now(), wasNew: true);
+    }
+    await recordReviewToday();
+    await eventually(
+      () => container.read(homeStateProvider).newAvailableCount == 0,
     );
   });
 

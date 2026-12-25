@@ -13,6 +13,8 @@ class HomeState {
   final int dailyGoal;
   final int xpEarnedToday;
   final int dueNowCount;
+
+  /// New questions still allowed today, not every unseen one.
   final int newAvailableCount;
   final int weakCount;
   final bool freezeConsumed;
@@ -77,10 +79,15 @@ class HomeState {
 class HomeStateNotifier extends StateNotifier<HomeState> {
   final QeDatabase db;
   final int dailyGoalSetting;
+  final int dailyNewLimit;
   final Clock clock;
 
-  HomeStateNotifier(this.db, this.dailyGoalSetting, this.clock)
-    : super(HomeState(dailyGoal: dailyGoalSetting)) {
+  HomeStateNotifier(
+    this.db,
+    this.dailyGoalSetting,
+    this.dailyNewLimit,
+    this.clock,
+  ) : super(HomeState(dailyGoal: dailyGoalSetting)) {
     _init();
   }
 
@@ -125,7 +132,10 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
 
     // Counts
     final dueCount = await db.learningDao.getDueCount(endOfTodayMs);
-    final newCount = await db.learningDao.getNewCount();
+    final newCount = await db.learningDao.getNewLeftToday(
+      dailyNewLimit,
+      logicalDayStart(now).millisecondsSinceEpoch,
+    );
     final weakCount = await db.learningDao.getWeakCount();
 
     // Check yesterday's freeze consumed
@@ -191,7 +201,12 @@ final homeStateProvider = StateNotifierProvider<HomeStateNotifier, HomeState>((
   final db = ref.watch(dbProvider);
   final clock = ref.watch(clockProvider);
 
-  final notifier = HomeStateNotifier(db, settings.dailyGoal, clock);
+  final notifier = HomeStateNotifier(
+    db,
+    settings.dailyGoal,
+    settings.dailyNewLimit,
+    clock,
+  );
   ref.listen(studyDataChangesProvider, (_, _) => notifier.refresh());
   return notifier;
 });

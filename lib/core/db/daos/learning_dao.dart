@@ -161,15 +161,19 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     return result.read(countExp) ?? 0;
   }
 
-  Future<int> getNewCount() async {
+  /// New questions the learner can still start today: what [dailyNewLimit]
+  /// leaves, or fewer when the packs run out.
+  Future<int> getNewLeftToday(int dailyNewLimit, int startOfTodayMs) async {
+    final left = dailyNewLimit - await getNewSeenToday(startOfTodayMs);
+    if (left <= 0) return 0;
     final countExp = reviewStates.questionId.count();
     final query = _countActive(countExp);
     query.where(
       reviewStates.srsState.equals('fresh') &
           reviewStates.isSuspended.equals(false),
     );
-    final result = await query.getSingle();
-    return result.read(countExp) ?? 0;
+    final fresh = (await query.getSingle()).read(countExp) ?? 0;
+    return fresh < left ? fresh : left;
   }
 
   Future<int> getWeakCount() async {
