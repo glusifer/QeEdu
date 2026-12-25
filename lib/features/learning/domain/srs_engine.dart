@@ -23,6 +23,11 @@ class QeSREngine {
       consecutiveCorrect: isCorrect ? state.consecutiveCorrect + 1 : 0,
     );
 
+    // Extra practice (spec §13.13): the gap this card is scheduled for hasn't
+    // passed, so a correct answer says nothing about the next one. A wrong
+    // answer does, and brings the card back.
+    if (isCorrect && !_isDueToday(state, now)) return next;
+
     if (next.srsState == SrsState.fresh) {
       next = next.copyWith(
         srsState: SrsState.learning,
@@ -48,6 +53,9 @@ class QeSREngine {
       );
     }
   }
+
+  bool _isDueToday(ReviewSnapshot state, DateTime now) =>
+      state.dueAt == null || state.dueAt! < dueFrom(now, 1);
 
   ReviewSnapshot _processLearningPhase({
     required ReviewSnapshot state,

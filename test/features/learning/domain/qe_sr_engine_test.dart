@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/learning/domain/grade.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
@@ -368,6 +369,58 @@ void main() {
           questionUid: 'neg_fuzz_$i',
         );
       }
+    });
+  });
+
+  group('extra practice (C-14, spec §13.13)', () {
+    const engine = QeSREngine(config: SrsConfig());
+    final now = DateTime(2023, 1, 1, 12);
+    ReviewSnapshot answer(ReviewSnapshot state, Grade grade) => engine
+        .processAnswer(state: state, grade: grade, now: now, questionUid: 'q');
+
+    test('correct answers leave a card that is not due where it is', () {
+      var state = ReviewSnapshot(
+        srsState: SrsState.review,
+        intervalDays: 1,
+        repetitions: 1,
+        dueAt: dueFrom(now, 1),
+      );
+      for (var round = 0; round < 5; round++) {
+        state = answer(state, round < 2 ? Grade.good : Grade.easy);
+      }
+      expect(state.intervalDays, 1);
+      expect(state.dueAt, dueFrom(now, 1));
+      expect(state.ease, 2.5);
+      expect(state.repetitions, 1);
+      // Still counts towards curing a weak flag (spec §13.8.2).
+      expect(state.consecutiveCorrect, 5);
+    });
+
+    test("a one-day learning step can't be practised away", () {
+      final next = answer(
+        ReviewSnapshot(
+          srsState: SrsState.learning,
+          learningStep: 2,
+          dueAt: dueFrom(now, 1),
+        ),
+        Grade.good,
+      );
+      expect(next.srsState, SrsState.learning);
+      expect(next.dueAt, dueFrom(now, 1));
+    });
+
+    test('a wrong answer still brings the card back', () {
+      final next = answer(
+        ReviewSnapshot(
+          srsState: SrsState.review,
+          intervalDays: 30,
+          dueAt: dueFrom(now, 20),
+        ),
+        Grade.again,
+      );
+      expect(next.srsState, SrsState.relearning);
+      expect(next.lapses, 1);
+      expect(next.dueAt, now.millisecondsSinceEpoch);
     });
   });
 

@@ -140,7 +140,7 @@ If answered `d` days late and correct, SM-2 credit for the extra elapsed time: e
 ### 13.10.1 Daily Session queue (built at session start, one DB pass)
 1. **Learning due:** `srs_state ∈ (learning,relearning) ∧ due_at ≤ now` — ordered due_at asc.
 2. **Review due:** `srs_state=review ∧ due today (§13.7.1)` — ordered: overdue-days desc, then is_weak desc, then due_at asc.
-3. **Weak injection:** if weak items not already included < `floor(sessionSize × weakInjectionPct%)`, add top-up from Weak-Practice ordering (§13.8.4) — these are `extra` kind (§13.13).
+3. **Weak injection:** if weak items not already included < `floor(sessionSize × weakInjectionPct%)`, add top-up from Weak-Practice ordering (§13.8.4) — these are `extra` kind and don't move their schedule when answered correctly (§13.13).
 4. **New:** `fresh` questions up to `min(remaining capacity, dailyNewLimit − newSeenToday)`; ordered by (pack imported_at asc, topic sort_order, question sort/uid) — authored order respected (decision: authors sequence pedagogically; random new-intake rejected).
 Total truncated to `sessionSize` in the priority order 1→4 (learning/review never displaced by weak/new).
 
@@ -193,7 +193,12 @@ Applied to the **session total** (per-answer sums + bonuses), rounded down: stre
 
 ## 13.13 Custom & Weak practice scheduling
 
-Practice sessions (mode `custom`/`weak`) grade and schedule **normally** — a real retrieval event must update the schedule or the log lies. `review_kind` = `extra` when the item was not due (`fresh` intake in custom practice still counts against dailyNewLimit; when the limit is hit, custom practice serves due→weak→**already-seen** items ordered by longest-un-reviewed, never extra fresh ones). Re-practicing a non-due review item applies §13.6.3 with `d=0` (early review: interval recomputed from current interval — accepted minor deviation from pure SM-2, documented for P-PWR).
+Practice sessions (mode `custom`/`weak`) may serve items that are not due. An item is due when `due_at` is null or falls before the next logical day starts (04:00).
+
+1. **13.13.1 Not due, correct:** state, `learning_step`, `interval_days`, `due_at`, ease and `repetitions` stay as they are; only `consecutive_correct` grows, so practice can still cure a weak flag (§13.8.2). The scheduled gap hasn't passed, so the answer is no evidence that a longer one would work: without this rule, five rounds in one evening moved a card from 1 day to about 130.
+2. **13.13.2 Not due, incorrect:** the normal rules apply (lapse, relearning). Forgetting early is real evidence.
+3. **13.13.3 Due:** the normal rules apply, whatever the session mode.
+4. **13.13.4** `review_kind` = `extra` when the item was not due. `fresh` intake in custom practice still counts against dailyNewLimit; when the limit is hit, custom practice serves due→weak→**already-seen** items ordered by longest-un-reviewed, never extra fresh ones.
 
 ## 13.14 Reserved for future (not built)
 
