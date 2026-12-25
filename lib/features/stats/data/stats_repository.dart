@@ -315,6 +315,7 @@ class StatsRepository {
       ..addColumns([db.reviewLog.questionId, minReviewedAtExp])
       ..where(
         db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs) &
+            db.reviewLog.intervalBefore.isSmallerThanValue(30) &
             db.reviewLog.intervalAfter.isBiggerOrEqualValue(30),
       )
       ..groupBy([db.reviewLog.questionId]);

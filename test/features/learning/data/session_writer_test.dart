@@ -170,47 +170,50 @@ void main() {
     expect(log.grade, equals('good'));
   });
 
-  test('13.15 example 10: the 20th answer of the day earns the goal bonus', () async {
-    final now = DateTime(2026, 1, 1, 12);
-    await seedPack(db, chapters: {'T': 5});
-    await db
-        .into(db.dailyStats)
-        .insert(
-          DailyStatsCompanion.insert(
-            dateKey: '2026-01-01',
-            reviewsDone: const Value(18),
+  test(
+    '13.15 example 10: the 20th answer of the day earns the goal bonus',
+    () async {
+      final now = DateTime(2026, 1, 1, 12);
+      await seedPack(db, chapters: {'T': 5});
+      await db
+          .into(db.dailyStats)
+          .insert(
+            DailyStatsCompanion.insert(
+              dateKey: '2026-01-01',
+              reviewsDone: const Value(18),
+            ),
+          );
+      final writer = SessionWriter(
+        db: db,
+        streakEngine: StreakEngine(db: db, config: const SrsConfig()),
+      );
+
+      final crossed = <bool>[];
+      for (final question in (await db.select(db.questions).get()).take(3)) {
+        crossed.add(
+          await writer.writeAnswerOutcome(
+            question: question,
+            oldSnapshot: const ReviewSnapshot(srsState: SrsState.fresh),
+            oldStateRow: null,
+            outcome: const AnswerOutcome(
+              next: ReviewSnapshot(srsState: SrsState.learning),
+              grade: Grade.good,
+              newWeak: false,
+              cured: false,
+              answerXp: 10,
+              reviewKind: 'learning',
+            ),
+            isCorrect: true,
+            responseMs: 5000,
+            now: now,
+            sessionId: 1,
+            wasWeak: false,
           ),
         );
-    final writer = SessionWriter(
-      db: db,
-      streakEngine: StreakEngine(db: db, config: const SrsConfig()),
-    );
+      }
 
-    final crossed = <bool>[];
-    for (final question in (await db.select(db.questions).get()).take(3)) {
-      crossed.add(
-        await writer.writeAnswerOutcome(
-          question: question,
-          oldSnapshot: const ReviewSnapshot(srsState: SrsState.fresh),
-          oldStateRow: null,
-          outcome: const AnswerOutcome(
-            next: ReviewSnapshot(srsState: SrsState.learning),
-            grade: Grade.good,
-            newWeak: false,
-            cured: false,
-            answerXp: 10,
-            reviewKind: 'learning',
-          ),
-          isCorrect: true,
-          responseMs: 5000,
-          now: now,
-          sessionId: 1,
-          wasWeak: false,
-        ),
-      );
-    }
-
-    expect(crossed, [false, true, false]);
-    expect((await db.select(db.dailyStats).getSingle()).xpEarned, 60);
-  });
+      expect(crossed, [false, true, false]);
+      expect((await db.select(db.dailyStats).getSingle()).xpEarned, 60);
+    },
+  );
 }

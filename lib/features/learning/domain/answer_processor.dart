@@ -45,7 +45,6 @@ class AnswerProcessor {
     required List<bool> recentAccuracy,
     required DateTime now,
     required bool wasWeak,
-    required String argsMode,
   }) {
     final grade = gradeDeriver.deriveGrade(
       isCorrect: isCorrect,
@@ -88,22 +87,11 @@ class AnswerProcessor {
       isCuringWeakness: cured,
     );
 
-    String reviewKind;
-    final isAcquisitionState =
-        oldSnapshot.srsState == SrsState.fresh ||
-        oldSnapshot.srsState == SrsState.learning ||
-        oldSnapshot.srsState == SrsState.relearning;
-
-    if (isAcquisitionState) {
-      reviewKind = 'learning';
-    } else if (argsMode == 'daily') {
-      final isDue =
-          oldSnapshot.dueAt != null &&
-          oldSnapshot.dueAt! <= now.millisecondsSinceEpoch;
-      reviewKind = isDue ? 'scheduled' : 'extra';
-    } else {
-      reviewKind = 'extra';
-    }
+    // Spec §13.13: whether the card was due decides, not the session's mode.
+    final reviewKind = switch (oldSnapshot.srsState) {
+      SrsState.review => oldSnapshot.isDue(now) ? 'scheduled' : 'extra',
+      _ => 'learning',
+    };
 
     return AnswerOutcome(
       next: newSnapshot,

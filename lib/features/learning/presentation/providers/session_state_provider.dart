@@ -405,7 +405,6 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       recentAccuracy: recentAccuracy,
       now: now,
       wasWeak: wasWeak,
-      argsMode: args.mode,
     );
 
     // Advance queue or repeat if failed/stepped

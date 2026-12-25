@@ -122,6 +122,10 @@ class SessionWriter {
               reviewKind: outcome.reviewKind,
               stateBefore: Value(oldSnapshot.srsState.name),
               stateAfter: Value(outcome.next.srsState.name),
+              intervalBefore: Value(oldSnapshot.reviewInterval),
+              intervalAfter: Value(outcome.next.reviewInterval),
+              easeBefore: Value(oldSnapshot.ease),
+              easeAfter: Value(outcome.next.ease),
             ),
           );
 

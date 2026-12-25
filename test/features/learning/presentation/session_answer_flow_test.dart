@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
@@ -12,6 +13,7 @@ import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
+import 'package:qe_edu/features/stats/data/stats_repository.dart';
 
 /// End-to-end tests through [SessionStateNotifier.answer], which reloads the
 /// review state from the database for every answer (audit F-03/04/05/11/12/21).
@@ -212,6 +214,30 @@ void main() {
     final log = await db.select(db.reviewLog).getSingle();
     expect(log.responseMs, 5000);
     expect(log.grade, isNot('hard'));
+  });
+
+  test('answers feed the Retention and Velocity screens (C-06)', () async {
+    await seedQuestions(
+      1,
+      state: ReviewStatesCompanion.insert(
+        srsState: 'review',
+        intervalDays: const Value(20),
+        dueAt: Value(dueFrom(start, 0)),
+      ),
+    );
+    final clock = MutableClock(start);
+    final notifier = await startSession(clock);
+    await notifier.reveal(true, selectedIndices: [0]);
+
+    final log = await db.select(db.reviewLog).getSingle();
+    expect(log.reviewKind, 'scheduled');
+    expect(log.intervalBefore, 20);
+    expect(log.intervalAfter, inInclusiveRange(48, 52));
+    expect((log.easeBefore, log.easeAfter), (2.5, 2.5));
+
+    final stats = StatsRepository(db, clock);
+    expect((await stats.getRetention(30)).matureRate, 1);
+    expect((await stats.getLearningVelocity(12)).single.count, 1);
   });
 
   test('time away from the app is not response time (O-02)', () async {
