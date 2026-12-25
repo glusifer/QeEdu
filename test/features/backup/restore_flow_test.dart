@@ -135,7 +135,7 @@ void main() {
         restore(
           backupWith({
             'manifest.json': manifest(schema: 9),
-            'data.db': dbBytes(userVersion: 10),
+            'data.db': dbBytes(userVersion: current.schemaVersion + 1),
           }),
         ),
         throwsA(isA<RestoreException>()),

@@ -470,6 +470,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get starred => 'Starred';
+
+  @override
   String get removeFromStarred => 'Remove from Starred';
 
   @override
@@ -511,6 +514,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get create => 'Create';
+
+  @override
+  String get manageCollection => 'Rename or delete';
 
   @override
   String get renameCollection => 'Rename Collection';

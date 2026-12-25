@@ -477,6 +477,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get starred => 'Markierte';
+
+  @override
   String get removeFromStarred => 'Aus Markierten entfernen';
 
   @override
@@ -518,6 +521,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get create => 'Erstellen';
+
+  @override
+  String get manageCollection => 'Umbenennen oder löschen';
 
   @override
   String get renameCollection => 'Sammlung umbenennen';

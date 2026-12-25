@@ -32,23 +32,33 @@ class CollectionsScreen extends ConsumerWidget {
           itemCount: collections.length,
           itemBuilder: (context, index) {
             final c = collections[index];
+            final isSystem = c.collection.isSystem;
+            final name = isSystem ? context.l10n.starred : c.collection.name;
             return Card(
               margin: const EdgeInsets.only(bottom: 12),
               shape: const RoundedRectangleBorder(
                 borderRadius: QeBorderRadius.lg,
               ),
               child: ListTile(
-                leading: const Icon(Icons.bookmark),
-                title: Text(c.collection.name),
+                leading: Icon(isSystem ? Icons.star : Icons.bookmark),
+                title: Text(name),
                 subtitle: Text(
                   context.l10n.collectionQuestionCount(c.questionCount),
                 ),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: isSystem
+                    ? const Icon(Icons.chevron_right)
+                    : IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        tooltip: context.l10n.manageCollection,
+                        onPressed: () => _showManageSheet(context, ref, c),
+                      ),
                 onTap: () => context.push(
                   '/${QeRoutes.library}/collections/${c.collection.id}',
-                  extra: c.collection.name,
+                  extra: name,
                 ),
-                onLongPress: () => _showManageSheet(context, ref, c),
+                onLongPress: isSystem
+                    ? null
+                    : () => _showManageSheet(context, ref, c),
               ),
             );
           },

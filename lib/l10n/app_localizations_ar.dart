@@ -483,6 +483,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get starred => 'المميّزة بنجمة';
+
+  @override
   String get removeFromStarred => 'إزالة من المميّزة بنجمة';
 
   @override
@@ -528,6 +531,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get create => 'إنشاء';
+
+  @override
+  String get manageCollection => 'إعادة التسمية أو الحذف';
 
   @override
   String get renameCollection => 'إعادة تسمية المجموعة';

@@ -210,6 +210,7 @@
       }
     }
   },
+  "starred": "Starred",
   "removeFromStarred": "Remove from Starred",
   "addToStarred": "Add to Starred",
   "explanation": "Explanation",
@@ -228,6 +229,7 @@
   },
   "collectionName": "Collection name",
   "create": "Create",
+  "manageCollection": "Rename or delete",
   "renameCollection": "Rename Collection",
   "noCertificationsYet": "No Certifications Yet",
   "noCertificationsYetHint": "Track an exam date and link packs to it so Library and Home can show your progress.",

@@ -133,7 +133,7 @@ void main() {
     expect((await stateOf('q1')).intervalDays, 45);
     expect((await stateOf('q3')).srsState, 'fresh');
     expect((await db.select(db.questionNotes).getSingle()).body, 'my note');
-    expect(await collections.isStarred(after.id), isTrue);
+    expect(await collections.watchStarredIds().first, contains(after.id));
     expect(await db.select(db.certificationPacks).get(), hasLength(1));
     expect((await db.select(db.topics).getSingle()).introSeen, isTrue);
 
@@ -199,7 +199,7 @@ void main() {
     expect((await question('q2')).isActive, isTrue);
     expect((await stateOf('q2')).intervalDays, 45);
     expect(await dao.getDueCount(nowMs), 1);
-    expect(await collections.isStarred(q2.id), isTrue);
+    expect(await collections.watchStarredIds().first, contains(q2.id));
   });
 
   test('an unstudied question removed from the pack is not new', () async {

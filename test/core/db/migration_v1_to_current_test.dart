@@ -4,12 +4,13 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'generated/schema_v1.dart' as v1;
+import 'generated/schema_v9.dart' as v9;
 
 /// Upgrades a real v1 database (built from drift_schemas/drift_schema_v1.json)
 /// to the current schema and checks that data survives and the result
 /// matches a freshly created database (audit F-32).
 ///
-/// Intermediate versions have no schema dump (the history was squashed), so
+/// Versions 2 to 8 have no schema dump (the history was squashed), so
 /// v1 → current exercises every onUpgrade step in order. drift's
 /// SchemaVerifier can't parse FTS5 shadow tables, hence the PRAGMA compare.
 void main() {
@@ -38,6 +39,16 @@ void main() {
       )
       .map((r) => r['name'] as String)
       .toSet();
+
+  Future<void> expectSameAsFresh(Database raw) async {
+    final freshRaw = sqlite3.openInMemory();
+    final fresh = QeDatabase.forTesting(NativeDatabase.opened(freshRaw));
+    await fresh.customSelect('SELECT 1').get();
+    expect(describe(raw), describe(freshRaw));
+    expect(objects(raw, 'index'), objects(freshRaw, 'index'));
+    expect(objects(raw, 'trigger'), objects(freshRaw, 'trigger'));
+    await fresh.close();
+  }
 
   test('v1 database upgrades to the current schema with data intact', () async {
     final raw = sqlite3.openInMemory();
@@ -100,15 +111,57 @@ void main() {
     expect(await db.select(db.reviewStates).get(), isEmpty);
 
     // 4. Same tables, columns, indexes and triggers as a fresh install.
-    final freshRaw = sqlite3.openInMemory();
-    final fresh = QeDatabase.forTesting(NativeDatabase.opened(freshRaw));
-    await fresh.customSelect('SELECT 1').get();
-
-    expect(describe(raw), describe(freshRaw));
-    expect(objects(raw, 'index'), objects(freshRaw, 'index'));
-    expect(objects(raw, 'trigger'), objects(freshRaw, 'trigger'));
-
+    await expectSameAsFresh(raw);
     await db.close();
-    await fresh.close();
+  });
+
+  test('v9 database keeps its stars, and marks their collection', () async {
+    final raw = sqlite3.openInMemory();
+    final old = v9.DatabaseAtV9(
+      NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+    );
+    await old.customSelect('SELECT 1').get();
+    raw.execute('''
+      INSERT INTO packs (id, pack_uid, title, schema_version, question_count,
+                         imported_at, updated_at)
+      VALUES (1, 'pack-1', 'Pack', 1, 1, 0, 0);
+      INSERT INTO topics (id, pack_id, name, sort_order) VALUES (1, 1, 'T', 0);
+      INSERT INTO questions (id, pack_id, topic_id, question_uid, content_hash,
+                             qtype, stem, options_json, correct_json)
+      VALUES (1, 1, 1, 'q-1', 'h', 'single', 'Q', '["a","b"]', '[0]');
+      INSERT INTO collections (id, name, created_at, updated_at)
+      VALUES (3, 'Mine', 0, 0), (5, 'Starred', 0, 0), (7, 'Starred', 0, 0);
+      INSERT INTO collection_items (collection_id, question_id, added_at)
+      VALUES (5, 1, 0);
+      INSERT INTO sessions (id, started_at, mode, state, queue_json)
+      VALUES (1, 0, 'daily', 'active', '[1]');
+    ''');
+    // The dump has no full-text tables, triggers or indexes: v9 made those
+    // with plain SQL.
+    await old.close();
+
+    final db = QeDatabase.forTesting(NativeDatabase.opened(raw));
+    final collections = await db.select(db.collections).get();
+    expect(
+      {for (final c in collections) c.id: c.isSystem},
+      {3: false, 5: true, 7: false},
+    );
+    expect(await db.select(db.collectionItems).get(), hasLength(1));
+    expect((await db.select(db.sessions).getSingle()).singleRun, isFalse);
+    expect(
+      objects(raw, 'index'),
+      containsAll([
+        'idx_questions_pack_id',
+        'idx_questions_topic_id',
+        'idx_review_log_session_id',
+        'idx_collection_items_question_id',
+      ]),
+    );
+    final fresh = sqlite3.openInMemory();
+    final freshDb = QeDatabase.forTesting(NativeDatabase.opened(fresh));
+    await freshDb.customSelect('SELECT 1').get();
+    expect(describe(raw), describe(fresh));
+    await freshDb.close();
+    await db.close();
   });
 }

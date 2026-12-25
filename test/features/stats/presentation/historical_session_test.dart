@@ -36,6 +36,7 @@ void main() {
               xpEarned: 500,
               state: SessionRowState.finished.name,
               queueJson: '[]',
+              singleRun: false,
             ),
           ),
         ),

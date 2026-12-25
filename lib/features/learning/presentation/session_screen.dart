@@ -213,11 +213,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                 if (state.status == SessionStatus.revealed)
                   Consumer(
                     builder: (context, ref, _) {
-                      final isStarred =
-                          ref
-                              .watch(isStarredProvider(question.id))
-                              .valueOrNull ??
-                          false;
+                      final isStarred = ref.watch(
+                        isStarredProvider(question.id),
+                      );
                       return IconButton(
                         icon: Icon(
                           isStarred ? Icons.star : Icons.star_border,
@@ -228,12 +226,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                         tooltip: isStarred
                             ? context.l10n.removeFromStarred
                             : context.l10n.addToStarred,
-                        onPressed: () async {
-                          await ref
-                              .read(collectionsRepositoryProvider)
-                              .toggleStarred(question.id);
-                          ref.invalidate(isStarredProvider(question.id));
-                        },
+                        onPressed: () => ref
+                            .read(collectionsRepositoryProvider)
+                            .toggleStarred(question.id),
                       );
                     },
                   ),

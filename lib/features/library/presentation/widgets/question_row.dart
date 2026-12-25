@@ -23,7 +23,7 @@ class QuestionRow extends ConsumerWidget {
 
     final noteAsync = ref.watch(questionNoteProvider(q.id));
     final hasNote = noteAsync.valueOrNull?.isNotEmpty ?? false;
-    final isStarred = ref.watch(isStarredProvider(q.id)).valueOrNull ?? false;
+    final isStarred = ref.watch(isStarredProvider(q.id));
 
     return ListTile(
       onTap: onTap,
@@ -47,11 +47,8 @@ class QuestionRow extends ConsumerWidget {
             tooltip: isStarred
                 ? context.l10n.removeFromStarred
                 : context.l10n.addToStarred,
-            onPressed: () async {
-              await ref.read(collectionsRepositoryProvider).toggleStarred(q.id);
-              ref.invalidate(isStarredProvider(q.id));
-              ref.invalidate(collectionsStreamProvider);
-            },
+            onPressed: () =>
+                ref.read(collectionsRepositoryProvider).toggleStarred(q.id),
           ),
           const Icon(Icons.chevron_right),
         ],

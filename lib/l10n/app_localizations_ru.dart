@@ -480,6 +480,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get starred => 'Избранное';
+
+  @override
   String get removeFromStarred => 'Убрать из избранного';
 
   @override
@@ -523,6 +526,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get create => 'Создать';
+
+  @override
+  String get manageCollection => 'Переименовать или удалить';
 
   @override
   String get renameCollection => 'Переименовать коллекцию';

@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +20,8 @@ import 'package:qe_edu/features/notifications/domain/notification_providers.dart
 import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:qe_edu/l10n/localizations_delegates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../support/study_db.dart';
 
 class MockNotificationEngine implements NotificationEngine {
   @override
@@ -53,7 +54,7 @@ void main() {
   late SharedPreferences prefs;
 
   setUp(() async {
-    db = QeDatabase.forTesting(DatabaseConnection(NativeDatabase.memory()));
+    db = memoryDb();
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
   });

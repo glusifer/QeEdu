@@ -46,7 +46,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration {
@@ -67,6 +67,7 @@ class QeDatabase extends _$QeDatabase {
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_review_log_question_id ON review_log(question_id);',
         );
+        await _createParentIndexes();
       },
       onUpgrade: (m, from, to) async {
         if (from < 2) {
@@ -134,6 +135,20 @@ class QeDatabase extends _$QeDatabase {
           await m.createTable(certifications);
           await m.createTable(certificationPacks);
         }
+        if (from < 10) {
+          // Schema v10: the star button's collection is marked, not found by
+          // its name; a resumed session knows it was a single run.
+          await m.addColumn(sessions, sessions.singleRun);
+          if (from == 9) {
+            // Before v9 the table was created just above, complete.
+            await m.addColumn(collections, collections.isSystem);
+            await customStatement(
+              'UPDATE collections SET is_system = 1 WHERE id = '
+              "(SELECT MIN(id) FROM collections WHERE name = 'Starred')",
+            );
+          }
+          await _createParentIndexes();
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
@@ -163,6 +178,23 @@ class QeDatabase extends _$QeDatabase {
         }
       },
     );
+  }
+
+  /// Without these, opening a pack or a chapter reads every question, and
+  /// deleting a question reads every row that could point at it.
+  Future<void> _createParentIndexes() async {
+    for (final (table, column) in const [
+      ('questions', 'pack_id'),
+      ('questions', 'topic_id'),
+      ('review_log', 'session_id'),
+      ('collection_items', 'question_id'),
+      ('attachments', 'question_id'),
+      ('question_revisions', 'question_id'),
+    ]) {
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_${table}_$column ON $table($column);',
+      );
+    }
   }
 
   Future<void> _createFtsObjects(Migrator m) async {

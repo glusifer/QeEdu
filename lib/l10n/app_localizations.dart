@@ -910,6 +910,12 @@ abstract class AppLocalizations {
   /// **'Preview: {uid}'**
   String questionPreviewTitle(String uid);
 
+  /// No description provided for @starred.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred'**
+  String get starred;
+
   /// No description provided for @removeFromStarred.
   ///
   /// In en, this message translates to:
@@ -975,6 +981,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create'**
   String get create;
+
+  /// No description provided for @manageCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename or delete'**
+  String get manageCollection;
 
   /// No description provided for @renameCollection.
   ///

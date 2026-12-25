@@ -26,7 +26,7 @@ class QuestionPreviewSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final q = questionWithTopic.question;
     final theme = Theme.of(context);
-    final isStarred = ref.watch(isStarredProvider(q.id)).valueOrNull ?? false;
+    final isStarred = ref.watch(isStarredProvider(q.id));
 
     // Both are written by the importer: option texts, and the positions of
     // the correct ones.
@@ -65,13 +65,8 @@ class QuestionPreviewSheet extends ConsumerWidget {
                 tooltip: isStarred
                     ? context.l10n.removeFromStarred
                     : context.l10n.addToStarred,
-                onPressed: () async {
-                  await ref
-                      .read(collectionsRepositoryProvider)
-                      .toggleStarred(q.id);
-                  ref.invalidate(isStarredProvider(q.id));
-                  ref.invalidate(collectionsStreamProvider);
-                },
+                onPressed: () =>
+                    ref.read(collectionsRepositoryProvider).toggleStarred(q.id),
               ),
               IconButton(
                 icon: const Icon(Icons.close),

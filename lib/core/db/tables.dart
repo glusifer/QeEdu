@@ -104,6 +104,9 @@ class Sessions extends Table {
   IntColumn get xpEarned => integer().withDefault(const Constant(0))();
   TextColumn get state => text()();
   TextColumn get queueJson => text()();
+
+  /// Every question once, without repeats of the ones answered wrong.
+  BoolColumn get singleRun => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('ReviewLogEntry')
@@ -226,6 +229,10 @@ class QuestionNotes extends Table {
 class Collections extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
+
+  /// The one behind the star button. Its name is translated on screen, and it
+  /// can't be renamed or deleted.
+  BoolColumn get isSystem => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 }
