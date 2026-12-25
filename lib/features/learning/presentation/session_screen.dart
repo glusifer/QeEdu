@@ -82,6 +82,28 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
+  /// Moves on, or says that the answer couldn't be saved (a full phone, for
+  /// example) and offers to try again.
+  Future<void> _next() async {
+    try {
+      await ref.read(sessionStateProvider(args).notifier).answer();
+    } catch (e) {
+      debugPrint('Saving the answer failed: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.answerNotSaved),
+            action: SnackBarAction(
+              label: context.l10n.retry,
+              onPressed: () => unawaited(_next()),
+            ),
+          ),
+        );
+    }
+  }
+
   void _goToSummary(BuildContext context, SessionState state) {
     context.pushReplacementNamed(
       QeRoutes.sessionSummary,
@@ -273,9 +295,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                           ),
                         );
                       },
-                      onNext: () {
-                        notifier.answer();
-                      },
+                      onNext: () => unawaited(_next()),
                     ),
                   ),
                 ),

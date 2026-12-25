@@ -357,6 +357,7 @@
   "couldNotLoadYourProgress": "Couldn't load your progress",
   "couldNotLoadYourProfile": "Couldn't load your profile",
   "yourDataIsSafeTryAgain": "Your data is safe. Try again.",
+  "answerNotSaved": "Your answer couldn't be saved. Check the free space on your phone.",
   "retry": "Retry",
   "noPacksYet": "No Packs Yet",
   "importYourFirstPackHint": "Import your first flashcard pack to start learning.",

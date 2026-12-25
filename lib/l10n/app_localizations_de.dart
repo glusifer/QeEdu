@@ -706,6 +706,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Daten sind sicher. Versuche es erneut.';
 
   @override
+  String get answerNotSaved =>
+      'Deine Antwort konnte nicht gespeichert werden. Prüfe den freien Speicherplatz.';
+
+  @override
   String get retry => 'Erneut versuchen';
 
   @override

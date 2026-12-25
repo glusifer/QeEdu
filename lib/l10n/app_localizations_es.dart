@@ -705,6 +705,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus datos están a salvo. Inténtalo de nuevo.';
 
   @override
+  String get answerNotSaved =>
+      'No se pudo guardar tu respuesta. Revisa el espacio libre del teléfono.';
+
+  @override
   String get retry => 'Reintentar';
 
   @override

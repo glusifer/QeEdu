@@ -20,6 +20,7 @@ import 'package:qe_edu/features/learning/domain/session_queue_builder.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
+import 'package:qe_edu/features/stats/data/session_history_repository.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 
 typedef _SavedAnswer = ({
@@ -43,7 +44,6 @@ class SessionState {
   final int finalXp;
   final int streakAtStart;
   final int xpTotalBefore;
-  final bool wasGoalMetAtStart;
   final int baseXpEarnedInSession;
 
   final int initialQueueLength;
@@ -69,7 +69,6 @@ class SessionState {
     this.finalXp = 0,
     this.streakAtStart = 0,
     this.xpTotalBefore = 0,
-    this.wasGoalMetAtStart = false,
     this.baseXpEarnedInSession = 0,
     this.initialQueueLength = 0,
     this.userResponses = const [],
@@ -90,7 +89,6 @@ class SessionState {
     int? finalXp,
     int? streakAtStart,
     int? xpTotalBefore,
-    bool? wasGoalMetAtStart,
     int? baseXpEarnedInSession,
     int? initialQueueLength,
     List<QuestionReviewItem>? userResponses,
@@ -110,7 +108,6 @@ class SessionState {
       finalXp: finalXp ?? this.finalXp,
       streakAtStart: streakAtStart ?? this.streakAtStart,
       xpTotalBefore: xpTotalBefore ?? this.xpTotalBefore,
-      wasGoalMetAtStart: wasGoalMetAtStart ?? this.wasGoalMetAtStart,
       baseXpEarnedInSession:
           baseXpEarnedInSession ?? this.baseXpEarnedInSession,
       initialQueueLength: initialQueueLength ?? this.initialQueueLength,
@@ -171,111 +168,121 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   int? _sessionId;
   int? get sessionId => _sessionId;
 
+  /// Answered questions that a pack update hid while the session waited.
+  /// They stay at the front of the stored queue, so that its first
+  /// `answeredCount` entries are always the answered ones.
+  List<int> _hiddenAnswered = const [];
+
   Future<void> _init() async {
-    List<Question> queue = [];
-    int initialAnsweredCount = 0;
-    int initialCorrectCount = 0;
-    int initialQueueLength = 0;
-
-    if (args.resumeSessionId != null) {
-      final sessionRow = await (db.select(
+    if (args.resumeSessionId case final id?) {
+      final row = await (db.select(
         db.sessions,
-      )..where((t) => t.id.equals(args.resumeSessionId!))).getSingleOrNull();
-      if (sessionRow != null &&
-          sessionRow.state == SessionRowState.active.name) {
-        _sessionId = sessionRow.id;
-        initialAnsweredCount = sessionRow.answeredCount;
-        initialCorrectCount = sessionRow.correctCount;
-        initialQueueLength = sessionRow.plannedCount;
-
-        if (sessionRow.queueJson.isNotEmpty) {
-          final decoded = jsonDecode(sessionRow.queueJson) as List;
-          final qids = decoded.cast<int>();
-          if (qids.isNotEmpty) {
-            final qRows = await (db.select(
-              db.questions,
-            )..where((t) => t.id.isIn(qids) & t.isActive.equals(true))).get();
-            // Maintain queue order
-            final qMap = {for (var q in qRows) q.id: q};
-            queue = qids.map((id) => qMap[id]).whereType<Question>().toList();
-          }
-        }
-      } else {
-        // Fallback if session is missing or abandoned
-        queue = await queueBuilder.buildDailyQueue(clock.now());
-        initialQueueLength = queue.length;
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (row != null && row.state == SessionRowState.active.name) {
+        return _resume(row);
       }
-    } else {
-      if (args.mode == 'weak') {
-        queue = await queueBuilder.buildWeakQueue(
-          args.limit ?? 20,
-          packId: args.packId,
-          topicId: args.topicId,
-        );
-      } else if (args.mode == 'collection') {
-        queue = await queueBuilder.buildCollectionQueue(
-          args.questionIds ?? const [],
-        );
-      } else if (args.mode == 'custom') {
-        queue = await queueBuilder.buildCustomQueue(
-          args.limit ?? 20,
-          clock.now(),
-          packId: args.packId,
-          topicId: args.topicId,
-          includeNew: args.includeNew,
-        );
-      } else {
-        queue = await queueBuilder.buildDailyQueue(clock.now());
-      }
-      initialQueueLength = queue.length;
+      // Gone or ended meanwhile: start today's session instead.
     }
 
+    final now = clock.now();
+    final queue = switch (args.mode) {
+      'weak' => await queueBuilder.buildWeakQueue(
+        args.limit ?? 20,
+        packId: args.packId,
+        topicId: args.topicId,
+      ),
+      'collection' => await queueBuilder.buildCollectionQueue(
+        args.questionIds ?? const [],
+      ),
+      'custom' => await queueBuilder.buildCustomQueue(
+        args.limit ?? 20,
+        now,
+        packId: args.packId,
+        topicId: args.topicId,
+        includeNew: args.includeNew,
+      ),
+      _ => await queueBuilder.buildDailyQueue(now),
+    };
     if (queue.isEmpty) {
-      state = state.copyWith(status: SessionStatus.finished, queue: queue);
-    } else {
-      final now = clock.now();
-      final todayKey = dateKey(now);
-      final stat = await (db.select(
-        db.dailyStats,
-      )..where((t) => t.dateKey.equals(todayKey))).getSingleOrNull();
-      final wasGoalMetAtStart = stat?.goalMet ?? false;
-
-      final streakRow = await (db.select(
-        db.appMeta,
-      )..where((t) => t.key.equals('streak_current'))).getSingleOrNull();
-      final streakAtStart = int.tryParse(streakRow?.value ?? '0') ?? 0;
-
-      final xpTotalRow = await (db.select(
-        db.appMeta,
-      )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
-      final xpTotalBefore = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
-
-      _sessionId ??= await db
-          .into(db.sessions)
-          .insert(
-            SessionsCompanion.insert(
-              startedAt: now.millisecondsSinceEpoch,
-              mode: args.mode,
-              state: SessionRowState.active.name,
-              queueJson: jsonEncode(queue.map((q) => q.id).toList()),
-              plannedCount: Value(queue.length),
-            ),
-          );
-
-      state = state.copyWith(
-        status: SessionStatus.answering,
-        queue: queue,
-        currentIndex: initialAnsweredCount,
-        answeredCount: initialAnsweredCount,
-        correctCount: initialCorrectCount,
-        questionStartTime: now,
-        wasGoalMetAtStart: wasGoalMetAtStart,
-        streakAtStart: streakAtStart,
-        xpTotalBefore: xpTotalBefore,
-        initialQueueLength: initialQueueLength,
-        isSingleRun: args.disableSrsRepeats,
-      );
+      state = state.copyWith(status: SessionStatus.finished);
+      return;
     }
+
+    _sessionId = await db
+        .into(db.sessions)
+        .insert(
+          SessionsCompanion.insert(
+            startedAt: now.millisecondsSinceEpoch,
+            mode: args.mode,
+            state: SessionRowState.active.name,
+            queueJson: jsonEncode([for (final q in queue) q.id]),
+            plannedCount: Value(queue.length),
+            singleRun: Value(args.disableSrsRepeats),
+          ),
+        );
+    state = SessionState(
+      status: SessionStatus.answering,
+      queue: queue,
+      questionStartTime: now,
+      streakAtStart: await _readCounter('streak_current'),
+      xpTotalBefore: await _readCounter('xp_total'),
+      initialQueueLength: queue.length,
+      isSingleRun: args.disableSrsRepeats,
+    );
+  }
+
+  /// Goes on where [row] stopped, with everything its summary needs.
+  Future<void> _resume(Session row) async {
+    _sessionId = row.id;
+    final ids = (jsonDecode(row.queueJson) as List).cast<int>();
+    final active = {
+      for (final q in await (db.select(
+        db.questions,
+      )..where((t) => t.id.isIn(ids) & t.isActive.equals(true))).get())
+        q.id: q,
+    };
+    final answered = ids.take(row.answeredCount);
+    _hiddenAnswered = [
+      for (final id in answered)
+        if (!active.containsKey(id)) id,
+    ];
+    final position = answered.length - _hiddenAnswered.length;
+
+    state = SessionState(
+      status: SessionStatus.answering,
+      queue: [for (final id in ids) ?active[id]],
+      currentIndex: position,
+      questionStartTime: clock.now(),
+      answeredCount: row.answeredCount,
+      correctCount: row.correctCount,
+      streakAtStart: await _readCounter('streak_current'),
+      xpTotalBefore: await _readCounter('xp_total') - row.xpEarned,
+      baseXpEarnedInSession: row.xpEarned,
+      // Repeats have the id of their question.
+      initialQueueLength: active.length,
+      userResponses: await SessionHistoryRepository(
+        db,
+      ).getSessionReviewItems(row.id),
+      isSingleRun: row.singleRun,
+    );
+
+    if (position < state.queue.length) return;
+    // The app closed between the last answer and "Next", or the remaining
+    // questions are gone.
+    if (row.answeredCount == 0) {
+      await abandon();
+      state = state.copyWith(status: SessionStatus.finished);
+    } else {
+      await _finish();
+    }
+  }
+
+  /// A number kept in app_meta, such as the streak.
+  Future<int> _readCounter(String key) async {
+    final row = await (db.select(
+      db.appMeta,
+    )..where((t) => t.key.equals(key))).getSingleOrNull();
+    return int.tryParse(row?.value ?? '') ?? 0;
   }
 
   // The answer saved at reveal, waiting for "Next" to move on.
@@ -337,10 +344,11 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     state = state.copyWith(isSaving: true);
     try {
       await _saving;
-      final saved = _saved ?? await _writeAnswer(q);
+      // Kept until moving on worked, so trying again can't save it twice.
+      final saved = _saved ??= await _writeAnswer(q);
+      await _advance(saved);
       _saved = null;
       _saving = null;
-      await _advance(saved);
     } finally {
       _advancing = false;
       if (mounted) state = state.copyWith(isSaving: false);
@@ -412,7 +420,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     // Advance queue or repeat if failed/stepped
     final List<Question> updatedQueue = List.from(state.queue);
 
-    if (!args.disableSrsRepeats) {
+    if (!state.isSingleRun) {
       if (outcome.next.srsState == SrsState.learning ||
           outcome.next.srsState == SrsState.relearning) {
         // Steps due today come back in this session; the one-day step waits
@@ -461,7 +469,10 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
         )..where((t) => t.id.equals(_sessionId!))).write(
           SessionsCompanion(
             queueJson: Value(
-              jsonEncode(updatedQueue.map((q) => q.id).toList()),
+              jsonEncode([
+                ..._hiddenAnswered,
+                for (final q in updatedQueue) q.id,
+              ]),
             ),
             answeredCount: Value(newAnsweredCount),
             correctCount: Value(newCorrectCount),
@@ -481,131 +492,96 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   }
 
   Future<void> _advance(_SavedAnswer saved) async {
-    final now = clock.now();
-    final updatedQueue = saved.queue;
     final nextIndex = state.currentIndex + 1;
-    final newAnsweredCount = saved.answeredCount;
-    final newCorrectCount = saved.correctCount;
-    final newBaseXp = saved.baseXp;
-    final updatedResponses = saved.responses;
-
-    if (nextIndex >= updatedQueue.length) {
-      int finalSessionXp = newBaseXp;
-
-      if (_sessionId != null) {
-        // Spec §13.11.3: the multiplier uses the streak at session start.
-        finalSessionXp = XpEngine.calculateSessionXp(
-          baseAnswerXpTotal: newBaseXp,
-          isQueueExhausted: true,
-          isDailyGoalCrossedInSession: false,
-          currentStreak: state.streakAtStart,
-        );
-
-        final keyForDate = dateKey(now);
-
-        final delta = finalSessionXp - newBaseXp;
-
-        if (delta > 0) {
-          await db.transaction(() async {
-            final ds = await (db.select(
-              db.dailyStats,
-            )..where((t) => t.dateKey.equals(keyForDate))).getSingleOrNull();
-            if (ds != null) {
-              await (db.update(
-                db.dailyStats,
-              )..where((t) => t.dateKey.equals(keyForDate))).write(
-                DailyStatsCompanion(xpEarned: Value(ds.xpEarned + delta)),
-              );
-            }
-            final xpTotalRow = await (db.select(
-              db.appMeta,
-            )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
-            final int currentTotalXp =
-                int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
-            await db
-                .into(db.appMeta)
-                .insertOnConflictUpdate(
-                  AppMetaEntry(
-                    key: 'xp_total',
-                    value: (currentTotalXp + delta).toString(),
-                  ),
-                );
-          });
-        }
-
-        await (db.update(
-          db.sessions,
-        )..where((t) => t.id.equals(_sessionId!))).write(
-          SessionsCompanion(
-            state: Value(SessionRowState.finished.name),
-            endedAt: Value(now.millisecondsSinceEpoch),
-            xpEarned: Value(finalSessionXp),
-          ),
-        );
-
-        // Evaluate session finish achievements
-        final sessionRow = await (db.select(
-          db.sessions,
-        )..where((t) => t.id.equals(_sessionId!))).getSingleOrNull();
-        final sessionDate = DateTime.fromMillisecondsSinceEpoch(
-          sessionRow?.startedAt ?? now.millisecondsSinceEpoch,
-        );
-        final isBefore0900 = sessionDate.hour < 9;
-
-        final logs = await (db.select(
-          db.reviewLog,
-        )..where((t) => t.sessionId.equals(_sessionId!))).get();
-        final correctCount = logs.where((l) => l.wasCorrect).length;
-
-        await achievementEngine.evaluateSessionFinish(
-          logs.length,
-          correctCount,
-          isBefore0900,
-        );
-
-        final statsRepo = StatsRepository(db, clock);
-        final lifetimeReviews = await statsRepo.getLifetimeReviews();
-        final masteredCount = await statsRepo.getMasteredCount();
-        final weakCuresRow = await (db.select(
-          db.appMeta,
-        )..where((t) => t.key.equals('weak_cures_total'))).getSingleOrNull();
-        final weakCures = int.tryParse(weakCuresRow?.value ?? '0') ?? 0;
-        final xpTotalRow = await (db.select(
-          db.appMeta,
-        )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
-        final lifetimeXp = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
-
-        await achievementEngine.evaluateVolumeMetrics(
-          lifetimeReviews: lifetimeReviews,
-          lifetimeXp: lifetimeXp,
-          masteredCount: masteredCount,
-          weakCures: weakCures,
-        );
-      }
-      state = state.copyWith(
-        status: SessionStatus.finished,
-        queue: updatedQueue,
-        currentIndex: nextIndex,
-        answeredCount: newAnsweredCount,
-        correctCount: newCorrectCount,
-        finalXp: finalSessionXp,
-        baseXpEarnedInSession: newBaseXp,
-        userResponses: updatedResponses,
-        lastSelectedIndices: null,
-      );
+    final next = state.copyWith(
+      queue: saved.queue,
+      currentIndex: nextIndex,
+      answeredCount: saved.answeredCount,
+      correctCount: saved.correctCount,
+      baseXpEarnedInSession: saved.baseXp,
+      userResponses: saved.responses,
+    );
+    if (nextIndex >= saved.queue.length) {
+      await _finish(next);
     } else {
-      state = state.copyWith(
+      state = next.copyWith(
         status: SessionStatus.answering,
-        queue: updatedQueue,
-        currentIndex: nextIndex,
-        answeredCount: newAnsweredCount,
-        correctCount: newCorrectCount,
         questionStartTime: clock.now(),
-        baseXpEarnedInSession: newBaseXp,
-        userResponses: updatedResponses,
-        lastSelectedIndices: null,
       );
     }
+  }
+
+  /// Ends the session with every question answered: bonus XP, the session
+  /// row, achievements. [last] is the state after the last answer.
+  Future<void> _finish([SessionState? last]) async {
+    final done = last ?? state;
+    final id = _sessionId!;
+    final now = clock.now();
+    // Spec §13.11.3: the multiplier uses the streak at session start.
+    final finalXp = XpEngine.calculateSessionXp(
+      baseAnswerXpTotal: done.baseXpEarnedInSession,
+      isQueueExhausted: true,
+      isDailyGoalCrossedInSession: false,
+      currentStreak: done.streakAtStart,
+    );
+    final bonus = finalXp - done.baseXpEarnedInSession;
+
+    // One transaction, so that trying again after an error can't add the
+    // bonus twice.
+    await db.transaction(() async {
+      if (bonus > 0) {
+        await db.customUpdate(
+          'UPDATE daily_stats SET xp_earned = xp_earned + ? '
+          'WHERE date_key = ?',
+          variables: [Variable(bonus), Variable(dateKey(now))],
+          updates: {db.dailyStats},
+        );
+        await db
+            .into(db.appMeta)
+            .insertOnConflictUpdate(
+              AppMetaEntry(
+                key: 'xp_total',
+                value: '${await _readCounter('xp_total') + bonus}',
+              ),
+            );
+      }
+      await (db.update(db.sessions)..where((t) => t.id.equals(id))).write(
+        SessionsCompanion(
+          state: Value(SessionRowState.finished.name),
+          endedAt: Value(now.millisecondsSinceEpoch),
+          xpEarned: Value(finalXp),
+        ),
+      );
+    });
+
+    try {
+      await _evaluateAchievements(id);
+    } catch (e) {
+      // The session is saved; the next one checks them again.
+      debugPrint('Checking achievements failed: $e');
+    }
+    if (!mounted) return;
+    state = done.copyWith(status: SessionStatus.finished, finalXp: finalXp);
+  }
+
+  Future<void> _evaluateAchievements(int sessionId) async {
+    final row = await (db.select(
+      db.sessions,
+    )..where((t) => t.id.equals(sessionId))).getSingle();
+    await achievementEngine.evaluateSessionFinish(
+      row.answeredCount,
+      row.correctCount,
+      DateTime.fromMillisecondsSinceEpoch(row.startedAt).hour < 9,
+    );
+
+    final stats = StatsRepository(db, clock);
+    await achievementEngine.evaluateVolumeMetrics(
+      lifetimeReviews: await stats.getLifetimeReviews(),
+      lifetimeXp: await _readCounter('xp_total'),
+      masteredCount: await stats.getMasteredCount(),
+      weakCures: await _readCounter('weak_cures_total'),
+    );
+    await achievementEngine.evaluateMastery();
   }
 
   Future<void> abandon() async {

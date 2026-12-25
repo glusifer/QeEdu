@@ -713,6 +713,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ваши данные в безопасности. Попробуйте ещё раз.';
 
   @override
+  String get answerNotSaved =>
+      'Не удалось сохранить ответ. Проверьте свободное место на телефоне.';
+
+  @override
   String get retry => 'Повторить';
 
   @override

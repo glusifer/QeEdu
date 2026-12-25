@@ -720,6 +720,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get yourDataIsSafeTryAgain => 'بياناتك آمنة. حاول مرة أخرى.';
 
   @override
+  String get answerNotSaved =>
+      'تعذّر حفظ إجابتك. تحقّق من المساحة الخالية في هاتفك.';
+
+  @override
   String get retry => 'إعادة المحاولة';
 
   @override

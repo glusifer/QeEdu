@@ -194,6 +194,7 @@
   "couldNotLoadYourProgress": "No se pudo cargar tu progreso",
   "couldNotLoadYourProfile": "No se pudo cargar tu perfil",
   "yourDataIsSafeTryAgain": "Tus datos están a salvo. Inténtalo de nuevo.",
+  "answerNotSaved": "No se pudo guardar tu respuesta. Revisa el espacio libre del teléfono.",
   "retry": "Reintentar",
   "noPacksYet": "Aún no hay paquetes",
   "importYourFirstPackHint": "Importa tu primer paquete de tarjetas para empezar a aprender.",

@@ -1270,6 +1270,12 @@ abstract class AppLocalizations {
   /// **'Your data is safe. Try again.'**
   String get yourDataIsSafeTryAgain;
 
+  /// No description provided for @answerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer couldn\'t be saved. Check the free space on your phone.'**
+  String get answerNotSaved;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:

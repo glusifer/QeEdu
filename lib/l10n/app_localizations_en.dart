@@ -697,6 +697,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourDataIsSafeTryAgain => 'Your data is safe. Try again.';
 
   @override
+  String get answerNotSaved =>
+      'Your answer couldn\'t be saved. Check the free space on your phone.';
+
+  @override
   String get retry => 'Retry';
 
   @override

@@ -194,6 +194,7 @@
   "couldNotLoadYourProgress": "تعذّر تحميل تقدّمك",
   "couldNotLoadYourProfile": "تعذّر تحميل ملفك الشخصي",
   "yourDataIsSafeTryAgain": "بياناتك آمنة. حاول مرة أخرى.",
+  "answerNotSaved": "تعذّر حفظ إجابتك. تحقّق من المساحة الخالية في هاتفك.",
   "retry": "إعادة المحاولة",
   "noPacksYet": "لا توجد حزم بعد",
   "importYourFirstPackHint": "استورد أول حزمة بطاقات لتبدأ التعلّم.",

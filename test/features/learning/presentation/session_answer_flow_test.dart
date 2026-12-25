@@ -59,6 +59,9 @@ class RecordingAchievementEngine implements AchievementEngine {
   }
 
   @override
+  Future<void> evaluateMastery() async {}
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -124,6 +127,7 @@ void main() {
     Clock clock, {
     StreakEngine? streak,
     AchievementEngine? achievements,
+    SessionArgs args = const SessionArgs(),
   }) async {
     const config = SrsConfig();
     final notifier = SessionStateNotifier(
@@ -134,7 +138,7 @@ void main() {
       gradeDeriver: const GradeDeriver(config),
       streakEngine: streak ?? FakeStreakEngine(),
       achievementEngine: achievements ?? RecordingAchievementEngine(),
-      args: const SessionArgs(mode: 'daily'),
+      args: args,
       clock: clock,
     );
     await pumpEventQueue();
@@ -364,5 +368,124 @@ void main() {
     final session = await db.select(db.sessions).getSingle();
     expect(session.answeredCount, 1);
     expect(session.state, 'abandoned');
+  });
+
+  group('resuming', () {
+    final clock = MutableClock(start);
+
+    Future<SessionStateNotifier> resume() async => startSession(
+      clock,
+      args: SessionArgs(
+        resumeSessionId: (await db.select(db.sessions).getSingle()).id,
+      ),
+    );
+
+    test('keeps the points and answers from before (C-15, G-10)', () async {
+      await seedQuestions(3);
+      final before = await startSession(
+        clock,
+        args: const SessionArgs(disableSrsRepeats: true),
+      );
+      await before.reveal(true, selectedIndices: [0]);
+      await before.answer();
+      final earned = before.state.baseXpEarnedInSession;
+      expect(earned, greaterThan(0));
+
+      final after = await resume();
+      expect(after.state.baseXpEarnedInSession, earned);
+      expect(after.state.xpTotalBefore, before.state.xpTotalBefore);
+      expect(after.state.userResponses, hasLength(1));
+      // "Every question once" still holds, so nothing is repeated.
+      expect(after.state.isSingleRun, isTrue);
+      while (after.state.status != SessionStatus.finished) {
+        await after.reveal(false, selectedIndices: [1]);
+        await after.answer();
+      }
+      expect(after.state.answeredCount, 3);
+      expect(after.state.userResponses, hasLength(3));
+      final row = await db.select(db.sessions).getSingle();
+      expect(row.xpEarned, after.state.finalXp);
+      expect(after.state.finalXp, greaterThan(earned));
+    });
+
+    test(
+      'finishes when the last answer was the last question (O-03)',
+      () async {
+        await seedQuestions(1);
+        final before = await startSession(
+          clock,
+          args: const SessionArgs(disableSrsRepeats: true),
+        );
+        // Closed after the answer was shown, before "Next".
+        await before.reveal(true, selectedIndices: [0]);
+
+        final after = await resume();
+        expect(after.state.status, SessionStatus.finished);
+        expect(after.state.answeredCount, 1);
+        expect((await db.select(db.sessions).getSingle()).state, 'finished');
+      },
+    );
+
+    test('keeps its place when a pack update hid questions (O-03)', () async {
+      await seedQuestions(5);
+      final before = await startSession(
+        clock,
+        args: const SessionArgs(disableSrsRepeats: true),
+      );
+      for (var i = 0; i < 2; i++) {
+        await before.reveal(true, selectedIndices: [0]);
+        await before.answer();
+      }
+      final queue = [for (final q in before.state.queue) q.id];
+      // One answered question and one still to come.
+      await (db.update(db.questions)
+            ..where((q) => q.id.isIn([queue[0], queue[3]])))
+          .write(const QuestionsCompanion(isActive: Value(false)));
+
+      for (final next in [queue[2], queue[4]]) {
+        // Resumed twice: the stored place must stay right after an answer.
+        final after = await resume();
+        expect(after.state.currentQuestion?.id, next);
+        expect(after.state.totalQuestions, 3);
+        await after.reveal(true, selectedIndices: [0]);
+        await after.answer();
+      }
+      expect((await db.select(db.sessions).getSingle()).state, 'finished');
+    });
+
+    test('an unanswered session whose questions are gone just ends', () async {
+      await seedQuestions(2);
+      await startSession(clock);
+      await db
+          .update(db.questions)
+          .write(const QuestionsCompanion(isActive: Value(false)));
+      final after = await resume();
+      expect(after.state.status, SessionStatus.finished);
+      expect((await db.select(db.sessions).getSingle()).state, 'abandoned');
+    });
+  });
+
+  test('a failure while finishing can be tried again without counting '
+      'anything twice (C-13)', () async {
+    await seedQuestions(1);
+    final notifier = await startSession(
+      MutableClock(start),
+      args: const SessionArgs(disableSrsRepeats: true),
+    );
+    await notifier.reveal(true, selectedIndices: [0]);
+    await db.customStatement(
+      'CREATE TRIGGER full BEFORE UPDATE OF state ON sessions '
+      "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+    );
+    await expectLater(notifier.answer(), throwsA(anything));
+    await db.customStatement('DROP TRIGGER full');
+    await notifier.answer();
+
+    expect(notifier.state.status, SessionStatus.finished);
+    expect(await db.select(db.reviewLog).get(), hasLength(1));
+    final total = await (db.select(
+      db.appMeta,
+    )..where((t) => t.key.equals('xp_total'))).getSingle();
+    expect(int.parse(total.value), notifier.state.finalXp);
   });
 }
