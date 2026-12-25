@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +12,8 @@ import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:qe_edu/l10n/localizations_delegates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../support/study_db.dart';
 
 void main() {
   setUp(() {
@@ -87,29 +87,28 @@ void main() {
     await db.close();
   });
 
-  test(
-    'homeStateProvider watches packsStreamProvider for reactive updates',
-    () async {
-      final db = QeDatabase.forTesting(NativeDatabase.memory());
-      final controller = StreamController<List<Pack>>();
-      final container = ProviderContainer(
-        overrides: [
-          dbProvider.overrideWithValue(db),
-          sharedPreferencesProvider.overrideWithValue(
-            await SharedPreferences.getInstance(),
-          ),
-          packsStreamProvider.overrideWith((ref) => controller.stream),
-        ],
-      );
+  test('Home notices a newly imported pack', () async {
+    final db = memoryDb();
+    final container = ProviderContainer(
+      overrides: [
+        dbProvider.overrideWithValue(db),
+        sharedPreferencesProvider.overrideWithValue(
+          await SharedPreferences.getInstance(),
+        ),
+      ],
+    );
+    container.listen(homeStateProvider, (_, _) {});
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 250));
+    await settle();
+    expect(container.read(homeStateProvider).hasAnyPacks, isFalse);
 
-      final state = container.read(homeStateProvider);
-      await Future<void>.delayed(Duration.zero);
-      expect(state, isNotNull);
-      container.dispose();
-      await controller.close();
-      await db.close();
-    },
-  );
+    await seedPack(db);
+    await settle();
+    expect(container.read(homeStateProvider).hasAnyPacks, isTrue);
+    container.dispose();
+    await db.close();
+  });
 }
 
 class HomeStateNotifierMock extends StateNotifier<HomeState>

@@ -6,6 +6,7 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/app_router.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
@@ -52,12 +53,15 @@ Future<void> settleDb(WidgetTester tester, {int rounds = 8}) async {
   }
 }
 
-class _SilentNotifications implements NotificationEngine {
+/// Schedules nothing, and counts how often it was asked to.
+class SilentNotifications implements NotificationEngine {
+  int schedules = 0;
+
   @override
   Future<void> init(Future<void> Function(String) onDeepLink) async {}
 
   @override
-  Future<void> scheduleAllEnabled() async {}
+  Future<void> scheduleAllEnabled() async => schedules++;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -69,6 +73,8 @@ Future<ProviderContainer> pumpWholeApp(
   WidgetTester tester,
   QeDatabase db, {
   Size size = const Size(400, 800),
+  Clock clock = const SystemClock(),
+  SilentNotifications? notifications,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -80,7 +86,10 @@ Future<ProviderContainer> pumpWholeApp(
       overrides: [
         dbProvider.overrideWithValue(db),
         sharedPreferencesProvider.overrideWithValue(prefs),
-        notificationEngineProvider.overrideWithValue(_SilentNotifications()),
+        clockProvider.overrideWithValue(clock),
+        notificationEngineProvider.overrideWithValue(
+          notifications ?? SilentNotifications(),
+        ),
       ],
       child: const QeApp(),
     ),

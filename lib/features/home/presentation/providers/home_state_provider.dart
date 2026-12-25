@@ -4,7 +4,6 @@ import 'package:qe_edu/core/db/study_data_changes.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
-import 'package:qe_edu/features/library/data/library_repository.dart';
 
 class HomeState {
   final int streakCurrent;
@@ -104,7 +103,12 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     }
   }
 
+  /// Counts the loads, so that a slow older one can't replace the numbers of
+  /// a newer one.
+  int _lastLoad = 0;
+
   Future<void> _load() async {
+    final load = ++_lastLoad;
     final now = clock.now();
 
     final todayStr = dateKey(now);
@@ -151,7 +155,7 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     final existingPacks = await (db.select(db.packsDao.packs)..limit(1)).get();
     final hasAnyPacks = existingPacks.isNotEmpty;
 
-    if (!mounted) return;
+    if (!mounted || load != _lastLoad) return;
 
     // A fresh state, not copyWith: fields such as activeSessionId must be
     // able to go back to null once the session ends.
@@ -194,12 +198,17 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
   }
 }
 
+/// The settings Home depends on. Other settings must not reload it.
+final _homeSettingsProvider = Provider((ref) {
+  ref.watch(settingsRevisionProvider);
+  final settings = ref.watch(settingsServiceProvider);
+  return (dailyGoal: settings.dailyGoal, dailyNewLimit: settings.dailyNewLimit);
+});
+
 final homeStateProvider = StateNotifierProvider<HomeStateNotifier, HomeState>((
   ref,
 ) {
-  ref.watch(settingsRevisionProvider);
-  ref.watch(packsStreamProvider);
-  final settings = ref.watch(settingsServiceProvider);
+  final settings = ref.watch(_homeSettingsProvider);
   final db = ref.watch(dbProvider);
   final clock = ref.watch(clockProvider);
 

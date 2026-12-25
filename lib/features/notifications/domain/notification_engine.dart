@@ -107,7 +107,15 @@ class NotificationEngine {
     return false;
   }
 
-  Future<void> scheduleAllEnabled() async {
+  Future<void> _lastSchedule = Future.value();
+
+  /// Replaces every scheduled notification by what the settings and the
+  /// study data ask for now. Calls run one after the other: overlapping ones
+  /// could bring back a reminder that was just switched off (audit G-15).
+  Future<void> scheduleAllEnabled() =>
+      _lastSchedule = _lastSchedule.catchError((_) {}).then((_) => _schedule());
+
+  Future<void> _schedule() async {
     await initializeTimezones();
     await _plugin.cancelAll();
 

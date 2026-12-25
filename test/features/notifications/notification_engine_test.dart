@@ -64,6 +64,9 @@ class _RecordingPlugin implements FlutterLocalNotificationsPlugin {
     ),
   );
 
+  /// Runs once, when the next notification is being scheduled.
+  void Function()? onSchedule;
+
   @override
   Future<void> cancelAll() async => scheduled.clear();
 
@@ -82,6 +85,8 @@ class _RecordingPlugin implements FlutterLocalNotificationsPlugin {
           invocation.namedArguments[#matchDateTimeComponents] != null,
         ),
       );
+      onSchedule?.call();
+      onSchedule = null;
       return Future<void>.value();
     }
     return super.noSuchMethod(invocation);
@@ -113,6 +118,18 @@ void main() {
         _FixedClock(at ?? now),
         locale: locale,
       );
+
+  test('switching off during a reschedule leaves nothing scheduled '
+      '(G-15)', () async {
+    final notifications = engine();
+    late Future<void> second;
+    plugin.onSchedule = () => second = settings
+        .setNotificationsEnabled(false)
+        .then((_) => notifications.scheduleAllEnabled());
+    await notifications.scheduleAllEnabled();
+    await second;
+    expect(plugin.scheduled, isEmpty);
+  });
 
   Future<void> seedFresh(int count) async {
     final packId = await db

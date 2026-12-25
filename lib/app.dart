@@ -28,15 +28,19 @@ class _QeAppState extends ConsumerState<QeApp> {
     super.initState();
     _listener = AppLifecycleListener(
       onResume: _onAppResumed,
-      onPause: _onAppPaused,
-      onHide: _onAppPaused,
+      // Always comes before onPause, which would only repeat the work.
+      onHide: _onAppHidden,
     );
-    // Initial catch-up on bootstrap
-    _onAppResumed();
+    final caughtUp = _catchUpStreak();
 
     // Defer notification init until first frame to safely access context
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initNotifications();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _initNotifications();
+      try {
+        await caughtUp;
+      } finally {
+        await _scheduleNotifications();
+      }
     });
   }
 
@@ -49,8 +53,11 @@ class _QeAppState extends ConsumerState<QeApp> {
         ref.read(routerProvider).go(route);
       }
     });
-    // Schedule initially
-    await engine.scheduleAllEnabled();
+  }
+
+  Future<void> _scheduleNotifications() async {
+    if (!mounted) return;
+    await ref.read(notificationEngineProvider).scheduleAllEnabled();
   }
 
   @override
@@ -59,24 +66,26 @@ class _QeAppState extends ConsumerState<QeApp> {
     super.dispose();
   }
 
+  /// Shared engine (settings-driven config, achievement hook) + Clock (NFR-1).
+  Future<void> _catchUpStreak() => ref
+      .read(streakEngineProvider)
+      .evaluateCatchup(ref.read(clockProvider).now());
+
   Future<void> _onAppResumed() async {
-    // Shared engine (settings-driven config, achievement hook) + Clock (NFR-1).
-    final streakEngine = ref.read(streakEngineProvider);
-    await streakEngine.evaluateCatchup(ref.read(clockProvider).now());
-
-    if (mounted) {
-      final engine = ref.read(notificationEngineProvider);
-      await engine.scheduleAllEnabled();
-    }
+    await _catchUpStreak();
+    await _scheduleNotifications();
   }
 
-  Future<void> _onAppPaused() async {
-    if (mounted) {
-      final engine = ref.read(notificationEngineProvider);
-      await engine.scheduleAllEnabled();
-    }
-    await _runAutoBackupIfDue();
+  Future<void> _onAppHidden() async {
+    await _scheduleNotifications();
+    if (!mounted) return;
+    // Switching apps back and forth must not start a second backup.
+    await (_autoBackup ??= _runAutoBackupIfDue().whenComplete(
+      () => _autoBackup = null,
+    ));
   }
+
+  Future<void>? _autoBackup;
 
   Future<void> _runAutoBackupIfDue() async {
     final settings = ref.read(settingsServiceProvider);

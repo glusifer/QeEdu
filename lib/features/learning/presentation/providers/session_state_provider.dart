@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/db/study_data_changes.dart';
 import 'package:qe_edu/core/db/tables.dart' show SessionRowState;
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
@@ -672,6 +673,10 @@ class SessionArgs {
 
 final sessionStateProvider = StateNotifierProvider.autoDispose
     .family<SessionStateNotifier, SessionState, SessionArgs>((ref, args) {
+      final onScreen = ref.watch(sessionsOnScreenProvider);
+      onScreen.value++;
+      ref.onDispose(() => onScreen.value--);
+
       final db = ref.watch(dbProvider);
       // Read, not watched: a session keeps the settings it started with. A
       // change would rebuild it and lose the learner's place.
