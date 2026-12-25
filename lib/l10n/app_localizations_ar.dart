@@ -1647,4 +1647,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifWeeklySummaryChannelDescription => 'ملخص أسبوعي للتقدّم';
+
+  @override
+  String get fewerQuestions => 'أسئلة أقل';
+
+  @override
+  String get moreQuestions => 'أسئلة أكثر';
+
+  @override
+  String deleteNamed(String name) {
+    return 'حذف «$name»؟';
+  }
+
+  @override
+  String get deleteCollectionHint => 'تبقى الأسئلة في حزمك.';
+
+  @override
+  String get deleteExamHint => 'تبقى حزمك وتقدمك كما هي.';
 }

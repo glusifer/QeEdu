@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
@@ -9,6 +10,11 @@ import 'package:qe_edu/features/collections/data/collections_repository.dart';
 
 /// Lists user-created collections (plus the implicit "Starred" bucket).
 /// Embedded as the "Collections" segment of the Library screen.
+/// The name to show: the star button's own collection is named in the
+/// learner's language.
+String collectionName(BuildContext context, Collection collection) =>
+    collection.isSystem ? context.l10n.starred : collection.name;
+
 class CollectionsScreen extends ConsumerWidget {
   const CollectionsScreen({super.key});
 
@@ -33,7 +39,7 @@ class CollectionsScreen extends ConsumerWidget {
           itemBuilder: (context, index) {
             final c = collections[index];
             final isSystem = c.collection.isSystem;
-            final name = isSystem ? context.l10n.starred : c.collection.name;
+            final name = collectionName(context, c.collection);
             return Card(
               margin: const EdgeInsets.only(bottom: 12),
               shape: const RoundedRectangleBorder(
@@ -54,7 +60,6 @@ class CollectionsScreen extends ConsumerWidget {
                       ),
                 onTap: () => context.push(
                   '/${QeRoutes.library}/collections/${c.collection.id}',
-                  extra: name,
                 ),
                 onLongPress: isSystem
                     ? null
@@ -160,6 +165,14 @@ class CollectionsScreen extends ConsumerWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               onTap: () async {
+                final confirmed = await QeConfirmDialog.show(
+                  context,
+                  title: context.l10n.deleteNamed(c.collection.name),
+                  content: context.l10n.deleteCollectionHint,
+                  confirmLabel: context.l10n.delete,
+                  isDestructive: true,
+                );
+                if (!confirmed || !context.mounted) return;
                 Navigator.pop(context);
                 await ref
                     .read(collectionsRepositoryProvider)

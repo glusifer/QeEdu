@@ -216,7 +216,16 @@ class _ManageCertificationSheet extends ConsumerWidget {
                   Icons.delete,
                   color: Theme.of(context).colorScheme.error,
                 ),
+                tooltip: context.l10n.delete,
                 onPressed: () async {
+                  final confirmed = await QeConfirmDialog.show(
+                    context,
+                    title: context.l10n.deleteNamed(certification.name),
+                    content: context.l10n.deleteExamHint,
+                    confirmLabel: context.l10n.delete,
+                    isDestructive: true,
+                  );
+                  if (!confirmed) return;
                   await ref
                       .read(certificationsRepositoryProvider)
                       .deleteCertification(certification.id);

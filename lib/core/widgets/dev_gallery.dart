@@ -57,6 +57,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
               context,
               title: 'Delete Data',
               content: 'Are you sure you want to delete everything?',
+              confirmLabel: 'Delete',
             ),
           ),
 

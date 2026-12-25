@@ -47,6 +47,33 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('deleting an exam asks first', (tester) async {
+    await tester.runAsync(() => addExam(DateTime(2026, 3, 11)));
+    await pumpOnPhone(
+      tester,
+      const CertificationsScreen(),
+      overrides: [
+        dbProvider.overrideWithValue(db),
+        clockProvider.overrideWithValue(_Clock()),
+      ],
+    );
+    await settleDb(tester);
+    await tester.tap(find.text('ISTQB'));
+    await settleDb(tester);
+    for (final (answer, left) in [('Cancel', 1), ('Delete', 0)]) {
+      await tester.tap(find.byTooltip('Delete'));
+      await settleDb(tester);
+      expect(find.text('Delete “ISTQB”?'), findsOneWidget);
+      await tester.tap(find.text(answer));
+      await settleDb(tester);
+      final exams = await tester.runAsync(
+        () => db.select(db.certifications).get(),
+      );
+      expect(exams, hasLength(left));
+    }
+    await closeApp(tester);
+  });
+
   testWidgets('Home follows the exam without a restart, exam day included', (
     tester,
   ) async {

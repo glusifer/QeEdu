@@ -2661,6 +2661,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weekly progress summary'**
   String get notifWeeklySummaryChannelDescription;
+
+  /// No description provided for @fewerQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer questions'**
+  String get fewerQuestions;
+
+  /// No description provided for @moreQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'More questions'**
+  String get moreQuestions;
+
+  /// No description provided for @deleteNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String deleteNamed(String name);
+
+  /// No description provided for @deleteCollectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The questions stay in your packs.'**
+  String get deleteCollectionHint;
+
+  /// No description provided for @deleteExamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your packs and progress stay.'**
+  String get deleteExamHint;
 }
 
 class _AppLocalizationsDelegate

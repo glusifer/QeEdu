@@ -1620,4 +1620,21 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get notifWeeklySummaryChannelDescription =>
       'Еженедельный отчёт о прогрессе';
+
+  @override
+  String get fewerQuestions => 'Меньше вопросов';
+
+  @override
+  String get moreQuestions => 'Больше вопросов';
+
+  @override
+  String deleteNamed(String name) {
+    return 'Удалить «$name»?';
+  }
+
+  @override
+  String get deleteCollectionHint => 'Вопросы останутся в ваших наборах.';
+
+  @override
+  String get deleteExamHint => 'Ваши наборы и прогресс сохранятся.';
 }

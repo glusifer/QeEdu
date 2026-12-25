@@ -1593,4 +1593,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get notifWeeklySummaryChannelDescription =>
       'Wöchentliche Fortschrittsübersicht';
+
+  @override
+  String get fewerQuestions => 'Weniger Fragen';
+
+  @override
+  String get moreQuestions => 'Mehr Fragen';
+
+  @override
+  String deleteNamed(String name) {
+    return '„$name“ löschen?';
+  }
+
+  @override
+  String get deleteCollectionHint => 'Die Fragen bleiben in deinen Paketen.';
+
+  @override
+  String get deleteExamHint =>
+      'Deine Pakete und dein Fortschritt bleiben erhalten.';
 }

@@ -425,5 +425,10 @@
   "notifDailyRemindersChannelDescription": "Recordatorios diarios de estudio",
   "notifStreakAlertsChannelName": "Alertas de racha",
   "notifStreakAlertsChannelDescription": "Alertas para proteger tu racha",
-  "notifWeeklySummaryChannelDescription": "Resumen semanal del progreso"
+  "notifWeeklySummaryChannelDescription": "Resumen semanal del progreso",
+  "fewerQuestions": "Menos preguntas",
+  "moreQuestions": "Más preguntas",
+  "deleteNamed": "¿Eliminar «{name}»?",
+  "deleteCollectionHint": "Las preguntas siguen en tus paquetes.",
+  "deleteExamHint": "Tus paquetes y tu progreso se conservan."
 }

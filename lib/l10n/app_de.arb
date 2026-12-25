@@ -425,5 +425,10 @@
   "notifDailyRemindersChannelDescription": "Tägliche Lernerinnerungen",
   "notifStreakAlertsChannelName": "Serien-Warnungen",
   "notifStreakAlertsChannelDescription": "Warnungen, damit deine Serie erhalten bleibt",
-  "notifWeeklySummaryChannelDescription": "Wöchentliche Fortschrittsübersicht"
+  "notifWeeklySummaryChannelDescription": "Wöchentliche Fortschrittsübersicht",
+  "fewerQuestions": "Weniger Fragen",
+  "moreQuestions": "Mehr Fragen",
+  "deleteNamed": "„{name}“ löschen?",
+  "deleteCollectionHint": "Die Fragen bleiben in deinen Paketen.",
+  "deleteExamHint": "Deine Pakete und dein Fortschritt bleiben erhalten."
 }

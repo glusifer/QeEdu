@@ -141,12 +141,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     name: QeRoutes.collectionDetail,
                     builder: (context, state) {
                       final id = int.parse(state.pathParameters['id']!);
-                      final extra = state.extra;
-                      final title = extra is String ? extra : 'Collection';
-                      return CollectionDetailScreen(
-                        collectionId: id,
-                        title: title,
-                      );
+                      return CollectionDetailScreen(collectionId: id);
                     },
                   ),
                   GoRoute(

@@ -922,5 +922,11 @@
   "notifDailyRemindersChannelDescription": "Daily study reminders",
   "notifStreakAlertsChannelName": "Streak Alerts",
   "notifStreakAlertsChannelDescription": "Alerts to protect your streak",
-  "notifWeeklySummaryChannelDescription": "Weekly progress summary"
+  "notifWeeklySummaryChannelDescription": "Weekly progress summary",
+  "fewerQuestions": "Fewer questions",
+  "moreQuestions": "More questions",
+  "deleteNamed": "Delete “{name}”?",
+  "@deleteNamed": {"placeholders": {"name": {"type": "String"}}},
+  "deleteCollectionHint": "The questions stay in your packs.",
+  "deleteExamHint": "Your packs and progress stay."
 }

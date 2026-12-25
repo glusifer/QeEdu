@@ -425,5 +425,10 @@
   "notifDailyRemindersChannelDescription": "تذكيرات يومية بالدراسة",
   "notifStreakAlertsChannelName": "تنبيهات السلسلة",
   "notifStreakAlertsChannelDescription": "تنبيهات لحماية سلسلتك",
-  "notifWeeklySummaryChannelDescription": "ملخص أسبوعي للتقدّم"
+  "notifWeeklySummaryChannelDescription": "ملخص أسبوعي للتقدّم",
+  "fewerQuestions": "أسئلة أقل",
+  "moreQuestions": "أسئلة أكثر",
+  "deleteNamed": "حذف «{name}»؟",
+  "deleteCollectionHint": "تبقى الأسئلة في حزمك.",
+  "deleteExamHint": "تبقى حزمك وتقدمك كما هي."
 }

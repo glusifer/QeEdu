@@ -425,5 +425,10 @@
   "notifDailyRemindersChannelDescription": "Ежедневные напоминания о занятиях",
   "notifStreakAlertsChannelName": "Оповещения о серии",
   "notifStreakAlertsChannelDescription": "Оповещения, которые помогут сохранить серию",
-  "notifWeeklySummaryChannelDescription": "Еженедельный отчёт о прогрессе"
+  "notifWeeklySummaryChannelDescription": "Еженедельный отчёт о прогрессе",
+  "fewerQuestions": "Меньше вопросов",
+  "moreQuestions": "Больше вопросов",
+  "deleteNamed": "Удалить «{name}»?",
+  "deleteCollectionHint": "Вопросы останутся в ваших наборах.",
+  "deleteExamHint": "Ваши наборы и прогресс сохранятся."
 }
