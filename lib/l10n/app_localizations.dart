@@ -994,23 +994,23 @@ abstract class AppLocalizations {
   /// **'Track an exam date and link packs to it so Library and Home can show your progress.'**
   String get noCertificationsYetHint;
 
-  /// No description provided for @certificationNoExamDateStatus.
+  /// No description provided for @certificationNoExamDate.
   ///
   /// In en, this message translates to:
-  /// **'No exam date set • {status}'**
-  String certificationNoExamDateStatus(String status);
+  /// **'No exam date set'**
+  String get certificationNoExamDate;
 
-  /// No description provided for @certificationDaysToExamStatus.
+  /// No description provided for @certificationDaysToExam.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day to exam} other{{count} days to exam}} • {status}'**
-  String certificationDaysToExamStatus(int count, String status);
+  /// **'{count, plural, =1{1 day to exam} other{{count} days to exam}}'**
+  String certificationDaysToExam(int count);
 
-  /// No description provided for @certificationExamPassedStatus.
+  /// No description provided for @certificationExamPassed.
   ///
   /// In en, this message translates to:
-  /// **'Exam date passed • {status}'**
-  String certificationExamPassedStatus(String status);
+  /// **'Exam date passed'**
+  String get certificationExamPassed;
 
   /// No description provided for @newCertification.
   ///
@@ -1035,6 +1035,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exam: {date}'**
   String examOnDate(String date);
+
+  /// No description provided for @certificationExamToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam today'**
+  String get certificationExamToday;
+
+  /// No description provided for @removeExamDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove exam date'**
+  String get removeExamDate;
 
   /// No description provided for @linkedPacks.
   ///

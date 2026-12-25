@@ -535,12 +535,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Укажите дату экзамена и привяжите к ней наборы, чтобы видеть прогресс в библиотеке и на главной.';
 
   @override
-  String certificationNoExamDateStatus(String status) {
-    return 'Дата экзамена не задана • $status';
-  }
+  String get certificationNoExamDate => 'Дата экзамена не задана';
 
   @override
-  String certificationDaysToExamStatus(int count, String status) {
+  String certificationDaysToExam(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -549,13 +547,11 @@ class AppLocalizationsRu extends AppLocalizations {
       few: '$count дня до экзамена',
       one: '$count день до экзамена',
     );
-    return '$_temp0 • $status';
+    return '$_temp0';
   }
 
   @override
-  String certificationExamPassedStatus(String status) {
-    return 'Дата экзамена прошла • $status';
-  }
+  String get certificationExamPassed => 'Дата экзамена прошла';
 
   @override
   String get newCertification => 'Новая сертификация';
@@ -570,6 +566,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String examOnDate(String date) {
     return 'Экзамен: $date';
   }
+
+  @override
+  String get certificationExamToday => 'Экзамен сегодня';
+
+  @override
+  String get removeExamDate => 'Убрать дату экзамена';
 
   @override
   String get linkedPacks => 'Привязанные наборы';

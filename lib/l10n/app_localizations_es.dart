@@ -530,25 +530,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Registra la fecha del examen y vincula paquetes para ver tu progreso en Biblioteca e Inicio.';
 
   @override
-  String certificationNoExamDateStatus(String status) {
-    return 'Sin fecha de examen • $status';
-  }
+  String get certificationNoExamDate => 'Sin fecha de examen';
 
   @override
-  String certificationDaysToExamStatus(int count, String status) {
+  String certificationDaysToExam(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count días para el examen',
       one: '1 día para el examen',
     );
-    return '$_temp0 • $status';
+    return '$_temp0';
   }
 
   @override
-  String certificationExamPassedStatus(String status) {
-    return 'La fecha del examen ya pasó • $status';
-  }
+  String get certificationExamPassed => 'La fecha del examen ya pasó';
 
   @override
   String get newCertification => 'Nueva certificación';
@@ -563,6 +559,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String examOnDate(String date) {
     return 'Examen: $date';
   }
+
+  @override
+  String get certificationExamToday => 'El examen es hoy';
+
+  @override
+  String get removeExamDate => 'Quitar la fecha del examen';
 
   @override
   String get linkedPacks => 'Paquetes vinculados';

@@ -530,25 +530,21 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lege ein Prüfungsdatum fest und verknüpfe Pakete, damit Bibliothek und Start deinen Fortschritt zeigen.';
 
   @override
-  String certificationNoExamDateStatus(String status) {
-    return 'Kein Prüfungsdatum • $status';
-  }
+  String get certificationNoExamDate => 'Kein Prüfungsdatum';
 
   @override
-  String certificationDaysToExamStatus(int count, String status) {
+  String certificationDaysToExam(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count Tage bis zur Prüfung',
       one: '1 Tag bis zur Prüfung',
     );
-    return '$_temp0 • $status';
+    return '$_temp0';
   }
 
   @override
-  String certificationExamPassedStatus(String status) {
-    return 'Prüfungsdatum verstrichen • $status';
-  }
+  String get certificationExamPassed => 'Prüfungsdatum verstrichen';
 
   @override
   String get newCertification => 'Neue Zertifizierung';
@@ -563,6 +559,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String examOnDate(String date) {
     return 'Prüfung: $date';
   }
+
+  @override
+  String get certificationExamToday => 'Prüfung heute';
+
+  @override
+  String get removeExamDate => 'Prüfungsdatum entfernen';
 
   @override
   String get linkedPacks => 'Verknüpfte Pakete';

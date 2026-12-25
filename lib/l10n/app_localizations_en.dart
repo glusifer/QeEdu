@@ -523,25 +523,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Track an exam date and link packs to it so Library and Home can show your progress.';
 
   @override
-  String certificationNoExamDateStatus(String status) {
-    return 'No exam date set • $status';
-  }
+  String get certificationNoExamDate => 'No exam date set';
 
   @override
-  String certificationDaysToExamStatus(int count, String status) {
+  String certificationDaysToExam(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count days to exam',
       one: '1 day to exam',
     );
-    return '$_temp0 • $status';
+    return '$_temp0';
   }
 
   @override
-  String certificationExamPassedStatus(String status) {
-    return 'Exam date passed • $status';
-  }
+  String get certificationExamPassed => 'Exam date passed';
 
   @override
   String get newCertification => 'New Certification';
@@ -556,6 +552,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String examOnDate(String date) {
     return 'Exam: $date';
   }
+
+  @override
+  String get certificationExamToday => 'Exam today';
+
+  @override
+  String get removeExamDate => 'Remove exam date';
 
   @override
   String get linkedPacks => 'Linked packs';

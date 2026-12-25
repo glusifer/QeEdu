@@ -20,11 +20,15 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeState = ref.watch(homeStateProvider);
-    final nearestExam = ref.watch(nearestExamProvider).valueOrNull;
+    final now = ref.watch(clockProvider).now();
+    final exam = nearestExam(
+      ref.watch(certificationsStreamProvider).valueOrNull ?? const [],
+      now,
+    );
     final theme = Theme.of(context);
 
     // Greeting based on time
-    final hour = ref.watch(clockProvider).now().hour;
+    final hour = now.hour;
     String greeting = context.l10n.goodMorning;
     if (hour >= 12 && hour < 17) {
       greeting = context.l10n.goodAfternoon;
@@ -95,20 +99,15 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (nearestExam != null &&
-                        nearestExam.examDate != null) ...[
+                    if (exam != null) ...[
                       Align(
                         alignment: Alignment.centerLeft,
                         child: QeBadgeChip(
-                          label: nearestExam.name,
-                          count: () {
-                            final days = DateTime.fromMillisecondsSinceEpoch(
-                              nearestExam.examDate!,
-                            ).difference(ref.read(clockProvider).now()).inDays;
-                            return days <= 0
-                                ? context.l10n.examCountdownToday
-                                : context.l10n.examCountdownDays(days);
-                          }(),
+                          label: exam.name,
+                          count: switch (daysToExam(exam, now)!) {
+                            0 => context.l10n.examCountdownToday,
+                            final days => context.l10n.examCountdownDays(days),
+                          },
                         ),
                       ),
                       const SizedBox(height: 16),

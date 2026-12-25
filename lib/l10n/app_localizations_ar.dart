@@ -540,12 +540,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'حدّد موعد الاختبار واربط الحزم به لتعرض المكتبة والصفحة الرئيسية تقدّمك.';
 
   @override
-  String certificationNoExamDateStatus(String status) {
-    return 'لم يُحدَّد موعد الاختبار • $status';
-  }
+  String get certificationNoExamDate => 'لم يُحدَّد موعد الاختبار';
 
   @override
-  String certificationDaysToExamStatus(int count, String status) {
+  String certificationDaysToExam(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -556,13 +554,11 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'يوم واحد على الاختبار',
       zero: 'الاختبار اليوم',
     );
-    return '$_temp0 • $status';
+    return '$_temp0';
   }
 
   @override
-  String certificationExamPassedStatus(String status) {
-    return 'انقضى موعد الاختبار • $status';
-  }
+  String get certificationExamPassed => 'انقضى موعد الاختبار';
 
   @override
   String get newCertification => 'شهادة جديدة';
@@ -577,6 +573,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String examOnDate(String date) {
     return 'الاختبار: $date';
   }
+
+  @override
+  String get certificationExamToday => 'الاختبار اليوم';
+
+  @override
+  String get removeExamDate => 'إزالة موعد الاختبار';
 
   @override
   String get linkedPacks => 'الحزم المرتبطة';

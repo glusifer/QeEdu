@@ -231,33 +231,16 @@
   "renameCollection": "Rename Collection",
   "noCertificationsYet": "No Certifications Yet",
   "noCertificationsYetHint": "Track an exam date and link packs to it so Library and Home can show your progress.",
-  "certificationNoExamDateStatus": "No exam date set • {status}",
-  "@certificationNoExamDateStatus": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "certificationDaysToExamStatus": "{count, plural, =1{1 day to exam} other{{count} days to exam}} • {status}",
-  "@certificationDaysToExamStatus": {
+  "certificationNoExamDate": "No exam date set",
+  "certificationDaysToExam": "{count, plural, =1{1 day to exam} other{{count} days to exam}}",
+  "@certificationDaysToExam": {
     "placeholders": {
       "count": {
         "type": "int"
-      },
-      "status": {
-        "type": "String"
       }
     }
   },
-  "certificationExamPassedStatus": "Exam date passed • {status}",
-  "@certificationExamPassedStatus": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
+  "certificationExamPassed": "Exam date passed",
   "newCertification": "New Certification",
   "name": "Name",
   "noExamDate": "No exam date",
@@ -269,6 +252,8 @@
       }
     }
   },
+  "certificationExamToday": "Exam today",
+  "removeExamDate": "Remove exam date",
   "linkedPacks": "Linked packs",
   "searchQuestionsHint": "Search questions...",
   "searchLibrary": "Search Library",
