@@ -19,8 +19,8 @@ void main() {
       'mastered_50': 'evaluateVolumeMetrics (session_state_provider.dart)',
       'mastered_500': 'evaluateVolumeMetrics (session_state_provider.dart)',
       'comeback_25': 'evaluateVolumeMetrics (session_state_provider.dart)',
-      'topic_master': 'evaluateVolumeMetrics / future topic query',
-      'pack_complete': 'evaluateVolumeMetrics / future pack query',
+      'topic_master': 'evaluateMastery (session_state_provider.dart)',
+      'pack_complete': 'evaluateMastery (session_state_provider.dart)',
       'first_import': 'evaluateImport (import_repository.dart)',
       'packs_5': 'evaluateImport (import_repository.dart)',
       'explorer':

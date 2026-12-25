@@ -162,7 +162,7 @@ class AchievementCatalog {
       description: 'Use Search, Browser, and Stats',
       group: 'Collection',
       target: 3,
-    ), // tracks bits: 1=search, 2=browser, 4=stats
+    ),
   ];
 
   static AchievementDef? getByCode(String code) {
