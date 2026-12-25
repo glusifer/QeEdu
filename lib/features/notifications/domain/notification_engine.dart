@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' show Locale, PlatformDispatcher;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:qe_edu/core/db/daos/learning_dao.dart';
@@ -65,7 +66,7 @@ class NotificationEngine {
   }
 
   Future<void> init(Future<void> Function(String payload) onDeepLink) async {
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInit = AndroidInitializationSettings('ic_stat_qeedu');
     const initSettings = InitializationSettings(android: androidInit);
 
     await _plugin.initialize(
@@ -76,7 +77,23 @@ class NotificationEngine {
         }
       },
     );
+
+    // The callback above only hears taps while the app runs. A tap that
+    // started the app has to be asked for, once: the answer stays the same
+    // when the app restarts itself after a restore (audit C-19).
+    if (_launchHandled) return;
+    _launchHandled = true;
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    final payload = launch?.notificationResponse?.payload;
+    if (launch != null && launch.didNotificationLaunchApp && payload != null) {
+      await onDeepLink(payload);
+    }
   }
+
+  static bool _launchHandled = false;
+
+  @visibleForTesting
+  static void resetLaunchHandled() => _launchHandled = false;
 
   Future<bool> requestPermission() async {
     if (Platform.isAndroid) {
@@ -115,42 +132,24 @@ class NotificationEngine {
   }
 
   Future<void> _scheduleDailyReminder(AppLocalizations l10n) async {
-    final nowMs = clock.now().millisecondsSinceEpoch;
-
-    final dueLearning = await _learningDao.getDueLearningCards(nowMs, 500);
-    final dueReview = await _learningDao.getDueReviewCards(nowMs, 500);
-    final dueCount = dueLearning.length + dueReview.length;
-
-    final startOfTodayMs = clock
-        .now()
-        .copyWith(hour: 0, minute: 0, second: 0, millisecond: 0)
-        .millisecondsSinceEpoch;
-    final newSeenToday = await _learningDao.getNewSeenToday(startOfTodayMs);
-    final remainingNew = _settings.dailyNewLimit - newSeenToday;
-
-    final newAvailable = remainingNew > 0
-        ? await _learningDao.getNewCards(remainingNew)
-        : <Question>[];
-
-    final weakCount = await _db
-        .customSelect(
-          'SELECT COUNT(*) FROM questions WHERE is_active = 1 AND id IN (SELECT question_id FROM review_states WHERE is_weak = 1 AND due_at <= $nowMs)',
-        )
-        .get()
-        .then((v) => v.first.read<int>('COUNT(*)'));
-
-    final content = NotificationPlanner.dailyReminder(
-      l10n,
-      dueCount: dueCount,
-      newAvailableCount: newAvailable.length,
-      weakDueCount: weakCount,
-    );
-
     // Parse time setting (e.g. "19:00")
     final timeParts = _settings.notificationTime.split(':');
     final hour = int.tryParse(timeParts[0]) ?? 19;
     final minute = int.tryParse(timeParts.elementAtOrNull(1) ?? '') ?? 0;
     final first = _nextInstanceOfTime(hour, minute);
+
+    // What will be waiting on the study day the reminder fires in, not what
+    // is waiting now: after today's session that is often nothing (O-09).
+    final endOfDayMs = logicalDayEnd(first).millisecondsSinceEpoch;
+    final content = NotificationPlanner.dailyReminder(
+      l10n,
+      dueCount: await _learningDao.getDueCount(endOfDayMs),
+      newAvailableCount: await _learningDao.getNewLeftToday(
+        _settings.dailyNewLimit,
+        logicalDayStart(first).millisecondsSinceEpoch,
+      ),
+      weakDueCount: await _learningDao.getWeakCount(dueByMs: endOfDayMs),
+    );
 
     // The counts are only true for the next reminder, so it fires once
     // (suppressed when nothing is due, §15.2). The following days, in case
@@ -163,7 +162,7 @@ class NotificationEngine {
         l10n,
         1010 + day,
         NotificationPlanner.dailyReminderGeneric(l10n),
-        first.add(Duration(days: day)),
+        _daysAfter(first, day),
       );
     }
   }
@@ -199,24 +198,28 @@ class NotificationEngine {
     final stat = await (_db.select(
       _db.dailyStats,
     )..where((t) => t.dateKey.equals(todayKey))).getSingleOrNull();
+    final goalMet = stat?.goalMet ?? false;
+
+    // With today's goal met, the next evening at risk is tomorrow's, which
+    // matters most if the app isn't opened tomorrow (audit C-18). With it
+    // open, only tonight's alert makes sense: after that the streak is gone.
+    var when = _nextInstanceOfTime(21, 30);
+    if (goalMet && dateKey(when) == todayKey) when = _daysAfter(when, 1);
+    if (!goalMet && dateKey(when) != todayKey) return;
 
     final content = NotificationPlanner.streakAtRisk(
       l10n,
       currentStreak: currentStreak,
-      goalMetToday: stat?.goalMet ?? false,
-      reviewsDoneToday: stat?.reviewsDone ?? 0,
+      reviewsDoneToday: goalMet ? 0 : stat?.reviewsDone ?? 0,
       dailyGoal: _settings.dailyGoal,
     );
-
     if (content == null) return;
-
-    final scheduleTime = _nextInstanceOfTime(21, 30);
 
     await _plugin.zonedSchedule(
       1002,
       content.title,
       content.body,
-      scheduleTime,
+      when,
       NotificationDetails(
         android: AndroidNotificationDetails(
           'streak_alerts',
@@ -224,7 +227,7 @@ class NotificationEngine {
           channelDescription: l10n.notifStreakAlertsChannelDescription,
         ),
       ),
-      // Today only: tomorrow the streak or the goal may have changed.
+      // Once: by the next evening the streak or the goal may have changed.
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       payload: 'qeedu://session/daily',
     );
@@ -255,7 +258,7 @@ class NotificationEngine {
 
   tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
     final tz.TZDateTime now = tz.TZDateTime.from(clock.now(), tz.local);
-    tz.TZDateTime scheduledDate = tz.TZDateTime(
+    final scheduledDate = tz.TZDateTime(
       tz.local,
       now.year,
       now.month,
@@ -263,17 +266,23 @@ class NotificationEngine {
       hour,
       minute,
     );
-    if (scheduledDate.isBefore(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
-    }
-    return scheduledDate;
+    return scheduledDate.isBefore(now)
+        ? _daysAfter(scheduledDate, 1)
+        : scheduledDate;
   }
 
+  /// The same time of day [days] later, also across a clock change.
+  tz.TZDateTime _daysAfter(tz.TZDateTime date, int days) => tz.TZDateTime(
+    tz.local,
+    date.year,
+    date.month,
+    date.day + days,
+    date.hour,
+    date.minute,
+  );
+
   tz.TZDateTime _nextInstanceOfSundayTime(int hour, int minute) {
-    tz.TZDateTime scheduledDate = _nextInstanceOfTime(hour, minute);
-    while (scheduledDate.weekday != DateTime.sunday) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
-    }
-    return scheduledDate;
+    final next = _nextInstanceOfTime(hour, minute);
+    return _daysAfter(next, DateTime.sunday - next.weekday);
   }
 }

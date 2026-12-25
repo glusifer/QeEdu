@@ -8,8 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_service.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/study_db.dart';
 
 /// Audit F-18: what gets scheduled, and with which content.
 
@@ -21,8 +24,16 @@ class _FixedClock implements Clock {
 }
 
 class _Scheduled {
-  _Scheduled(this.id, this.title, this.body, this.channelName, this.repeats);
+  _Scheduled(
+    this.id,
+    this.title,
+    this.body,
+    this.when,
+    this.channelName,
+    this.repeats,
+  );
   final int id;
+  final DateTime when;
   final String? title;
   final String? body;
   final String? channelName;
@@ -31,6 +42,27 @@ class _Scheduled {
 
 class _RecordingPlugin implements FlutterLocalNotificationsPlugin {
   final scheduled = <_Scheduled>[];
+
+  /// The payload of the notification whose tap started the app.
+  String? launchedBy;
+
+  @override
+  Future<bool?> initialize(
+    InitializationSettings initializationSettings, {
+    DidReceiveNotificationResponseCallback? onDidReceiveNotificationResponse,
+    DidReceiveBackgroundNotificationResponseCallback?
+    onDidReceiveBackgroundNotificationResponse,
+  }) async => true;
+
+  @override
+  Future<NotificationAppLaunchDetails?>
+  getNotificationAppLaunchDetails() async => NotificationAppLaunchDetails(
+    launchedBy != null,
+    notificationResponse: NotificationResponse(
+      notificationResponseType: NotificationResponseType.selectedNotification,
+      payload: launchedBy,
+    ),
+  );
 
   @override
   Future<void> cancelAll() async => scheduled.clear();
@@ -45,6 +77,7 @@ class _RecordingPlugin implements FlutterLocalNotificationsPlugin {
           args[0] as int,
           args[1] as String?,
           args[2] as String?,
+          args[3] as DateTime,
           details.android?.channelName,
           invocation.namedArguments[#matchDateTimeComponents] != null,
         ),
@@ -71,14 +104,15 @@ void main() {
 
   tearDown(() => db.close());
 
-  NotificationEngine engine({Locale Function()? locale}) => NotificationEngine(
-    plugin,
-    settings,
-    db,
-    db.learningDao,
-    _FixedClock(now),
-    locale: locale,
-  );
+  NotificationEngine engine({Locale Function()? locale, DateTime? at}) =>
+      NotificationEngine(
+        plugin,
+        settings,
+        db,
+        db.learningDao,
+        _FixedClock(at ?? now),
+        locale: locale,
+      );
 
   Future<void> seedFresh(int count) async {
     final packId = await db
@@ -195,5 +229,70 @@ void main() {
     expect(daily.title, 'Ready to learn?');
     expect(daily.body, 'Time to learn something new');
     expect(daily.channelName, 'Daily Reminders');
+  });
+
+  test("tomorrow's reminder counts what is due tomorrow (O-09)", () async {
+    await seedPack(
+      db,
+      chapters: {'T': 30},
+      state: ReviewStatesCompanion(
+        srsState: const Value('review'),
+        dueAt: Value(dueFrom(now, 1)),
+      ),
+    );
+    // Today's work is done and the reminder time has passed.
+    await engine(at: DateTime(2026, 3, 10, 21)).scheduleAllEnabled();
+
+    final next = plugin.scheduled.where((s) => s.id == 1001).single;
+    expect((next.when.day, next.when.hour), (11, 19));
+    expect(next.body, contains('30'));
+  });
+
+  group('streak at risk (C-18)', () {
+    Future<_Scheduled?> alert(DateTime at, {required bool goalMet}) async {
+      await db
+          .into(db.appMeta)
+          .insert(const AppMetaEntry(key: 'streak_current', value: '5'));
+      await db
+          .into(db.dailyStats)
+          .insert(
+            DailyStatsCompanion.insert(
+              dateKey: '2026-03-10',
+              reviewsDone: const Value(12),
+              goalMet: Value(goalMet),
+            ),
+          );
+      await engine(at: at).scheduleAllEnabled();
+      return plugin.scheduled.where((s) => s.id == 1002).singleOrNull;
+    }
+
+    test('tonight while the goal is open', () async {
+      final tonight = await alert(now, goalMet: false);
+      expect(tonight!.when.day, 10);
+      expect(tonight.body, contains('8 reviews'));
+    });
+
+    test('tomorrow once it is met, in case the app stays closed', () async {
+      final tomorrow = await alert(now, goalMet: true);
+      expect(tomorrow!.when.day, 11);
+      expect(tomorrow.body, contains('20 reviews'));
+    });
+
+    test('not at all when tonight was missed', () async {
+      expect(await alert(DateTime(2026, 3, 11, 1), goalMet: false), isNull);
+    });
+  });
+
+  test('a tap that starts the app opens its link, once (C-19)', () async {
+    NotificationEngine.resetLaunchHandled();
+    plugin.launchedBy = 'qeedu://session/daily';
+    final opened = <String>[];
+    Future<void> open(String link) async => opened.add(link);
+
+    await engine().init(open);
+    expect(opened, ['qeedu://session/daily']);
+    // The app restarts itself after a restore; the details stay the same.
+    await engine().init(open);
+    expect(opened, hasLength(1));
   });
 }

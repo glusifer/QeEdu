@@ -176,12 +176,16 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     return fresh < left ? fresh : left;
   }
 
-  Future<int> getWeakCount() async {
+  /// Weak questions; with [dueByMs], only those due by then.
+  Future<int> getWeakCount({int? dueByMs}) async {
     final countExp = reviewStates.questionId.count();
     final query = _countActive(countExp);
     query.where(
       reviewStates.isWeak.equals(true) & reviewStates.isSuspended.equals(false),
     );
+    if (dueByMs != null) {
+      query.where(reviewStates.dueAt.isSmallerOrEqualValue(dueByMs));
+    }
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
   }

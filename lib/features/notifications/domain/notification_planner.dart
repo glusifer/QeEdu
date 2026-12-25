@@ -41,17 +41,14 @@ abstract final class NotificationPlanner {
         l10n.notifDailySessionWaitingBody,
       );
 
-  /// N-2 streak-at-risk. Returns null when ineligible (§15.2: streak < 3 or
-  /// goal already met today).
+  /// N-2 streak-at-risk. Returns null when ineligible (§15.2: streak < 3).
   static NotificationContent? streakAtRisk(
     AppLocalizations l10n, {
     required int currentStreak,
-    required bool goalMetToday,
     required int reviewsDoneToday,
     required int dailyGoal,
   }) {
     if (currentStreak < 3) return null;
-    if (goalMetToday) return null;
     final remaining = dailyGoal > reviewsDoneToday
         ? dailyGoal - reviewsDoneToday
         : 0;

@@ -47,4 +47,25 @@ void main() {
       expect(rules, contains('domain="sharedpref"'));
     }
   });
+
+  test('reminders have their own one-colour icon, kept in release builds '
+      '(O-10)', () {
+    const res = 'android/app/src/main/res';
+    final engine = File(
+      'lib/features/notifications/domain/notification_engine.dart',
+    ).readAsStringSync();
+    final name = RegExp(
+      r"AndroidInitializationSettings\('(\w+)'\)",
+    ).firstMatch(engine)!.group(1)!;
+
+    final icon = File('$res/drawable/$name.xml').readAsStringSync();
+    expect(
+      RegExp('fillColor="(.*?)"').allMatches(icon).map((m) => m[1]).toSet(),
+      {'#FFFFFF'},
+    );
+    expect(
+      File('$res/raw/keep.xml').readAsStringSync(),
+      contains('@drawable/$name'),
+    );
+  });
 }
