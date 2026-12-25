@@ -26,6 +26,7 @@ import '../../features/library/presentation/pack_detail_screen.dart';
 import '../../features/library/presentation/question_browser_screen.dart';
 import '../../features/notes/presentation/notes_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/search/presentation/search_screen.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/stats/presentation/heatmap_screen.dart';
@@ -124,6 +125,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'generate',
                     name: QeRoutes.aiPrompt,
                     builder: (context, state) => const AiPromptScreen(),
+                  ),
+                  GoRoute(
+                    path: 'search',
+                    name: QeRoutes.search,
+                    builder: (context, state) => const SearchScreen(),
                   ),
                   GoRoute(
                     path: 'certifications',

@@ -46,6 +46,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   CollectionsScreen.createCollectionDialog(context, ref),
             ),
           IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: context.l10n.searchLibrary,
+            onPressed: () => context.pushNamed(QeRoutes.search),
+          ),
+          IconButton(
             icon: const Icon(Icons.school),
             tooltip: context.l10n.certifications,
             onPressed: () {

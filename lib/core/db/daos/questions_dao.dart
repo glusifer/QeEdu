@@ -37,6 +37,20 @@ class QuestionsDao extends DatabaseAccessor<QeDatabase>
     });
   }
 
+  /// The questions with these [ids], by id.
+  Future<Map<int, QuestionWithTopic>> getWithTopics(List<int> ids) async {
+    final rows = await (select(questions).join([
+      innerJoin(topics, topics.id.equalsExp(questions.topicId)),
+    ])..where(questions.id.isIn(ids))).get();
+    return {
+      for (final row in rows)
+        row.readTable(questions).id: QuestionWithTopic(
+          row.readTable(questions),
+          row.readTable(topics),
+        ),
+    };
+  }
+
   Future<int> insertQuestion(QuestionsCompanion question) {
     return into(questions).insert(question);
   }
