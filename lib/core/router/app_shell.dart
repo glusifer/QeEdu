@@ -54,8 +54,13 @@ class AppShell extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // §8.12 breakpoints: compact < 840 (for shell), expanded >= 840
-        if (constraints.maxWidth < 840) {
+        // §8.12 breakpoints: compact < 840 (for shell), expanded >= 840. A
+        // phone held sideways gets the rail too: the bar would take a fifth
+        // of its height.
+        final sideways =
+            constraints.maxWidth > constraints.maxHeight &&
+            constraints.maxHeight < 480;
+        if (constraints.maxWidth < 840 && !sideways) {
           // Phone: Bottom Navigation Bar
           return Scaffold(
             body: navigationShell,
@@ -75,16 +80,20 @@ class AppShell extends StatelessWidget {
           return Scaffold(
             body: Row(
               children: [
-                NavigationRail(
-                  selectedIndex: navigationShell.currentIndex,
-                  onDestinationSelected: (index) {
-                    navigationShell.goBranch(
-                      index,
-                      initialLocation: index == navigationShell.currentIndex,
-                    );
-                  },
-                  labelType: NavigationRailLabelType.all,
-                  destinations: railDestinations,
+                SafeArea(
+                  right: false,
+                  child: NavigationRail(
+                    selectedIndex: navigationShell.currentIndex,
+                    onDestinationSelected: (index) {
+                      navigationShell.goBranch(
+                        index,
+                        initialLocation: index == navigationShell.currentIndex,
+                      );
+                    },
+                    labelType: NavigationRailLabelType.all,
+                    scrollable: true,
+                    destinations: railDestinations,
+                  ),
                 ),
                 const VerticalDivider(thickness: 1, width: 1),
                 Expanded(child: navigationShell),

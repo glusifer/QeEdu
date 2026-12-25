@@ -68,12 +68,16 @@ class TopicsScreen extends ConsumerWidget {
                           shape: BoxShape.circle,
                           color: accuracyColor.withValues(alpha: 0.15),
                         ),
+                        padding: const EdgeInsets.all(6),
                         alignment: Alignment.center,
-                        child: Text(
-                          '$pct%',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: accuracyColor,
-                            fontWeight: FontWeight.bold,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '$pct%',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: accuracyColor,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),

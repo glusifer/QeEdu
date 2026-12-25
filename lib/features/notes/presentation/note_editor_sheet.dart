@@ -88,6 +88,7 @@ class _NoteEditorSheetState extends ConsumerState<NoteEditorSheet> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],

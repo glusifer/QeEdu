@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/theme/qe_motion.dart';
 import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
@@ -13,6 +15,8 @@ import 'package:qe_edu/features/notes/presentation/note_editor_sheet.dart';
 
 import 'qe_option_tile.dart';
 
+/// A question with its options and, once answered, the explanation. The button
+/// to go on stays below them on the screen, however long they are.
 class QuestionCard extends ConsumerStatefulWidget {
   final Question question;
 
@@ -47,12 +51,33 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
   late List<int> _correctIndices;
   late List<int> _shuffledIndices;
   bool? _wasCorrect;
+  final _explanation = GlobalKey();
 
   @override
   void initState() {
     super.initState();
     _parseJson();
+    if (widget.isRevealed) _showExplanation();
   }
+
+  /// Scrolls just far enough to show that there is an explanation: with the
+  /// button always in reach, it could be missed below the edge.
+  void _showExplanation() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final context = _explanation.currentContext;
+    if (!mounted || context == null) return;
+    final reduceMotion =
+        context.getInheritedWidgetOfExactType<QeMotion>()?.reduceMotion ??
+        false;
+    unawaited(
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+      ),
+    );
+  });
 
   @override
   void didUpdateWidget(covariant QuestionCard oldWidget) {
@@ -64,6 +89,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
       _wasCorrect = null;
       _parseJson();
     }
+    if (widget.isRevealed && !oldWidget.isRevealed) _showExplanation();
   }
 
   void _parseJson() {
@@ -138,7 +164,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
     final theme = Theme.of(context);
     final isMulti = widget.question.qtype == 'multi';
 
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SelectableText(
@@ -161,16 +187,8 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
             onTap: () => _handleOptionTap(realIndex),
           );
         }),
-        if (isMulti && !widget.isRevealed)
-          Padding(
-            padding: const EdgeInsets.only(top: 16.0),
-            child: FilledButton(
-              onPressed: _selectedIndices.isEmpty ? null : _reveal,
-              child: Text(context.l10n.confirm),
-            ),
-          ),
         if (widget.isRevealed) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 4),
           QePanel(
             color: (_wasCorrect == false)
                 ? theme.colorScheme.errorContainer
@@ -179,6 +197,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  key: _explanation,
                   children: [
                     if (_wasCorrect == false) ...[
                       Icon(
@@ -188,15 +207,16 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                       ),
                       const SizedBox(width: 8),
                     ],
-                    Text(
-                      context.l10n.explanation,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: (_wasCorrect == false)
-                            ? theme.colorScheme.error
-                            : null,
+                    Expanded(
+                      child: Text(
+                        context.l10n.explanation,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: (_wasCorrect == false)
+                              ? theme.colorScheme.error
+                              : null,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     Consumer(
                       builder: (context, ref, child) {
                         final hasNote = ref.watch(
@@ -204,6 +224,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                         );
 
                         return IconButton(
+                          tooltip: context.l10n.questionNote,
                           icon: Icon(
                             hasNote ? Icons.note : Icons.note_add_outlined,
                             color: hasNote ? theme.colorScheme.primary : null,
@@ -245,8 +266,12 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
               ],
             ),
           ),
-          const SizedBox(height: 24),
-          FilledButton(
+        ],
+      ],
+    );
+
+    final button = widget.isRevealed
+        ? FilledButton(
             onPressed: widget.isSaving ? null : widget.onNext,
             child: widget.isSaving
                 ? Row(
@@ -261,8 +286,30 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                     ],
                   )
                 : Text(context.l10n.next),
+          )
+        : isMulti
+        ? FilledButton(
+            onPressed: _selectedIndices.isEmpty ? null : _reveal,
+            child: Text(context.l10n.confirm),
+          )
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: content,
+            ),
           ),
-        ],
+        ),
+        if (button != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+            child: button,
+          ),
       ],
     );
   }

@@ -7,6 +7,7 @@ export 'qe_divider_category.dart';
 export 'qe_expansion_card.dart';
 export 'qe_hero_card.dart';
 export 'qe_metric_tile.dart';
+export 'qe_notice.dart';
 export 'qe_panel.dart';
 export 'qe_primary_button.dart';
 export 'qe_progress_ring.dart';

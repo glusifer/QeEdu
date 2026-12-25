@@ -10,6 +10,7 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/services/file_picker_service.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
 import 'package:qe_edu/features/backup/presentation/restore_and_restart.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
@@ -321,7 +322,7 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.importContent)),
+      appBar: QeAppBar(title: context.l10n.importContent),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),

@@ -35,19 +35,18 @@ class QeOptionTile extends StatelessWidget {
 
     Color backgroundColor = theme.colorScheme.surface;
     Color borderColor = theme.colorScheme.outlineVariant;
-    Color textColor = theme.colorScheme.onSurface;
+    final textColor = theme.colorScheme.onSurface;
 
     if (isRevealed) {
       if (isCorrect) {
         backgroundColor = success.withValues(alpha: 0.1);
         borderColor = success;
-      } else if (isSelected && !isCorrect) {
+      } else if (isSelected) {
         backgroundColor = error.withValues(alpha: 0.1);
         borderColor = error;
-      } else {
-        // Not selected and not correct -> dull
-        textColor = theme.colorScheme.onSurface.withValues(alpha: 0.5);
       }
+      // The others keep their colour: comparing them with the right answer is
+      // part of learning, and faded text is hard to read (O-15).
     } else if (isSelected) {
       backgroundColor = primary.withValues(alpha: 0.1);
       borderColor = primary;

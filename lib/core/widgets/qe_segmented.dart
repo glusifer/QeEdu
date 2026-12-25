@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/qe_theme.dart';
 import '../theme/qe_tokens.dart';
+import '../utils/large_text.dart';
 
 class QeSegmented<T> extends StatelessWidget {
   final Set<T> selected;
@@ -18,7 +19,14 @@ class QeSegmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<T>(
-      segments: segments,
+      // With large text the labels need the room of the icons.
+      segments: context.hasLargeText
+          ? [
+              for (final s in segments)
+                ButtonSegment(value: s.value, label: s.label ?? s.icon),
+            ]
+          : segments,
+      showSelectedIcon: !context.hasLargeText,
       selected: selected,
       onSelectionChanged: onSelectionChanged,
       style: SegmentedButton.styleFrom(

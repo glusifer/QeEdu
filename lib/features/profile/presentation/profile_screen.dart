@@ -30,6 +30,7 @@ class ProfileScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
+            tooltip: context.l10n.settings,
             onPressed: () => context.go('/profile/settings'),
           ),
         ],
@@ -67,6 +68,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: QeSpace.xs),
                       Text(
                         context.l10n.lifetimeXpValue(stats.lifetimeXp),
+                        textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               fontSize:
@@ -82,45 +84,30 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: QeSpace.lg),
                 QeSectionHeader(title: context.l10n.lifetimeStats),
-                Row(
-                  children: [
-                    Expanded(
-                      child: QeStatTile(
-                        value: '${stats.lifetimeReviews}',
-                        caption: context.l10n.reviews,
-                        icon: Icons.repeat,
-                      ),
+                QeMetricGrid(
+                  tiles: [
+                    QeStatTile(
+                      value: '${stats.lifetimeReviews}',
+                      caption: context.l10n.reviews,
+                      icon: Icons.repeat,
                     ),
-                    const SizedBox(width: QeSpace.md),
-                    Expanded(
-                      child: QeStatTile(
-                        value: '${stats.streakBest}',
-                        caption: context.l10n.bestStreak,
-                        icon: Icons.local_fire_department,
-                        iconColor: context.qeColors.qeStreak,
-                      ),
+                    QeStatTile(
+                      value: '${stats.streakBest}',
+                      caption: context.l10n.bestStreak,
+                      icon: Icons.local_fire_department,
+                      iconColor: context.qeColors.qeStreak,
                     ),
-                  ],
-                ),
-                const SizedBox(height: QeSpace.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: QeStatTile(
-                        value: '${stats.masteredCount}',
-                        caption: context.l10n.mastered,
-                        icon: Icons.verified,
-                        iconColor: context.qeColors.qeMastered,
-                      ),
+                    QeStatTile(
+                      value: '${stats.masteredCount}',
+                      caption: context.l10n.mastered,
+                      icon: Icons.verified,
+                      iconColor: context.qeColors.qeMastered,
                     ),
-                    const SizedBox(width: QeSpace.md),
-                    Expanded(
-                      child: QeStatTile(
-                        value: '${stats.weakCount}',
-                        caption: context.l10n.weak,
-                        icon: Icons.warning_amber,
-                        iconColor: context.qeColors.qeWarning,
-                      ),
+                    QeStatTile(
+                      value: '${stats.weakCount}',
+                      caption: context.l10n.weak,
+                      icon: Icons.warning_amber,
+                      iconColor: context.qeColors.qeWarning,
                     ),
                   ],
                 ),

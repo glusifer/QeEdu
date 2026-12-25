@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/qe_tokens.dart';
+import '../utils/large_text.dart';
 
 /// v2 "Deep Titanium" numeric metric card: a large mono-font value over a
 /// caption, in an outlined surface-container box. Used for headline stats
@@ -35,14 +36,18 @@ class QeMetricTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontFamily: QeFonts.mono,
-                fontSize: 32,
-                height: 1.1,
-                fontWeight: FontWeight.w600,
-                color: accent ?? colorScheme.primary,
+            // One line: a number broken in two reads as two numbers.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: TextStyle(
+                  fontFamily: QeFonts.mono,
+                  fontSize: 32,
+                  height: 1.1,
+                  fontWeight: FontWeight.w600,
+                  color: accent ?? colorScheme.primary,
+                ),
               ),
             ),
             const SizedBox(height: QeSpace.xs),
@@ -59,10 +64,10 @@ class QeMetricTile extends StatelessWidget {
   }
 }
 
-/// [tiles] side by side in equal columns, two on a phone and four where there
-/// is room. A row is as tall as its tallest tile, so large text fits.
+/// [tiles] side by side in equal columns: two on a phone, four where there is
+/// room, one when the text is large. A row is as tall as its tallest tile.
 class QeMetricGrid extends StatelessWidget {
-  final List<QeMetricTile> tiles;
+  final List<Widget> tiles;
 
   const QeMetricGrid({super.key, required this.tiles});
 
@@ -71,7 +76,12 @@ class QeMetricGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final columns = constraints.maxWidth >= 600 ? 4 : 2;
+      final perTile = context.hasLargeText ? 110 * context.textScale : 150;
+      final columns = switch (constraints.maxWidth ~/ perTile) {
+        >= 4 => 4,
+        >= 2 => 2,
+        _ => 1,
+      };
       return Column(
         spacing: _gap,
         children: [

@@ -28,11 +28,17 @@ class QeProgressRing extends StatelessWidget {
             color: Theme.of(context).colorScheme.primary,
           ),
         ),
-        Text(
-          valueText,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontFamily: QeFonts.mono,
-            fontWeight: FontWeight.w700,
+        SizedBox(
+          width: 48,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              valueText,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontFamily: QeFonts.mono,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
       ],

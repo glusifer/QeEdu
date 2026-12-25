@@ -229,6 +229,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
             appBar: AppBar(
               leading: IconButton(
                 icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: () => _confirmClose(context),
               ),
               actions: [
@@ -278,25 +279,22 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 720),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(24.0),
-                    child: QuestionCard(
-                      key: ValueKey(state.currentIndex),
-                      question: question,
-                      sessionId: notifier.sessionId ?? 0,
-                      position: state.currentIndex,
-                      isRevealed: state.status == SessionStatus.revealed,
-                      isSaving: state.isSaving,
-                      onReveal: (isCorrect, selectedIndices) {
-                        unawaited(
-                          notifier.reveal(
-                            isCorrect,
-                            selectedIndices: selectedIndices,
-                          ),
-                        );
-                      },
-                      onNext: () => unawaited(_next()),
-                    ),
+                  child: QuestionCard(
+                    key: ValueKey(state.currentIndex),
+                    question: question,
+                    sessionId: notifier.sessionId ?? 0,
+                    position: state.currentIndex,
+                    isRevealed: state.status == SessionStatus.revealed,
+                    isSaving: state.isSaving,
+                    onReveal: (isCorrect, selectedIndices) {
+                      unawaited(
+                        notifier.reveal(
+                          isCorrect,
+                          selectedIndices: selectedIndices,
+                        ),
+                      );
+                    },
+                    onNext: () => unawaited(_next()),
                   ),
                 ),
               ),
