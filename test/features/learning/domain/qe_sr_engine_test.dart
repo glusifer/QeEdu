@@ -160,6 +160,44 @@ void main() {
       expect(result.dueAt, now.millisecondsSinceEpoch + 10 * 60 * 1000);
     });
 
+    test('a step the current preset lacks counts as its last one (C-08)', () {
+      const gentle = QeSREngine(config: config, useGentleSteps: true);
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      // Step 2 of Standard; Gentle has steps 0 and 1 (one day).
+      const learning = ReviewSnapshot(
+        srsState: SrsState.learning,
+        learningStep: 2,
+      );
+      final hard = gentle.processAnswer(
+        state: learning,
+        grade: Grade.hard,
+        now: now,
+        questionUid: 'q',
+      );
+      expect(hard.learningStep, 1);
+      expect(hard.dueAt, DateTime(2023, 1, 2, 4).millisecondsSinceEpoch);
+      final good = gentle.processAnswer(
+        state: learning,
+        grade: Grade.good,
+        now: now,
+        questionUid: 'q',
+      );
+      expect(good.srsState, SrsState.review);
+
+      final relearning = gentle.processAnswer(
+        state: const ReviewSnapshot(
+          srsState: SrsState.relearning,
+          learningStep: 1,
+          intervalDays: 10,
+        ),
+        grade: Grade.hard,
+        now: now,
+        questionUid: 'q',
+      );
+      expect(relearning.learningStep, 0);
+    });
+
     test('learning -> good on step 1 advances to day step (1440m)', () {
       const state = ReviewSnapshot(
         srsState: SrsState.learning,
