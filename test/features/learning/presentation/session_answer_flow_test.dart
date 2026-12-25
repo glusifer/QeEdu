@@ -340,7 +340,14 @@ void main() {
 
   test('achievements get lifetime XP, not session XP (F-11)', () async {
     await seedQuestions(1);
-    await setMeta('xp_total', '9000');
+    await db
+        .into(db.dailyStats)
+        .insert(
+          const DailyStatsCompanion(
+            dateKey: Value('2020-01-01'),
+            xpEarned: Value(9000),
+          ),
+        );
     final achievements = RecordingAchievementEngine();
     final notifier = await startSession(
       MutableClock(start),
@@ -483,9 +490,27 @@ void main() {
 
     expect(notifier.state.status, SessionStatus.finished);
     expect(await db.select(db.reviewLog).get(), hasLength(1));
-    final total = await (db.select(
-      db.appMeta,
-    )..where((t) => t.key.equals('xp_total'))).getSingle();
-    expect(int.parse(total.value), notifier.state.finalXp);
+    expect(await db.learningDao.getLifetimeXp(), notifier.state.finalXp);
+  });
+
+  test('a session finished after the study day has changed keeps its bonus '
+      '(C-36)', () async {
+    await seedQuestions(1);
+    final clock = MutableClock(DateTime(2026, 3, 11, 3, 59));
+    final notifier = await startSession(
+      clock,
+      args: const SessionArgs(disableSrsRepeats: true),
+    );
+    await notifier.reveal(true, selectedIndices: [0]);
+    clock.current = DateTime(2026, 3, 11, 4, 1);
+    await notifier.answer();
+
+    expect(
+      notifier.state.finalXp,
+      greaterThan(notifier.state.baseXpEarnedInSession),
+    );
+    final day = await db.select(db.dailyStats).getSingle();
+    expect(day.dateKey, '2026-03-10');
+    expect(day.xpEarned, notifier.state.finalXp);
   });
 }

@@ -77,9 +77,6 @@ void main() {
 
     await db
         .into(db.appMeta)
-        .insert(const AppMetaEntry(key: 'xp_total', value: '10'));
-    await db
-        .into(db.appMeta)
         .insert(const AppMetaEntry(key: 'weak_cures_total', value: '2'));
     await db
         .into(db.sessions)
@@ -152,12 +149,6 @@ void main() {
     expect(stats.reviewsDone, equals(1));
     expect(stats.correctDone, equals(1));
     expect(stats.timeMs, equals(5000));
-
-    // Verify AppMeta
-    final totalXpRow = await (db.select(
-      db.appMeta,
-    )..where((t) => t.key.equals('xp_total'))).getSingle();
-    expect(totalXpRow.value, equals('55')); // 10 initial + 15 answer + 30 goal
 
     final curesRow = await (db.select(
       db.appMeta,

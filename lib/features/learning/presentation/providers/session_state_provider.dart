@@ -226,7 +226,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       queue: queue,
       questionStartTime: now,
       streakAtStart: await _readCounter('streak_current'),
-      xpTotalBefore: await _readCounter('xp_total'),
+      xpTotalBefore: await db.learningDao.getLifetimeXp(),
       initialQueueLength: queue.length,
       isSingleRun: args.disableSrsRepeats,
     );
@@ -257,7 +257,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       answeredCount: row.answeredCount,
       correctCount: row.correctCount,
       streakAtStart: await _readCounter('streak_current'),
-      xpTotalBefore: await _readCounter('xp_total') - row.xpEarned,
+      xpTotalBefore: await db.learningDao.getLifetimeXp() - row.xpEarned,
       baseXpEarnedInSession: row.xpEarned,
       // Repeats have the id of their question.
       initialQueueLength: active.length,
@@ -530,22 +530,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     // One transaction, so that trying again after an error can't add the
     // bonus twice.
     await db.transaction(() async {
-      if (bonus > 0) {
-        await db.customUpdate(
-          'UPDATE daily_stats SET xp_earned = xp_earned + ? '
-          'WHERE date_key = ?',
-          variables: [Variable(bonus), Variable(dateKey(now))],
-          updates: {db.dailyStats},
-        );
-        await db
-            .into(db.appMeta)
-            .insertOnConflictUpdate(
-              AppMetaEntry(
-                key: 'xp_total',
-                value: '${await _readCounter('xp_total') + bonus}',
-              ),
-            );
-      }
+      if (bonus > 0) await db.learningDao.addBonusXp(bonus);
       await (db.update(db.sessions)..where((t) => t.id.equals(id))).write(
         SessionsCompanion(
           state: Value(SessionRowState.finished.name),
@@ -578,7 +563,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     final stats = StatsRepository(db, clock);
     await achievementEngine.evaluateVolumeMetrics(
       lifetimeReviews: await stats.getLifetimeReviews(),
-      lifetimeXp: await _readCounter('xp_total'),
+      lifetimeXp: await stats.getLifetimeXp(),
       masteredCount: await stats.getMasteredCount(),
       weakCures: await _readCounter('weak_cures_total'),
     );

@@ -65,32 +65,12 @@ class SessionWriter {
         xpEarned: outcome.answerXp,
       );
 
-      final xpTotalRow = await (db.select(
-        db.appMeta,
-      )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
-      int currentTotalXp = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
-      currentTotalXp += outcome.answerXp;
-
-      await db
-          .into(db.appMeta)
-          .insertOnConflictUpdate(
-            AppMetaEntry(key: 'xp_total', value: currentTotalXp.toString()),
-          );
-
       goalNewlyMet = await streakEngine.evaluateGoalAfterReview(
         keyForDate,
         now.millisecondsSinceEpoch,
       );
 
-      if (goalNewlyMet) {
-        await db.learningDao.addBonusXp(dateKey: keyForDate, xp: 30);
-        currentTotalXp += 30;
-        await db
-            .into(db.appMeta)
-            .insertOnConflictUpdate(
-              AppMetaEntry(key: 'xp_total', value: currentTotalXp.toString()),
-            );
-      }
+      if (goalNewlyMet) await db.learningDao.addBonusXp(30);
 
       if (outcome.cured) {
         final weakCuresRow = await (db.select(

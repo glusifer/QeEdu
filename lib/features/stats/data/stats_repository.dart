@@ -197,12 +197,7 @@ class StatsRepository {
     return row?.xpEarned ?? 0;
   }
 
-  Future<int> getLifetimeXp() async {
-    final exp = db.dailyStats.xpEarned.sum();
-    final query = db.selectOnly(db.dailyStats)..addColumns([exp]);
-    final result = await query.getSingle();
-    return result.read(exp) ?? 0;
-  }
+  Future<int> getLifetimeXp() => db.learningDao.getLifetimeXp();
 
   // ── ST-3: Retention rate (mature / young) over window ──
   /// Returns mature (interval >= 7d) and young (< 7d) retention rates.
