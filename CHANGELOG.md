@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Questions can show pictures, animated pictures and videos, with the
+  question or with the explanation. A pack brings them in a zip together with
+  its CSV (docs/pack_format.md, section 12.8).
+- "Your pictures and videos", next to the explanation, adds your own to any
+  question. They stay when the pack is updated.
+- Backups contain the pictures and videos.
 - A safety copy of all study data is made before a pack update, a pack
   deletion and a restore. The first two offer Undo right away; the last three
   copies are under Settings, Safety copies.
