@@ -295,6 +295,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                       );
                     },
                     onNext: () => unawaited(_next()),
+                    onWatching: (watching) => watching
+                        ? notifier.pauseTimer(PauseReason.media)
+                        : notifier.resumeTimer(PauseReason.media),
                   ),
                 ),
               ),

@@ -10,6 +10,9 @@ import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/learning/domain/option_order.dart';
 import 'package:qe_edu/features/learning/domain/qtypes.dart';
+import 'package:qe_edu/features/media/domain/media_item.dart';
+import 'package:qe_edu/features/media/presentation/own_media_sheet.dart';
+import 'package:qe_edu/features/media/presentation/question_media.dart';
 import 'package:qe_edu/features/notes/data/notes_repository.dart';
 import 'package:qe_edu/features/notes/presentation/note_editor_sheet.dart';
 
@@ -30,6 +33,9 @@ class QuestionCard extends ConsumerStatefulWidget {
   final void Function(bool isCorrect, List<int> selectedIndices) onReveal;
   final VoidCallback onNext;
 
+  /// A video plays or a picture fills the screen, or that ended.
+  final ValueChanged<bool>? onWatching;
+
   const QuestionCard({
     super.key,
     required this.question,
@@ -39,6 +45,7 @@ class QuestionCard extends ConsumerStatefulWidget {
     this.isSaving = false,
     required this.onReveal,
     required this.onNext,
+    this.onWatching,
   });
 
   @override
@@ -159,6 +166,13 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
     widget.onReveal(isCorrect, _selectedIndices.toList());
   }
 
+  Widget _media(MediaPlace place) => QuestionMedia(
+    questionId: widget.question.id,
+    mediaJson: widget.question.mediaJson,
+    place: place,
+    onWatching: widget.onWatching,
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -172,6 +186,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
           textDirection: contentDirection(widget.question.stem),
           style: theme.textTheme.headlineSmall,
         ),
+        _media(MediaPlace.question),
         const SizedBox(height: 24),
         ...List.generate(_options.length, (uiIndex) {
           final realIndex = _shuffledIndices[uiIndex];
@@ -217,6 +232,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                         ),
                       ),
                     ),
+                    OwnMediaButton(questionId: widget.question.id),
                     Consumer(
                       builder: (context, ref, child) {
                         final hasNote = ref.watch(
@@ -251,6 +267,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                         : null,
                   ),
                 ),
+                _media(MediaPlace.explanation),
                 if (widget.question.reference.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
