@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,10 +14,11 @@ import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
 import 'package:qe_edu/features/backup/presentation/restore_and_restart.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
+import 'package:qe_edu/features/import/data/pack_reader.dart';
 import 'package:qe_edu/features/import/data/staging_repository.dart';
 import 'package:qe_edu/features/import/domain/diff_service.dart';
-import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
+import 'package:qe_edu/features/media/data/media_store.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 
 enum ImportStep {
@@ -94,16 +94,25 @@ class ImportNotifier extends StateNotifier<ImportState> {
 
   ImportNotifier(this.ref)
     : _staging = ref.read(stagingRepositoryProvider),
+      _mediaStore = ref.read(mediaStoreProvider),
       super(const ImportState());
+
+  final MediaStore _mediaStore;
 
   /// The staged pack that is waiting for the learner's decision.
   int? _undecided;
+
+  /// Its pictures and videos, not yet kept.
+  Directory? _undecidedMedia;
 
   void _discardUndecided() {
     final batchId = _undecided;
     _undecided = null;
     // Should this fail, the next import cleans up.
     if (batchId != null) _staging.discardBatch(batchId).ignore();
+    final media = _undecidedMedia;
+    _undecidedMedia = null;
+    if (media != null) _mediaStore.discard(media).ignore();
   }
 
   @override
@@ -115,34 +124,31 @@ class ImportNotifier extends StateNotifier<ImportState> {
   Future<void> pickAndParse(AppLocalizations l10n) async {
     state = state.copyWith(errorMsg: null);
     final picker = ref.read(filePickerProvider);
-    final path = await picker.pickCsvFile();
+    final path = await picker.pickPackFile();
     if (path == null) return;
 
     state = state.copyWith(step: ImportStep.parse, filePath: path);
 
-    try {
-      final content = await picker.readFileAsString(path);
-      await parseContent(content, l10n);
-    } catch (e) {
-      state = state.copyWith(
-        step: ImportStep.pick,
-        errorMsg: l10n.failedToReadFile(e.toString()),
-      );
-    }
+    await _read((reader) => reader.readFile(path), l10n);
+    await picker.forgetPicked();
   }
 
-  Future<void> parseContent(String content, AppLocalizations l10n) async {
+  Future<void> parseContent(String content, AppLocalizations l10n) =>
+      _read((reader) => reader.readText(content), l10n);
+
+  Future<void> _read(
+    Future<PackToImport> Function(PackReader reader) read,
+    AppLocalizations l10n,
+  ) async {
     // Also ends the paste step, whose button could be tapped twice (G-11).
     state = state.copyWith(step: ImportStep.parse);
     try {
-      // Run parser in an isolate
-      final parsed = await Isolate.run(() async {
-        final parser = PackCsvParser();
-        return await parser.parseString(content);
-      });
+      final result = await read(ref.read(packReaderProvider));
+      final parsed = result.pack;
+      _undecidedMedia = result.media;
 
       // Stage parsed pack into persistent DB staging tables
-      if (!mounted) return;
+      if (!mounted) return _discardUndecided();
       final repo = ref.read(importRepositoryProvider);
       await _staging.runJanitor();
       final batchId = await _staging.createBatch(
@@ -188,6 +194,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
         );
       }
     } catch (e) {
+      _discardUndecided();
       if (!mounted) return;
       state = state.copyWith(
         step: ImportStep.pick,
@@ -239,6 +246,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
 
     state = state.copyWith(step: ImportStep.write, writeProgress: 0.0);
 
+    final media = _undecidedMedia;
     try {
       // Read now: leaving the screen disposes this notifier, and the import
       // still has to finish.
@@ -247,6 +255,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
       final achEngine = ref.read(achievementEngineProvider);
       final batchId = state.batchId;
       _undecided = null;
+      _undecidedMedia = null;
 
       if (state.isUpdate) {
         final copy = await ref.read(safetyBackupProvider).create();
@@ -255,10 +264,14 @@ class ImportNotifier extends StateNotifier<ImportState> {
       await repo.writeNewPack(
         pack,
         batchId: batchId,
+        media: media,
         onProgress: (processed, total) {
           if (mounted) state = state.copyWith(writeProgress: processed / total);
         },
       );
+
+      // Files that only the previous version of the pack showed.
+      await _mediaStore.collectGarbage(db);
 
       final activeCount = await db
           .select(db.packs)
@@ -270,6 +283,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
       state = state.copyWith(step: ImportStep.complete, writeProgress: 1.0);
     } catch (e) {
       _undecided = state.batchId;
+      _undecidedMedia = media;
       if (!mounted) return _discardUndecided();
       state = state.copyWith(
         step: ImportStep.validationReport,
@@ -374,6 +388,14 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                 onPressed: () => unawaited(notifier.pickAndParse(context.l10n)),
               ),
               const SizedBox(height: 8),
+              Text(
+                context.l10n.importFileTypes,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 16),
               TextButton.icon(
                 icon: const Icon(Icons.content_paste),
                 label: Text(context.l10n.pasteCsvText),

@@ -144,7 +144,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickQecsvFile.
   ///
   /// In en, this message translates to:
-  /// **'Pick QE-CSV File'**
+  /// **'Pick pack file'**
   String get pickQecsvFile;
 
   /// No description provided for @parsingAndValidating.
@@ -2637,6 +2637,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your packs and progress stay.'**
   String get deleteExamHint;
+
+  /// No description provided for @yourPicturesAndVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pictures and videos'**
+  String get yourPicturesAndVideos;
+
+  /// No description provided for @yourMediaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see them. They stay when the pack is updated.'**
+  String get yourMediaHint;
+
+  /// No description provided for @addPictureOrVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add picture or video'**
+  String get addPictureOrVideo;
+
+  /// No description provided for @withTheQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'With the question'**
+  String get withTheQuestion;
+
+  /// No description provided for @withTheExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'With the explanation'**
+  String get withTheExplanation;
+
+  /// No description provided for @deleteMediaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this picture or video?'**
+  String get deleteMediaTitle;
+
+  /// No description provided for @deleteMediaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The question stays.'**
+  String get deleteMediaHint;
+
+  /// No description provided for @pictureOpenFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture, open full screen'**
+  String get pictureOpenFullScreen;
+
+  /// No description provided for @fullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get fullScreen;
+
+  /// No description provided for @playVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Play video'**
+  String get playVideo;
+
+  /// No description provided for @pauseVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause video'**
+  String get pauseVideo;
+
+  /// No description provided for @mediaUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing, or this phone can’t show it'**
+  String get mediaUnavailable;
+
+  /// No description provided for @mediaUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type isn’t supported. Use PNG, JPEG, GIF, WebP, MP4 or WebM.'**
+  String get mediaUnsupported;
+
+  /// No description provided for @mediaTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large. Pictures can take up to 20 MB, videos up to 100 MB.'**
+  String get mediaTooLarge;
+
+  /// No description provided for @mediaDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is damaged, or this phone can’t read it.'**
+  String get mediaDamaged;
+
+  /// No description provided for @mediaNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added: {error}'**
+  String mediaNotAdded(String error);
+
+  /// No description provided for @importFileTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'A CSV file, or a zip with the CSV and its pictures and videos'**
+  String get importFileTypes;
 }
 
 class _AppLocalizationsDelegate

@@ -29,7 +29,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startOver => 'البدء من جديد';
 
   @override
-  String get pickQecsvFile => 'اختر ملف QE-CSV';
+  String get pickQecsvFile => 'اختيار ملف الحزمة';
 
   @override
   String get parsingAndValidating => 'جارٍ التحليل والتحقق...';
@@ -1634,4 +1634,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteExamHint => 'تبقى حزمك وتقدمك كما هي.';
+
+  @override
+  String get yourPicturesAndVideos => 'صورك ومقاطع الفيديو';
+
+  @override
+  String get yourMediaHint => 'لا يراها غيرك، وتبقى عند تحديث الحزمة.';
+
+  @override
+  String get addPictureOrVideo => 'إضافة صورة أو فيديو';
+
+  @override
+  String get withTheQuestion => 'مع السؤال';
+
+  @override
+  String get withTheExplanation => 'مع الشرح';
+
+  @override
+  String get deleteMediaTitle => 'حذف هذه الصورة أو الفيديو؟';
+
+  @override
+  String get deleteMediaHint => 'سيبقى السؤال.';
+
+  @override
+  String get pictureOpenFullScreen => 'صورة، فتح بملء الشاشة';
+
+  @override
+  String get fullScreen => 'ملء الشاشة';
+
+  @override
+  String get playVideo => 'تشغيل الفيديو';
+
+  @override
+  String get pauseVideo => 'إيقاف الفيديو مؤقتًا';
+
+  @override
+  String get mediaUnavailable => 'مفقود أو لا يمكن عرضه على هذا الهاتف';
+
+  @override
+  String get mediaUnsupported =>
+      'نوع الملف هذا غير مدعوم. استخدم PNG أو JPEG أو GIF أو WebP أو MP4 أو WebM.';
+
+  @override
+  String get mediaTooLarge =>
+      'الحجم كبير جدًا. الحد الأقصى للصور 20 ميغابايت وللفيديو 100 ميغابايت.';
+
+  @override
+  String get mediaDamaged => 'الصورة تالفة أو لا يستطيع هذا الهاتف قراءتها.';
+
+  @override
+  String mediaNotAdded(String error) {
+    return 'لم تتم الإضافة: $error';
+  }
+
+  @override
+  String get importFileTypes =>
+      'ملف CSV، أو ملف zip يضم ملف CSV وصوره ومقاطع الفيديو';
 }

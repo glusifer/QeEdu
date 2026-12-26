@@ -1,3 +1,5 @@
+import 'package:qe_edu/features/media/domain/media_item.dart';
+
 import 'validation_finding.dart';
 
 class ParsedMetadata {
@@ -46,7 +48,13 @@ class ParsedQuestion {
   final int difficulty;
   final List<String> tags;
   final String reference;
-  final String mediaJson;
+
+  /// Its pictures and videos. The CSV only names them; the files are filled in
+  /// when they are found (see PackReader).
+  final List<MediaItem> media;
+
+  /// The line of the file it came from, for findings.
+  final int? rowNumber;
 
   const ParsedQuestion({
     required this.id,
@@ -60,8 +68,27 @@ class ParsedQuestion {
     required this.difficulty,
     required this.tags,
     this.reference = '',
-    this.mediaJson = '[]',
+    this.media = const [],
+    this.rowNumber,
   });
+
+  String get mediaJson => MediaItem.encodeList(media);
+
+  ParsedQuestion withMedia(List<MediaItem> media) => ParsedQuestion(
+    id: id,
+    type: type,
+    question: question,
+    options: options,
+    correctIndices: correctIndices,
+    explanation: explanation,
+    topic: topic,
+    subtopic: subtopic,
+    difficulty: difficulty,
+    tags: tags,
+    reference: reference,
+    media: media,
+    rowNumber: rowNumber,
+  );
 }
 
 class ParsedPack {

@@ -7193,6 +7193,34 @@ class $AttachmentsTable extends Attachments
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _placeMeta = const VerificationMeta('place');
+  @override
+  late final GeneratedColumn<String> place = GeneratedColumn<String>(
+    'place',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('question'),
+  );
+  static const VerificationMeta _widthMeta = const VerificationMeta('width');
+  @override
+  late final GeneratedColumn<int> width = GeneratedColumn<int>(
+    'width',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _heightMeta = const VerificationMeta('height');
+  @override
+  late final GeneratedColumn<int> height = GeneratedColumn<int>(
+    'height',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -7201,6 +7229,9 @@ class $AttachmentsTable extends Attachments
     path,
     hash,
     bytes,
+    place,
+    width,
+    height,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7257,6 +7288,24 @@ class $AttachmentsTable extends Attachments
     } else if (isInserting) {
       context.missing(_bytesMeta);
     }
+    if (data.containsKey('place')) {
+      context.handle(
+        _placeMeta,
+        place.isAcceptableOrUnknown(data['place']!, _placeMeta),
+      );
+    }
+    if (data.containsKey('width')) {
+      context.handle(
+        _widthMeta,
+        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
+      );
+    }
+    if (data.containsKey('height')) {
+      context.handle(
+        _heightMeta,
+        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
+      );
+    }
     return context;
   }
 
@@ -7290,6 +7339,18 @@ class $AttachmentsTable extends Attachments
         DriftSqlType.int,
         data['${effectivePrefix}bytes'],
       )!,
+      place: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}place'],
+      )!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      ),
+      height: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}height'],
+      ),
     );
   }
 
@@ -7303,9 +7364,14 @@ class Attachment extends DataClass implements Insertable<Attachment> {
   final int id;
   final int questionId;
   final String kind;
+
+  /// The file's name in the media folder.
   final String path;
   final String hash;
   final int bytes;
+  final String place;
+  final int? width;
+  final int? height;
   const Attachment({
     required this.id,
     required this.questionId,
@@ -7313,6 +7379,9 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     required this.path,
     required this.hash,
     required this.bytes,
+    required this.place,
+    this.width,
+    this.height,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7323,6 +7392,13 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     map['path'] = Variable<String>(path);
     map['hash'] = Variable<String>(hash);
     map['bytes'] = Variable<int>(bytes);
+    map['place'] = Variable<String>(place);
+    if (!nullToAbsent || width != null) {
+      map['width'] = Variable<int>(width);
+    }
+    if (!nullToAbsent || height != null) {
+      map['height'] = Variable<int>(height);
+    }
     return map;
   }
 
@@ -7334,6 +7410,13 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       path: Value(path),
       hash: Value(hash),
       bytes: Value(bytes),
+      place: Value(place),
+      width: width == null && nullToAbsent
+          ? const Value.absent()
+          : Value(width),
+      height: height == null && nullToAbsent
+          ? const Value.absent()
+          : Value(height),
     );
   }
 
@@ -7349,6 +7432,9 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       path: serializer.fromJson<String>(json['path']),
       hash: serializer.fromJson<String>(json['hash']),
       bytes: serializer.fromJson<int>(json['bytes']),
+      place: serializer.fromJson<String>(json['place']),
+      width: serializer.fromJson<int?>(json['width']),
+      height: serializer.fromJson<int?>(json['height']),
     );
   }
   @override
@@ -7361,6 +7447,9 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       'path': serializer.toJson<String>(path),
       'hash': serializer.toJson<String>(hash),
       'bytes': serializer.toJson<int>(bytes),
+      'place': serializer.toJson<String>(place),
+      'width': serializer.toJson<int?>(width),
+      'height': serializer.toJson<int?>(height),
     };
   }
 
@@ -7371,6 +7460,9 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     String? path,
     String? hash,
     int? bytes,
+    String? place,
+    Value<int?> width = const Value.absent(),
+    Value<int?> height = const Value.absent(),
   }) => Attachment(
     id: id ?? this.id,
     questionId: questionId ?? this.questionId,
@@ -7378,6 +7470,9 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     path: path ?? this.path,
     hash: hash ?? this.hash,
     bytes: bytes ?? this.bytes,
+    place: place ?? this.place,
+    width: width.present ? width.value : this.width,
+    height: height.present ? height.value : this.height,
   );
   Attachment copyWithCompanion(AttachmentsCompanion data) {
     return Attachment(
@@ -7389,6 +7484,9 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       path: data.path.present ? data.path.value : this.path,
       hash: data.hash.present ? data.hash.value : this.hash,
       bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      place: data.place.present ? data.place.value : this.place,
+      width: data.width.present ? data.width.value : this.width,
+      height: data.height.present ? data.height.value : this.height,
     );
   }
 
@@ -7400,13 +7498,26 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           ..write('kind: $kind, ')
           ..write('path: $path, ')
           ..write('hash: $hash, ')
-          ..write('bytes: $bytes')
+          ..write('bytes: $bytes, ')
+          ..write('place: $place, ')
+          ..write('width: $width, ')
+          ..write('height: $height')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, questionId, kind, path, hash, bytes);
+  int get hashCode => Object.hash(
+    id,
+    questionId,
+    kind,
+    path,
+    hash,
+    bytes,
+    place,
+    width,
+    height,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7416,7 +7527,10 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           other.kind == this.kind &&
           other.path == this.path &&
           other.hash == this.hash &&
-          other.bytes == this.bytes);
+          other.bytes == this.bytes &&
+          other.place == this.place &&
+          other.width == this.width &&
+          other.height == this.height);
 }
 
 class AttachmentsCompanion extends UpdateCompanion<Attachment> {
@@ -7426,6 +7540,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
   final Value<String> path;
   final Value<String> hash;
   final Value<int> bytes;
+  final Value<String> place;
+  final Value<int?> width;
+  final Value<int?> height;
   const AttachmentsCompanion({
     this.id = const Value.absent(),
     this.questionId = const Value.absent(),
@@ -7433,6 +7550,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     this.path = const Value.absent(),
     this.hash = const Value.absent(),
     this.bytes = const Value.absent(),
+    this.place = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
   });
   AttachmentsCompanion.insert({
     this.id = const Value.absent(),
@@ -7441,6 +7561,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     required String path,
     required String hash,
     required int bytes,
+    this.place = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
   }) : questionId = Value(questionId),
        kind = Value(kind),
        path = Value(path),
@@ -7453,6 +7576,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     Expression<String>? path,
     Expression<String>? hash,
     Expression<int>? bytes,
+    Expression<String>? place,
+    Expression<int>? width,
+    Expression<int>? height,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -7461,6 +7587,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
       if (path != null) 'path': path,
       if (hash != null) 'hash': hash,
       if (bytes != null) 'bytes': bytes,
+      if (place != null) 'place': place,
+      if (width != null) 'width': width,
+      if (height != null) 'height': height,
     });
   }
 
@@ -7471,6 +7600,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     Value<String>? path,
     Value<String>? hash,
     Value<int>? bytes,
+    Value<String>? place,
+    Value<int?>? width,
+    Value<int?>? height,
   }) {
     return AttachmentsCompanion(
       id: id ?? this.id,
@@ -7479,6 +7611,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
       path: path ?? this.path,
       hash: hash ?? this.hash,
       bytes: bytes ?? this.bytes,
+      place: place ?? this.place,
+      width: width ?? this.width,
+      height: height ?? this.height,
     );
   }
 
@@ -7503,6 +7638,15 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     if (bytes.present) {
       map['bytes'] = Variable<int>(bytes.value);
     }
+    if (place.present) {
+      map['place'] = Variable<String>(place.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<int>(width.value);
+    }
+    if (height.present) {
+      map['height'] = Variable<int>(height.value);
+    }
     return map;
   }
 
@@ -7514,7 +7658,10 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
           ..write('kind: $kind, ')
           ..write('path: $path, ')
           ..write('hash: $hash, ')
-          ..write('bytes: $bytes')
+          ..write('bytes: $bytes, ')
+          ..write('place: $place, ')
+          ..write('width: $width, ')
+          ..write('height: $height')
           ..write(')'))
         .toString();
   }
@@ -14617,6 +14764,9 @@ typedef $$AttachmentsTableCreateCompanionBuilder =
       required String path,
       required String hash,
       required int bytes,
+      Value<String> place,
+      Value<int?> width,
+      Value<int?> height,
     });
 typedef $$AttachmentsTableUpdateCompanionBuilder =
     AttachmentsCompanion Function({
@@ -14626,6 +14776,9 @@ typedef $$AttachmentsTableUpdateCompanionBuilder =
       Value<String> path,
       Value<String> hash,
       Value<int> bytes,
+      Value<String> place,
+      Value<int?> width,
+      Value<int?> height,
     });
 
 final class $$AttachmentsTableReferences
@@ -14683,6 +14836,21 @@ class $$AttachmentsTableFilterComposer
 
   ColumnFilters<int> get bytes => $composableBuilder(
     column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get place => $composableBuilder(
+    column: $table.place,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get height => $composableBuilder(
+    column: $table.height,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14744,6 +14912,21 @@ class $$AttachmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get place => $composableBuilder(
+    column: $table.place,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$QuestionsTableOrderingComposer get questionId {
     final $$QuestionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -14791,6 +14974,15 @@ class $$AttachmentsTableAnnotationComposer
 
   GeneratedColumn<int> get bytes =>
       $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<String> get place =>
+      $composableBuilder(column: $table.place, builder: (column) => column);
+
+  GeneratedColumn<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => column);
+
+  GeneratedColumn<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => column);
 
   $$QuestionsTableAnnotationComposer get questionId {
     final $$QuestionsTableAnnotationComposer composer = $composerBuilder(
@@ -14850,6 +15042,9 @@ class $$AttachmentsTableTableManager
                 Value<String> path = const Value.absent(),
                 Value<String> hash = const Value.absent(),
                 Value<int> bytes = const Value.absent(),
+                Value<String> place = const Value.absent(),
+                Value<int?> width = const Value.absent(),
+                Value<int?> height = const Value.absent(),
               }) => AttachmentsCompanion(
                 id: id,
                 questionId: questionId,
@@ -14857,6 +15052,9 @@ class $$AttachmentsTableTableManager
                 path: path,
                 hash: hash,
                 bytes: bytes,
+                place: place,
+                width: width,
+                height: height,
               ),
           createCompanionCallback:
               ({
@@ -14866,6 +15064,9 @@ class $$AttachmentsTableTableManager
                 required String path,
                 required String hash,
                 required int bytes,
+                Value<String> place = const Value.absent(),
+                Value<int?> width = const Value.absent(),
+                Value<int?> height = const Value.absent(),
               }) => AttachmentsCompanion.insert(
                 id: id,
                 questionId: questionId,
@@ -14873,6 +15074,9 @@ class $$AttachmentsTableTableManager
                 path: path,
                 hash: hash,
                 bytes: bytes,
+                place: place,
+                width: width,
+                height: height,
               ),
           withReferenceMapper: (p0) => p0
               .map(

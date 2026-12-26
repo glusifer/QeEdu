@@ -8,14 +8,20 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/backup/data/restore_flow.dart';
+import 'package:qe_edu/features/media/data/media_store.dart';
 
 final safetyBackupProvider = Provider<SafetyBackupService>(
-  (ref) => SafetyBackupService(ref.watch(dbProvider), ref.watch(clockProvider)),
+  (ref) => SafetyBackupService(
+    ref.watch(dbProvider),
+    ref.watch(clockProvider),
+    media: ref.watch(mediaStoreProvider),
+  ),
 );
 
 /// Copies of all study data, made right before an action that replaces or
 /// deletes some of it (pack update, pack deletion, restore), so the learner
-/// can go back (audit O-F1).
+/// can go back (audit O-F1). The pictures and videos are not in the copies:
+/// they stay in the media folder for as long as a copy refers to them.
 class SafetyBackupService {
   SafetyBackupService(
     this._db,
@@ -23,6 +29,7 @@ class SafetyBackupService {
     this.folder,
     this.tempDir,
     this.appDocDir,
+    this.media,
   });
 
   /// How many copies are kept; the oldest go first.
@@ -35,12 +42,16 @@ class SafetyBackupService {
   final Directory? folder;
   final Directory? tempDir;
   final Directory? appDocDir;
+  final MediaStore? media;
 
   /// In the app support folder: `app_flutter/` is part of the Android system
   /// backup, whose 25 MB limit these copies would use up.
   Future<String> _folderPath() async =>
       folder?.path ??
-      p.join((await getApplicationSupportDirectory()).path, 'SafetyBackups');
+      p.join(
+        (await getApplicationSupportDirectory()).path,
+        MediaStore.safetyCopiesFolder,
+      );
 
   /// Makes a copy and returns it. Returns null when that fails, for example on
   /// a full disk: the action the learner asked for still goes ahead, without
@@ -48,9 +59,14 @@ class SafetyBackupService {
   Future<File?> create() async {
     String? archive;
     try {
-      final service = BackupService(_db, _clock, tempDir: tempDir);
+      final service = BackupService(
+        _db,
+        _clock,
+        tempDir: tempDir,
+        media: media,
+      );
       final folderPath = await _folderPath();
-      archive = await service.createBackupArchive();
+      archive = await service.createBackupArchive(withMedia: false);
       await service.saveBackupToFolder(archive, folderPath);
       await service.pruneOldest(folderPath, keepN);
       return File(p.join(folderPath, p.basename(archive)));
@@ -79,5 +95,6 @@ class SafetyBackupService {
     _clock,
     tempDir: tempDir,
     appDocDir: appDocDir,
+    media: media,
   );
 }

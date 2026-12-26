@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
@@ -10,6 +11,7 @@ import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
 import 'package:qe_edu/features/backup/presentation/restore_and_restart.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
+import 'package:qe_edu/features/media/data/media_store.dart';
 
 class PackDetailScreen extends ConsumerWidget {
   final int packId;
@@ -276,12 +278,15 @@ class PackDetailScreen extends ConsumerWidget {
     final rootContext = Navigator.of(context, rootNavigator: true).context;
     final safety = ref.read(safetyBackupProvider);
     final library = ref.read(libraryRepositoryProvider);
+    final media = ref.read(mediaStoreProvider);
+    final db = ref.read(dbProvider);
     final copy = await runWithProgress(
       context,
       context.l10n.deletingPack,
       () async {
         final copy = await safety.create();
         await library.deletePack(id);
+        await media.collectGarbage(db);
         return copy;
       },
     );

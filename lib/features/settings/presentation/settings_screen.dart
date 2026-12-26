@@ -12,6 +12,7 @@ import 'package:qe_edu/features/backup/data/restore_flow.dart';
 import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
 import 'package:qe_edu/features/backup/presentation/backup_providers.dart';
 import 'package:qe_edu/features/backup/presentation/restore_and_restart.dart';
+import 'package:qe_edu/features/media/data/media_store.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 
@@ -265,6 +266,7 @@ class SettingsScreen extends ConsumerWidget {
                 final backupService = BackupService(
                   db,
                   ref.read(clockProvider),
+                  media: ref.read(mediaStoreProvider),
                 );
                 final path = await backupService.createBackupArchive();
                 await backupService.saveBackup(path);

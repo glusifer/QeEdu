@@ -192,15 +192,23 @@ class StagedQuestions extends Table {
   TextColumn get action => text()(); // add|update|remove|unchanged|skip
 }
 
+/// Pictures and videos the learner added to a question. Those of the pack are
+/// in [Questions.mediaJson].
 @DataClassName('Attachment')
 class Attachments extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get questionId =>
       integer().references(Questions, #id, onDelete: KeyAction.cascade)();
-  TextColumn get kind => text()(); // image|audio|pdf
+  TextColumn get kind => text()(); // image|video
+
+  /// The file's name in the media folder.
   TextColumn get path => text()();
   TextColumn get hash => text()();
   IntColumn get bytes => integer()();
+  TextColumn get place =>
+      text().withDefault(const Constant('question'))(); // question|explanation
+  IntColumn get width => integer().nullable()();
+  IntColumn get height => integer().nullable()();
 }
 
 @DataClassName('QuestionRevision')

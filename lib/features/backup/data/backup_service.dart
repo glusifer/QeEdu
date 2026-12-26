@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 import 'package:drift/drift.dart' as drift;
@@ -9,9 +10,11 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import '../../../core/db/qe_database.dart';
 import '../../../core/utils/clock.dart';
+import '../../media/data/media_store.dart';
 
 /// A `.qebackup` file discovered in the auto-backup folder.
 class BackupFileInfo {
@@ -33,7 +36,11 @@ class BackupService {
   /// Work folder for building archives; the system temp folder by default.
   final Directory? tempDir;
 
-  BackupService(this._db, this._clock, {this.tempDir});
+  /// The pictures and videos to back up.
+  final MediaStore media;
+
+  BackupService(this._db, this._clock, {this.tempDir, MediaStore? media})
+    : media = media ?? MediaStore();
 
   /// The installed version, e.g. `1.0.0+1` (audit F-28: it was hard-coded).
   static Future<String> _appVersion() async {
@@ -81,13 +88,15 @@ class BackupService {
     required int keepN,
   }) async {
     try {
-      final zipPath = await createBackupArchive();
+      final zipPath = await createBackupArchive(withMedia: false);
       try {
+        await _saveMediaBeside(zipPath, folder);
         await saveBackupToFolder(zipPath, folder);
       } finally {
         await File(zipPath).delete();
       }
       await pruneOldest(folder, keepN);
+      await _pruneMedia(folder);
       await recordBackupResult(ok: true);
       return true;
     } catch (e) {
@@ -209,8 +218,62 @@ class BackupService {
     }
   }
 
+  /// The folder next to automatic backups that holds their pictures and videos,
+  /// once for all of them: the files never change, and a copy in every backup
+  /// would fill the phone.
+  static const mediaFolder = 'media';
+
+  Future<void> _saveMediaBeside(String zipPath, String folder) async {
+    final names = await MediaStore.mediaOfBackup(File(zipPath));
+    if (names.isEmpty) return;
+    final from = await media.folder();
+    final to = Directory(p.join(folder, mediaFolder));
+    for (final name in names) {
+      final source = File(p.join(from.path, name));
+      final dest = File(p.join(to.path, name));
+      if (await dest.exists() || !await source.exists()) continue;
+      await to.create(recursive: true);
+      final part = await source.copy('${dest.path}.part');
+      await part.rename(dest.path);
+    }
+  }
+
+  /// Deletes the pictures and videos that no backup left in [folder] needs.
+  Future<void> _pruneMedia(String folder) async {
+    final dir = Directory(p.join(folder, mediaFolder));
+    if (!await dir.exists()) return;
+    final Set<String> needed;
+    try {
+      needed = await MediaStore.mediaOfBackups(Directory(folder));
+    } catch (_) {
+      return; // An unreadable backup may need any of them.
+    }
+    await for (final file in dir.list()) {
+      final name = p.basename(file.path).replaceFirst(RegExp(r'\.part$'), '');
+      // The learner picks this folder, so it can hold files of their own.
+      if (MediaStore.fileName.hasMatch(name) && !needed.contains(name)) {
+        await file.delete();
+      }
+    }
+  }
+
+  /// The pictures and videos in the database copy at [path].
+  static List<String> _mediaIn(String path) {
+    final db = sqlite.sqlite3.open(path, mode: sqlite.OpenMode.readOnly);
+    try {
+      return [
+        for (final row in db.select(MediaStore.usedFilesSql))
+          row['file'] as String,
+      ];
+    } finally {
+      db.dispose();
+    }
+  }
+
   /// Creates a .qebackup ZIP in a temporary directory and returns the path.
-  Future<String> createBackupArchive() async {
+  /// It always lists the pictures and videos it belongs to. It also contains
+  /// them, unless they stay available elsewhere ([withMedia] is false).
+  Future<String> createBackupArchive({bool withMedia = true}) async {
     final tempDir = this.tempDir ?? await getTemporaryDirectory();
     await _deleteLeftovers(tempDir);
     final backupId = _clock.now().millisecondsSinceEpoch;
@@ -232,23 +295,29 @@ class BackupService {
       await settingsFile.writeAsString(jsonEncode(prefsMap));
 
       // 3. Manifest
+      final mediaFiles = await Isolate.run(() => _mediaIn(dbPath));
       final manifest = {
         'format': 1,
         'appVersion': await _appVersion(),
         'schemaVersion': _db.schemaVersion,
         'createdAt': _clock.now().toIso8601String(),
+        'media': mediaFiles,
       };
       final manifestFile = File(p.join(workDir.path, 'manifest.json'));
       await manifestFile.writeAsString(jsonEncode(manifest));
 
       // 4. Zip it up
       final zipPath = p.join(tempDir.path, 'qe_$backupId.qebackup');
-      final encoder = ZipFileEncoder();
-      encoder.create(zipPath);
-      await encoder.addFile(File(dbPath));
-      await encoder.addFile(settingsFile);
-      await encoder.addFile(manifestFile);
-      await encoder.close();
+      await _zip(
+        zipPath,
+        [dbPath, settingsFile.path, manifestFile.path],
+        withMedia && mediaFiles.isNotEmpty
+            ? [
+                for (final name in mediaFiles)
+                  p.join((await media.folder()).path, name),
+              ]
+            : const [],
+      );
       return zipPath;
     } finally {
       if (await workDir.exists()) {
@@ -256,6 +325,30 @@ class BackupService {
       }
     }
   }
+
+  /// In the background: videos take long enough to make the app hang.
+  static Future<void> _zip(
+    String zipPath,
+    List<String> files,
+    List<String> mediaFiles,
+  ) => Isolate.run(() async {
+    final encoder = ZipFileEncoder()..create(zipPath);
+    for (final path in files) {
+      await encoder.addFile(File(path));
+    }
+    for (final path in mediaFiles) {
+      if (!File(path).existsSync()) continue;
+      // They are compressed already, and the encoder keeps what it compresses
+      // in memory.
+      encoder.addArchiveFile(
+        ArchiveFile.stream(
+          '$mediaFolder/${p.basename(path)}',
+          InputFileStream(path),
+        )..compression = CompressionType.none,
+      );
+    }
+    await encoder.close();
+  });
 
   /// Prompts the user to save/share the backup file.
   Future<void> saveBackup(String zipPath) async {

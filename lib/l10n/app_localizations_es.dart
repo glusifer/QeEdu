@@ -29,7 +29,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get startOver => 'Empezar de nuevo';
 
   @override
-  String get pickQecsvFile => 'Seleccionar archivo QE-CSV';
+  String get pickQecsvFile => 'Elegir archivo del paquete';
 
   @override
   String get parsingAndValidating => 'Analizando y validando...';
@@ -1585,4 +1585,62 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteExamHint => 'Tus paquetes y tu progreso se conservan.';
+
+  @override
+  String get yourPicturesAndVideos => 'Tus imágenes y vídeos';
+
+  @override
+  String get yourMediaHint =>
+      'Solo tú los ves. Se conservan al actualizar el paquete.';
+
+  @override
+  String get addPictureOrVideo => 'Añadir imagen o vídeo';
+
+  @override
+  String get withTheQuestion => 'Con la pregunta';
+
+  @override
+  String get withTheExplanation => 'Con la explicación';
+
+  @override
+  String get deleteMediaTitle => '¿Eliminar esta imagen o vídeo?';
+
+  @override
+  String get deleteMediaHint => 'La pregunta se conserva.';
+
+  @override
+  String get pictureOpenFullScreen => 'Imagen, abrir a pantalla completa';
+
+  @override
+  String get fullScreen => 'Pantalla completa';
+
+  @override
+  String get playVideo => 'Reproducir vídeo';
+
+  @override
+  String get pauseVideo => 'Pausar vídeo';
+
+  @override
+  String get mediaUnavailable => 'Falta o este teléfono no puede mostrarlo';
+
+  @override
+  String get mediaUnsupported =>
+      'Este tipo de archivo no es compatible. Usa PNG, JPEG, GIF, WebP, MP4 o WebM.';
+
+  @override
+  String get mediaTooLarge =>
+      'Demasiado grande. Las imágenes pueden ocupar hasta 20 MB y los vídeos hasta 100 MB.';
+
+  @override
+  String get mediaDamaged =>
+      'La imagen está dañada o este teléfono no puede leerla.';
+
+  @override
+  String mediaNotAdded(String error) {
+    return 'No se ha añadido: $error';
+  }
+
+  @override
+  String get importFileTypes =>
+      'Un archivo CSV, o un zip con el CSV y sus imágenes y vídeos';
 }

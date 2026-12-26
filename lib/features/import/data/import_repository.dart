@@ -1,14 +1,18 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/import/data/staging_repository.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
+import 'package:qe_edu/features/media/data/media_store.dart';
 
 class ImportRepository {
   final QeDatabase _db;
   final Clock _clock;
+  final MediaStore? _media;
 
-  ImportRepository(this._db, this._clock);
+  ImportRepository(this._db, this._clock, [this._media]);
 
   Clock get clock => _clock;
 
@@ -22,11 +26,13 @@ class ImportRepository {
 
   /// Installs [pack], or updates it in place when it is already installed (see
   /// [StagingRepository.commitBatchChunked]). [batchId] is the batch the pack
-  /// was staged into; without it the pack is staged here.
+  /// was staged into; without it the pack is staged here. [media] holds its
+  /// pictures and videos, see PackReader.
   /// Progress callback is invoked between 500-question batches.
   Future<void> writeNewPack(
     ParsedPack pack, {
     int? batchId,
+    Directory? media,
     void Function(int processed, int total)? onProgress,
   }) async {
     final meta = pack.metadata;
@@ -44,6 +50,7 @@ class ImportRepository {
     await stagingRepo.commitBatchChunked(
       batchId: batchId,
       pack: pack,
+      adoptMedia: media == null ? null : () => _media!.adopt(media),
       onProgress: onProgress,
     );
     await _db.compact();
@@ -51,5 +58,9 @@ class ImportRepository {
 }
 
 final importRepositoryProvider = Provider<ImportRepository>((ref) {
-  return ImportRepository(ref.watch(dbProvider), ref.watch(clockProvider));
+  return ImportRepository(
+    ref.watch(dbProvider),
+    ref.watch(clockProvider),
+    ref.watch(mediaStoreProvider),
+  );
 });

@@ -45,7 +45,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration {
@@ -147,6 +147,13 @@ class QeDatabase extends _$QeDatabase {
             );
           }
           await _createParentIndexes();
+        }
+        if (from >= 6 && from < 11) {
+          // Schema v11: where a picture is shown, and its size. Before v6 the
+          // table was created just above, complete.
+          await m.addColumn(attachments, attachments.place);
+          await m.addColumn(attachments, attachments.width);
+          await m.addColumn(attachments, attachments.height);
         }
         if (from >= 5 && from < 10) {
           // Every import used to leave a second copy of its pack behind.
