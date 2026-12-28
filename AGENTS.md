@@ -49,6 +49,10 @@ only regression protection, so run it before every push to `master`.
   `build/app/outputs/bundle/release/app-release.aab`.
 - Before uploading, install the release build over the previous release on
   the test phone (`adb install -r`) and check progress survived.
+- Never change `applicationId` or, once published, the app signing key: Android
+  then refuses the update, and uninstalling deletes the study data.
+- A phone with a profile or debug build (debug key) can't update to the Play
+  version. Save a backup outside the app and check it before uninstalling.
 
 ## References
 - Algorithm (normative): `docs/algorithm.md`
