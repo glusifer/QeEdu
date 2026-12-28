@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -68,6 +69,7 @@ class RestoreFlow {
     media ??= MediaStore();
     Directory? incoming;
     final swapped = <File, File>{}; // live file -> its pre-restore copy
+    Map<String, Object?>? oldSettings;
     var closed = false;
     try {
       // 1. Extract only the expected names; refuse any path (zip-slip).
@@ -151,30 +153,17 @@ class RestoreFlow {
 
       if (settingsData != null) {
         prefs ??= await SharedPreferences.getInstance();
-        await prefs.clear();
-        for (final entry in settingsData.entries) {
-          final val = entry.value;
-          if (val is String) {
-            await prefs.setString(entry.key, val);
-          } else if (val is int) {
-            await prefs.setInt(entry.key, val);
-          } else if (val is double) {
-            await prefs.setDouble(entry.key, val);
-          } else if (val is bool) {
-            await prefs.setBool(entry.key, val);
-          } else if (val is List) {
-            await prefs.setStringList(
-              entry.key,
-              val.map((e) => e.toString()).toList(),
-            );
-          }
-        }
+        oldSettings = {for (final key in prefs.getKeys()) key: prefs.get(key)};
+        await _replaceSettings(prefs, settingsData);
       }
 
-      for (final old in swapped.values) {
-        await old.delete();
-      }
+      // The restore is done. The old files are no longer a way back: one that
+      // can't be deleted must not undo it.
+      final leftovers = swapped.values.toList();
       swapped.clear();
+      for (final old in leftovers) {
+        await _tryDelete(old);
+      }
       return true;
     } catch (e) {
       // Roll back a partial swap.
@@ -185,12 +174,45 @@ class RestoreFlow {
           await entry.value.rename(entry.key.path);
         }
       }
+      if (oldSettings != null) {
+        try {
+          await _replaceSettings(prefs!, oldSettings);
+        } catch (e) {
+          debugPrint('Putting the settings back failed: $e');
+        }
+      }
       if (e is RestoreException) rethrow;
       throw RestoreException('Restore failed: $e', needsRestart: closed);
     } finally {
       if (incoming != null) await media.discard(incoming);
-      if (await workDir.exists()) {
-        await workDir.delete(recursive: true);
+      await _tryDelete(workDir);
+    }
+  }
+
+  static Future<void> _tryDelete(FileSystemEntity entity) async {
+    try {
+      await entity.delete(recursive: true);
+    } on FileSystemException catch (e) {
+      debugPrint('Deleting ${entity.path} failed: $e');
+    }
+  }
+
+  static Future<void> _replaceSettings(
+    SharedPreferences prefs,
+    Map<String, Object?> settings,
+  ) async {
+    await prefs.clear();
+    for (final MapEntry(:key, value: val) in settings.entries) {
+      if (val is String) {
+        await prefs.setString(key, val);
+      } else if (val is int) {
+        await prefs.setInt(key, val);
+      } else if (val is double) {
+        await prefs.setDouble(key, val);
+      } else if (val is bool) {
+        await prefs.setBool(key, val);
+      } else if (val is List) {
+        await prefs.setStringList(key, val.map((e) => e.toString()).toList());
       }
     }
   }

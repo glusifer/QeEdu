@@ -40,14 +40,15 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  Future<bool> restore(File backup) => RestoreFlow.executeRestore(
-    backup,
-    current,
-    clock,
-    tempDir: temp,
-    appDocDir: docs,
-    prefs: prefs,
-  );
+  Future<bool> restore(File backup, {SharedPreferences? into}) =>
+      RestoreFlow.executeRestore(
+        backup,
+        current,
+        clock,
+        tempDir: temp,
+        appDocDir: docs,
+        prefs: into ?? prefs,
+      );
 
   File backupWith(Map<String, List<int>> entries) {
     final archive = Archive();
@@ -189,6 +190,81 @@ void main() {
       expect(liveMarker(), 'restored');
     },
   );
+
+  test('a restore that fails on the settings puts the old ones back', () async {
+    await prefs.setString('language', 'de');
+    var failed = false;
+    final failing = _HookedPrefs(prefs, () {
+      if (failed) return;
+      failed = true;
+      throw const FileSystemException('No space left on device');
+    });
+    await expectLater(
+      restore(
+        backupWith({
+          'manifest.json': manifest(),
+          'data.db': dbBytes(),
+          'settings.json': utf8.encode(jsonEncode({'daily_goal': 35})),
+        }),
+        into: failing,
+      ),
+      throwsA(isA<RestoreException>()),
+    );
+    expect(liveMarker(), 'live');
+    expect(prefs.getInt('daily_goal'), 20);
+    expect(prefs.getString('language'), 'de');
+  });
+
+  test(
+    'an old file that cannot be deleted does not undo the restore',
+    () async {
+      final ok = await restore(
+        backupWith({
+          'manifest.json': manifest(),
+          'data.db': dbBytes(),
+          'settings.json': utf8.encode(jsonEncode({'daily_goal': 35})),
+        }),
+        // Deleting it a second time fails.
+        into: _HookedPrefs(
+          prefs,
+          () => File('${live.path}.pre_restore').deleteSync(),
+        ),
+      );
+      expect(ok, isTrue);
+      expect(liveMarker(), 'restored');
+      expect(prefs.getInt('daily_goal'), 35);
+    },
+  );
+}
+
+/// Runs [onSetInt] before a number is saved.
+class _HookedPrefs implements SharedPreferences {
+  _HookedPrefs(this._prefs, this.onSetInt);
+
+  final SharedPreferences _prefs;
+  final void Function() onSetInt;
+
+  @override
+  Set<String> getKeys() => _prefs.getKeys();
+
+  @override
+  Object? get(String key) => _prefs.get(key);
+
+  @override
+  Future<bool> clear() => _prefs.clear();
+
+  @override
+  Future<bool> setInt(String key, int value) {
+    onSetInt();
+    return _prefs.setInt(key, value);
+  }
+
+  @override
+  Future<bool> setString(String key, String value) =>
+      _prefs.setString(key, value);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void _sqliteFile(
