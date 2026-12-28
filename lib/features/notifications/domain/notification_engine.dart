@@ -60,8 +60,17 @@ class NotificationEngine {
       final timeZoneInfo = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(timeZoneInfo.identifier));
     } catch (_) {
-      // Fallback to UTC if timezone detection fails
-      tz.setLocalLocation(tz.UTC);
+      // Without the zone's name its present offset still puts reminders at
+      // the right time, until the clocks change. UTC would be hours off.
+      tz.setLocalLocation(
+        tz.Location('device', const [tz.minTime], const [0], [
+          tz.TimeZone(
+            DateTime.now().timeZoneOffset.inMilliseconds,
+            isDst: false,
+            abbreviation: DateTime.now().timeZoneName,
+          ),
+        ]),
+      );
     }
   }
 
