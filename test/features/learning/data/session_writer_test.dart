@@ -146,6 +146,10 @@ void main() {
     // Verify DailyStats (15 xp + 30 goal bonus = 45)
     final stats = await db.select(db.dailyStats).getSingle();
     expect(stats.xpEarned, equals(45));
+    // The goal bonus is XP, not another answer (audit C-07).
+    expect(stats.reviewsDone, equals(1));
+    expect(stats.correctDone, equals(1));
+    expect(stats.timeMs, equals(5000));
 
     // Verify AppMeta
     final totalXpRow = await (db.select(

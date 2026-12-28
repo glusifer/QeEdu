@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A safety copy of all study data is made before a pack update, a pack
+  deletion and a restore. The first two offer Undo right away; the last three
+  copies are under Settings, Safety copies.
+
 ### Changed
 - Android only: the iOS, Windows, Linux, macOS and web builds were removed.
 - The home-screen widget was removed.
@@ -17,9 +22,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The session header is one line ("12 / 20 · 3 to repeat").
 - More of the interface is translated into Russian, Spanish, German and
   Arabic.
+- Importing a pack that is already installed shows how many questions are
+  new, changed and removed before anything is written.
 - Hosted CI was replaced by a local check script (`tool/check.dart`).
+- Built with Flutter 3.50.0. Material widgets now come from the separate
+  `material_ui` package; go_router moved to 18, the Android Gradle plugin to
+  9.3.1, Gradle to 9.5.0 and Kotlin to 2.4.20. `custom_lint` and
+  `riverpod_lint` were dropped because they crash on Dart 3.14.
 
 ### Fixed
+- Updating a pack keeps progress, notes, stars and certification links.
+  Questions the new version removed are hidden instead of deleted.
+- An interrupted import leaves the installed pack as it was.
 - Scheduling follows docs/algorithm.md: each answer is recorded once, option
   order and re-asked questions behave as specified, one definition of
   "mastered".
@@ -33,6 +47,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Android system backup keeps the study database.
 - Release builds are signed with the Play upload key only.
 - The backup file records the real app version.
+- Missed days are recorded on the right dates: the last completed day stays
+  completed, and opening the app between midnight and 04:00 no longer ends a
+  streak.
+- Reaching the daily goal no longer counts as an extra wrong answer in the
+  day's statistics.
+- Completed days, review counts and streaks that earlier versions recorded
+  wrongly are corrected once, when the app is first opened.
 
 ## [1.0.0] - 2026-07-21
 

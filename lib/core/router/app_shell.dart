@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// The root application shell containing the bottom navigation bar / navigation rail.

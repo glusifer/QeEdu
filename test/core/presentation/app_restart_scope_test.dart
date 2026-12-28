@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/presentation/app_restart_scope.dart';
 
 final _counter = StateProvider<int>((ref) => 0);

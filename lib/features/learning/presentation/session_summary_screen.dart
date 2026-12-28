@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';

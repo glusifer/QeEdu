@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
@@ -11,6 +11,7 @@ import 'package:qe_edu/features/home/presentation/providers/home_state_provider.
 import 'package:qe_edu/features/profile/presentation/profile_screen.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
+import 'package:qe_edu/l10n/localizations_delegates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Home, Stats and Profile follow the database (audit F-06), show an error
@@ -141,7 +142,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: QeTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: qeLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const ProfileScreen(),
         ),

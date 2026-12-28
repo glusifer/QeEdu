@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -39,7 +41,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cancel => 'Cancelar';
 
   @override
-  String get overwrite => 'Sobrescribir';
+  String get updatePack => 'Actualizar paquete';
+
+  @override
+  String updateAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas nuevas',
+      one: '1 pregunta nueva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateChangedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas modificadas',
+      one: '1 pregunta modificada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateRemovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas retiradas',
+      one: '1 pregunta retirada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateNoChanges =>
+      'Las preguntas son las mismas que en el paquete instalado.';
+
+  @override
+  String get updateKeepsProgress =>
+      'Tu progreso, tus notas y tus favoritas se conservan. Las preguntas retiradas se ocultan y vuelven con su progreso si una versión posterior las incluye.';
+
+  @override
+  String get updateFileIsOlder =>
+      'Este archivo es más antiguo que el paquete instalado.';
 
   @override
   String get perfectNoErrorsOrWarnings =>
@@ -838,6 +885,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String backupFailed(String error) {
     return 'Error en la copia de seguridad: $error';
   }
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
+  String get undoUpdate => 'Deshacer actualización';
+
+  @override
+  String get undoing => 'Deshaciendo…';
+
+  @override
+  String packDeleted(String title) {
+    return '«$title» eliminado';
+  }
+
+  @override
+  String get deletingPack => 'Eliminando paquete…';
+
+  @override
+  String get safetyCopies => 'Copias de seguridad previas';
+
+  @override
+  String get safetyCopiesDescription =>
+      'Se crean automáticamente antes de actualizar o eliminar un paquete o de restaurar. Se guardan las 3 últimas.';
+
+  @override
+  String get noSafetyCopies => 'Aún no hay copias previas';
 
   @override
   String restoreFailed(String error) {

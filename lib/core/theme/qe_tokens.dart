@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Spacing tokens (4-pt scale, unchanged by the v2 redesign).
 class QeSpace {

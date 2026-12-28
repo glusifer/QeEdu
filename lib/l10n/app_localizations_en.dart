@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -39,7 +41,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get overwrite => 'Overwrite';
+  String get updatePack => 'Update pack';
+
+  @override
+  String updateAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new questions',
+      one: '1 new question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateChangedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changed questions',
+      one: '1 changed question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateRemovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count removed questions',
+      one: '1 removed question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateNoChanges =>
+      'The questions are the same as in the installed pack.';
+
+  @override
+  String get updateKeepsProgress =>
+      'Your progress, notes and stars are kept. Removed questions are hidden, and return with their progress if a later version includes them.';
+
+  @override
+  String get updateFileIsOlder => 'This file is older than the installed pack.';
 
   @override
   String get perfectNoErrorsOrWarnings => 'Perfect! No errors or warnings.';
@@ -831,6 +877,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String backupFailed(String error) {
     return 'Backup failed: $error';
   }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get undoUpdate => 'Undo update';
+
+  @override
+  String get undoing => 'Undoing…';
+
+  @override
+  String packDeleted(String title) {
+    return '\"$title\" deleted';
+  }
+
+  @override
+  String get deletingPack => 'Deleting pack…';
+
+  @override
+  String get safetyCopies => 'Safety copies';
+
+  @override
+  String get safetyCopiesDescription =>
+      'Made automatically before a pack update, a pack deletion or a restore. The last 3 are kept.';
+
+  @override
+  String get noSafetyCopies => 'No safety copies yet';
 
   @override
   String restoreFailed(String error) {

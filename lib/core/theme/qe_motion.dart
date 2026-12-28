@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'qe_tokens.dart';
 
 /// Helper to handle animations respecting the user's reduce-motion preference.

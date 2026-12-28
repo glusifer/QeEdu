@@ -96,6 +96,182 @@ void main() {
     );
   });
 
+  group('evaluateCatchup writes the days that were missed (C-04, C-05)', () {
+    Future<void> seed({
+      required String lastOpen,
+      required int streak,
+      int freezes = 0,
+      Map<String, int> metDays = const {},
+      Map<String, int> unmetDays = const {},
+    }) async {
+      for (final e in {
+        'last_open_date_key': lastOpen,
+        'streak_current': '$streak',
+        'freeze_count': '$freezes',
+      }.entries) {
+        await db
+            .into(db.appMeta)
+            .insert(AppMetaEntry(key: e.key, value: e.value));
+      }
+      for (final (days, met) in [(metDays, true), (unmetDays, false)]) {
+        for (final e in days.entries) {
+          await db
+              .into(db.dailyStats)
+              .insert(
+                DailyStatsCompanion.insert(
+                  dateKey: e.key,
+                  reviewsDone: Value(e.value),
+                  goalMet: Value(met),
+                ),
+              );
+        }
+      }
+    }
+
+    Future<String?> meta(String key) async => (await (db.select(
+      db.appMeta,
+    )..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+
+    // date_key -> 'reviews met|frozen|missed'
+    Future<Map<String, String>> days() async => {
+      for (final d in await db.select(db.dailyStats).get())
+        d.dateKey:
+            '${d.reviewsDone} '
+            '${d.goalMet
+                ? 'met'
+                : d.freezeConsumed
+                ? 'frozen'
+                : 'missed'}',
+    };
+
+    test('the last completed day stays completed', () async {
+      await seed(
+        lastOpen: '2026-11-10',
+        streak: 5,
+        metDays: {'2026-11-10': 20},
+      );
+
+      await engine.evaluateCatchup(DateTime(2026, 11, 13, 9));
+
+      expect(await days(), {
+        '2026-11-10': '20 met',
+        '2026-11-11': '0 missed',
+        '2026-11-12': '0 missed',
+      });
+      expect(await meta('streak_current'), '0');
+      expect(await meta('last_open_date_key'), '2026-11-13');
+    });
+
+    test('an unfinished last day is missed too and keeps its counts', () async {
+      await seed(
+        lastOpen: '2026-11-10',
+        streak: 5,
+        unmetDays: {'2026-11-10': 7},
+      );
+
+      await engine.evaluateCatchup(DateTime(2026, 11, 12, 9));
+
+      expect(await days(), {
+        '2026-11-10': '7 missed',
+        '2026-11-11': '0 missed',
+      });
+    });
+
+    test('freezes cover missed days in date order', () async {
+      await seed(
+        lastOpen: '2026-11-10',
+        streak: 14,
+        freezes: 2,
+        metDays: {'2026-11-10': 20},
+      );
+
+      await engine.evaluateCatchup(DateTime(2026, 11, 13, 9));
+
+      expect(await days(), {
+        '2026-11-10': '20 met',
+        '2026-11-11': '0 frozen',
+        '2026-11-12': '0 frozen',
+      });
+      expect(await meta('streak_current'), '14');
+      expect(await meta('freeze_count'), '0');
+    });
+
+    test('opening after midnight but before 04:00 keeps the streak', () async {
+      await seed(
+        lastOpen: '2026-11-10',
+        streak: 5,
+        metDays: {'2026-11-10': 20},
+      );
+
+      // 02:00 on the 12th still belongs to the 11th, which is not over yet.
+      await engine.evaluateCatchup(DateTime(2026, 11, 12, 2));
+
+      expect(await days(), {'2026-11-10': '20 met'});
+      expect(await meta('streak_current'), '5');
+      expect(await meta('last_open_date_key'), '2026-11-11');
+    });
+
+    test('running again on the same day changes nothing', () async {
+      await seed(
+        lastOpen: '2026-11-10',
+        streak: 14,
+        freezes: 2,
+        metDays: {'2026-11-10': 20},
+      );
+
+      await engine.evaluateCatchup(DateTime(2026, 11, 12, 9));
+      await engine.evaluateCatchup(DateTime(2026, 11, 12, 18));
+
+      expect(await days(), {'2026-11-10': '20 met', '2026-11-11': '0 frozen'});
+      expect(await meta('freeze_count'), '1');
+    });
+
+    test('two resumes at the same moment consume one freeze', () async {
+      await seed(
+        lastOpen: '2026-11-10',
+        streak: 14,
+        freezes: 2,
+        metDays: {'2026-11-10': 20},
+      );
+
+      final now = DateTime(2026, 11, 12, 9);
+      await Future.wait([
+        engine.evaluateCatchup(now),
+        engine.evaluateCatchup(now),
+      ]);
+
+      expect(await meta('freeze_count'), '1');
+    });
+
+    test('days completed after the break start a new streak', () async {
+      // The app stayed open overnight, so the 11th was completed before the
+      // catch-up could settle the 10th.
+      await seed(
+        lastOpen: '2026-11-10',
+        streak: 6,
+        unmetDays: {'2026-11-10': 3},
+        metDays: {'2026-11-11': 20},
+      );
+
+      await engine.evaluateCatchup(DateTime(2026, 11, 12, 9));
+
+      expect(await meta('streak_current'), '1');
+    });
+
+    test('a clock set back does not break the streak', () async {
+      await seed(
+        lastOpen: '2026-11-10',
+        streak: 5,
+        metDays: {'2026-11-10': 20},
+      );
+
+      await engine.evaluateCatchup(DateTime(2026, 11, 8, 9));
+
+      expect(await days(), {'2026-11-10': '20 met'});
+      expect(await meta('streak_current'), '5');
+    });
+  });
+
   group('evaluateGoalAfterReview', () {
     test('returns false if goal already met', () async {
       await db

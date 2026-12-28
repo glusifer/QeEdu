@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -39,7 +41,62 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get overwrite => 'استبدال';
+  String get updatePack => 'تحديث الحزمة';
+
+  @override
+  String updateAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤال جديد',
+      many: '$count سؤالًا جديدًا',
+      few: '$count أسئلة جديدة',
+      two: 'سؤالان جديدان',
+      one: 'سؤال جديد واحد',
+      zero: 'لا أسئلة جديدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateChangedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤال معدَّل',
+      many: '$count سؤالًا معدَّلًا',
+      few: '$count أسئلة معدَّلة',
+      two: 'سؤالان معدَّلان',
+      one: 'سؤال معدَّل واحد',
+      zero: 'لا أسئلة معدَّلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateRemovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤال محذوف',
+      many: '$count سؤالًا محذوفًا',
+      few: '$count أسئلة محذوفة',
+      two: 'سؤالان محذوفان',
+      one: 'سؤال محذوف واحد',
+      zero: 'لا أسئلة محذوفة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateNoChanges => 'الأسئلة مطابقة لأسئلة الحزمة المثبَّتة.';
+
+  @override
+  String get updateKeepsProgress =>
+      'سيبقى تقدّمك وملاحظاتك ونجومك كما هي. تُخفى الأسئلة المحذوفة، وتعود مع تقدّمها إذا تضمّنها إصدار لاحق.';
+
+  @override
+  String get updateFileIsOlder => 'هذا الملف أقدم من الحزمة المثبَّتة.';
 
   @override
   String get perfectNoErrorsOrWarnings => 'ممتاز! لا توجد أخطاء أو تحذيرات.';
@@ -863,6 +920,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String backupFailed(String error) {
     return 'فشل النسخ الاحتياطي: $error';
   }
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get undoUpdate => 'التراجع عن التحديث';
+
+  @override
+  String get undoing => 'جارٍ التراجع…';
+
+  @override
+  String packDeleted(String title) {
+    return 'تم حذف \"$title\"';
+  }
+
+  @override
+  String get deletingPack => 'جارٍ حذف الحزمة…';
+
+  @override
+  String get safetyCopies => 'نسخ الأمان';
+
+  @override
+  String get safetyCopiesDescription =>
+      'تُنشأ تلقائيًا قبل تحديث حزمة أو حذفها وقبل الاستعادة. يُحتفظ بآخر 3 نسخ.';
+
+  @override
+  String get noSafetyCopies => 'لا توجد نسخ أمان بعد';
 
   @override
   String restoreFailed(String error) {

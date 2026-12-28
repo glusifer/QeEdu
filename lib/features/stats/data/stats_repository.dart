@@ -75,10 +75,20 @@ class StatsRepository {
     return result.read(exp) ?? 0;
   }
 
+  /// Review states of questions their pack still has.
+  JoinedSelectStatement<HasResultSet, dynamic> _activeReviewStates() =>
+      db.selectOnly(db.reviewStates).join([
+        innerJoin(
+          db.questions,
+          db.questions.id.equalsExp(db.reviewStates.questionId),
+          useColumns: false,
+        ),
+      ])..where(db.questions.isActive.equals(true));
+
   // ── ST-6: Mastered count (spec §13.9, see mastery.dart) ──
   Future<int> getMasteredCount() async {
     final exp = db.reviewStates.questionId.count();
-    final query = db.selectOnly(db.reviewStates)
+    final query = _activeReviewStates()
       ..addColumns([exp])
       ..where(
         masteredWhere(db.reviewStates) &
@@ -92,7 +102,7 @@ class StatsRepository {
   // ── ST-7: Weak count ──
   Future<int> getWeakCount() async {
     final exp = db.reviewStates.questionId.count();
-    final query = db.selectOnly(db.reviewStates)
+    final query = _activeReviewStates()
       ..addColumns([exp])
       ..where(
         db.reviewStates.isWeak.equals(true) &
@@ -147,7 +157,7 @@ class StatsRepository {
           date.add(const Duration(days: 1)).millisecondsSinceEpoch - 1;
 
       final countExp = db.reviewStates.questionId.count();
-      final query = db.selectOnly(db.reviewStates)
+      final query = _activeReviewStates()
         ..addColumns([countExp])
         ..where(
           db.reviewStates.isSuspended.equals(false) &
@@ -263,6 +273,7 @@ class StatsRepository {
         innerJoin(db.topics, db.topics.id.equalsExp(db.questions.topicId)),
       ])
       ..where(db.reviewLog.reviewedAt.isBiggerOrEqualValue(cutoffMs))
+      ..where(db.questions.isActive.equals(true))
       ..groupBy([db.topics.id, db.topics.name]);
 
     final rows = await query.get();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// v2 "Deep Titanium" flat header (plan §8.6): no colored bar, title sits
 /// directly on the surface background, left-aligned — matches the design

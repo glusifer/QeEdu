@@ -28,6 +28,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
               reviewStates.questionId.equalsExp(questions.id),
             ),
           ])
+          ..where(questions.isActive.equals(true))
           ..where(reviewStates.srsState.isIn(['learning', 'relearning']))
           ..where(reviewStates.dueAt.isSmallerOrEqualValue(nowMs))
           ..where(reviewStates.isSuspended.equals(false))
@@ -46,6 +47,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
               reviewStates.questionId.equalsExp(questions.id),
             ),
           ])
+          ..where(questions.isActive.equals(true))
           ..where(reviewStates.srsState.equals('review'))
           ..where(reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs))
           ..where(reviewStates.isSuspended.equals(false))
@@ -73,6 +75,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
               reviewStates.questionId.equalsExp(questions.id),
             ),
           ])
+          ..where(questions.isActive.equals(true))
           ..where(reviewStates.isWeak.equals(true))
           ..where(reviewStates.isSuspended.equals(false));
 
@@ -107,6 +110,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
             innerJoin(topics, topics.id.equalsExp(questions.topicId)),
             innerJoin(packs, packs.id.equalsExp(questions.packId)),
           ])
+          ..where(questions.isActive.equals(true))
           ..where(reviewStates.srsState.equals('fresh'))
           ..where(reviewStates.isSuspended.equals(false))
           ..orderBy([
@@ -131,9 +135,23 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     return result.read(countExp) ?? 0;
   }
 
+  /// Counts review states of questions their pack still has.
+  JoinedSelectStatement<HasResultSet, dynamic> _countActive(
+    Expression<int> countExp,
+  ) =>
+      selectOnly(reviewStates).join([
+          innerJoin(
+            questions,
+            questions.id.equalsExp(reviewStates.questionId),
+            useColumns: false,
+          ),
+        ])
+        ..addColumns([countExp])
+        ..where(questions.isActive.equals(true));
+
   Future<int> getDueCount(int endOfTodayMs) async {
     final countExp = reviewStates.questionId.count();
-    final query = selectOnly(reviewStates)..addColumns([countExp]);
+    final query = _countActive(countExp);
     query.where(
       reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs) &
           reviewStates.isSuspended.equals(false) &
@@ -145,7 +163,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
 
   Future<int> getNewCount() async {
     final countExp = reviewStates.questionId.count();
-    final query = selectOnly(reviewStates)..addColumns([countExp]);
+    final query = _countActive(countExp);
     query.where(
       reviewStates.srsState.equals('fresh') &
           reviewStates.isSuspended.equals(false),
@@ -156,7 +174,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
 
   Future<int> getWeakCount() async {
     final countExp = reviewStates.questionId.count();
-    final query = selectOnly(reviewStates)..addColumns([countExp]);
+    final query = _countActive(countExp);
     query.where(
       reviewStates.isWeak.equals(true) & reviewStates.isSuspended.equals(false),
     );
@@ -167,7 +185,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
   Future<int> getWeakCountForIds(List<int> questionIds) async {
     if (questionIds.isEmpty) return 0;
     final countExp = reviewStates.questionId.count();
-    final query = selectOnly(reviewStates)..addColumns([countExp]);
+    final query = _countActive(countExp);
     query.where(
       reviewStates.questionId.isIn(questionIds) &
           reviewStates.isWeak.equals(true),
@@ -201,6 +219,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
               reviewStates.questionId.equalsExp(questions.id),
             ),
           ])
+          ..where(questions.isActive.equals(true))
           ..where(reviewStates.srsState.isNotIn(['fresh']))
           ..where(reviewStates.isSuspended.equals(false));
 
@@ -230,6 +249,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
                 reviewStates.questionId.equalsExp(questions.id),
               ),
             ])
+            ..where(questions.isActive.equals(true))
             ..where(reviewStates.srsState.equals('fresh'))
             ..where(reviewStates.isSuspended.equals(false));
 
@@ -244,12 +264,15 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     // 3. Fallback A: Fetch non-suspended cards (excluding fresh cards unless allowUnlimitedNew is true)
     if (result.length < limit) {
       final existingIds = result.map((q) => q.id).toList();
-      final qAny = select(questions).join([
-        innerJoin(
-          reviewStates,
-          reviewStates.questionId.equalsExp(questions.id),
-        ),
-      ])..where(reviewStates.isSuspended.equals(false));
+      final qAny =
+          select(questions).join([
+              innerJoin(
+                reviewStates,
+                reviewStates.questionId.equalsExp(questions.id),
+              ),
+            ])
+            ..where(questions.isActive.equals(true))
+            ..where(reviewStates.isSuspended.equals(false));
 
       if (!allowUnlimitedNew) {
         qAny.where(reviewStates.srsState.isNotIn(['fresh']));
@@ -270,12 +293,15 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     // If result is empty or still below limit, pull non-suspended cards in scope (even if in result)
     // so the user can always practice as much as they want!
     if (result.length < limit) {
-      final qAllInScope = select(questions).join([
-        innerJoin(
-          reviewStates,
-          reviewStates.questionId.equalsExp(questions.id),
-        ),
-      ])..where(reviewStates.isSuspended.equals(false));
+      final qAllInScope =
+          select(questions).join([
+              innerJoin(
+                reviewStates,
+                reviewStates.questionId.equalsExp(questions.id),
+              ),
+            ])
+            ..where(questions.isActive.equals(true))
+            ..where(reviewStates.isSuspended.equals(false));
 
       if (!allowUnlimitedNew) {
         qAllInScope.where(reviewStates.srsState.isNotIn(['fresh']));
@@ -361,6 +387,17 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
         );
       }
     });
+  }
+
+  /// Adds bonus XP to a day that already has answers. Bonus XP is not an
+  /// answer, so no review or accuracy counter moves (audit C-07).
+  Future<void> addBonusXp({required String dateKey, required int xp}) async {
+    await customUpdate(
+      'UPDATE daily_stats SET xp_earned = xp_earned + ? WHERE date_key = ?',
+      variables: [Variable.withInt(xp), Variable.withString(dateKey)],
+      updates: {dailyStats},
+      updateKind: UpdateKind.update,
+    );
   }
 
   Future<Session?> getActiveSession() async {

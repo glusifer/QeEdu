@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/logging/qe_log.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
+import 'package:qe_edu/l10n/localizations_delegates.dart';
 
 class FatalErrorScreen extends StatelessWidget {
   final Object error;
@@ -19,7 +20,7 @@ class FatalErrorScreen extends StatelessWidget {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: qeLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       // Builder gives a context below MaterialApp, so l10n resolves.
       home: Builder(

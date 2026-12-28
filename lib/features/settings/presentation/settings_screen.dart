@@ -1,8 +1,8 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/presentation/app_restart_scope.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
@@ -11,6 +11,7 @@ import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/backup/data/restore_flow.dart';
+import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
 import 'package:qe_edu/features/backup/presentation/backup_providers.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
@@ -364,8 +365,21 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.history),
               title: Text(context.l10n.restoreFromAutoBackupFolder),
-              onTap: () =>
-                  _showFolderBackupPicker(context, ref, autoBackupFolder),
+              onTap: () async {
+                final folder = autoBackupFolder;
+                if (folder == null) return;
+                final backups = await BackupService(
+                  ref.read(dbProvider),
+                  ref.read(clockProvider),
+                ).listBackupsInFolder(folder);
+                if (!context.mounted) return;
+                await _showBackupPicker(
+                  context,
+                  ref,
+                  backups,
+                  emptyMessage: context.l10n.noBackupsFoundInFolder,
+                );
+              },
             ),
           ],
           ListTile(
@@ -404,6 +418,7 @@ class SettingsScreen extends ConsumerWidget {
                 final success = await RestoreFlow.pickAndRestore(
                   db,
                   ref.read(clockProvider),
+                  beforeSwap: ref.read(safetyBackupProvider).create,
                 );
                 if (success && context.mounted) {
                   await showDialog<void>(
@@ -430,6 +445,21 @@ class SettingsScreen extends ConsumerWidget {
                   );
                 }
               }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.health_and_safety_outlined),
+            title: Text(context.l10n.safetyCopies),
+            subtitle: Text(context.l10n.safetyCopiesDescription),
+            onTap: () async {
+              final copies = await ref.read(safetyBackupProvider).list();
+              if (!context.mounted) return;
+              await _showBackupPicker(
+                context,
+                ref,
+                copies,
+                emptyMessage: context.l10n.noSafetyCopies,
+              );
             },
           ),
           QeDividerCategory(label: context.l10n.about),
@@ -466,22 +496,16 @@ class SettingsScreen extends ConsumerWidget {
     return l10n.lastBackupOn(day(status.lastOkAt!));
   }
 
-  Future<void> _showFolderBackupPicker(
+  Future<void> _showBackupPicker(
     BuildContext context,
     WidgetRef ref,
-    String? folder,
-  ) async {
-    if (folder == null) return;
-    final db = ref.read(dbProvider);
-    final backupService = BackupService(db, ref.read(clockProvider));
-    final backups = await backupService.listBackupsInFolder(folder);
-
-    if (!context.mounted) return;
-
+    List<BackupFileInfo> backups, {
+    required String emptyMessage,
+  }) async {
     if (backups.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.noBackupsFoundInFolder)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(emptyMessage)));
       return;
     }
 
@@ -551,8 +575,9 @@ class SettingsScreen extends ConsumerWidget {
     try {
       final success = await RestoreFlow.executeRestore(
         chosen.file,
-        db,
+        ref.read(dbProvider),
         ref.read(clockProvider),
+        beforeSwap: ref.read(safetyBackupProvider).create,
       );
       if (success && context.mounted) {
         await showDialog<void>(

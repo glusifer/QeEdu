@@ -19,7 +19,7 @@ only regression protection, so run it before every push to `master`.
    weaken a test to get green.
 
 ## Setup
-- Flutter 3.44.1 / Dart 3.12.1 (see `.metadata`).
+- Flutter 3.50.0 / Dart 3.14.0 (see `.metadata`).
 - Patrol CLI: `dart pub global activate patrol_cli` (4.7.0+ is required by
   `patrol` ^4.10.0; see the Patrol compatibility table).
   The gate runs it via `dart pub global run`, so no PATH change is needed;

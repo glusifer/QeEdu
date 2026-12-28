@@ -1,17 +1,21 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:isolate';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/services/file_picker_service.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
+import 'package:qe_edu/features/backup/presentation/undo_to_safety_copy.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/import/data/import_repository.dart';
 import 'package:qe_edu/features/import/data/staging_repository.dart';
+import 'package:qe_edu/features/import/domain/diff_service.dart';
 import 'package:qe_edu/features/import/domain/pack_csv_parser.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
@@ -33,7 +37,15 @@ class ImportState {
   final int? batchId;
   final double writeProgress;
   final String? errorMsg;
-  final String? existingVersion;
+
+  /// Version of the installed pack this import updates; null for a new pack.
+  final int? existingVersion;
+
+  /// What the update would change, for the learner to confirm.
+  final DiffResult? diff;
+
+  /// All study data as it was before the update, to undo it.
+  final File? safetyCopy;
 
   const ImportState({
     this.step = ImportStep.pick,
@@ -43,7 +55,11 @@ class ImportState {
     this.writeProgress = 0.0,
     this.errorMsg,
     this.existingVersion,
+    this.diff,
+    this.safetyCopy,
   });
+
+  bool get isUpdate => existingVersion != null;
 
   ImportState copyWith({
     ImportStep? step,
@@ -52,7 +68,9 @@ class ImportState {
     int? batchId,
     double? writeProgress,
     String? errorMsg,
-    String? existingVersion,
+    int? existingVersion,
+    DiffResult? diff,
+    File? safetyCopy,
   }) {
     return ImportState(
       step: step ?? this.step,
@@ -62,6 +80,8 @@ class ImportState {
       writeProgress: writeProgress ?? this.writeProgress,
       errorMsg: errorMsg,
       existingVersion: existingVersion ?? this.existingVersion,
+      diff: diff ?? this.diff,
+      safetyCopy: safetyCopy ?? this.safetyCopy,
     );
   }
 }
@@ -126,7 +146,8 @@ class ImportNotifier extends StateNotifier<ImportState> {
           step: ImportStep.conflict,
           parsedPack: parsed,
           batchId: batchId,
-          existingVersion: existingVersion.toString(),
+          existingVersion: existingVersion,
+          diff: await stagingRepo.previewUpdate(batchId),
         );
       } else {
         state = state.copyWith(
@@ -165,8 +186,14 @@ class ImportNotifier extends StateNotifier<ImportState> {
     state = state.copyWith(step: ImportStep.paste, errorMsg: null);
   }
 
-  void proceedToValidation() {
-    state = state.copyWith(step: ImportStep.validationReport);
+  /// The learner accepted the update: show the file's warnings if it has any,
+  /// otherwise there is nothing more to decide.
+  Future<void> confirmUpdate(AppLocalizations l10n) async {
+    if (state.parsedPack!.findings.isEmpty) {
+      await writeToDb(l10n);
+    } else {
+      state = state.copyWith(step: ImportStep.validationReport);
+    }
   }
 
   void reset() {
@@ -180,24 +207,35 @@ class ImportNotifier extends StateNotifier<ImportState> {
     state = state.copyWith(step: ImportStep.write, writeProgress: 0.0);
 
     try {
+      // Read now: leaving the screen disposes this notifier, and the import
+      // still has to finish.
       final repo = ref.read(importRepositoryProvider);
+      final db = ref.read(dbProvider);
+      final achEngine = ref.read(achievementEngineProvider);
+      final batchId = state.batchId;
+
+      if (state.isUpdate) {
+        final copy = await ref.read(safetyBackupProvider).create();
+        if (mounted) state = state.copyWith(safetyCopy: copy);
+      }
       await repo.writeNewPack(
         pack,
+        batchId: batchId,
         onProgress: (processed, total) {
-          state = state.copyWith(writeProgress: processed / total);
+          if (mounted) state = state.copyWith(writeProgress: processed / total);
         },
       );
 
-      final db = ref.read(dbProvider);
       final activeCount = await db
           .select(db.packs)
           .get()
           .then((value) => value.where((p) => !p.isArchived).length);
-      final achEngine = ref.read(achievementEngineProvider);
       await achEngine.evaluateImport(activeCount);
 
+      if (!mounted) return;
       state = state.copyWith(step: ImportStep.complete, writeProgress: 1.0);
     } catch (e) {
+      if (!mounted) return;
       state = state.copyWith(
         step: ImportStep.validationReport,
         errorMsg: l10n.importFailed(e.toString()),
@@ -362,44 +400,10 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
         );
 
       case ImportStep.conflict:
-        return Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.warning_amber_rounded,
-                size: 64,
-                color: context.qeColors.qeWarning,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.packAlreadyExists,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 16),
-              Text(context.l10n.existingVersion('${state.existingVersion}')),
-              Text(
-                context.l10n.importVersion(
-                  '${state.parsedPack?.metadata?.version}',
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  OutlinedButton(
-                    onPressed: notifier.reset,
-                    child: Text(context.l10n.cancel),
-                  ),
-                  const SizedBox(width: 16),
-                  ElevatedButton(
-                    onPressed: notifier.proceedToValidation,
-                    child: Text(context.l10n.overwrite),
-                  ),
-                ],
-              ),
-            ],
-          ),
+        return _UpdatePreview(
+          state: state,
+          onCancel: notifier.reset,
+          onUpdate: () => unawaited(notifier.confirmUpdate(context.l10n)),
         );
 
       case ImportStep.validationReport:
@@ -451,7 +455,11 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                   onPressed: pack.hasErrors
                       ? null
                       : () => notifier.writeToDb(context.l10n),
-                  child: Text(context.l10n.import),
+                  child: Text(
+                    state.isUpdate
+                        ? context.l10n.updatePack
+                        : context.l10n.import,
+                  ),
                 ),
               ],
             ),
@@ -465,7 +473,9 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
             children: [
               Text(context.l10n.writingToDatabase),
               const SizedBox(height: 16),
-              LinearProgressIndicator(value: state.writeProgress),
+              LinearProgressIndicator(
+                value: state.writeProgress == 0 ? null : state.writeProgress,
+              ),
             ],
           ),
         );
@@ -490,9 +500,124 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
                 onPressed: () => context.go('/library'),
                 child: Text(context.l10n.goToLibrary),
               ),
+              if (state.safetyCopy case final copy?) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  icon: const Icon(Icons.undo),
+                  label: Text(context.l10n.undoUpdate),
+                  onPressed: () => unawaited(
+                    undoToSafetyCopy(
+                      Navigator.of(context, rootNavigator: true).context,
+                      copy,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         );
     }
+  }
+}
+
+/// Shown when the imported pack is already installed: what changes, and that
+/// the learner's own data stays.
+class _UpdatePreview extends StatelessWidget {
+  const _UpdatePreview({
+    required this.state,
+    required this.onCancel,
+    required this.onUpdate,
+  });
+
+  final ImportState state;
+  final VoidCallback onCancel;
+  final VoidCallback onUpdate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final diff = state.diff ?? const DiffResult();
+    final installed = state.existingVersion ?? 0;
+    final incoming = state.parsedPack?.metadata?.version ?? 0;
+    final changes = [
+      if (diff.addCount > 0)
+        (Icons.add_circle_outline, l10n.updateAddedCount(diff.addCount)),
+      if (diff.updateCount > 0)
+        (Icons.edit_outlined, l10n.updateChangedCount(diff.updateCount)),
+      if (diff.removeCount > 0)
+        (
+          Icons.remove_circle_outline,
+          l10n.updateRemovedCount(diff.removeCount),
+        ),
+    ];
+
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.sync, size: 64, color: theme.colorScheme.primary),
+            const SizedBox(height: 16),
+            Text(
+              l10n.packAlreadyExists,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.existingVersion('$installed')),
+            Text(l10n.importVersion('$incoming')),
+            if (incoming < installed) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.updateFileIsOlder,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: 16),
+            if (changes.isEmpty)
+              Text(l10n.updateNoChanges, textAlign: TextAlign.center)
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (icon, text) in changes)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(icon, size: 20),
+                          const SizedBox(width: 8),
+                          Flexible(child: Text(text)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.updateKeepsProgress,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                OutlinedButton(onPressed: onCancel, child: Text(l10n.cancel)),
+                FilledButton(onPressed: onUpdate, child: Text(l10n.updatePack)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

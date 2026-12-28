@@ -134,138 +134,76 @@ class StreakEngine {
     return false;
   }
 
-  /// Catch-up evaluation for freezes on app startup
-  Future<void> evaluateCatchup(DateTime now) async {
+  /// Settles every day that ended since the last open (§13.12.4): the last
+  /// open day itself when its goal wasn't met, and each day after it up to, but
+  /// not including, today. Each missed day consumes a freeze in date order; with
+  /// none left the streak breaks.
+  ///
+  /// Days are logical days (they start at 04:00) and are stepped as calendar
+  /// dates, so opening the app after midnight doesn't end the day early and a
+  /// clock change can't skip or repeat one (audit C-04, C-05).
+  Future<void> evaluateCatchup(DateTime now) => db.transaction(() async {
     final todayKey = dateKey(now);
-    final lastOpenRow = await (db.select(
-      db.appMeta,
-    )..where((t) => t.key.equals('last_open_date_key'))).getSingleOrNull();
-    final lastOpenKey = lastOpenRow?.value;
-
-    if (lastOpenKey == null) {
-      // First open ever
-      await db
-          .into(db.appMeta)
-          .insertOnConflictUpdate(
-            AppMetaEntry(key: 'last_open_date_key', value: todayKey),
-          );
-      return;
-    }
-
+    final lastOpenKey = await _meta('last_open_date_key');
     if (lastOpenKey == todayKey) return;
 
-    final lastOpenDate = DateTime.parse(lastOpenKey);
-    final todayDate = DateTime(now.year, now.month, now.day);
+    if (lastOpenKey != null) {
+      final lastOpen = DateTime.parse(lastOpenKey);
+      final initialFreezes = int.tryParse(await _meta('freeze_count') ?? '');
+      int freezes = initialFreezes ?? 0;
+      bool broken = false;
+      int metSinceBreak = 0;
 
-    // Check missing days
-    int missedDays =
-        todayDate.difference(lastOpenDate).inDays -
-        1; // -1 because we don't count today or lastOpenDate
-    if (missedDays > 0) {
-      // Did we complete the goal on lastOpenDate?
-      // Actually, if we didn't complete the goal on lastOpenDate, it should have been caught on lastOpenDate end...
-      // But we evaluate on startup, so lastOpenDate is already past.
-      final lastOpenStat = await (db.select(
-        db.dailyStats,
-      )..where((t) => t.dateKey.equals(lastOpenKey))).getSingleOrNull();
-      if (lastOpenStat != null && !lastOpenStat.goalMet) {
-        missedDays++; // count last open date as missed too if goal wasn't met
-      } else if (lastOpenStat == null) {
-        // It means we opened it but didn't even do a review, so no daily_stats row. We missed it.
-        missedDays++;
-      }
+      for (int i = 0; ; i++) {
+        final day = DateTime(lastOpen.year, lastOpen.month, lastOpen.day + i);
+        final key = calendarDateKey(day);
+        // yyyy-MM-dd keys sort in date order.
+        if (key.compareTo(todayKey) > 0) break;
 
-      if (missedDays > 0) {
-        final freezeCountRow = await (db.select(
-          db.appMeta,
-        )..where((t) => t.key.equals('freeze_count'))).getSingleOrNull();
-        int freezeCount = int.tryParse(freezeCountRow?.value ?? '0') ?? 0;
-
-        for (int i = 0; i < missedDays; i++) {
-          final missingDay = lastOpenDate.add(Duration(days: i + 1));
-          final missingKey = dateKey(missingDay);
-
-          if (freezeCount > 0) {
-            freezeCount--;
-            await db
-                .into(db.dailyStats)
-                .insertOnConflictUpdate(
-                  DailyStatsCompanion.insert(
-                    dateKey: missingKey,
-                    goalMet: const Value(false),
-                    freezeConsumed: const Value(true),
-                  ),
-                );
-          } else {
-            // Streak broken
-            await db
-                .into(db.appMeta)
-                .insertOnConflictUpdate(
-                  const AppMetaEntry(key: 'streak_current', value: '0'),
-                );
-            // Insert 0-activity daily_stats row to prevent heatmap holes
-            await db
-                .into(db.dailyStats)
-                .insertOnConflictUpdate(
-                  DailyStatsCompanion.insert(
-                    dateKey: missingKey,
-                    goalMet: const Value(false),
-                    freezeConsumed: const Value(false),
-                  ),
-                );
-          }
+        final stat = await (db.select(
+          db.dailyStats,
+        )..where((t) => t.dateKey.equals(key))).getSingleOrNull();
+        if (stat != null && stat.goalMet) {
+          metSinceBreak++;
+          continue;
         }
+        // Today isn't over, and a day that already used a freeze is settled.
+        if (key == todayKey || (stat?.freezeConsumed ?? false)) continue;
+
+        final frozen = freezes > 0;
+        if (frozen) {
+          freezes--;
+        } else {
+          broken = true;
+          metSinceBreak = 0;
+        }
+        // Also leaves a row for days without activity, so the heatmap has no
+        // holes. Only these columns are written: the day's counts stay.
         await db
-            .into(db.appMeta)
+            .into(db.dailyStats)
             .insertOnConflictUpdate(
-              AppMetaEntry(key: 'freeze_count', value: freezeCount.toString()),
+              DailyStatsCompanion.insert(
+                dateKey: key,
+                goalMet: const Value(false),
+                freezeConsumed: Value(frozen),
+              ),
             );
       }
-    } else if (missedDays == 0) {
-      // Just check if lastOpenDate was completed
-      final lastOpenStat = await (db.select(
-        db.dailyStats,
-      )..where((t) => t.dateKey.equals(lastOpenKey))).getSingleOrNull();
-      if (lastOpenStat == null || !lastOpenStat.goalMet) {
-        // Did not meet goal yesterday. Use a freeze or lose streak.
-        final freezeCountRow = await (db.select(
-          db.appMeta,
-        )..where((t) => t.key.equals('freeze_count'))).getSingleOrNull();
-        int freezeCount = int.tryParse(freezeCountRow?.value ?? '0') ?? 0;
 
-        if (freezeCount > 0) {
-          freezeCount--;
-          await db
-              .into(db.appMeta)
-              .insertOnConflictUpdate(
-                AppMetaEntry(
-                  key: 'freeze_count',
-                  value: freezeCount.toString(),
-                ),
-              );
-          await db
-              .into(db.dailyStats)
-              .insertOnConflictUpdate(
-                DailyStatsCompanion.insert(
-                  dateKey: lastOpenKey,
-                  goalMet: const Value(false),
-                  freezeConsumed: const Value(true),
-                ),
-              );
-        } else {
-          await db
-              .into(db.appMeta)
-              .insertOnConflictUpdate(
-                const AppMetaEntry(key: 'streak_current', value: '0'),
-              );
-        }
+      if (freezes != (initialFreezes ?? 0)) {
+        await _setMeta('freeze_count', '$freezes');
       }
+      if (broken) await _setMeta('streak_current', '$metSinceBreak');
     }
 
-    await db
-        .into(db.appMeta)
-        .insertOnConflictUpdate(
-          AppMetaEntry(key: 'last_open_date_key', value: todayKey),
-        );
-  }
+    await _setMeta('last_open_date_key', todayKey);
+  });
+
+  Future<String?> _meta(String key) async => (await (db.select(
+    db.appMeta,
+  )..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+
+  Future<void> _setMeta(String key, String value) => db
+      .into(db.appMeta)
+      .insertOnConflictUpdate(AppMetaEntry(key: key, value: value));
 }

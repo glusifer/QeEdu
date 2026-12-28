@@ -134,7 +134,7 @@ class NotificationEngine {
 
     final weakCount = await _db
         .customSelect(
-          'SELECT COUNT(*) FROM questions WHERE id IN (SELECT question_id FROM review_states WHERE is_weak = 1 AND due_at <= $nowMs)',
+          'SELECT COUNT(*) FROM questions WHERE is_active = 1 AND id IN (SELECT question_id FROM review_states WHERE is_weak = 1 AND due_at <= $nowMs)',
         )
         .get()
         .then((v) => v.first.read<int>('COUNT(*)'));

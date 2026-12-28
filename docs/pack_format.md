@@ -69,6 +69,16 @@ Whitespace: all cells trimmed; internal newlines preserved in question/options/e
 **Warnings (import proceeds):** W-001 semicolon delimiter assumed · W-002 unknown metadata key · W-003 unknown column · W-101 type defaulted to single · W-102 difficulty coerced · W-103 excess tags dropped · W-104 options ignored for truefalse · W-105 missing explanation · W-106/W-107 media deferred.
 Each finding carries: severity, code, row number (1-based physical line), column name, offending value (truncated 80 chars), human message. Report UI: §6.5 step 2. A file with ≥ 1 error imports nothing (FR-1.4); per-row skipping was **rejected** (silent content holes are worse than a fix-and-retry loop for authors).
 
+## Re-importing an installed pack
+
+A file whose `pack_id` is already installed updates that pack in place, whatever its `version`. The import screen first shows how many questions are new, changed and removed, and warns when the file is older.
+
+- Questions are matched by `id`. A changed question keeps its schedule, note and stars, so give a question that tests something different a new `id`.
+- A question missing from the new file is hidden, not deleted. It returns with its progress when a later version includes it again.
+- Chapters are matched by `topic` name.
+- A title the learner changed in the app stays; otherwise the file's title is used.
+- The update is one transaction: if it is interrupted, the installed pack stays as it was.
+
 ## 12.7 Versioning & evolution policy
 
 - `qe-csv/1` is frozen by this document. Future `qe-csv/2` may add columns/metadata; the app maintains one parser per major schema; parsers never guess.

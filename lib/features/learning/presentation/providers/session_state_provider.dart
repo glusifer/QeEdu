@@ -20,6 +20,7 @@ import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
+
 // F9-12: Trigger Android home-screen widget refresh after session ends.
 
 typedef _SavedAnswer = ({
@@ -193,7 +194,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
           if (qids.isNotEmpty) {
             final qRows = await (db.select(
               db.questions,
-            )..where((t) => t.id.isIn(qids))).get();
+            )..where((t) => t.id.isIn(qids) & t.isActive.equals(true))).get();
             // Maintain queue order
             final qMap = {for (var q in qRows) q.id: q};
             queue = qids.map((id) => qMap[id]).whereType<Question>().toList();

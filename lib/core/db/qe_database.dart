@@ -13,6 +13,7 @@ import 'daos/learning_dao.dart';
 import 'daos/packs_dao.dart';
 import 'daos/questions_dao.dart';
 import 'daos/sessions_dao.dart';
+import 'history_repair.dart';
 import 'tables.dart';
 
 part 'qe_database.g.dart';
@@ -152,6 +153,13 @@ class QeDatabase extends _$QeDatabase {
           debugPrint(
             '[Database] Auto-healed $orphanCount missing review_states',
           );
+        }
+
+        try {
+          await repairHistoryOnce(this);
+        } catch (e) {
+          // Wrong counts are no reason to keep the app from opening.
+          debugPrint('[Database] History repair failed: $e');
         }
       },
     );

@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
+import 'package:qe_edu/features/backup/presentation/undo_to_safety_copy.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 
@@ -276,11 +278,32 @@ class PackDetailScreen extends ConsumerWidget {
       ),
     );
 
-    if (confirm == true && context.mounted) {
-      await ref.read(libraryRepositoryProvider).deletePack(id);
-      if (context.mounted) {
-        context.pop();
-      }
-    }
+    if (confirm != true || !context.mounted) return;
+
+    // Outlives this screen, which closes once the pack is gone.
+    final rootContext = Navigator.of(context, rootNavigator: true).context;
+    final safety = ref.read(safetyBackupProvider);
+    final library = ref.read(libraryRepositoryProvider);
+    final copy = await runWithProgress(
+      context,
+      context.l10n.deletingPack,
+      () async {
+        final copy = await safety.create();
+        await library.deletePack(id);
+        return copy;
+      },
+    );
+    if (context.mounted) context.pop();
+    if (!rootContext.mounted) return;
+    QeSnack.show(
+      rootContext,
+      rootContext.l10n.packDeleted(title),
+      action: copy == null
+          ? null
+          : SnackBarAction(
+              label: rootContext.l10n.undo,
+              onPressed: () => undoToSafetyCopy(rootContext, copy),
+            ),
+    );
   }
 }

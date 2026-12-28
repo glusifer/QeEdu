@@ -1,13 +1,15 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
-  plugins:
-    - custom_lint
   exclude:
     - "tool/**"
     - "test_driver/**"
     # drift_dev schema snapshots (dart run drift_dev schema generate).
     - "test/core/db/generated/**"
+    - build/**
+    - android/**
+    - ios/**
+    - macos/**
   errors:
     invalid_annotation_target: ignore
   language:

@@ -57,7 +57,7 @@ class SearchRepository {
         snippet(question_fts, 2, '<b>', '</b>', '...', 10) as snippet_explanation
       FROM question_fts
       INNER JOIN questions q ON q.id = question_fts.rowid
-      WHERE question_fts MATCH '$q' $packFilter
+      WHERE question_fts MATCH '$q' AND q.is_active = 1 $packFilter
       ORDER BY bm25(question_fts, 10.0, 5.0, 2.0, 1.0) ASC, q.id ASC
       LIMIT $limit OFFSET $offset
     ''';

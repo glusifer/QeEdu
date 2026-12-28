@@ -1,3 +1,7 @@
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
+# gen-l10n still lists Flutter's old, deprecated Material strings (fixed in
+# Flutter 3.50.2). The app uses qeLocalizationsDelegates instead; drop both
+# once the project is on 3.50.2 or later.
+header: '// ignore_for_file: deprecated_member_use'
