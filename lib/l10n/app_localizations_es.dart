@@ -79,7 +79,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateKeepsProgress =>
-      'Tu progreso, tus notas y tus favoritas se conservan. Las preguntas retiradas se ocultan y vuelven con su progreso si una versión posterior las incluye.';
+      'Tu progreso, tus notas, tus favoritas y tus preguntas editadas se conservan. Las preguntas retiradas se ocultan y vuelven con su progreso si una versión posterior las incluye.';
 
   @override
   String get updateFileIsOlder =>
@@ -1710,6 +1710,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get discard => 'Salir';
+
+  @override
+  String get editQuestion => 'Editar pregunta';
+
+  @override
+  String get editQuestionHint =>
+      'Tus cambios se conservan al actualizar el paquete.';
+
+  @override
+  String get question => 'Pregunta';
+
+  @override
+  String answerLetter(String letter) {
+    return 'Respuesta $letter';
+  }
+
+  @override
+  String get addAnswer => 'Añadir respuesta';
+
+  @override
+  String get markRightAnswer =>
+      'Marca la respuesta correcta. Las vacías se omiten.';
+
+  @override
+  String get markRightAnswers =>
+      'Marca todas las respuestas correctas. Las vacías se omiten.';
+
+  @override
+  String get rightAnswerNeeded => 'Marca la respuesta correcta.';
+
+  @override
+  String get rightAndWrongNeeded =>
+      'Debe haber al menos una respuesta correcta y una incorrecta.';
+
+  @override
+  String get twoAnswersNeeded => 'Escribe al menos dos respuestas.';
+
+  @override
+  String get answersMustDiffer => 'Hay dos respuestas iguales.';
+
+  @override
+  String get editedByYou => 'Editada por ti';
+
+  @override
+  String get restoreOriginal => 'Restaurar original';
+
+  @override
+  String get restoreOriginalTitle => '¿Restaurar la pregunta original?';
+
+  @override
+  String get restoreOriginalHint =>
+      'La versión del paquete reemplaza tus cambios. Tu progreso se conserva.';
 
   @override
   String listenToWord(String word) {

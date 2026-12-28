@@ -192,7 +192,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateKeepsProgress.
   ///
   /// In en, this message translates to:
-  /// **'Your progress, notes and stars are kept. Removed questions are hidden, and return with their progress if a later version includes them.'**
+  /// **'Your progress, notes, stars and edited questions are kept. Removed questions are hidden, and return with their progress if a later version includes them.'**
   String get updateKeepsProgress;
 
   /// No description provided for @updateFileIsOlder.
@@ -2859,6 +2859,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave'**
   String get discard;
+
+  /// No description provided for @editQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit question'**
+  String get editQuestion;
+
+  /// No description provided for @editQuestionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes stay when the pack is updated.'**
+  String get editQuestionHint;
+
+  /// No description provided for @question.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get question;
+
+  /// No description provided for @answerLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer {letter}'**
+  String answerLetter(String letter);
+
+  /// No description provided for @addAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add answer'**
+  String get addAnswer;
+
+  /// No description provided for @markRightAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark the right answer. Empty answers are left out.'**
+  String get markRightAnswer;
+
+  /// No description provided for @markRightAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark every right answer. Empty answers are left out.'**
+  String get markRightAnswers;
+
+  /// No description provided for @rightAnswerNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark the right answer.'**
+  String get rightAnswerNeeded;
+
+  /// No description provided for @rightAndWrongNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark at least one right answer and leave at least one wrong.'**
+  String get rightAndWrongNeeded;
+
+  /// No description provided for @twoAnswersNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least two answers.'**
+  String get twoAnswersNeeded;
+
+  /// No description provided for @answersMustDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Two answers are the same.'**
+  String get answersMustDiffer;
+
+  /// No description provided for @editedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by you'**
+  String get editedByYou;
+
+  /// No description provided for @restoreOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore original'**
+  String get restoreOriginal;
+
+  /// No description provided for @restoreOriginalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the original question?'**
+  String get restoreOriginalTitle;
+
+  /// No description provided for @restoreOriginalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The pack’s version replaces your changes. Your progress stays.'**
+  String get restoreOriginalHint;
 
   /// No description provided for @listenToWord.
   ///

@@ -31,6 +31,15 @@ class _WordSoundsState extends ConsumerState<WordSounds> {
   SpeechOutcome? _notice;
 
   @override
+  void didUpdateWidget(WordSounds oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The question was changed while its preview is open.
+    if (_current != null && !widget.words.contains(_current)) {
+      unawaited(_speaker.stop());
+    }
+  }
+
+  @override
   void dispose() {
     if (_current != null) unawaited(_speaker.stop());
     super.dispose();

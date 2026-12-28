@@ -8,7 +8,6 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/features/import/domain/content_hash.dart';
-import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 import 'package:qe_edu/features/learning/domain/choice_filler.dart';
 import 'package:qe_edu/features/learning/domain/qtypes.dart';
 import 'package:qe_edu/features/media/data/media_store.dart';
@@ -96,7 +95,7 @@ class OwnWordsRepository {
         final id = await _db
             .into(_db.questions)
             .insert(
-              _content(word, uid).copyWith(
+              _content(word).copyWith(
                 packId: Value(packId),
                 questionUid: Value(uid),
                 updatedAt: Value(now.millisecondsSinceEpoch),
@@ -115,7 +114,6 @@ class OwnWordsRepository {
       (_db.update(_db.questions)..where((q) => q.id.equals(question.id))).write(
         _content(
           word,
-          question.questionUid,
         ).copyWith(updatedAt: Value(_clock.now().millisecondsSinceEpoch)),
       );
 
@@ -137,24 +135,18 @@ class OwnWordsRepository {
     updateKind: UpdateKind.update,
   );
 
-  QuestionsCompanion _content(OwnWord word, String uid) {
+  QuestionsCompanion _content(OwnWord word) {
     // The right answer first; a session shuffles them.
     final options = [word.answer, ...word.wrongAnswers];
     return QuestionsCompanion(
       topicId: Value(word.topicId),
       contentHash: Value(
-        ContentHash.generate(
-          ParsedQuestion(
-            id: uid,
-            type: QTypes.single,
-            question: word.word,
-            options: options,
-            correctIndices: const [0],
-            explanation: word.explanation,
-            topic: '',
-            difficulty: 3,
-            tags: const [],
-          ),
+        ContentHash.compute(
+          type: QTypes.single,
+          stem: word.word,
+          options: options,
+          correct: const [0],
+          explanation: word.explanation,
         ),
       ),
       qtype: const Value(QTypes.single),

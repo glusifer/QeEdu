@@ -1,19 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/services/file_picker_service.dart';
-import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/library/data/own_words_repository.dart';
+import 'package:qe_edu/features/library/presentation/widgets/editor_form.dart';
 import 'package:qe_edu/features/media/data/media_file_copy.dart';
 import 'package:qe_edu/features/media/presentation/media_problem_text.dart';
 import 'package:qe_edu/features/media/presentation/own_media_sheet.dart';
@@ -61,9 +60,7 @@ class _WordEditorScreenState extends ConsumerState<WordEditorScreen> {
   /// least one wrong answer.
   bool _needsWrongAnswer = false;
 
-  /// How the last save went, shown above the button: a snack bar would cover
-  /// it, and the next word is waiting.
-  ({String text, bool isError})? _outcome;
+  EditorOutcome? _outcome;
 
   /// What the fields held when they were last saved or cleared.
   late String _untouched = _contents;
@@ -178,10 +175,7 @@ class _WordEditorScreenState extends ConsumerState<WordEditorScreen> {
       return setState(() => _outcome = (text: error!, isError: true));
     }
 
-    if (!_isNew) {
-      _untouched = _contents;
-      return Navigator.pop(context);
-    }
+    if (!_isNew) return Navigator.pop(context);
     final chapter = chapters.firstWhere((t) => t.id == word.topicId).name;
     _outcome = (text: l10n.wordAdded(word.word, chapter), isError: false);
     _startNext();
@@ -213,23 +207,7 @@ class _WordEditorScreenState extends ConsumerState<WordEditorScreen> {
       return;
     }
     await words.delete(question);
-    if (!mounted) return;
-    _untouched = _contents;
-    Navigator.pop(context);
-  }
-
-  Future<void> _confirmLeave() async {
-    final l10n = context.l10n;
-    final leave = await QeConfirmDialog.show(
-      context,
-      title: l10n.discardWordTitle,
-      content: l10n.discardWordHint,
-      confirmLabel: l10n.discard,
-      isDestructive: true,
-    );
-    if (!leave || !mounted) return;
-    _untouched = _contents;
-    Navigator.pop(context);
+    if (mounted) Navigator.pop(context);
   }
 
   Future<void> _addMedia() async {
@@ -242,15 +220,9 @@ class _WordEditorScreenState extends ConsumerState<WordEditorScreen> {
     final l10n = context.l10n;
     final question = _question;
     final chapters = ref.watch(chapterStatsProvider(widget.packId));
-    return ListenableBuilder(
-      listenable: Listenable.merge(_fields),
-      builder: (_, child) => PopScope(
-        canPop: _contents == _untouched,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) unawaited(_confirmLeave());
-        },
-        child: child!,
-      ),
+    return UnsavedChangesGuard(
+      fields: _fields,
+      hasChanges: () => _contents != _untouched,
       child: Scaffold(
         appBar: QeAppBar(
           title: _isNew ? l10n.addWord : l10n.editWord,
@@ -301,7 +273,7 @@ class _WordEditorScreenState extends ConsumerState<WordEditorScreen> {
                     initialValue: _topicId,
                     isExpanded: true,
                     itemHeight: null,
-                    decoration: _decoration('${l10n.chapter} *'),
+                    decoration: editorDecoration('${l10n.chapter} *'),
                     hint: Text(l10n.chooseChapter),
                     items: [
                       for (final chapter in chapters)
@@ -324,16 +296,16 @@ class _WordEditorScreenState extends ConsumerState<WordEditorScreen> {
                     validator: (id) => id == null ? l10n.chooseChapter : null,
                     onChanged: (id) => setState(() => _topicId = id),
                   ),
-                  _field(
-                    _word,
-                    '${l10n.word} *',
+                  EditorField(
+                    controller: _word,
+                    label: '${l10n.word} *',
                     maxLength: 2000,
                     focusNode: _wordFocus,
                     validator: _required,
                   ),
-                  _field(
-                    _answer,
-                    '${l10n.answer} *',
+                  EditorField(
+                    controller: _answer,
+                    label: '${l10n.answer} *',
                     maxLength: 500,
                     validator: _required,
                   ),
@@ -354,19 +326,23 @@ class _WordEditorScreenState extends ConsumerState<WordEditorScreen> {
                     ],
                   ),
                   for (final (i, field) in _wrongAnswers.indexed)
-                    _field(
-                      field,
-                      l10n.wrongAnswerNumber(i + 1),
+                    EditorField(
+                      controller: field,
+                      label: l10n.wrongAnswerNumber(i + 1),
                       maxLength: 500,
                       validator: (text) => _wrongAnswerProblem(i, text),
                     ),
-                  _field(
-                    _explanation,
-                    l10n.explanation,
+                  EditorField(
+                    controller: _explanation,
+                    label: l10n.explanation,
                     maxLength: 4000,
                     isMultiline: true,
                   ),
-                  _field(_reference, l10n.reference, maxLength: 200),
+                  EditorField(
+                    controller: _reference,
+                    label: l10n.reference,
+                    maxLength: 200,
+                  ),
                   if (_isNew) ...[
                     for (final file in _media)
                       ListTile(
@@ -393,36 +369,11 @@ class _WordEditorScreenState extends ConsumerState<WordEditorScreen> {
               ),
             ),
           ),
-          if (_outcome case final outcome?)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: QeSpace.lg),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  outcome.text,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: outcome.isError
-                        ? theme.colorScheme.error
-                        : context.qeColors.qeSuccess,
-                  ),
-                ),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: QeSpace.lg,
-              vertical: QeSpace.sm,
-            ),
-            child: QePrimaryButton(
-              label: _isSaving
-                  ? l10n.saving
-                  : _isNew
-                  ? l10n.addWord
-                  : l10n.save,
-              onPressed: _isSaving ? null : () => unawaited(_save(chapters)),
-            ),
+          EditorSaveBar(
+            label: _isNew ? l10n.addWord : l10n.save,
+            isSaving: _isSaving,
+            onSave: () => unawaited(_save(chapters)),
+            outcome: _outcome,
           ),
         ],
       ),
@@ -444,31 +395,4 @@ class _WordEditorScreenState extends ConsumerState<WordEditorScreen> {
     }
     return null;
   }
-
-  Widget _field(
-    TextEditingController controller,
-    String label, {
-    required int maxLength,
-    FocusNode? focusNode,
-    bool isMultiline = false,
-    String? Function(String?)? validator,
-  }) => TextFormField(
-    controller: controller,
-    focusNode: focusNode,
-    minLines: isMultiline ? 2 : 1,
-    maxLines: isMultiline ? 6 : 1,
-    textInputAction: isMultiline
-        ? TextInputAction.newline
-        : TextInputAction.next,
-    inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
-    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-    decoration: _decoration(label),
-    validator: validator,
-  );
-
-  InputDecoration _decoration(String label) => InputDecoration(
-    labelText: label,
-    errorMaxLines: 3,
-    border: const OutlineInputBorder(borderRadius: QeBorderRadius.lg),
-  );
 }

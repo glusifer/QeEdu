@@ -8,6 +8,7 @@ import 'package:qe_edu/features/import/domain/content_hash.dart';
 import 'package:qe_edu/features/import/domain/diff_service.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 import 'package:qe_edu/features/import/domain/validation_finding.dart';
+import 'package:qe_edu/features/library/domain/question_text.dart';
 
 final stagingRepositoryProvider = Provider<StagingRepository>((ref) {
   return StagingRepository(ref.watch(dbProvider));
@@ -195,6 +196,7 @@ class StagingRepository {
   /// and question id, so schedules, notes, stars and links stay attached
   /// (audit C-01). Questions the new version no longer has are deactivated, not
   /// deleted: their progress is there if a later version brings them back.
+  /// What the learner changed in a question stays changed.
   ///
   /// Everything happens in one transaction: an import that is interrupted
   /// leaves the installed pack exactly as it was (audit O-04). [adoptMedia]
@@ -237,13 +239,16 @@ class StagingRepository {
                   _questionCompanion(change, packId, topicIds),
                 );
               } else if (change.action == 'update') {
+                final update = _questionCompanion(
+                  change,
+                  packId,
+                  topicIds,
+                ).copyWith(updatedAt: Value(nowMs));
                 b.update(
                   _db.questions,
-                  _questionCompanion(
-                    change,
-                    packId,
-                    topicIds,
-                  ).copyWith(updatedAt: Value(nowMs)),
+                  change.edited == null
+                      ? update
+                      : _keepEdits(b, change, update),
                   where: (q) => q.id.equals(liveId!),
                 );
               }
@@ -275,6 +280,44 @@ class StagingRepository {
         ),
       );
     });
+  }
+
+  /// [update] with what the learner changed put back. The pack's new version
+  /// becomes the one they can restore.
+  QuestionsCompanion _keepEdits(
+    Batch b,
+    StagedChange change,
+    QuestionsCompanion update,
+  ) {
+    final (:mine, :original) = change.edited!;
+    final now = QuestionText(
+      type: update.qtype.value,
+      stem: update.stem.value,
+      options: (jsonDecode(update.optionsJson.value) as List).cast<String>(),
+      correct: (jsonDecode(update.correctJson.value) as List).cast<int>(),
+      explanation: update.explanation.value,
+      reference: update.reference.value,
+    );
+    final text = QuestionText.of(mine).rebase(before: original, now: now);
+    if (text.sameAs(now)) {
+      b.deleteWhere(_db.questionRevisions, (r) => r.questionId.equals(mine.id));
+      return update;
+    }
+    b.update(
+      _db.questionRevisions,
+      QuestionRevisionsCompanion(contentJson: Value(now.encode())),
+      where: (r) => r.questionId.equals(mine.id),
+    );
+    final kept = text.applyTo(mine);
+    return update.copyWith(
+      qtype: Value(kept.qtype),
+      stem: Value(kept.stem),
+      optionsJson: Value(kept.optionsJson),
+      correctJson: Value(kept.correctJson),
+      explanation: Value(kept.explanation),
+      reference: Value(kept.reference),
+      contentHash: Value(kept.contentHash),
+    );
   }
 
   /// Inserts the pack, or updates [existing] and returns its id. The import

@@ -122,6 +122,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('changing the word stops the old one', (tester) async {
+    await pumpCard(tester, 'knife');
+    await tester.tap(buttons);
+    await tester.pump();
+    await pumpCard(tester, 'fork');
+    await tester.pump();
+    expect(speaker.stops, 1);
+    expect(find.byIcon(Icons.graphic_eq), findsNothing);
+    expect(listening, [true, false]);
+  });
+
   testWidgets('without a voice it says so and leads to the settings', (
     tester,
   ) async {
