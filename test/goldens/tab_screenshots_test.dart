@@ -11,6 +11,7 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/features/home/presentation/home_screen.dart';
 import 'package:qe_edu/features/home/presentation/providers/home_state_provider.dart';
+import 'package:qe_edu/features/home/presentation/widgets/continue_list.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 import 'package:qe_edu/features/library/presentation/library_screen.dart';
 import 'package:qe_edu/features/profile/presentation/profile_screen.dart';
@@ -127,7 +128,7 @@ void main() {
           homeStateProvider.overrideWith(
             (ref) => HomeStateNotifierMock(mockHomeState),
           ),
-          packsStreamProvider.overrideWith((ref) => Stream.value([mockPack])),
+          packsToContinueProvider.overrideWith((ref) => [mockPack]),
         ],
         child: buildTabWrapper(screen: const HomeScreen(), selectedIndex: 0),
       ),
