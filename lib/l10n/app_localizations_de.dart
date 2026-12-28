@@ -29,7 +29,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get startOver => 'Von vorne beginnen';
 
   @override
-  String get pickQecsvFile => 'QE-CSV-Datei auswählen';
+  String get pickQecsvFile => 'Paketdatei auswählen';
 
   @override
   String get parsingAndValidating => 'Wird analysiert und validiert...';
@@ -1581,4 +1581,63 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get deleteExamHint =>
       'Deine Pakete und dein Fortschritt bleiben erhalten.';
+
+  @override
+  String get yourPicturesAndVideos => 'Deine Bilder und Videos';
+
+  @override
+  String get yourMediaHint =>
+      'Nur du siehst sie. Sie bleiben, auch wenn das Paket aktualisiert wird.';
+
+  @override
+  String get addPictureOrVideo => 'Bild oder Video hinzufügen';
+
+  @override
+  String get withTheQuestion => 'Bei der Frage';
+
+  @override
+  String get withTheExplanation => 'Bei der Erklärung';
+
+  @override
+  String get deleteMediaTitle => 'Dieses Bild oder Video löschen?';
+
+  @override
+  String get deleteMediaHint => 'Die Frage bleibt.';
+
+  @override
+  String get pictureOpenFullScreen => 'Bild, im Vollbild öffnen';
+
+  @override
+  String get fullScreen => 'Vollbild';
+
+  @override
+  String get playVideo => 'Video abspielen';
+
+  @override
+  String get pauseVideo => 'Video anhalten';
+
+  @override
+  String get mediaUnavailable =>
+      'Fehlt oder kann auf diesem Telefon nicht angezeigt werden';
+
+  @override
+  String get mediaUnsupported =>
+      'Dieser Dateityp wird nicht unterstützt. Verwende PNG, JPEG, GIF, WebP, MP4 oder WebM.';
+
+  @override
+  String get mediaTooLarge =>
+      'Zu groß. Bilder dürfen bis zu 20 MB groß sein, Videos bis zu 100 MB.';
+
+  @override
+  String get mediaDamaged =>
+      'Dieses Bild ist beschädigt oder kann auf diesem Telefon nicht gelesen werden.';
+
+  @override
+  String mediaNotAdded(String error) {
+    return 'Nicht hinzugefügt: $error';
+  }
+
+  @override
+  String get importFileTypes =>
+      'Eine CSV-Datei oder ein ZIP mit der CSV und ihren Bildern und Videos';
 }

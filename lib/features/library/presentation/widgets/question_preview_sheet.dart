@@ -8,6 +8,9 @@ import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/question_uid_formatter.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
+import 'package:qe_edu/features/media/domain/media_item.dart';
+import 'package:qe_edu/features/media/presentation/own_media_sheet.dart';
+import 'package:qe_edu/features/media/presentation/question_media.dart';
 
 class QuestionPreviewSheet extends ConsumerWidget {
   final QuestionWithTopic questionWithTopic;
@@ -57,6 +60,7 @@ class QuestionPreviewSheet extends ConsumerWidget {
                   ),
                 ),
               ),
+              OwnMediaButton(questionId: q.id),
               IconButton(
                 icon: Icon(
                   isStarred ? Icons.star : Icons.star_border,
@@ -78,6 +82,11 @@ class QuestionPreviewSheet extends ConsumerWidget {
           const Divider(),
           const SizedBox(height: 8),
           Text(q.stem, style: theme.textTheme.bodyLarge),
+          QuestionMedia(
+            questionId: q.id,
+            mediaJson: q.mediaJson,
+            place: MediaPlace.question,
+          ),
           const SizedBox(height: 16),
           for (int i = 0; i < options.length; i++)
             _buildOption(
@@ -95,6 +104,11 @@ class QuestionPreviewSheet extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(q.explanation),
           ],
+          QuestionMedia(
+            questionId: q.id,
+            mediaJson: q.mediaJson,
+            place: MediaPlace.explanation,
+          ),
         ],
       ),
     );

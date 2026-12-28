@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 import 'package:file_picker/file_picker.dart';
@@ -10,6 +11,10 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../../../core/db/qe_database.dart';
 import '../../../core/utils/clock.dart';
+import '../../media/data/media_file_copy.dart';
+import '../../media/data/media_store.dart';
+import '../../media/data/zip_entries.dart';
+import 'backup_service.dart';
 
 class RestoreException implements Exception {
   final String message;
@@ -34,7 +39,8 @@ class RestoreFlow {
     return path == null ? null : File(path);
   }
 
-  /// The only files a backup contains (see BackupService).
+  /// The only files a backup contains (see BackupService), besides pictures and
+  /// videos.
   static const _entries = {'manifest.json', 'data.db', 'settings.json'};
 
   /// Validates the whole backup first (manifest, database integrity and
@@ -51,6 +57,7 @@ class RestoreFlow {
     Directory? tempDir,
     Directory? appDocDir,
     SharedPreferences? prefs,
+    MediaStore? media,
     Future<void> Function()? beforeSwap,
   }) async {
     tempDir ??= await getTemporaryDirectory();
@@ -58,29 +65,13 @@ class RestoreFlow {
     final workDir = Directory(p.join(tempDir.path, 'restore_$restoreId'));
     await workDir.create();
 
+    media ??= MediaStore();
+    Directory? incoming;
     final swapped = <File, File>{}; // live file -> its pre-restore copy
     var closed = false;
     try {
       // 1. Extract only the expected names; refuse any path (zip-slip).
-      final Archive archive;
-      try {
-        archive = ZipDecoder().decodeBytes(await backupFile.readAsBytes());
-      } catch (_) {
-        throw RestoreException('Invalid backup: not a backup archive');
-      }
-      for (final file in archive) {
-        if (!file.isFile) continue;
-        final name = file.name;
-        if (p.isAbsolute(name) ||
-            p.split(p.normalize(name)).contains('..') ||
-            name.contains('\\')) {
-          throw RestoreException('Invalid backup: unexpected file "$name"');
-        }
-        if (!_entries.contains(name)) continue;
-        await File(
-          p.join(workDir.path, name),
-        ).writeAsBytes(file.content as List<int>);
-      }
+      await _extract(backupFile.path, workDir.path);
 
       // 2. Manifest
       final manifestFile = File(p.join(workDir.path, 'manifest.json'));
@@ -126,6 +117,20 @@ class RestoreFlow {
         } catch (_) {
           throw RestoreException('Invalid backup format: unreadable settings');
         }
+      }
+
+      // Their names come from their content, so these files replace nothing.
+      // Should the restore fail after all, the next clean-up deletes them.
+      final names = manifestData['media'];
+      if (names is List && names.isNotEmpty) {
+        incoming = await media.openIncoming();
+        await _extractMedia(
+          backupFile.path,
+          names.whereType<String>().toSet(),
+          (await media.folder()).path,
+          incoming.path,
+        );
+        await media.adopt(incoming);
       }
 
       await beforeSwap?.call();
@@ -183,11 +188,88 @@ class RestoreFlow {
       if (e is RestoreException) rethrow;
       throw RestoreException('Restore failed: $e', needsRestart: closed);
     } finally {
+      if (incoming != null) await media.discard(incoming);
       if (await workDir.exists()) {
         await workDir.delete(recursive: true);
       }
     }
   }
+
+  /// Unpacks the study data and settings of [backup] to [folder].
+  static Future<void> _extract(String backup, String folder) => Isolate.run(() {
+    final input = InputFileStream(backup);
+    try {
+      final Archive archive;
+      try {
+        archive = ZipDecoder().decodeStream(input);
+      } catch (_) {
+        throw RestoreException('Invalid backup: not a backup archive');
+      }
+      if (archive.isEmpty) {
+        throw RestoreException('Invalid backup: not a backup archive');
+      }
+      for (final file in archive) {
+        if (!file.isFile) continue;
+        final name = file.name;
+        if (p.isAbsolute(name) ||
+            p.split(p.normalize(name)).contains('..') ||
+            name.contains('\\')) {
+          throw RestoreException('Invalid backup: unexpected file "$name"');
+        }
+        if (!_entries.contains(name)) continue;
+        final out = File(p.join(folder, name)).openSync(mode: FileMode.write);
+        try {
+          zipBlocks(file).forEach(out.writeFromSync);
+        } finally {
+          out.closeSync();
+        }
+      }
+    } finally {
+      input.closeSync();
+    }
+  });
+
+  /// Copies the pictures and videos [names] that aren't in [have] to [folder]:
+  /// from [backup], or from beside it, where automatic backups keep them. One
+  /// that is missing or damaged is left out, because the study data is worth
+  /// restoring without it.
+  static Future<void> _extractMedia(
+    String backup,
+    Set<String> names,
+    String have,
+    String folder,
+  ) => Isolate.run(() {
+    final input = InputFileStream(backup);
+    try {
+      final inside = {
+        for (final file in ZipDecoder().decodeStream(input))
+          if (file.isFile) file.name: file,
+      };
+      for (final name in names) {
+        if (!MediaStore.fileName.hasMatch(name)) continue;
+        if (File(p.join(have, name)).existsSync()) continue;
+        final entry = inside['${BackupService.mediaFolder}/$name'];
+        final beside = File(
+          p.join(p.dirname(backup), BackupService.mediaFolder, name),
+        );
+        try {
+          final copy = copyMedia(
+            entry != null ? zipBlocks(entry) : fileBlocks(beside),
+            Directory(folder),
+          );
+          if (copy.file != name) File(p.join(folder, copy.file)).deleteSync();
+        } on MediaException {
+          continue;
+        } on FormatException {
+          continue;
+        } on PathNotFoundException {
+          continue;
+        }
+      }
+    } finally {
+      input.closeSync();
+    }
+  });
 
   static RestoreException _newerBackup() => RestoreException(
     'This backup was created with a newer version of the app. '

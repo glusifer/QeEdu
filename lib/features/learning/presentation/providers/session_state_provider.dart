@@ -34,6 +34,9 @@ typedef _SavedAnswer = ({
 
 enum SessionStatus { loading, answering, revealed, finished, abandoned }
 
+/// Why the clock of a question stands still.
+enum PauseReason { appHidden, media }
+
 class SessionState {
   final SessionStatus status;
   final List<Question> queue;
@@ -293,10 +296,18 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
 
   DateTime? _pausedAt;
 
-  /// The app left the screen: that time isn't thinking time.
-  void pauseTimer() => _pausedAt ??= clock.now();
+  final Set<PauseReason> _pauses = {};
 
-  void resumeTimer() {
+  /// What follows isn't thinking time, until [resumeTimer] with the same
+  /// [reason].
+  void pauseTimer([PauseReason reason = PauseReason.appHidden]) {
+    _pauses.add(reason);
+    _pausedAt ??= clock.now();
+  }
+
+  void resumeTimer([PauseReason reason = PauseReason.appHidden]) {
+    _pauses.remove(reason);
+    if (_pauses.isNotEmpty) return;
     final pausedAt = _pausedAt;
     _pausedAt = null;
     final startedAt = state.questionStartTime;
@@ -313,7 +324,8 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     if (state.status != SessionStatus.answering) return Future.value();
     final q = state.currentQuestion;
     if (q == null) return Future.value();
-    final now = clock.now();
+    // Answered while a video plays: the clock has been standing still.
+    final now = _pausedAt ?? clock.now();
     state = state.copyWith(
       status: SessionStatus.revealed,
       isCurrentlyCorrect: isCorrect,
@@ -505,6 +517,9 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     if (nextIndex >= saved.queue.length) {
       await _finish(next);
     } else {
+      // A video of the question before may have been playing until now.
+      _pauses.remove(PauseReason.media);
+      _pausedAt = _pauses.isEmpty ? null : clock.now();
       state = next.copyWith(
         status: SessionStatus.answering,
         questionStartTime: clock.now(),

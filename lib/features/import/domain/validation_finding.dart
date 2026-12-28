@@ -24,6 +24,12 @@ enum FindingCode {
   e021(FindingSeverity.error, 'E-021', 'File exceeds limits'),
   e022(FindingSeverity.error, 'E-022', 'Unreadable file/encoding'),
 
+  e023(
+    FindingSeverity.error,
+    'E-023',
+    'The zip must contain exactly one CSV file',
+  ),
+
   // Warnings
   w001(FindingSeverity.warning, 'W-001', 'Semicolon delimiter assumed'),
   w002(FindingSeverity.warning, 'W-002', 'Unknown metadata key'),
@@ -33,8 +39,10 @@ enum FindingCode {
   w103(FindingSeverity.warning, 'W-103', 'Excess tags dropped'),
   w104(FindingSeverity.warning, 'W-104', 'Options ignored for truefalse'),
   w105(FindingSeverity.warning, 'W-105', 'Missing explanation'),
-  w106(FindingSeverity.warning, 'W-106', 'Image deferred'),
-  w107(FindingSeverity.warning, 'W-107', 'Audio/Video deferred'),
+  w106(FindingSeverity.warning, 'W-106', 'Picture or video not found'),
+  w107(FindingSeverity.warning, 'W-107', 'Audio is not supported'),
+  w108(FindingSeverity.warning, 'W-108', 'Picture or video left out'),
+  w109(FindingSeverity.warning, 'W-109', 'Web addresses are not downloaded'),
   w210(
     FindingSeverity.warning,
     'W-210',

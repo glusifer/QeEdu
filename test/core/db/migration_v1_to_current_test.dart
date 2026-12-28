@@ -4,6 +4,7 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'generated/schema_v1.dart' as v1;
+import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v9.dart' as v9;
 
 /// Upgrades a real v1 database (built from drift_schemas/drift_schema_v1.json)
@@ -170,6 +171,41 @@ void main() {
     // The copies that past imports left behind are gone (C-20).
     expect(raw.select('SELECT * FROM staged_questions'), isEmpty);
     expect(pages(), lessThan(before ~/ 5));
+
+    final fresh = sqlite3.openInMemory();
+    final freshDb = QeDatabase.forTesting(NativeDatabase.opened(fresh));
+    await freshDb.customSelect('SELECT 1').get();
+    expect(describe(raw), describe(fresh));
+    await freshDb.close();
+    await db.close();
+  });
+
+  test('v10 database gets the place and size of pictures', () async {
+    final raw = sqlite3.openInMemory();
+    final old = v10.DatabaseAtV10(
+      NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+    );
+    await old.customSelect('SELECT 1').get();
+    raw.execute('''
+      INSERT INTO packs (id, pack_uid, title, schema_version, question_count,
+                         imported_at, updated_at)
+      VALUES (1, 'pack-1', 'Pack', 1, 1, 0, 0);
+      INSERT INTO topics (id, pack_id, name, sort_order) VALUES (1, 1, 'T', 0);
+      INSERT INTO questions (id, pack_id, topic_id, question_uid, content_hash,
+                             qtype, stem, options_json, correct_json)
+      VALUES (1, 1, 1, 'q-1', 'h', 'single', 'Q', '["a","b"]', '[0]');
+      INSERT INTO review_states (question_id, srs_state, interval_days)
+      VALUES (1, 'review', 12);
+      INSERT INTO attachments (question_id, kind, path, hash, bytes)
+      VALUES (1, 'image', 'a.png', 'a', 1);
+    ''');
+    await old.close();
+
+    final db = QeDatabase.forTesting(NativeDatabase.opened(raw));
+    final attachment = await db.select(db.attachments).getSingle();
+    expect(attachment.place, 'question');
+    expect(attachment.width, isNull);
+    expect((await db.select(db.reviewStates).getSingle()).intervalDays, 12);
 
     final fresh = sqlite3.openInMemory();
     final freshDb = QeDatabase.forTesting(NativeDatabase.opened(fresh));

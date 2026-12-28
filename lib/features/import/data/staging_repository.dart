@@ -196,10 +196,12 @@ class StagingRepository {
   /// deleted: their progress is there if a later version brings them back.
   ///
   /// Everything happens in one transaction: an import that is interrupted
-  /// leaves the installed pack exactly as it was (audit O-04).
+  /// leaves the installed pack exactly as it was (audit O-04). [adoptMedia]
+  /// runs in it, and moves the pack's pictures and videos in place.
   Future<void> commitBatchChunked({
     required int batchId,
     required ParsedPack pack,
+    Future<void> Function()? adoptMedia,
     void Function(int processed, int total)? onProgress,
   }) async {
     final batch = await getBatch(batchId);
@@ -212,6 +214,7 @@ class StagingRepository {
     final total = pack.questions.length;
 
     await _db.transaction(() async {
+      await adoptMedia?.call();
       final existing = await (_db.select(
         _db.packs,
       )..where((p) => p.packUid.equals(meta.packId))).getSingleOrNull();

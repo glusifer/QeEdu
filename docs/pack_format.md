@@ -10,7 +10,8 @@ Authorable in Excel/Google Sheets/LibreOffice by non-programmers (P-TRA); self-d
 
 - Extension `.csv`; encoding **UTF-8** (BOM tolerated and stripped); RFC 4180 quoting (fields containing `,`, `"`, or newlines are double-quoted; `""` escapes a quote). Both `\r\n` and `\n` accepted.
 - Delimiter: comma. (Semicolon-delimited exports are detected — if the header line contains `;` and no `,`, the parser retries with `;` and emits warning W-001. Decision: Excel in many locales exports `;`; refusing would break P-TRA.)
-- Maximum file size 25 MB; maximum 50,000 data rows per file (§16.7).
+- Maximum size of the CSV 25 MB; maximum 50,000 data rows per file (§16.7).
+- A pack with pictures or videos is a `.zip` with one CSV and the media files, see §12.8.
 
 ## 12.3 File anatomy
 
@@ -33,7 +34,7 @@ Lines beginning `#` before the header row are **metadata lines** (`# key: value`
 
 | Key | Required | Rule |
 |---|---|---|
-| `schema` | ✔ | must equal `qe-csv/1` (E-001 if missing, E-002 if unknown) |
+| `schema` | ✔ | `qe-csv/1`, `qe-csv/2` or `qe-csv/3` (E-001 if missing, E-002 if unknown). Version 3 is needed only for `explanation_image` and `explanation_video`. |
 | `pack_id` | ✔ | 3–64 chars, `[a-z0-9-]`, globally identifies the pack across versions (E-004) |
 | `title` | ✔ | 1–120 chars (E-005) |
 | `version` | ✔ | positive integer; higher = newer; drives re-import conflict logic §16.5 (E-006) |
@@ -58,15 +59,18 @@ Column matching is case-insensitive and order-independent; unknown columns → W
 | `difficulty` | ✖ | integer 1–5; empty→3; out-of-range/non-numeric → clamped/3 with W-102 |
 | `tags` | ✖ | `;`-separated, each ≤ 40 chars, lowercased, deduped; > 20 tags → W-103 (extra dropped) |
 | `reference` | ✖ | ≤ 200 chars (code clause etc.) |
-| `image` | ✖ | **Reserved v1:** value stored to media_json but not rendered; non-empty → W-106 ("images supported in a future version"). Must look like a relative path or https URL (E-019 otherwise — keeps future semantics clean). |
-| `audio`, `video` | ✖ | **Reserved:** non-empty → W-107; stored, unrendered. |
+| `image` | ✖ | Pictures shown with the question, animated ones too. A file name or path inside the zip (§12.8); several are separated with `;`. A path that leaves the zip → E-019. |
+| `video` | ✖ | Videos shown with the question. Same rules as `image`. |
+| `explanation_image`, `explanation_video` | ✖ | **`qe-csv/3` only.** The same, shown with the explanation after the answer. |
+| `audio` | ✖ | **Reserved:** non-empty → W-107; stored, not played. |
 
 Whitespace: all cells trimmed; internal newlines preserved in question/options/explanation.
 
 ## 12.6 Validation error/warning catalog (normative — parser emits exactly these)
 
-**Errors (block import):** E-001 schema line missing · E-002 unsupported schema · E-003 comment after header · E-004..E-007 metadata invalid (per key) · E-008 header row missing/empty file · E-010 required column missing · E-011 duplicate id · E-012 invalid id chars · E-013 empty question · E-014 non-contiguous options · E-015 fewer than 2 options · E-016 correct references empty/unknown option · E-017 wrong number of correct answers for type · E-018 multi with zero/all correct · E-019 malformed media reference · E-020 row field count ≠ header count (malformed CSV row) · E-021 file exceeds size/row caps · E-022 unreadable file/encoding.
-**Warnings (import proceeds):** W-001 semicolon delimiter assumed · W-002 unknown metadata key · W-003 unknown column · W-101 type defaulted to single · W-102 difficulty coerced · W-103 excess tags dropped · W-104 options ignored for truefalse · W-105 missing explanation · W-106/W-107 media deferred.
+**Errors (block import):** E-001 schema line missing · E-002 unsupported schema · E-003 comment after header · E-004..E-007 metadata invalid (per key) · E-008 header row missing/empty file · E-010 required column missing · E-011 duplicate id · E-012 invalid id chars · E-013 empty question · E-014 non-contiguous options · E-015 fewer than 2 options · E-016 correct references empty/unknown option · E-017 wrong number of correct answers for type · E-018 multi with zero/all correct · E-019 malformed media reference · E-020 row field count ≠ header count (malformed CSV row) · E-021 file exceeds size/row caps · E-022 unreadable file/encoding · E-023 the zip doesn't hold exactly one CSV.
+**Warnings (import proceeds):** W-001 semicolon delimiter assumed · W-002 unknown metadata key · W-003 unknown column · W-101 type defaulted to single · W-102 difficulty coerced · W-103 excess tags dropped · W-104 options ignored for truefalse · W-105 missing explanation · W-106 media file not found · W-107 audio isn't played yet · W-108 media file left out: type not supported, too large or damaged · W-109 web address, which the app never downloads.
+A question with a W-106, W-108 or W-109 is imported without that file.
 Each finding carries: severity, code, row number (1-based physical line), column name, offending value (truncated 80 chars), human message. Report UI: §6.5 step 2. A file with ≥ 1 error imports nothing (FR-1.4); per-row skipping was **rejected** (silent content holes are worse than a fix-and-retry loop for authors).
 
 ## Re-importing an installed pack
@@ -83,11 +87,46 @@ A file whose `pack_id` is already installed updates that pack in place, whatever
 
 - `qe-csv/1` is frozen by this document. Future `qe-csv/2` may add columns/metadata; the app maintains one parser per major schema; parsers never guess.
 - Backward compatibility promise: qeEdu ≥ 1.0 will always import valid `qe-csv/1` files.
+- `qe-csv/3` (this app version) adds `explanation_image` and `explanation_video`. The `image` and `video` columns were always part of the format, so files of every version show them now.
 - Adding optional columns within schema 1 is **not** allowed (they'd be W-003-ignored by older apps silently — version bump required instead).
 
-## 12.8 Media strategy (decided now, built later)
+## 12.8 Pictures, animations and videos
 
-v1 parses & stores media references (W-106/107) so packs authored with images are not rejected and need no re-import after upgrade. v1.1 introduces `.qepack` = ZIP(`pack.csv` + `media/`), images rendered from app-private storage. Audio/video: v2 candidates. No network fetching of media ever (OFF-1); https URLs in media cells are stored but will only be shown as tappable source attribution, never auto-fetched.
+Put the CSV and its files in one `.zip` and import that:
+
+```
+welding.zip
+├── pack.csv
+└── media/
+    ├── crack.png
+    ├── welding.gif
+    └── welding.mp4
+```
+
+```
+# schema: qe-csv/3
+…
+id,type,question,option_a,option_b,correct,explanation,image,video,explanation_image
+q1,single,"Which defect is this?",Crack,Porosity,A,"The line is a crack.",media/crack.png,,
+q2,single,"What is wrong here?",Speed,Angle,B,"The angle is too flat.",,welding.mp4,"crack.png;welding.gif"
+```
+
+- A cell names a file by its path in the zip, or by its bare name when only one file has that name. Capitals don't matter.
+- The zip must hold exactly one CSV (E-023). Other files in it are ignored.
+- What a file is, is told by its content, not by its extension:
+
+| | Types | Largest file |
+|---|---|---|
+| Pictures | PNG, JPEG, WebP, BMP, HEIC (Android 9 and later) | 20 MB, 50 megapixels |
+| Animated pictures | GIF, animated WebP, animated PNG | 20 MB |
+| Videos | MP4, MOV, 3GP, WebM | 100 MB |
+
+- All media of one pack together: at most 500 MB. H.264 video in an MP4 plays on every phone; other codecs depend on the phone.
+- Animated pictures play by themselves and have no sound. A video starts when it is tapped.
+- SVG, AVIF and audio aren't supported.
+- **Updating without the files:** importing the CSV alone keeps the pictures that are already installed under the same names. A zip replaces those it contains.
+- **No network, ever.** A web address in a media cell is reported (W-109) and not downloaded.
+- A learner can also add their own pictures and videos to a question in the app. They aren't part of the pack and stay when it is updated.
 
 ## 12.9 Localization of content
 

@@ -278,6 +278,35 @@ void main() {
     expect(log.grade, 'good');
   });
 
+  test('watching a video is not response time', () async {
+    await seedQuestions(2);
+    final clock = MutableClock(start);
+    final notifier = await startSession(clock);
+
+    clock.advance(const Duration(seconds: 2));
+    notifier.pauseTimer(PauseReason.media);
+    clock.advance(const Duration(seconds: 40));
+    // The phone is locked for a while in the middle of it.
+    notifier.pauseTimer();
+    clock.advance(const Duration(minutes: 5));
+    notifier.resumeTimer();
+    clock.advance(const Duration(seconds: 20));
+    notifier.resumeTimer(PauseReason.media);
+    clock.advance(const Duration(seconds: 3));
+    // Answered while it plays a second time.
+    notifier.pauseTimer(PauseReason.media);
+    clock.advance(const Duration(seconds: 30));
+    await notifier.reveal(true, selectedIndices: [0]);
+    await notifier.answer();
+
+    // The next question starts with a running clock.
+    clock.advance(const Duration(seconds: 6));
+    await notifier.reveal(true, selectedIndices: [0]);
+
+    final log = await db.select(db.reviewLog).get();
+    expect([for (final row in log) row.responseMs], [5000, 6000]);
+  });
+
   test(
     'a stored response time is at most two minutes (spec §13.4.2)',
     () async {

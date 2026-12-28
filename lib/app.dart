@@ -8,6 +8,7 @@ import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
+import 'package:qe_edu/features/media/data/media_store.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:qe_edu/l10n/localizations_delegates.dart';
@@ -41,6 +42,8 @@ class _QeAppState extends ConsumerState<QeApp> {
       } finally {
         await _scheduleNotifications();
       }
+      if (!mounted) return;
+      await ref.read(mediaStoreProvider).collectGarbage(ref.read(dbProvider));
     });
   }
 
@@ -113,6 +116,7 @@ class _QeAppState extends ConsumerState<QeApp> {
     await BackupService(
       db,
       clock,
+      media: ref.read(mediaStoreProvider),
     ).runAutoBackup(folder: folder, keepN: settings.autoBackupKeepN);
   }
 

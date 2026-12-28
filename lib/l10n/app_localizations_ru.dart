@@ -29,7 +29,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get startOver => 'Начать заново';
 
   @override
-  String get pickQecsvFile => 'Выбрать файл QE-CSV';
+  String get pickQecsvFile => 'Выбрать файл набора';
 
   @override
   String get parsingAndValidating => 'Разбор и проверка...';
@@ -1608,4 +1608,63 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteExamHint => 'Ваши наборы и прогресс сохранятся.';
+
+  @override
+  String get yourPicturesAndVideos => 'Ваши изображения и видео';
+
+  @override
+  String get yourMediaHint =>
+      'Их видите только вы. Они сохраняются при обновлении набора.';
+
+  @override
+  String get addPictureOrVideo => 'Добавить изображение или видео';
+
+  @override
+  String get withTheQuestion => 'Вместе с вопросом';
+
+  @override
+  String get withTheExplanation => 'Вместе с объяснением';
+
+  @override
+  String get deleteMediaTitle => 'Удалить это изображение или видео?';
+
+  @override
+  String get deleteMediaHint => 'Вопрос останется.';
+
+  @override
+  String get pictureOpenFullScreen => 'Изображение, открыть на весь экран';
+
+  @override
+  String get fullScreen => 'На весь экран';
+
+  @override
+  String get playVideo => 'Воспроизвести видео';
+
+  @override
+  String get pauseVideo => 'Приостановить видео';
+
+  @override
+  String get mediaUnavailable =>
+      'Файла нет, или этот телефон не может его показать';
+
+  @override
+  String get mediaUnsupported =>
+      'Этот тип файла не поддерживается. Используйте PNG, JPEG, GIF, WebP, MP4 или WebM.';
+
+  @override
+  String get mediaTooLarge =>
+      'Слишком большой файл. Изображения — до 20 МБ, видео — до 100 МБ.';
+
+  @override
+  String get mediaDamaged =>
+      'Изображение повреждено, или этот телефон не может его прочитать.';
+
+  @override
+  String mediaNotAdded(String error) {
+    return 'Не добавлено: $error';
+  }
+
+  @override
+  String get importFileTypes =>
+      'Файл CSV или zip-архив с CSV, изображениями и видео';
 }

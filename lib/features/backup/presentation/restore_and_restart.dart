@@ -9,6 +9,7 @@ import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/features/backup/data/restore_flow.dart';
 import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
+import 'package:qe_edu/features/media/data/media_store.dart';
 
 /// Shows [message] over the app until [task] is done.
 Future<T> runWithProgress<T>(
@@ -68,6 +69,7 @@ Future<void> restoreBackup(BuildContext context, File backup) async {
       backup,
       container.read(dbProvider),
       container.read(clockProvider),
+      media: container.read(mediaStoreProvider),
       beforeSwap: container.read(safetyBackupProvider).create,
     ),
     onDone: () => _tell(

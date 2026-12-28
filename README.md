@@ -25,13 +25,15 @@ multiple-choice questions scheduled by a spaced-repetition algorithm (QE-SR).
 - The daily session mixes due reviews and new questions up to your daily
   goal. Wrong answers come back later in the same session.
 
-### Library and the QE-CSV/2 format
-- Study packs are plain CSV files in the open `QE-CSV/2` format, editable in
+### Library and the QE-CSV format
+- Study packs are plain CSV files in the open `QE-CSV` format, editable in
   Excel or Google Sheets ([docs/pack_format.md](docs/pack_format.md)).
 - The app includes a ready-made prompt you can give ChatGPT or Claude,
   together with your source material, to draft a pack
   ([docs/ai_pack_prompt.md](docs/ai_pack_prompt.md)). The app itself makes no
   network calls; you review and import the CSV yourself.
+- Questions can show pictures, animated pictures and videos: a zip brings them
+  together with the CSV, or you add your own to a question in the app.
 - Packs are organised by chapter (topic). You can practise one chapter, your
   weakest questions, starred questions or your own collections.
 - Full-text search (SQLite FTS5) across question stems and explanations.
@@ -51,7 +53,8 @@ multiple-choice questions scheduled by a spaced-repetition algorithm (QE-SR).
 - Backup: one-tap `.qebackup` export, optional automatic backups to a folder,
   and a restore that checks the file and rolls back if anything fails. A
   safety copy is made before a pack update, a pack deletion or a restore, with
-  Undo. Android system backup also includes your progress.
+  Undo. Android system backup also includes your progress, but not pictures and
+  videos: its limit is 25 MB.
 - Languages: English, Russian, Spanish, German and Arabic (right-to-left).
 
 ---
@@ -104,7 +107,7 @@ unit-tested.
 ## Documentation
 
 - [QE-SR algorithm](docs/algorithm.md)
-- [QE-CSV/2 pack format](docs/pack_format.md)
+- [QE-CSV pack format](docs/pack_format.md)
 - [AI pack prompt](docs/ai_pack_prompt.md)
 - [Performance notes](docs/performance.md)
 - [Original development plan](docs/qeEdu_initial_plan.md) (historical; parts no

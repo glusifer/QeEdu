@@ -2,24 +2,36 @@ import 'dart:convert';
 
 import 'package:csv/csv.dart';
 import 'package:qe_edu/features/learning/domain/qtypes.dart';
+import 'package:qe_edu/features/media/domain/media_item.dart';
 
 import 'pack_validator.dart';
 import 'parsed_pack.dart';
 import 'validation_finding.dart';
 
 class PackCsvParser {
-  static const int _maxFileSize = 25 * 1024 * 1024; // 25 MB
+  static const int maxFileSize = 25 * 1024 * 1024; // 25 MB
   static const int _maxQuestions = 50000;
 
   final PackValidator _validator = PackValidator();
   final List<ParsedQuestion> _questions = [];
   final Map<String, ParsedChapterIntro> _chapterIntros = {};
   ParsedMetadata? _metadata;
-  String _schema = 'qe-csv/1';
+  String _schema = _schemas.first;
+
+  static const _schemas = ['qe-csv/1', 'qe-csv/2', 'qe-csv/3'];
+
+  /// The columns that name pictures and videos. What a file is shows its
+  /// content, so either column of a pair takes both.
+  static const _mediaColumns = {
+    'image': MediaPlace.question,
+    'video': MediaPlace.question,
+    'explanation_image': MediaPlace.explanation,
+    'explanation_video': MediaPlace.explanation,
+  };
 
   Future<ParsedPack> parseString(String csvContent) async {
     // Basic limit
-    if (_utf8Length(csvContent) > _maxFileSize) {
+    if (_utf8Length(csvContent) > maxFileSize) {
       _validator.addError(FindingCode.e021, custom: 'Exceeds 25 MB');
       return _buildResult();
     }
@@ -69,7 +81,7 @@ class PackCsvParser {
   /// costs as much memory again, so that is left for the unclear cases: a
   /// character takes one to three bytes.
   static int _utf8Length(String text) =>
-      text.length > _maxFileSize || text.length * 3 <= _maxFileSize
+      text.length > maxFileSize || text.length * 3 <= maxFileSize
       ? text.length
       : utf8.encode(text).length;
 
@@ -146,7 +158,7 @@ class PackCsvParser {
     final schema = metaDict['schema'];
     if (schema == null) {
       _validator.addError(FindingCode.e001);
-    } else if (schema != 'qe-csv/1' && schema != 'qe-csv/2') {
+    } else if (!_schemas.contains(schema)) {
       _validator.addError(FindingCode.e002, value: schema);
     } else {
       _schema = schema;
@@ -213,7 +225,7 @@ class PackCsvParser {
         certification: metaDict['certification'] ?? '',
         author: metaDict['author'] ?? '',
         description: metaDict['description'] ?? '',
-        overview: (_schema == 'qe-csv/2') ? (metaDict['overview'] ?? '') : '',
+        overview: _schema == 'qe-csv/1' ? '' : (metaDict['overview'] ?? ''),
       );
     }
   }
@@ -232,7 +244,7 @@ class PackCsvParser {
       _validator.addError(FindingCode.e010, custom: 'Missing: $req');
     }
 
-    const known = {
+    final known = {
       'id',
       'type',
       'question',
@@ -255,6 +267,7 @@ class PackCsvParser {
       'chapter_summary',
       'chapter_key_points',
       'chapter_why',
+      if (_schema == 'qe-csv/3') ..._mediaColumns.keys,
     };
     for (final h in headers) {
       if (h.isNotEmpty && !known.contains(h)) {
@@ -402,24 +415,14 @@ class PackCsvParser {
       tags = tags.sublist(0, 20);
     }
 
-    final image = map['image'] ?? '';
-    if (image.isNotEmpty) {
-      if (image.startsWith('http://') ||
-          image.startsWith('https://') ||
-          !image.contains(' ')) {
-        _validator.addWarning(FindingCode.w106, row: rowNum);
-      } else {
-        _validator.addError(FindingCode.e019, row: rowNum, value: image);
-      }
-    }
-
-    if ((map['audio'] ?? '').isNotEmpty || (map['video'] ?? '').isNotEmpty) {
+    final media = _parseMedia(map, rowNum);
+    if ((map['audio'] ?? '').isNotEmpty) {
       _validator.addWarning(FindingCode.w107, row: rowNum);
     }
 
     final topic = (map['topic'] ?? '').isEmpty ? 'General' : map['topic']!;
 
-    if (_schema == 'qe-csv/2') {
+    if (_schema != 'qe-csv/1') {
       final sum = map['chapter_summary'] ?? '';
       final kp = map['chapter_key_points'] ?? '';
       final why = map['chapter_why'] ?? '';
@@ -458,10 +461,43 @@ class PackCsvParser {
           difficulty: difficulty,
           tags: tags,
           reference: map['reference'] ?? '',
-          mediaJson: image.isNotEmpty ? '["$image"]' : '[]',
+          media: media,
+          rowNumber: rowNum,
         ),
       );
     }
+  }
+
+  /// The files a row names, `;`-separated, as paths inside the pack's zip.
+  List<MediaItem> _parseMedia(Map<String, String> row, int rowNum) {
+    final media = <MediaItem>[];
+    for (final MapEntry(key: column, value: place) in _mediaColumns.entries) {
+      if (place == MediaPlace.explanation && _schema != 'qe-csv/3') continue;
+      for (final cell in (row[column] ?? '').split(';')) {
+        final name = cell.trim().replaceAll(r'\', '/');
+        if (name.isEmpty) continue;
+        if (RegExp('^https?://', caseSensitive: false).hasMatch(name)) {
+          _validator.addWarning(
+            FindingCode.w109,
+            row: rowNum,
+            col: column,
+            value: name,
+          );
+        } else if (name.startsWith('/') ||
+            name.contains(':') ||
+            name.split('/').contains('..')) {
+          _validator.addError(
+            FindingCode.e019,
+            row: rowNum,
+            col: column,
+            value: name,
+          );
+        } else {
+          media.add(MediaItem(name: name, place: place));
+        }
+      }
+    }
+    return media;
   }
 
   ParsedPack _buildResult() {

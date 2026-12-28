@@ -29,7 +29,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startOver => 'Start Over';
 
   @override
-  String get pickQecsvFile => 'Pick QE-CSV File';
+  String get pickQecsvFile => 'Pick pack file';
 
   @override
   String get parsingAndValidating => 'Parsing and Validating...';
@@ -1550,4 +1550,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteExamHint => 'Your packs and progress stay.';
+
+  @override
+  String get yourPicturesAndVideos => 'Your pictures and videos';
+
+  @override
+  String get yourMediaHint =>
+      'Only you see them. They stay when the pack is updated.';
+
+  @override
+  String get addPictureOrVideo => 'Add picture or video';
+
+  @override
+  String get withTheQuestion => 'With the question';
+
+  @override
+  String get withTheExplanation => 'With the explanation';
+
+  @override
+  String get deleteMediaTitle => 'Delete this picture or video?';
+
+  @override
+  String get deleteMediaHint => 'The question stays.';
+
+  @override
+  String get pictureOpenFullScreen => 'Picture, open full screen';
+
+  @override
+  String get fullScreen => 'Full screen';
+
+  @override
+  String get playVideo => 'Play video';
+
+  @override
+  String get pauseVideo => 'Pause video';
+
+  @override
+  String get mediaUnavailable => 'Missing, or this phone can’t show it';
+
+  @override
+  String get mediaUnsupported =>
+      'This file type isn’t supported. Use PNG, JPEG, GIF, WebP, MP4 or WebM.';
+
+  @override
+  String get mediaTooLarge =>
+      'Too large. Pictures can take up to 20 MB, videos up to 100 MB.';
+
+  @override
+  String get mediaDamaged =>
+      'This picture is damaged, or this phone can’t read it.';
+
+  @override
+  String mediaNotAdded(String error) {
+    return 'Not added: $error';
+  }
+
+  @override
+  String get importFileTypes =>
+      'A CSV file, or a zip with the CSV and its pictures and videos';
 }
