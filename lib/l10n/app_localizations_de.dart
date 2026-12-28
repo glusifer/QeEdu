@@ -1760,4 +1760,38 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get restoreOriginalHint =>
       'Die Fassung des Pakets ersetzt deine Änderungen. Dein Fortschritt bleibt.';
+
+  @override
+  String listenToWord(String word) {
+    return '„$word“ anhören';
+  }
+
+  @override
+  String get noEnglishVoice =>
+      'Dieses Handy hat gerade keine nutzbare englische Stimme.';
+
+  @override
+  String get noBritishVoice =>
+      'Dieses Handy hat keine britische Stimme, daher hörst du einen anderen englischen Akzent.';
+
+  @override
+  String get mediaVolumeIsOff =>
+      'Die Medienlautstärke ist aus. Erhöhe sie zum Anhören.';
+
+  @override
+  String get wordNotSaid =>
+      'Das konnte nicht abgespielt werden. Versuche es noch einmal.';
+
+  @override
+  String get voiceSettings => 'Stimmeinstellungen';
+
+  @override
+  String get listen => 'Anhören';
+
+  @override
+  String get stopListening => 'Stopp';
+
+  @override
+  String get noVoiceForLanguage =>
+      'Dieses Handy hat gerade keine nutzbare Stimme für diese Sprache.';
 }

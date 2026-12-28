@@ -968,5 +968,15 @@
   "editedByYou": "Edited by you",
   "restoreOriginal": "Restore original",
   "restoreOriginalTitle": "Restore the original question?",
-  "restoreOriginalHint": "The pack’s version replaces your changes. Your progress stays."
+  "restoreOriginalHint": "The pack’s version replaces your changes. Your progress stays.",
+  "listenToWord": "Listen to “{word}”",
+  "@listenToWord": {"placeholders": {"word": {"type": "String"}}},
+  "noEnglishVoice": "This phone has no English voice it can use now.",
+  "noBritishVoice": "This phone has no British voice, so you hear another English accent.",
+  "mediaVolumeIsOff": "The media volume is off. Turn it up to listen.",
+  "wordNotSaid": "It couldn’t be played. Try again.",
+  "voiceSettings": "Voice settings",
+  "listen": "Listen",
+  "stopListening": "Stop",
+  "noVoiceForLanguage": "This phone has no voice for this language it can use now."
 }

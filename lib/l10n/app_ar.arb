@@ -473,5 +473,14 @@
   "editedByYou": "عدّلتها أنت",
   "restoreOriginal": "استعادة الأصل",
   "restoreOriginalTitle": "استعادة السؤال الأصلي؟",
-  "restoreOriginalHint": "تحل نسخة الحزمة محل تغييراتك. يبقى تقدمك."
+  "restoreOriginalHint": "تحل نسخة الحزمة محل تغييراتك. يبقى تقدمك.",
+  "listenToWord": "استمع إلى «{word}»",
+  "noEnglishVoice": "لا يوجد على هذا الهاتف صوت إنجليزي يمكن استخدامه الآن.",
+  "noBritishVoice": "لا يوجد على هذا الهاتف صوت بريطاني، لذلك تسمع لهجة إنجليزية أخرى.",
+  "mediaVolumeIsOff": "مستوى صوت الوسائط صفر. ارفعه للاستماع.",
+  "wordNotSaid": "تعذّر التشغيل. حاول مرة أخرى.",
+  "voiceSettings": "إعدادات الصوت",
+  "listen": "استماع",
+  "stopListening": "إيقاف",
+  "noVoiceForLanguage": "لا يوجد على هذا الهاتف صوت لهذه اللغة يمكن استخدامه الآن."
 }

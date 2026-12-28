@@ -1806,4 +1806,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restoreOriginalHint => 'تحل نسخة الحزمة محل تغييراتك. يبقى تقدمك.';
+
+  @override
+  String listenToWord(String word) {
+    return 'استمع إلى «$word»';
+  }
+
+  @override
+  String get noEnglishVoice =>
+      'لا يوجد على هذا الهاتف صوت إنجليزي يمكن استخدامه الآن.';
+
+  @override
+  String get noBritishVoice =>
+      'لا يوجد على هذا الهاتف صوت بريطاني، لذلك تسمع لهجة إنجليزية أخرى.';
+
+  @override
+  String get mediaVolumeIsOff => 'مستوى صوت الوسائط صفر. ارفعه للاستماع.';
+
+  @override
+  String get wordNotSaid => 'تعذّر التشغيل. حاول مرة أخرى.';
+
+  @override
+  String get voiceSettings => 'إعدادات الصوت';
+
+  @override
+  String get listen => 'استماع';
+
+  @override
+  String get stopListening => 'إيقاف';
+
+  @override
+  String get noVoiceForLanguage =>
+      'لا يوجد على هذا الهاتف صوت لهذه اللغة يمكن استخدامه الآن.';
 }

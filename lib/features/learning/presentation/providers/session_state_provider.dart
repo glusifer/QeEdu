@@ -36,7 +36,7 @@ typedef _SavedAnswer = ({
 enum SessionStatus { loading, answering, revealed, finished, abandoned }
 
 /// Why the clock of a question stands still.
-enum PauseReason { appHidden, media }
+enum PauseReason { appHidden, media, speech }
 
 class SessionState {
   final SessionStatus status;
@@ -522,8 +522,9 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     if (nextIndex >= saved.queue.length) {
       await _finish(next);
     } else {
-      // A video of the question before may have been playing until now.
-      _pauses.remove(PauseReason.media);
+      // A video or a word of the question before may have been playing until
+      // now.
+      _pauses.removeAll([PauseReason.media, PauseReason.speech]);
       _pausedAt = _pauses.isEmpty ? null : clock.now();
       state = next.copyWith(
         status: SessionStatus.answering,

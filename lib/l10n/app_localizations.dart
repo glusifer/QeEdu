@@ -2949,6 +2949,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The pack’s version replaces your changes. Your progress stays.'**
   String get restoreOriginalHint;
+
+  /// No description provided for @listenToWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to “{word}”'**
+  String listenToWord(String word);
+
+  /// No description provided for @noEnglishVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no English voice it can use now.'**
+  String get noEnglishVoice;
+
+  /// No description provided for @noBritishVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no British voice, so you hear another English accent.'**
+  String get noBritishVoice;
+
+  /// No description provided for @mediaVolumeIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The media volume is off. Turn it up to listen.'**
+  String get mediaVolumeIsOff;
+
+  /// No description provided for @wordNotSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'It couldn’t be played. Try again.'**
+  String get wordNotSaid;
+
+  /// No description provided for @voiceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice settings'**
+  String get voiceSettings;
+
+  /// No description provided for @listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get listen;
+
+  /// No description provided for @stopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopListening;
+
+  /// No description provided for @noVoiceForLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no voice for this language it can use now.'**
+  String get noVoiceForLanguage;
 }
 
 class _AppLocalizationsDelegate

@@ -77,7 +77,11 @@ void main() {
     expect(changed.optionsJson, '["кот","пёс"]');
     expect(changed.correctJson, '[0]');
     expect(find.text('Edited by you'), findsOneWidget);
-    expect(find.text('the cat'), findsNWidgets(2), reason: 'list and preview');
+    expect(
+      find.text('the cat'),
+      findsNWidgets(3),
+      reason: 'list, preview and its speaker button',
+    );
 
     await tester.tap(find.byTooltip('Edit question'));
     await settleDb(tester);

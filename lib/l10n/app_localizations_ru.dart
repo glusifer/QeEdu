@@ -1786,4 +1786,37 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get restoreOriginalHint =>
       'Версия из набора заменит ваши изменения. Прогресс сохранится.';
+
+  @override
+  String listenToWord(String word) {
+    return 'Прослушать «$word»';
+  }
+
+  @override
+  String get noEnglishVoice =>
+      'На телефоне нет английского голоса, который можно использовать сейчас.';
+
+  @override
+  String get noBritishVoice =>
+      'На телефоне нет британского голоса, поэтому звучит другой английский акцент.';
+
+  @override
+  String get mediaVolumeIsOff =>
+      'Громкость мультимедиа на нуле. Прибавьте звук.';
+
+  @override
+  String get wordNotSaid => 'Не удалось воспроизвести. Попробуйте ещё раз.';
+
+  @override
+  String get voiceSettings => 'Настройки голоса';
+
+  @override
+  String get listen => 'Прослушать';
+
+  @override
+  String get stopListening => 'Стоп';
+
+  @override
+  String get noVoiceForLanguage =>
+      'На телефоне нет голоса для этого языка, который можно использовать сейчас.';
 }
