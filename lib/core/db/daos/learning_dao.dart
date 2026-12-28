@@ -55,11 +55,11 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
           ..where(reviewStates.srsState.equals('review'))
           ..where(reviewStates.dueAt.isSmallerOrEqualValue(endOfTodayMs))
           ..where(reviewStates.isSuspended.equals(false))
-          // Drift can't easily order by custom 'overdue days' derived column in pure dart API simply,
-          // but ordering by dueAt ASC naturally puts the most overdue items first!
+          // The most overdue first, then the weak ones (spec §13.10.1). Reviews
+          // fall due at 04:00, so those of one day share their dueAt.
           ..orderBy([
-            OrderingTerm.desc(reviewStates.isWeak),
             OrderingTerm.asc(reviewStates.dueAt),
+            OrderingTerm.desc(reviewStates.isWeak),
           ])
           ..limit(limit);
 

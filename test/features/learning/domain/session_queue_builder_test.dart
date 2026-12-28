@@ -107,5 +107,20 @@ void main() {
       );
       expect((await builder.buildWeakQueue(10, topicId: 2)).single.id, 2);
     });
+
+    test('the daily queue takes overdue cards before weak ones '
+        '(§13.10.1)', () async {
+      await seedPack(db, chapters: {'T': 3});
+      await setReviewState(db, 1, seen(daysAgo: 9, dueIn: 0));
+      await setReviewState(
+        db,
+        2,
+        seen(daysAgo: 9, dueIn: 0).copyWith(isWeak: const Value(true)),
+      );
+      await setReviewState(db, 3, seen(daysAgo: 40, dueIn: -30));
+
+      final due = await db.learningDao.getDueReviewCards(dueFrom(now, 1), 10);
+      expect([for (final q in due) q.id], [3, 2, 1]);
+    });
   });
 }
