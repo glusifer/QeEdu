@@ -323,7 +323,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noPacksInstalledHint =>
-      'Tippe auf die Hochladen-Schaltfläche, um ein CSV-Paket zu importieren.';
+      'Tippe auf die Schaltfläche unten, um ein CSV-Paket zu importieren.';
 
   @override
   String get noPacksMatchYourSearch => 'Keine Pakete entsprechen deiner Suche.';
@@ -386,6 +386,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chapterNotFound => 'Kapitel nicht gefunden';
+
+  @override
+  String get packNotFound => 'Paket nicht gefunden';
+
+  @override
+  String get packNotFoundHint => 'Es wurde vielleicht gelöscht.';
 
   @override
   String get chapterIntro => 'Kapiteleinführung';
@@ -867,6 +873,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get maximumInterval => 'Maximales Intervall';
+
+  @override
+  String get noLimit => 'Unbegrenzt';
 
   @override
   String daysCount(int count) {

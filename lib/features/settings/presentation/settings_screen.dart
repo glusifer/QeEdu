@@ -101,7 +101,10 @@ class SettingsScreen extends ConsumerWidget {
             title: context.l10n.maximumInterval,
             value: settings.maxIntervalDays,
             options: const [30, 90, 180, 365, 730, 36500],
-            format: context.l10n.daysCount,
+            // A hundred years.
+            format: (days) => days >= 36500
+                ? context.l10n.noLimit
+                : context.l10n.daysCount(days),
             onChanged: (v) =>
                 _applyLearning(ref, () => settings.setMaxIntervalDays(v)),
           ),

@@ -98,7 +98,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ? FloatingActionButton(
               onPressed: () => context.push('/${QeRoutes.import}'),
               tooltip: context.l10n.importContent,
-              child: const Icon(Icons.file_upload),
+              child: const Icon(Icons.download),
             )
           : null,
     );

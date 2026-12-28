@@ -383,7 +383,7 @@ class _ImportWizardScreenState extends ConsumerState<ImportWizardScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                icon: const Icon(Icons.file_upload),
+                icon: const Icon(Icons.folder_open),
                 label: Text(context.l10n.pickQecsvFile),
                 onPressed: () => unawaited(notifier.pickAndParse(context.l10n)),
               ),

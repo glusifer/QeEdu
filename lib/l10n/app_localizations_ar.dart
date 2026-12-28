@@ -325,7 +325,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noPacksInstalled => 'لا توجد حزم مثبتة';
 
   @override
-  String get noPacksInstalledHint => 'اضغط زر الرفع لاستيراد حزمة CSV.';
+  String get noPacksInstalledHint => 'اضغط الزر أدناه لاستيراد حزمة CSV.';
 
   @override
   String get noPacksMatchYourSearch => 'لا توجد حزم تطابق بحثك.';
@@ -388,6 +388,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chapterNotFound => 'الفصل غير موجود';
+
+  @override
+  String get packNotFound => 'الحزمة غير موجودة';
+
+  @override
+  String get packNotFoundHint => 'ربما تم حذفها.';
 
   @override
   String get chapterIntro => 'مقدمة الفصل';
@@ -896,6 +902,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get maximumInterval => 'الفاصل الأقصى';
+
+  @override
+  String get noLimit => 'بلا حد';
 
   @override
   String daysCount(int count) {
