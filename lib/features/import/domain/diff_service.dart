@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/own_question.dart';
+import 'package:qe_edu/features/library/domain/question_text.dart';
 
 class DiffResult {
   /// New questions, including ones a previous version had removed.
@@ -26,6 +28,10 @@ class StagedChange {
   /// The installed question with the same id, active or not; null when new.
   final int? liveId;
 
+  /// The installed question when the learner changed it, and the pack's version
+  /// of what they changed.
+  final ({Question mine, QuestionText original})? edited;
+
   /// `add` | `update` | `unchanged` | `skip`
   final String action;
 
@@ -34,6 +40,7 @@ class StagedChange {
     required this.json,
     required this.liveId,
     required this.action,
+    this.edited,
   });
 
   String get questionUid => json['id'] as String? ?? '';
@@ -62,7 +69,8 @@ class DiffService {
   /// Classifies the staged rows of [batchId] against the questions of [packId]
   /// (null when the pack isn't installed), records each row's action, and hands
   /// the rows to [onPage] in pages. Questions are matched by their pack id,
-  /// which is stable across versions (docs/pack_format.md).
+  /// which is stable across versions (docs/pack_format.md). Words the learner
+  /// added by hand are not part of the comparison.
   Future<DiffResult> walk({
     required int batchId,
     required int? packId,
@@ -75,7 +83,10 @@ class DiffService {
       final rows =
           await (_db.selectOnly(q)
                 ..addColumns([q.id, q.questionUid, q.isActive])
-                ..where(q.packId.equals(packId)))
+                ..where(
+                  q.packId.equals(packId) &
+                      q.questionUid.like('$ownUidPrefix%').not(),
+                ))
               .get();
       for (final r in rows) {
         live[r.read(q.questionUid)!] = (
@@ -125,9 +136,19 @@ class DiffService {
                 q.id: q,
             };
 
+      final originals = liveIds.isEmpty
+          ? const <int, QuestionText>{}
+          : {
+              for (final r in await (_db.select(
+                _db.questionRevisions,
+              )..where((r) => r.questionId.isIn(liveIds))).get())
+                r.questionId: QuestionText.decode(r.contentJson),
+            };
+
       final page = <StagedChange>[];
       for (var i = 0; i < rows.length; i++) {
         final match = matches[i];
+        final original = originals[match?.id];
         if (match != null && match.isActive) activeInFile++;
 
         final String action;
@@ -142,7 +163,9 @@ class DiffService {
           action = 'update';
           adds++;
         } else {
-          final question = liveRows[match.id]!;
+          // What the learner changed is no difference between two versions.
+          final live = liveRows[match.id]!;
+          final question = original?.applyTo(live) ?? live;
           if (_differs(rows[i], jsons[i], question, topicNames)) {
             action = 'update';
             updates++;
@@ -157,6 +180,9 @@ class DiffService {
             json: jsons[i],
             liveId: match?.id,
             action: action,
+            edited: original == null
+                ? null
+                : (mine: liveRows[match!.id]!, original: original),
           ),
         );
       }

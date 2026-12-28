@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
@@ -32,7 +34,19 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: QeAppBar(title: context.l10n.chapterDetail),
+      appBar: QeAppBar(
+        title: context.l10n.chapterDetail,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            tooltip: context.l10n.addWord,
+            onPressed: () => context.push(
+              '/${QeRoutes.library}/${widget.packId}/words/new'
+              '?chapter=${widget.topicId}',
+            ),
+          ),
+        ],
+      ),
       body: statsAsync.when(
         data: (stats) {
           if (stats == null) {

@@ -81,6 +81,18 @@ class QuestionsDao extends DatabaseAccessor<QeDatabase>
     };
   }
 
+  Stream<QuestionWithTopic?> watchWithTopic(int id) =>
+      (select(questions).join([
+            innerJoin(topics, topics.id.equalsExp(questions.topicId)),
+          ])..where(questions.id.equals(id)))
+          .map(
+            (row) => QuestionWithTopic(
+              row.readTable(questions),
+              row.readTable(topics),
+            ),
+          )
+          .watchSingleOrNull();
+
   Future<int> insertQuestion(QuestionsCompanion question) {
     return into(questions).insert(question);
   }

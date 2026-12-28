@@ -1,13 +1,19 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
+import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/core/utils/question_uid_formatter.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
+import 'package:qe_edu/features/learning/domain/choice_filler.dart';
+import 'package:qe_edu/features/library/data/question_edits_repository.dart';
 import 'package:qe_edu/features/media/domain/media_item.dart';
 import 'package:qe_edu/features/media/presentation/own_media_sheet.dart';
 import 'package:qe_edu/features/media/presentation/question_media.dart';
@@ -27,8 +33,20 @@ class QuestionPreviewSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final q = questionWithTopic.question;
+    final id = questionWithTopic.question.id;
+    ref.listen(questionProvider(id), (_, now) {
+      // Deleted from the page that changes it, which is still open above.
+      final route = ModalRoute.of(context);
+      if (now is AsyncData && now.value == null && (route?.isActive ?? false)) {
+        Navigator.of(context).removeRoute(route!);
+      }
+    });
+    // As it is after a change; the one it was opened with until that is read.
+    final q = (ref.watch(questionProvider(id)).valueOrNull ?? questionWithTopic)
+        .question;
+    final isEdited = ref.watch(packVersionProvider(id)).valueOrNull != null;
     final theme = Theme.of(context);
+    final isOwn = isOwnUid(q.questionUid);
     final isStarred = ref.watch(isStarredProvider(q.id));
 
     // Both are written by the importer: option texts, and the positions of
@@ -60,6 +78,18 @@ class QuestionPreviewSheet extends ConsumerWidget {
                   ),
                 ),
               ),
+              IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: isOwn
+                    ? context.l10n.editWord
+                    : context.l10n.editQuestion,
+                onPressed: () => unawaited(
+                  context.push(
+                    '/${QeRoutes.library}/${q.packId}/'
+                    '${isOwn ? 'words' : 'questions'}/${q.id}',
+                  ),
+                ),
+              ),
               OwnMediaButton(questionId: q.id),
               IconButton(
                 icon: Icon(
@@ -80,6 +110,13 @@ class QuestionPreviewSheet extends ConsumerWidget {
             ],
           ),
           const Divider(),
+          if (isEdited)
+            Text(
+              context.l10n.editedByYou,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
           const SizedBox(height: 8),
           Text(q.stem, style: theme.textTheme.bodyLarge),
           QuestionMedia(
@@ -94,6 +131,13 @@ class QuestionPreviewSheet extends ConsumerWidget {
               String.fromCharCode(65 + i),
               options[i],
               correct.contains(i),
+            ),
+          if (isOwn && options.length < ChoiceFiller.choices)
+            Text(
+              context.l10n.otherChoicesHint,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           if (q.explanation.isNotEmpty) ...[
             const SizedBox(height: 16),

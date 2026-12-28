@@ -79,7 +79,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updateKeepsProgress =>
-      'Dein Fortschritt, deine Notizen und Sterne bleiben erhalten. Entfernte Fragen werden ausgeblendet und kommen mit ihrem Fortschritt zurück, wenn eine spätere Version sie enthält.';
+      'Dein Fortschritt, deine Notizen, Sterne und bearbeiteten Fragen bleiben erhalten. Entfernte Fragen werden ausgeblendet und kommen mit ihrem Fortschritt zurück, wenn eine spätere Version sie enthält.';
 
   @override
   String get updateFileIsOlder =>
@@ -1640,4 +1640,124 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importFileTypes =>
       'Eine CSV-Datei oder ein ZIP mit der CSV und ihren Bildern und Videos';
+
+  @override
+  String get addWord => 'Wort hinzufügen';
+
+  @override
+  String get editWord => 'Wort bearbeiten';
+
+  @override
+  String get chapter => 'Kapitel';
+
+  @override
+  String get chooseChapter => 'Kapitel auswählen';
+
+  @override
+  String get word => 'Wort';
+
+  @override
+  String get answer => 'Antwort';
+
+  @override
+  String get fieldRequired => 'Pflichtfeld';
+
+  @override
+  String get optionalFields => 'Optional';
+
+  @override
+  String get wrongAnswersHint =>
+      'Leere falsche Antworten werden aus anderen Fragen dieses Pakets übernommen.';
+
+  @override
+  String wrongAnswerNumber(int number) {
+    return 'Falsche Antwort $number';
+  }
+
+  @override
+  String get wrongAnswerIsRight => 'Das ist die richtige Antwort';
+
+  @override
+  String get wrongAnswerNeeded =>
+      'Dieses Paket hat noch keine passenden Antworten. Gib mindestens eine falsche ein.';
+
+  @override
+  String get otherChoicesHint =>
+      'In einer Sitzung kommen falsche Antworten aus anderen Fragen dieses Pakets dazu.';
+
+  @override
+  String get reference => 'Quelle';
+
+  @override
+  String wordAdded(String word, String chapter) {
+    return '„$word“ hinzugefügt: $chapter';
+  }
+
+  @override
+  String get addedByYou => 'Von dir hinzugefügt';
+
+  @override
+  String get deleteWordHint =>
+      'Fortschritt und Notiz werden ebenfalls gelöscht.';
+
+  @override
+  String get discardWordTitle => 'Ohne Speichern verlassen?';
+
+  @override
+  String get discardWordHint => 'Deine Eingaben gehen verloren.';
+
+  @override
+  String get discard => 'Verlassen';
+
+  @override
+  String get editQuestion => 'Frage bearbeiten';
+
+  @override
+  String get editQuestionHint =>
+      'Deine Änderungen bleiben, auch wenn das Paket aktualisiert wird.';
+
+  @override
+  String get question => 'Frage';
+
+  @override
+  String answerLetter(String letter) {
+    return 'Antwort $letter';
+  }
+
+  @override
+  String get addAnswer => 'Antwort hinzufügen';
+
+  @override
+  String get markRightAnswer =>
+      'Markiere die richtige Antwort. Leere Antworten entfallen.';
+
+  @override
+  String get markRightAnswers =>
+      'Markiere alle richtigen Antworten. Leere Antworten entfallen.';
+
+  @override
+  String get rightAnswerNeeded => 'Markiere die richtige Antwort.';
+
+  @override
+  String get rightAndWrongNeeded =>
+      'Mindestens eine Antwort muss richtig und eine falsch sein.';
+
+  @override
+  String get twoAnswersNeeded => 'Gib mindestens zwei Antworten ein.';
+
+  @override
+  String get answersMustDiffer => 'Zwei Antworten sind gleich.';
+
+  @override
+  String get editedByYou => 'Von dir bearbeitet';
+
+  @override
+  String get restoreOriginal => 'Original wiederherstellen';
+
+  @override
+  String get restoreOriginalTitle => 'Ursprüngliche Frage wiederherstellen?';
+
+  @override
+  String get restoreOriginalHint =>
+      'Die Fassung des Pakets ersetzt deine Änderungen. Dein Fortschritt bleibt.';
 }

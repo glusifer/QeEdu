@@ -79,7 +79,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateKeepsProgress =>
-      'Your progress, notes and stars are kept. Removed questions are hidden, and return with their progress if a later version includes them.';
+      'Your progress, notes, stars and edited questions are kept. Removed questions are hidden, and return with their progress if a later version includes them.';
 
   @override
   String get updateFileIsOlder => 'This file is older than the installed pack.';
@@ -1608,4 +1608,122 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importFileTypes =>
       'A CSV file, or a zip with the CSV and its pictures and videos';
+
+  @override
+  String get addWord => 'Add word';
+
+  @override
+  String get editWord => 'Edit word';
+
+  @override
+  String get chapter => 'Chapter';
+
+  @override
+  String get chooseChapter => 'Choose a chapter';
+
+  @override
+  String get word => 'Word';
+
+  @override
+  String get answer => 'Answer';
+
+  @override
+  String get fieldRequired => 'Required';
+
+  @override
+  String get optionalFields => 'Optional';
+
+  @override
+  String get wrongAnswersHint =>
+      'Wrong answers you leave empty are borrowed from other questions of this pack.';
+
+  @override
+  String wrongAnswerNumber(int number) {
+    return 'Wrong answer $number';
+  }
+
+  @override
+  String get wrongAnswerIsRight => 'This is the right answer';
+
+  @override
+  String get wrongAnswerNeeded =>
+      'This pack has no answers to borrow yet. Enter at least one wrong answer.';
+
+  @override
+  String get otherChoicesHint =>
+      'A session adds wrong answers from other questions of this pack.';
+
+  @override
+  String get reference => 'Reference';
+
+  @override
+  String wordAdded(String word, String chapter) {
+    return '“$word” added to $chapter';
+  }
+
+  @override
+  String get addedByYou => 'Added by you';
+
+  @override
+  String get deleteWordHint => 'Its progress and note are deleted too.';
+
+  @override
+  String get discardWordTitle => 'Leave without saving?';
+
+  @override
+  String get discardWordHint => 'What you typed will be lost.';
+
+  @override
+  String get discard => 'Leave';
+
+  @override
+  String get editQuestion => 'Edit question';
+
+  @override
+  String get editQuestionHint => 'Your changes stay when the pack is updated.';
+
+  @override
+  String get question => 'Question';
+
+  @override
+  String answerLetter(String letter) {
+    return 'Answer $letter';
+  }
+
+  @override
+  String get addAnswer => 'Add answer';
+
+  @override
+  String get markRightAnswer =>
+      'Mark the right answer. Empty answers are left out.';
+
+  @override
+  String get markRightAnswers =>
+      'Mark every right answer. Empty answers are left out.';
+
+  @override
+  String get rightAnswerNeeded => 'Mark the right answer.';
+
+  @override
+  String get rightAndWrongNeeded =>
+      'Mark at least one right answer and leave at least one wrong.';
+
+  @override
+  String get twoAnswersNeeded => 'Enter at least two answers.';
+
+  @override
+  String get answersMustDiffer => 'Two answers are the same.';
+
+  @override
+  String get editedByYou => 'Edited by you';
+
+  @override
+  String get restoreOriginal => 'Restore original';
+
+  @override
+  String get restoreOriginalTitle => 'Restore the original question?';
+
+  @override
+  String get restoreOriginalHint =>
+      'The pack’s version replaces your changes. Your progress stays.';
 }

@@ -13,6 +13,7 @@ import 'package:qe_edu/features/gamification/domain/gamification_providers.dart'
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
 import 'package:qe_edu/features/learning/data/session_writer.dart';
 import 'package:qe_edu/features/learning/domain/answer_processor.dart';
+import 'package:qe_edu/features/learning/domain/choice_filler.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/learning_providers.dart';
 import 'package:qe_edu/features/learning/domain/question_review_item.dart';
@@ -189,7 +190,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     }
 
     final now = clock.now();
-    final queue = switch (args.mode) {
+    final built = switch (args.mode) {
       'weak' => await queueBuilder.buildWeakQueue(
         args.limit ?? 20,
         packId: args.packId,
@@ -207,10 +208,13 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       ),
       _ => await queueBuilder.buildDailyQueue(now),
     };
-    if (queue.isEmpty) {
+    if (built.isEmpty) {
       state = state.copyWith(status: SessionStatus.finished);
       return;
     }
+    final queue = await ChoiceFiller(
+      db,
+    ).fill(built, seed: now.millisecondsSinceEpoch);
 
     _sessionId = await db
         .into(db.sessions)
@@ -239,10 +243,11 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
   Future<void> _resume(Session row) async {
     _sessionId = row.id;
     final ids = (jsonDecode(row.queueJson) as List).cast<int>();
+    final stored = await (db.select(
+      db.questions,
+    )..where((t) => t.id.isIn(ids) & t.isActive.equals(true))).get();
     final active = {
-      for (final q in await (db.select(
-        db.questions,
-      )..where((t) => t.id.isIn(ids) & t.isActive.equals(true))).get())
+      for (final q in await ChoiceFiller(db).fill(stored, seed: row.startedAt))
         q.id: q,
     };
     final answered = ids.take(row.answeredCount);

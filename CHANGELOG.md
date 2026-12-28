@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Every question can be changed from its preview: text, answers, which of them
+  are right, explanation and reference. A changed question keeps its schedule.
+  A pack update leaves the changes alone and still brings news for the parts
+  you didn't touch, and "Restore original" goes back to the pack's version.
+- "Add word" in a pack or a chapter adds words by hand: chapter, word and
+  answer, and optionally wrong answers, an explanation, a reference, pictures
+  and videos. Missing wrong answers are borrowed from other questions of the
+  pack in each session. Added words come first among the new questions, stay
+  when the pack is updated, and can be changed or deleted from Browse.
 - Questions can show pictures, animated pictures and videos, with the
   question or with the explanation. A pack brings them in a zip together with
   its CSV (docs/pack_format.md, section 12.8).

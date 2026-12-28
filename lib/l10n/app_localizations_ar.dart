@@ -90,7 +90,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateKeepsProgress =>
-      'سيبقى تقدّمك وملاحظاتك ونجومك كما هي. تُخفى الأسئلة المحذوفة، وتعود مع تقدّمها إذا تضمّنها إصدار لاحق.';
+      'سيبقى تقدّمك وملاحظاتك ونجومك والأسئلة التي عدّلتها كما هي. تُخفى الأسئلة المحذوفة، وتعود مع تقدّمها إذا تضمّنها إصدار لاحق.';
 
   @override
   String get updateFileIsOlder => 'هذا الملف أقدم من الحزمة المثبَّتة.';
@@ -1690,4 +1690,120 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get importFileTypes =>
       'ملف CSV، أو ملف zip يضم ملف CSV وصوره ومقاطع الفيديو';
+
+  @override
+  String get addWord => 'إضافة كلمة';
+
+  @override
+  String get editWord => 'تعديل الكلمة';
+
+  @override
+  String get chapter => 'الفصل';
+
+  @override
+  String get chooseChapter => 'اختر فصلاً';
+
+  @override
+  String get word => 'الكلمة';
+
+  @override
+  String get answer => 'الإجابة';
+
+  @override
+  String get fieldRequired => 'حقل مطلوب';
+
+  @override
+  String get optionalFields => 'اختياري';
+
+  @override
+  String get wrongAnswersHint =>
+      'تُؤخذ الإجابات الخاطئة الفارغة من أسئلة أخرى في هذه الحزمة.';
+
+  @override
+  String wrongAnswerNumber(int number) {
+    return 'إجابة خاطئة $number';
+  }
+
+  @override
+  String get wrongAnswerIsRight => 'هذه هي الإجابة الصحيحة';
+
+  @override
+  String get wrongAnswerNeeded =>
+      'لا توجد في هذه الحزمة إجابات مناسبة بعد. أدخل إجابة خاطئة واحدة على الأقل.';
+
+  @override
+  String get otherChoicesHint =>
+      'تضيف الجلسة إجابات خاطئة من أسئلة أخرى في هذه الحزمة.';
+
+  @override
+  String get reference => 'المرجع';
+
+  @override
+  String wordAdded(String word, String chapter) {
+    return 'أُضيفت «$word» إلى $chapter';
+  }
+
+  @override
+  String get addedByYou => 'أضفتها أنت';
+
+  @override
+  String get deleteWordHint => 'سيُحذف تقدمها وملاحظتها أيضاً.';
+
+  @override
+  String get discardWordTitle => 'الخروج دون حفظ؟';
+
+  @override
+  String get discardWordHint => 'سيضيع ما كتبته.';
+
+  @override
+  String get discard => 'خروج';
+
+  @override
+  String get editQuestion => 'تعديل السؤال';
+
+  @override
+  String get editQuestionHint => 'تبقى تغييراتك عند تحديث الحزمة.';
+
+  @override
+  String get question => 'السؤال';
+
+  @override
+  String answerLetter(String letter) {
+    return 'الإجابة $letter';
+  }
+
+  @override
+  String get addAnswer => 'إضافة إجابة';
+
+  @override
+  String get markRightAnswer => 'حدّد الإجابة الصحيحة. تُهمل الإجابات الفارغة.';
+
+  @override
+  String get markRightAnswers =>
+      'حدّد كل الإجابات الصحيحة. تُهمل الإجابات الفارغة.';
+
+  @override
+  String get rightAnswerNeeded => 'حدّد الإجابة الصحيحة.';
+
+  @override
+  String get rightAndWrongNeeded =>
+      'يجب أن توجد إجابة صحيحة وأخرى خاطئة على الأقل.';
+
+  @override
+  String get twoAnswersNeeded => 'أدخل إجابتين على الأقل.';
+
+  @override
+  String get answersMustDiffer => 'توجد إجابتان متطابقتان.';
+
+  @override
+  String get editedByYou => 'عدّلتها أنت';
+
+  @override
+  String get restoreOriginal => 'استعادة الأصل';
+
+  @override
+  String get restoreOriginalTitle => 'استعادة السؤال الأصلي؟';
+
+  @override
+  String get restoreOriginalHint => 'تحل نسخة الحزمة محل تغييراتك. يبقى تقدمك.';
 }

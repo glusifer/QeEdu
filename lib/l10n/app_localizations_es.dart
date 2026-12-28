@@ -79,7 +79,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateKeepsProgress =>
-      'Tu progreso, tus notas y tus favoritas se conservan. Las preguntas retiradas se ocultan y vuelven con su progreso si una versión posterior las incluye.';
+      'Tu progreso, tus notas, tus favoritas y tus preguntas editadas se conservan. Las preguntas retiradas se ocultan y vuelven con su progreso si una versión posterior las incluye.';
 
   @override
   String get updateFileIsOlder =>
@@ -1643,4 +1643,123 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get importFileTypes =>
       'Un archivo CSV, o un zip con el CSV y sus imágenes y vídeos';
+
+  @override
+  String get addWord => 'Añadir palabra';
+
+  @override
+  String get editWord => 'Editar palabra';
+
+  @override
+  String get chapter => 'Capítulo';
+
+  @override
+  String get chooseChapter => 'Elige un capítulo';
+
+  @override
+  String get word => 'Palabra';
+
+  @override
+  String get answer => 'Respuesta';
+
+  @override
+  String get fieldRequired => 'Obligatorio';
+
+  @override
+  String get optionalFields => 'Opcional';
+
+  @override
+  String get wrongAnswersHint =>
+      'Las respuestas incorrectas vacías se toman de otras preguntas de este paquete.';
+
+  @override
+  String wrongAnswerNumber(int number) {
+    return 'Respuesta incorrecta $number';
+  }
+
+  @override
+  String get wrongAnswerIsRight => 'Esta es la respuesta correcta';
+
+  @override
+  String get wrongAnswerNeeded =>
+      'Este paquete aún no tiene respuestas que tomar. Escribe al menos una incorrecta.';
+
+  @override
+  String get otherChoicesHint =>
+      'En una sesión se añaden respuestas incorrectas de otras preguntas de este paquete.';
+
+  @override
+  String get reference => 'Referencia';
+
+  @override
+  String wordAdded(String word, String chapter) {
+    return '«$word» añadida a $chapter';
+  }
+
+  @override
+  String get addedByYou => 'Añadida por ti';
+
+  @override
+  String get deleteWordHint => 'También se eliminan su progreso y su nota.';
+
+  @override
+  String get discardWordTitle => '¿Salir sin guardar?';
+
+  @override
+  String get discardWordHint => 'Se perderá lo que has escrito.';
+
+  @override
+  String get discard => 'Salir';
+
+  @override
+  String get editQuestion => 'Editar pregunta';
+
+  @override
+  String get editQuestionHint =>
+      'Tus cambios se conservan al actualizar el paquete.';
+
+  @override
+  String get question => 'Pregunta';
+
+  @override
+  String answerLetter(String letter) {
+    return 'Respuesta $letter';
+  }
+
+  @override
+  String get addAnswer => 'Añadir respuesta';
+
+  @override
+  String get markRightAnswer =>
+      'Marca la respuesta correcta. Las vacías se omiten.';
+
+  @override
+  String get markRightAnswers =>
+      'Marca todas las respuestas correctas. Las vacías se omiten.';
+
+  @override
+  String get rightAnswerNeeded => 'Marca la respuesta correcta.';
+
+  @override
+  String get rightAndWrongNeeded =>
+      'Debe haber al menos una respuesta correcta y una incorrecta.';
+
+  @override
+  String get twoAnswersNeeded => 'Escribe al menos dos respuestas.';
+
+  @override
+  String get answersMustDiffer => 'Hay dos respuestas iguales.';
+
+  @override
+  String get editedByYou => 'Editada por ti';
+
+  @override
+  String get restoreOriginal => 'Restaurar original';
+
+  @override
+  String get restoreOriginalTitle => '¿Restaurar la pregunta original?';
+
+  @override
+  String get restoreOriginalHint =>
+      'La versión del paquete reemplaza tus cambios. Tu progreso se conserva.';
 }

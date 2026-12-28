@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import '../../utils/own_question.dart';
 import '../qe_database.dart';
 import '../tables.dart';
 
@@ -17,6 +18,9 @@ part 'learning_dao.g.dart';
 )
 class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
   LearningDao(super.db);
+
+  OrderingTerm get _ownFirst =>
+      OrderingTerm.desc(questions.questionUid.like('$ownUidPrefix%'));
 
   // We need custom queries here for building the queue.
 
@@ -100,7 +104,8 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
   }
 
   Future<List<Question>> getNewCards(int limit) async {
-    // Need to order by pack importedAt ASC, topic sortOrder, question ID
+    // The learner's own words first: behind a pack of 2,000 they would wait
+    // for months. Then by pack importedAt, topic sortOrder, question ID.
     final query =
         select(questions).join([
             innerJoin(
@@ -114,6 +119,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
           ..where(reviewStates.srsState.equals('fresh'))
           ..where(reviewStates.isSuspended.equals(false))
           ..orderBy([
+            _ownFirst,
             OrderingTerm.asc(packs.importedAt),
             OrderingTerm.asc(topics.sortOrder),
             OrderingTerm.asc(questions.id),
@@ -259,6 +265,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
         await (inScope()
               ..where(reviewStates.srsState.equals('fresh'))
               ..orderBy([
+                _ownFirst,
                 OrderingTerm.asc(questions.packId),
                 OrderingTerm.asc(topics.sortOrder),
                 OrderingTerm.asc(questions.id),

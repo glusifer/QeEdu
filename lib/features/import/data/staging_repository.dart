@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/features/import/domain/content_hash.dart';
 import 'package:qe_edu/features/import/domain/diff_service.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
 import 'package:qe_edu/features/import/domain/validation_finding.dart';
+import 'package:qe_edu/features/library/domain/question_text.dart';
 
 final stagingRepositoryProvider = Provider<StagingRepository>((ref) {
   return StagingRepository(ref.watch(dbProvider));
@@ -194,6 +196,7 @@ class StagingRepository {
   /// and question id, so schedules, notes, stars and links stay attached
   /// (audit C-01). Questions the new version no longer has are deactivated, not
   /// deleted: their progress is there if a later version brings them back.
+  /// What the learner changed in a question stays changed.
   ///
   /// Everything happens in one transaction: an import that is interrupted
   /// leaves the installed pack exactly as it was (audit O-04). [adoptMedia]
@@ -236,13 +239,16 @@ class StagingRepository {
                   _questionCompanion(change, packId, topicIds),
                 );
               } else if (change.action == 'update') {
+                final update = _questionCompanion(
+                  change,
+                  packId,
+                  topicIds,
+                ).copyWith(updatedAt: Value(nowMs));
                 b.update(
                   _db.questions,
-                  _questionCompanion(
-                    change,
-                    packId,
-                    topicIds,
-                  ).copyWith(updatedAt: Value(nowMs)),
+                  change.edited == null
+                      ? update
+                      : _keepEdits(b, change, update),
                   where: (q) => q.id.equals(liveId!),
                 );
               }
@@ -276,6 +282,44 @@ class StagingRepository {
     });
   }
 
+  /// [update] with what the learner changed put back. The pack's new version
+  /// becomes the one they can restore.
+  QuestionsCompanion _keepEdits(
+    Batch b,
+    StagedChange change,
+    QuestionsCompanion update,
+  ) {
+    final (:mine, :original) = change.edited!;
+    final now = QuestionText(
+      type: update.qtype.value,
+      stem: update.stem.value,
+      options: (jsonDecode(update.optionsJson.value) as List).cast<String>(),
+      correct: (jsonDecode(update.correctJson.value) as List).cast<int>(),
+      explanation: update.explanation.value,
+      reference: update.reference.value,
+    );
+    final text = QuestionText.of(mine).rebase(before: original, now: now);
+    if (text.sameAs(now)) {
+      b.deleteWhere(_db.questionRevisions, (r) => r.questionId.equals(mine.id));
+      return update;
+    }
+    b.update(
+      _db.questionRevisions,
+      QuestionRevisionsCompanion(contentJson: Value(now.encode())),
+      where: (r) => r.questionId.equals(mine.id),
+    );
+    final kept = text.applyTo(mine);
+    return update.copyWith(
+      qtype: Value(kept.qtype),
+      stem: Value(kept.stem),
+      optionsJson: Value(kept.optionsJson),
+      correctJson: Value(kept.correctJson),
+      explanation: Value(kept.explanation),
+      reference: Value(kept.reference),
+      contentHash: Value(kept.contentHash),
+    );
+  }
+
   /// Inserts the pack, or updates [existing] and returns its id. The import
   /// date stays, because new cards are introduced in that order.
   Future<int> _writePack(
@@ -303,10 +347,18 @@ class StagingRepository {
     if (existing == null) return _db.into(_db.packs).insert(companion);
 
     final renamed = await _wasRenamed(existing);
+    final ownWords = await _db.questions
+        .count(
+          where: (q) =>
+              q.packId.equals(existing.id) &
+              q.questionUid.like('$ownUidPrefix%'),
+        )
+        .getSingle();
     await (_db.update(_db.packs)..where((p) => p.id.equals(existing.id))).write(
       companion.copyWith(
         importedAt: const Value.absent(),
         title: renamed ? const Value.absent() : null,
+        questionCount: Value(pack.questions.length + ownWords),
       ),
     );
     return existing.id;
@@ -383,12 +435,13 @@ class StagingRepository {
   }
 
   /// Hides the questions of [packId] that batch [batchId] doesn't contain, and
-  /// drops chapters nothing belongs to any more.
+  /// drops chapters nothing belongs to any more. The learner's own words stay.
   Future<void> _deactivateMissing(int packId, int batchId, int nowMs) async {
     await _db.customUpdate(
       '''
       UPDATE questions SET is_active = 0, updated_at = ?
-      WHERE pack_id = ? AND is_active = 1 AND question_uid NOT IN (
+      WHERE pack_id = ? AND is_active = 1
+      AND question_uid NOT LIKE '$ownUidPrefix%' AND question_uid NOT IN (
         SELECT json_extract(canonical_json, '\$.id')
         FROM staged_questions WHERE batch_id = ?
       )

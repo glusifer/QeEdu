@@ -9,6 +9,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/app_router.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
+import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/qe_option_tile.dart';
 
 import '../support/pump_app.dart';
@@ -64,6 +65,9 @@ void main() {
     '/library/1/questions',
     '/library/1/notes',
     '/library/1/chapter/1',
+    '/library/1/words/new?chapter=1',
+    '/library/1/questions/1',
+    '/library/1/words/16',
     '/stats/sessions/1',
   ];
 
@@ -151,6 +155,20 @@ Future<void> _seed(QeDatabase db) async {
             '["The audit programme and its objectives for the year",'
             '"The customer scorecard","The control plan","The last invoice"]',
           ),
+        ),
+      );
+  await db
+      .into(db.questions)
+      .insert(
+        QuestionsCompanion.insert(
+          packId: 1,
+          topicId: 1,
+          questionUid: '${ownUidPrefix}1',
+          contentHash: 'own',
+          qtype: 'single',
+          stem: 'Geschwindigkeitsbegrenzung',
+          optionsJson: '["speed limit"]',
+          correctJson: '[0]',
         ),
       );
   final now = DateTime.now();

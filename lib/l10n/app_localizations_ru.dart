@@ -84,7 +84,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateKeepsProgress =>
-      'Прогресс, заметки и избранное сохранятся. Удалённые вопросы будут скрыты и вернутся вместе с прогрессом, если появятся в новой версии.';
+      'Прогресс, заметки, избранное и изменённые вами вопросы сохранятся. Удалённые вопросы будут скрыты и вернутся вместе с прогрессом, если появятся в новой версии.';
 
   @override
   String get updateFileIsOlder => 'Этот файл старее установленного набора.';
@@ -1667,4 +1667,123 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get importFileTypes =>
       'Файл CSV или zip-архив с CSV, изображениями и видео';
+
+  @override
+  String get addWord => 'Добавить слово';
+
+  @override
+  String get editWord => 'Изменить слово';
+
+  @override
+  String get chapter => 'Глава';
+
+  @override
+  String get chooseChapter => 'Выберите главу';
+
+  @override
+  String get word => 'Слово';
+
+  @override
+  String get answer => 'Ответ';
+
+  @override
+  String get fieldRequired => 'Обязательное поле';
+
+  @override
+  String get optionalFields => 'Необязательно';
+
+  @override
+  String get wrongAnswersHint =>
+      'Пустые неправильные ответы берутся из других вопросов этого набора.';
+
+  @override
+  String wrongAnswerNumber(int number) {
+    return 'Неправильный ответ $number';
+  }
+
+  @override
+  String get wrongAnswerIsRight => 'Это правильный ответ';
+
+  @override
+  String get wrongAnswerNeeded =>
+      'В этом наборе пока нет подходящих ответов. Введите хотя бы один неправильный.';
+
+  @override
+  String get otherChoicesHint =>
+      'Во время занятия добавятся неправильные ответы из других вопросов этого набора.';
+
+  @override
+  String get reference => 'Источник';
+
+  @override
+  String wordAdded(String word, String chapter) {
+    return '«$word» добавлено: $chapter';
+  }
+
+  @override
+  String get addedByYou => 'Добавлено вами';
+
+  @override
+  String get deleteWordHint => 'Прогресс и заметка тоже будут удалены.';
+
+  @override
+  String get discardWordTitle => 'Выйти без сохранения?';
+
+  @override
+  String get discardWordHint => 'Введённый текст будет потерян.';
+
+  @override
+  String get discard => 'Выйти';
+
+  @override
+  String get editQuestion => 'Изменить вопрос';
+
+  @override
+  String get editQuestionHint =>
+      'Ваши изменения сохраняются при обновлении набора.';
+
+  @override
+  String get question => 'Вопрос';
+
+  @override
+  String answerLetter(String letter) {
+    return 'Ответ $letter';
+  }
+
+  @override
+  String get addAnswer => 'Добавить ответ';
+
+  @override
+  String get markRightAnswer =>
+      'Отметьте правильный ответ. Пустые ответы не сохраняются.';
+
+  @override
+  String get markRightAnswers =>
+      'Отметьте все правильные ответы. Пустые ответы не сохраняются.';
+
+  @override
+  String get rightAnswerNeeded => 'Отметьте правильный ответ.';
+
+  @override
+  String get rightAndWrongNeeded =>
+      'Нужен хотя бы один правильный и один неправильный ответ.';
+
+  @override
+  String get twoAnswersNeeded => 'Введите хотя бы два ответа.';
+
+  @override
+  String get answersMustDiffer => 'Два ответа совпадают.';
+
+  @override
+  String get editedByYou => 'Изменено вами';
+
+  @override
+  String get restoreOriginal => 'Вернуть исходный вопрос';
+
+  @override
+  String get restoreOriginalTitle => 'Вернуть исходный вопрос?';
+
+  @override
+  String get restoreOriginalHint =>
+      'Версия из набора заменит ваши изменения. Прогресс сохранится.';
 }

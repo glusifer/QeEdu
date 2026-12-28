@@ -10,17 +10,31 @@ class ContentHash {
     return trimmed.replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
   }
 
-  static String generate(ParsedQuestion question) {
-    final stemNorm = _normalize(question.question);
-    final typeNorm = question.type.toLowerCase();
+  static String generate(ParsedQuestion question) => compute(
+    type: question.type,
+    stem: question.question,
+    options: question.options,
+    correct: question.correctIndices,
+    explanation: question.explanation,
+  );
+
+  static String compute({
+    required String type,
+    required String stem,
+    required List<String> options,
+    required List<int> correct,
+    required String explanation,
+  }) {
+    final stemNorm = _normalize(stem);
+    final typeNorm = type.toLowerCase();
 
     // Normalize options and join with \x1f (unit separator)
-    final optionsNorm = question.options.map(_normalize).join('\x1f');
+    final optionsNorm = options.map(_normalize).join('\x1f');
 
     // Correct indices joined by comma
-    final correctNorm = question.correctIndices.join(',');
+    final correctNorm = correct.join(',');
 
-    final explanationNorm = _normalize(question.explanation);
+    final explanationNorm = _normalize(explanation);
 
     final payload =
         '$stemNorm|$typeNorm|$optionsNorm|$correctNorm|$explanationNorm';
