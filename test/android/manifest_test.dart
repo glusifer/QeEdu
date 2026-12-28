@@ -75,6 +75,16 @@ void main() {
     expect(manifest, contains('android.intent.action.TTS_SERVICE'));
   });
 
+  test('a voice app that the user installed is found', () {
+    // TextToSpeech takes only an engine that came with the phone, unless
+    // one is chosen in the settings or named by the app.
+    final kotlin = File(
+      'android/app/src/main/kotlin/com/qualityedify/qe_edu/WordSpeaker.kt',
+    ).readAsStringSync();
+    expect(kotlin, contains('tts.engines'));
+    expect(kotlin, contains('start(next)'));
+  });
+
   test('WordSpeaker.kt answers with the names the app knows', () {
     final kotlin = File(
       'android/app/src/main/kotlin/com/qualityedify/qe_edu/WordSpeaker.kt',

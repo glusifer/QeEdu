@@ -35,6 +35,7 @@ class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
     private var isReady = false
     private var request: Request? = null
     private var lastId = 0
+    private val triedEngines = mutableSetOf<String>()
 
     init {
         channel.setMethodCallHandler(this)
@@ -74,21 +75,30 @@ class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
         if (isReady) say(offlineOnly = false) else start()
     }
 
-    private fun start() {
+    private fun start(engine: String? = null) {
         // It is starting already, and says the latest word when it's ready.
         if (tts != null) return
         // Posted: without a speech service this is called before the
         // constructor returns.
-        tts = TextToSpeech(context) { status -> main.post { onStarted(status) } }
+        tts = TextToSpeech(context, { status -> main.post { onStarted(status) } }, engine)
     }
 
     private fun onStarted(status: Int) {
         val tts = tts ?: return
         if (status != TextToSpeech.SUCCESS) {
+            // Without a chosen engine Android takes only one that came with
+            // the phone, so one that the user installed is named here.
+            val next = tts.engines.map { it.name }.firstOrNull(triedEngines::add)
             shutDown()
-            finish("noVoice")
+            if (next != null) {
+                start(next)
+            } else {
+                triedEngines.clear()
+                finish("noVoice")
+            }
             return
         }
+        triedEngines.clear()
         isReady = true
         tts.setAudioAttributes(
             AudioAttributes.Builder()
