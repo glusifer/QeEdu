@@ -28,9 +28,8 @@ class HeatmapScreen extends ConsumerWidget {
           }
 
           // Data comes back oldest first (last 182 days).
-          // We want to lay this out in a grid where columns are weeks, rows are weekdays.
-          // Standard GitHub style: Sunday -> Saturday down columns.
-          // Let's group into weeks.
+          // In the grid, columns are weeks and rows are weekdays, from Monday
+          // to Sunday.
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -52,12 +51,12 @@ class HeatmapScreen extends ConsumerWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const _Label(''),
                           _Label(context.l10n.weekdayMonShort),
                           const _Label(''),
                           _Label(context.l10n.weekdayWedShort),
                           const _Label(''),
                           _Label(context.l10n.weekdayFriShort),
+                          const _Label(''),
                           const _Label(''),
                         ],
                       ),
