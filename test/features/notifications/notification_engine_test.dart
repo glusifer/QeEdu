@@ -238,6 +238,20 @@ void main() {
     );
   });
 
+  test(
+    'reminders keep the time of the device when its zone has no name',
+    () async {
+      // Nothing answers the zone question in a test. The hours were UTC's then.
+      await seedFresh(1);
+      await engine().scheduleAllEnabled();
+      final daily = plugin.scheduled.where((s) => s.id == 1001).single;
+      expect(
+        daily.when.timeZoneOffset.inMinutes,
+        DateTime.now().timeZoneOffset.inMinutes,
+      );
+    },
+  );
+
   test('an unsupported device locale falls back to English', () async {
     await seedFresh(1);
     await engine(locale: () => const Locale('fr', 'FR')).scheduleAllEnabled();

@@ -309,6 +309,14 @@ void main() {
       );
       expect(own().single.item.place, MediaPlace.question);
       expect(files(), 1);
+      // Windows deletes no file that is still being read, so the preview has
+      // to be on screen first.
+      await waitFor(
+        tester,
+        () => tester
+            .widgetList<RawImage>(find.byType(RawImage))
+            .any((preview) => preview.image != null),
+      );
 
       await tester.tap(find.text('With the question'));
       await tester.pumpAndSettle();
