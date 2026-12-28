@@ -35,7 +35,7 @@
     }
   },
   "updateNoChanges": "The questions are the same as in the installed pack.",
-  "updateKeepsProgress": "Your progress, notes and stars are kept. Removed questions are hidden, and return with their progress if a later version includes them.",
+  "updateKeepsProgress": "Your progress, notes, stars and edited questions are kept. Removed questions are hidden, and return with their progress if a later version includes them.",
   "updateFileIsOlder": "This file is older than the installed pack.",
   "perfectNoErrorsOrWarnings": "Perfect! No errors or warnings.",
   "import": "Import",
@@ -952,5 +952,21 @@
   "deleteWordHint": "Its progress and note are deleted too.",
   "discardWordTitle": "Leave without saving?",
   "discardWordHint": "What you typed will be lost.",
-  "discard": "Leave"
+  "discard": "Leave",
+  "editQuestion": "Edit question",
+  "editQuestionHint": "Your changes stay when the pack is updated.",
+  "question": "Question",
+  "answerLetter": "Answer {letter}",
+  "@answerLetter": {"placeholders": {"letter": {"type": "String"}}},
+  "addAnswer": "Add answer",
+  "markRightAnswer": "Mark the right answer. Empty answers are left out.",
+  "markRightAnswers": "Mark every right answer. Empty answers are left out.",
+  "rightAnswerNeeded": "Mark the right answer.",
+  "rightAndWrongNeeded": "Mark at least one right answer and leave at least one wrong.",
+  "twoAnswersNeeded": "Enter at least two answers.",
+  "answersMustDiffer": "Two answers are the same.",
+  "editedByYou": "Edited by you",
+  "restoreOriginal": "Restore original",
+  "restoreOriginalTitle": "Restore the original question?",
+  "restoreOriginalHint": "The pack’s version replaces your changes. Your progress stays."
 }

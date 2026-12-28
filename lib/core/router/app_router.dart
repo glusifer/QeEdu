@@ -24,6 +24,7 @@ import '../../features/library/presentation/chapter_detail_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/library/presentation/pack_detail_screen.dart';
 import '../../features/library/presentation/question_browser_screen.dart';
+import '../../features/library/presentation/question_editor_screen.dart';
 import '../../features/library/presentation/word_editor_screen.dart';
 import '../../features/notes/presentation/notes_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -166,6 +167,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                           final id = int.parse(state.pathParameters['id']!);
                           return NotesScreen(packId: id);
                         },
+                      ),
+                      GoRoute(
+                        path: 'questions/:questionId',
+                        builder: (context, state) => QuestionEditorScreen(
+                          questionId: int.parse(
+                            state.pathParameters['questionId']!,
+                          ),
+                        ),
                       ),
                       GoRoute(
                         path: 'words/new',

@@ -84,7 +84,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateKeepsProgress =>
-      'Прогресс, заметки и избранное сохранятся. Удалённые вопросы будут скрыты и вернутся вместе с прогрессом, если появятся в новой версии.';
+      'Прогресс, заметки, избранное и изменённые вами вопросы сохранятся. Удалённые вопросы будут скрыты и вернутся вместе с прогрессом, если появятся в новой версии.';
 
   @override
   String get updateFileIsOlder => 'Этот файл старее установленного набора.';
@@ -1734,4 +1734,56 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get discard => 'Выйти';
+
+  @override
+  String get editQuestion => 'Изменить вопрос';
+
+  @override
+  String get editQuestionHint =>
+      'Ваши изменения сохраняются при обновлении набора.';
+
+  @override
+  String get question => 'Вопрос';
+
+  @override
+  String answerLetter(String letter) {
+    return 'Ответ $letter';
+  }
+
+  @override
+  String get addAnswer => 'Добавить ответ';
+
+  @override
+  String get markRightAnswer =>
+      'Отметьте правильный ответ. Пустые ответы не сохраняются.';
+
+  @override
+  String get markRightAnswers =>
+      'Отметьте все правильные ответы. Пустые ответы не сохраняются.';
+
+  @override
+  String get rightAnswerNeeded => 'Отметьте правильный ответ.';
+
+  @override
+  String get rightAndWrongNeeded =>
+      'Нужен хотя бы один правильный и один неправильный ответ.';
+
+  @override
+  String get twoAnswersNeeded => 'Введите хотя бы два ответа.';
+
+  @override
+  String get answersMustDiffer => 'Два ответа совпадают.';
+
+  @override
+  String get editedByYou => 'Изменено вами';
+
+  @override
+  String get restoreOriginal => 'Вернуть исходный вопрос';
+
+  @override
+  String get restoreOriginalTitle => 'Вернуть исходный вопрос?';
+
+  @override
+  String get restoreOriginalHint =>
+      'Версия из набора заменит ваши изменения. Прогресс сохранится.';
 }

@@ -80,6 +80,7 @@ A file whose `pack_id` is already installed updates that pack in place, whatever
 - Questions are matched by `id`. A changed question keeps its schedule, note and stars, so give a question that tests something different a new `id`.
 - A question missing from the new file is hidden, not deleted. It returns with its progress when a later version includes it again.
 - Chapters are matched by `topic` name.
+- What the learner changed in a question stays, and the parts they didn't change follow the new version. The type, options and right answers count as one part. "Restore original" goes back to the newest imported version.
 - Words the learner added by hand stay as they are. Their ids start with `own:`, which no pack id can (E-012).
 - A title the learner changed in the app stays; otherwise the file's title is used.
 - The update is one transaction: if it is interrupted, the installed pack stays as it was.

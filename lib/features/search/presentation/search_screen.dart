@@ -122,10 +122,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 ).textTheme.bodySmall,
                               ),
                             ),
-                      onTap: () => QuestionPreviewSheet.show(
-                        context,
-                        result.questionWithTopic,
-                      ),
+                      onTap: () async {
+                        await QuestionPreviewSheet.show(
+                          context,
+                          result.questionWithTopic,
+                        );
+                        // It may have been changed there.
+                        if (mounted) ref.invalidate(searchProvider(_query));
+                      },
                     );
                   },
                 );

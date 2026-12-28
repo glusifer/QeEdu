@@ -79,7 +79,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateKeepsProgress =>
-      'Your progress, notes and stars are kept. Removed questions are hidden, and return with their progress if a later version includes them.';
+      'Your progress, notes, stars and edited questions are kept. Removed questions are hidden, and return with their progress if a later version includes them.';
 
   @override
   String get updateFileIsOlder => 'This file is older than the installed pack.';
@@ -1675,4 +1675,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discard => 'Leave';
+
+  @override
+  String get editQuestion => 'Edit question';
+
+  @override
+  String get editQuestionHint => 'Your changes stay when the pack is updated.';
+
+  @override
+  String get question => 'Question';
+
+  @override
+  String answerLetter(String letter) {
+    return 'Answer $letter';
+  }
+
+  @override
+  String get addAnswer => 'Add answer';
+
+  @override
+  String get markRightAnswer =>
+      'Mark the right answer. Empty answers are left out.';
+
+  @override
+  String get markRightAnswers =>
+      'Mark every right answer. Empty answers are left out.';
+
+  @override
+  String get rightAnswerNeeded => 'Mark the right answer.';
+
+  @override
+  String get rightAndWrongNeeded =>
+      'Mark at least one right answer and leave at least one wrong.';
+
+  @override
+  String get twoAnswersNeeded => 'Enter at least two answers.';
+
+  @override
+  String get answersMustDiffer => 'Two answers are the same.';
+
+  @override
+  String get editedByYou => 'Edited by you';
+
+  @override
+  String get restoreOriginal => 'Restore original';
+
+  @override
+  String get restoreOriginalTitle => 'Restore the original question?';
+
+  @override
+  String get restoreOriginalHint =>
+      'The pack’s version replaces your changes. Your progress stays.';
 }

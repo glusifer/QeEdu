@@ -160,12 +160,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await settleDb(tester);
     expect(currentPath(app), '/library/1/questions');
-    expect(find.text('bridge'), findsOneWidget);
-
-    // A question of the pack can't be changed.
-    await tester.tap(find.text('Q1'));
-    await settleDb(tester);
-    expect(find.byTooltip('Edit word'), findsNothing);
+    expect(find.text('bridge'), findsNWidgets(2), reason: 'list and preview');
     await tester.tap(find.byTooltip('Close'));
     await settleDb(tester);
 
@@ -176,6 +171,8 @@ void main() {
     await settleDb(tester);
     expect(await own(tester), isEmpty);
     expect(find.text('bridge'), findsNothing);
+    expect(currentPath(app), '/library/1/questions');
+    expect(find.byTooltip('Close'), findsNothing, reason: 'no empty preview');
     await closeApp(tester);
   });
 }

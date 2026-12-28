@@ -66,6 +66,7 @@ void main() {
     '/library/1/notes',
     '/library/1/chapter/1',
     '/library/1/words/new?chapter=1',
+    '/library/1/questions/1',
     '/library/1/words/16',
     '/stats/sessions/1',
   ];
