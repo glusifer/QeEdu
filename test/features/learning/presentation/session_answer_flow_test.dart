@@ -176,6 +176,7 @@ void main() {
       expect(notifier.state.currentQuestion?.id, 1);
       clock.advance(const Duration(seconds: 10));
       await notifier.reveal(correct, selectedIndices: [correct ? 0 : 1]);
+      clock.advance(const Duration(minutes: 10));
       await notifier.answer();
     }
 
@@ -195,6 +196,7 @@ void main() {
       for (var i = 0; i < 2; i++) {
         clock.advance(const Duration(seconds: 10));
         await notifier.reveal(true, selectedIndices: [0]);
+        clock.advance(const Duration(minutes: 10));
         await notifier.answer();
       }
 
@@ -205,6 +207,47 @@ void main() {
       expect(rs.dueAt, DateTime(2026, 3, 11, 4).millisecondsSinceEpoch);
     },
   );
+
+  test('the 10-minute step waits 10 minutes (spec §13.10.5)', () async {
+    await seedQuestions(5);
+    final clock = MutableClock(start);
+    final notifier = await startSession(clock);
+    Future<void> answer(int id, {Duration reading = Duration.zero}) async {
+      expect(notifier.state.currentQuestion?.id, id);
+      clock.advance(const Duration(seconds: 10));
+      await notifier.reveal(true, selectedIndices: [0]);
+      clock.advance(reading);
+      await notifier.answer();
+    }
+
+    for (final id in [1, 2, 3]) {
+      await answer(id);
+    }
+    expect(notifier.state.queue, hasLength(5));
+
+    // Now the first card is due, 10 minutes after its answer, but not yet the
+    // second one.
+    await answer(4, reading: const Duration(minutes: 9, seconds: 31));
+    expect([for (final q in notifier.state.queue) q.id], [1, 2, 3, 4, 5, 1]);
+    await answer(5);
+    expect([for (final q in notifier.state.queue.skip(5)) q.id], [1, 2]);
+  });
+
+  test('a session does not wait for a step that is not due yet', () async {
+    await seedQuestions(2);
+    final clock = MutableClock(start);
+    final notifier = await startSession(clock);
+    for (var i = 0; i < 2; i++) {
+      await notifier.reveal(true, selectedIndices: [0]);
+      await notifier.answer();
+    }
+    expect(notifier.state.status, SessionStatus.finished);
+
+    // The next session starts with them.
+    clock.advance(const Duration(minutes: 10));
+    final next = await startSession(clock);
+    expect([for (final q in next.state.queue) q.id], [1, 2]);
+  });
 
   test('response time stops at reveal, not at Next (F-05)', () async {
     await seedQuestions(2);
@@ -223,10 +266,12 @@ void main() {
 
   test('a finished session appears in the history (O-05)', () async {
     await seedQuestions(1);
-    final notifier = await startSession(MutableClock(start));
+    final clock = MutableClock(start);
+    final notifier = await startSession(clock);
     // A wrong answer comes back once, then the learning steps run out.
     for (final correct in [false, true, true]) {
       await notifier.reveal(correct, selectedIndices: [0]);
+      clock.advance(const Duration(minutes: 10));
       await notifier.answer();
     }
 
@@ -483,6 +528,20 @@ void main() {
         expect((await db.select(db.sessions).getSingle()).state, 'finished');
       },
     );
+
+    test('brings back a step that fell due in between', () async {
+      await seedQuestions(3);
+      final before = await startSession(clock);
+      await before.reveal(true, selectedIndices: [0]);
+      await before.answer();
+      expect(before.state.queue, hasLength(3));
+
+      clock.advance(const Duration(minutes: 11));
+      final after = await resume();
+      expect(after.state.currentQuestion?.id, 2);
+      expect([for (final q in after.state.queue) q.id], [1, 2, 3, 1]);
+      expect(after.state.totalQuestions, 3);
+    });
 
     test('keeps its place when a pack update hid questions (O-03)', () async {
       await seedQuestions(5);

@@ -46,16 +46,17 @@ class NotificationEngine {
     );
   }
 
-  static Future<void>? _timezonesReady;
+  static bool _timezonesLoaded = false;
 
-  /// Loads the time-zone database and the device zone, once. Scheduling
-  /// awaits it, so a schedule made right after launch can't run before the
-  /// zone is known (audit F-18).
-  static Future<void> initializeTimezones() =>
-      _timezonesReady ??= _initializeTimezones();
-
-  static Future<void> _initializeTimezones() async {
-    tz.initializeTimeZones();
+  /// Loads the time-zone database, once, and the device zone, which can change
+  /// while the app runs: on a journey, for one. Scheduling awaits it, so a
+  /// schedule made right after launch can't run before the zone is known
+  /// (audit F-18).
+  static Future<void> initializeTimezones() async {
+    if (!_timezonesLoaded) {
+      tz.initializeTimeZones();
+      _timezonesLoaded = true;
+    }
     try {
       final timeZoneInfo = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(timeZoneInfo.identifier));

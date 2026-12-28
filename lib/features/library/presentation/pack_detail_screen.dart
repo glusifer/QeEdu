@@ -28,7 +28,14 @@ class PackDetailScreen extends ConsumerWidget {
       data: (packs) {
         final pack = packs.where((p) => p.id == packId).firstOrNull;
         if (pack == null) {
-          return const Scaffold();
+          return Scaffold(
+            appBar: QeAppBar(title: context.l10n.library),
+            body: QeEmptyState(
+              icon: Icons.inventory_2_outlined,
+              title: context.l10n.packNotFound,
+              hint: context.l10n.packNotFoundHint,
+            ),
+          );
         }
 
         return Scaffold(

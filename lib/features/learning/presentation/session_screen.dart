@@ -146,10 +146,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       return Scaffold(
         appBar: AppBar(title: Text(context.l10n.allCaughtUp)),
         body: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24.0),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(
                   Icons.check_circle_outline,
@@ -159,6 +158,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                 const SizedBox(height: 16),
                 Text(
                   context.l10n.noScheduledReviews,
+                  textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),

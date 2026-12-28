@@ -649,7 +649,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPacksInstalledHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap the upload button to import a CSV pack.'**
+  /// **'Tap the button below to import a CSV pack.'**
   String get noPacksInstalledHint;
 
   /// No description provided for @noPacksMatchYourSearch.
@@ -759,6 +759,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chapter not found'**
   String get chapterNotFound;
+
+  /// No description provided for @packNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack not found'**
+  String get packNotFound;
+
+  /// No description provided for @packNotFoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have been deleted.'**
+  String get packNotFoundHint;
 
   /// No description provided for @chapterIntro.
   ///
@@ -1503,6 +1515,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maximum interval'**
   String get maximumInterval;
+
+  /// No description provided for @noLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get noLimit;
 
   /// No description provided for @daysCount.
   ///

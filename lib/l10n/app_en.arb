@@ -111,7 +111,7 @@
   "collections": "Collections",
   "searchPacks": "Search Packs",
   "noPacksInstalled": "No Packs Installed",
-  "noPacksInstalledHint": "Tap the upload button to import a CSV pack.",
+  "noPacksInstalledHint": "Tap the button below to import a CSV pack.",
   "noPacksMatchYourSearch": "No packs match your search.",
   "errorWithDetails": "Error: {error}",
   "@errorWithDetails": {
@@ -164,6 +164,8 @@
   },
   "chapterDetail": "Chapter Detail",
   "chapterNotFound": "Chapter not found",
+  "packNotFound": "Pack not found",
+  "packNotFoundHint": "It may have been deleted.",
   "chapterIntro": "Chapter Intro",
   "summary": "Summary",
   "keyPoints": "Key Points",
@@ -472,6 +474,7 @@
   },
   "fastAnswerThreshold": "Fast-answer threshold",
   "maximumInterval": "Maximum interval",
+  "noLimit": "No limit",
   "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
   "@daysCount": {
     "placeholders": {

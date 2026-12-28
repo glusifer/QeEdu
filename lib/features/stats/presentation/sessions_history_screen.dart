@@ -137,49 +137,61 @@ class _SessionCard extends StatelessWidget {
               const SizedBox(height: 12),
 
               // ── Stat row ───────────────────────────────────────────
-              Row(
-                children: [
-                  // Score
-                  _StatChip(
-                    icon: Icons.check_circle_outline_rounded,
-                    label: '$correct/$answered',
-                    color: theme.colorScheme.onSurface,
-                  ),
-                  const SizedBox(width: 12),
-                  // Accuracy
-                  _StatChip(
-                    icon: Icons.percent_rounded,
-                    label: accuracy.toStringAsFixed(1),
-                    color: accuracyColor,
-                    bold: true,
-                  ),
-                  const SizedBox(width: 12),
-                  // Duration
-                  _StatChip(
-                    icon: Icons.timer_outlined,
-                    label: formatDuration(context.l10n, duration),
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const Spacer(),
-                  // XP badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+              // The XP, and then the numbers, go to a new line when the text
+              // is large.
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 6,
+                  spacing: 12,
+                  children: [
+                    Wrap(
+                      runSpacing: 6,
+                      spacing: 12,
+                      children: [
+                        // Score
+                        _StatChip(
+                          icon: Icons.check_circle_outline_rounded,
+                          label: '$correct/$answered',
+                          color: theme.colorScheme.onSurface,
+                        ),
+                        // Accuracy
+                        _StatChip(
+                          icon: Icons.percent_rounded,
+                          label: accuracy.toStringAsFixed(1),
+                          color: accuracyColor,
+                          bold: true,
+                        ),
+                        // Duration
+                        _StatChip(
+                          icon: Icons.timer_outlined,
+                          label: formatDuration(context.l10n, duration),
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ],
                     ),
-                    decoration: BoxDecoration(
-                      color: colors.qeXp.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      context.l10n.xpGainedBadge(session.xpEarned),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colors.qeXp,
-                        fontWeight: FontWeight.bold,
+                    // XP badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.qeXp.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        context.l10n.xpGainedBadge(session.xpEarned),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.qeXp,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

@@ -326,7 +326,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noPacksInstalledHint =>
-      'Нажмите кнопку загрузки, чтобы импортировать CSV-набор.';
+      'Нажмите кнопку внизу, чтобы импортировать CSV-набор.';
 
   @override
   String get noPacksMatchYourSearch => 'Нет наборов, соответствующих запросу.';
@@ -389,6 +389,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chapterNotFound => 'Глава не найдена';
+
+  @override
+  String get packNotFound => 'Набор не найден';
+
+  @override
+  String get packNotFoundHint => 'Возможно, он был удалён.';
 
   @override
   String get chapterIntro => 'Введение к главе';
@@ -884,6 +890,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get maximumInterval => 'Максимальный интервал';
+
+  @override
+  String get noLimit => 'Без ограничений';
 
   @override
   String daysCount(int count) {

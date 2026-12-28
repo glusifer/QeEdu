@@ -42,6 +42,7 @@ class QeSREngine {
         state: next,
         grade: grade,
         now: now,
+        questionUid: questionUid,
         isRelearning: next.srsState == SrsState.relearning,
       );
     } else {
@@ -58,6 +59,7 @@ class QeSREngine {
     required ReviewSnapshot state,
     required Grade grade,
     required DateTime now,
+    required String questionUid,
     required bool isRelearning,
   }) {
     final steps = _getSteps(isRelearning);
@@ -90,17 +92,10 @@ class QeSREngine {
           dueAt: _stepDueAt(steps[nextStep], now),
         );
       } else {
-        // Graduate. intervalBeforeLapse isn't persisted between answers, but
-        // intervalDays stays untouched during relearning (spec §13.5), so it
-        // holds the same value.
-        final rawInterval = isRelearning
-            ? _round(
-                (state.intervalBeforeLapse ?? state.intervalDays) *
-                    config.lapseIntervalFactor,
-              )
+        // Graduate
+        final interval = isRelearning
+            ? _intervalAfterLapse(state, questionUid)
             : config.graduatingIntervalDays;
-
-        final interval = rawInterval.clamp(1, config.maxIntervalDays).toInt();
 
         return state.copyWith(
           srsState: SrsState.review,
@@ -113,18 +108,9 @@ class QeSREngine {
 
     if (grade == Grade.easy) {
       // Graduate immediately
-      final rawInterval = isRelearning
-          ? _round(
-              (state.intervalBeforeLapse ?? state.intervalDays) *
-                  config.lapseIntervalFactor,
-            )
+      final interval = isRelearning
+          ? _intervalAfterLapse(state, questionUid, atLeast: 2)
           : config.easyGraduateIntervalDays;
-
-      // Min 2 days for relearning easy graduation per spec implies we should at least check this
-      final minInterval = isRelearning ? 2 : 1;
-      final interval = rawInterval
-          .clamp(minInterval, config.maxIntervalDays)
-          .toInt();
 
       final ease = (state.ease + config.easeBonusEasy).clamp(
         config.minEase,
@@ -177,11 +163,19 @@ class QeSREngine {
       }
     }
 
-    double ease = state.ease;
+    // The new ease, within its limits, is the one the interval grows by
+    // (spec §13.6.3).
+    final ease =
+        (state.ease +
+                switch (grade) {
+                  Grade.hard => config.easePenaltyHard,
+                  Grade.easy => config.easeBonusEasy,
+                  _ => 0,
+                })
+            .clamp(config.minEase, config.maxEase);
     int rawInterval = effectiveInterval;
 
     if (grade == Grade.hard) {
-      ease += config.easePenaltyHard;
       rawInterval = _max(
         state.intervalDays + 1,
         _round(effectiveInterval * config.hardIntervalFactor),
@@ -193,24 +187,13 @@ class QeSREngine {
         _round(effectiveInterval * ease),
       );
     } else if (grade == Grade.easy) {
-      ease += config.easeBonusEasy;
       rawInterval = _max(
         state.intervalDays + 2,
         _round(effectiveInterval * ease * config.easyBonus),
       );
     }
 
-    ease = ease.clamp(config.minEase, config.maxEase);
-
-    // Fuzz
-    int fuzzedInterval = rawInterval;
-    if (rawInterval >= 3) {
-      final hash = fnv1a32('$questionUid|$rawInterval');
-      final f = ((hash % 2001) - 1000) / 1000.0;
-      fuzzedInterval = rawInterval + _round(rawInterval * config.fuzzPct * f);
-    }
-
-    final interval = fuzzedInterval.clamp(1, config.maxIntervalDays).toInt();
+    final interval = _scheduledInterval(rawInterval, questionUid);
 
     return state.copyWith(
       ease: ease,
@@ -218,6 +201,36 @@ class QeSREngine {
       repetitions: state.repetitions + 1,
       dueAt: dueFrom(now, interval),
     );
+  }
+
+  /// The interval a relearned card goes on with. intervalBeforeLapse isn't
+  /// persisted between answers, but intervalDays stays untouched during
+  /// relearning (spec §13.5), so it holds the same value.
+  int _intervalAfterLapse(
+    ReviewSnapshot state,
+    String questionUid, {
+    int atLeast = 1,
+  }) => _scheduledInterval(
+    _max(
+      atLeast,
+      _round(
+        (state.intervalBeforeLapse ?? state.intervalDays) *
+            config.lapseIntervalFactor,
+      ),
+    ),
+    questionUid,
+  );
+
+  /// [rawInterval] with its fuzz, so that cards learned together don't stay
+  /// together, and capped (spec §13.6.3 ③ and ④).
+  int _scheduledInterval(int rawInterval, String questionUid) {
+    var interval = rawInterval;
+    if (rawInterval >= 3) {
+      final hash = fnv1a32('$questionUid|$rawInterval');
+      final f = ((hash % 2001) - 1000) / 1000.0;
+      interval += _round(rawInterval * config.fuzzPct * f);
+    }
+    return interval.clamp(1, config.maxIntervalDays);
   }
 
   /// Day-long steps fall due at the start of a day, like review intervals.
@@ -247,9 +260,15 @@ class QeSREngine {
 
   int _max(int a, int b) => a > b ? a : b;
 
+  /// Study days, which start at 04:00. In UTC, so a clock change can't shorten
+  /// the difference.
   int _daysBetween(DateTime from, DateTime to) {
-    final fromDay = DateTime(from.year, from.month, from.day);
-    final toDay = DateTime(to.year, to.month, to.day);
-    return toDay.difference(fromDay).inDays;
+    final fromDay = logicalDayStart(from);
+    final toDay = logicalDayStart(to);
+    return DateTime.utc(
+      toDay.year,
+      toDay.month,
+      toDay.day,
+    ).difference(DateTime.utc(fromDay.year, fromDay.month, fromDay.day)).inDays;
   }
 }
