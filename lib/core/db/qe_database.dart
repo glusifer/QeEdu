@@ -45,7 +45,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration {
@@ -54,9 +54,7 @@ class QeDatabase extends _$QeDatabase {
         await m.createAll();
         await _createFtsObjects(m);
         await _createNotesFtsObjects(m);
-        await customStatement(
-          'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_id ON staged_questions(batch_id);',
-        );
+        await _createStagedRowIndex();
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_hash ON staged_questions(batch_id, content_hash);',
         );
@@ -159,6 +157,13 @@ class QeDatabase extends _$QeDatabase {
           // Every import used to leave a second copy of its pack behind.
           await customStatement('DELETE FROM staged_questions');
         }
+        if (from < 12) {
+          // Schema v12: the new index does the old one's work too.
+          await customStatement(
+            'DROP INDEX IF EXISTS idx_staged_questions_batch_id',
+          );
+          await _createStagedRowIndex();
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
@@ -211,6 +216,13 @@ class QeDatabase extends _$QeDatabase {
 
   /// The unused space, in bytes, that [compact] acts on.
   static const compactFrom = 4 * 1024 * 1024;
+
+  /// An import reads its rows page by page in the order of the file. Without
+  /// this, every page sorts all the rows that are left.
+  Future<void> _createStagedRowIndex() => customStatement(
+    'CREATE INDEX IF NOT EXISTS idx_staged_questions_batch_row '
+    'ON staged_questions(batch_id, row_no)',
+  );
 
   /// Without these, opening a pack or a chapter reads every question, and
   /// deleting a question reads every row that could point at it.

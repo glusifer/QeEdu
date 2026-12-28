@@ -5,6 +5,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v10.dart' as v10;
+import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v9.dart' as v9;
 
 /// Upgrades a real v1 database (built from drift_schemas/drift_schema_v1.json)
@@ -206,6 +207,48 @@ void main() {
     expect(attachment.place, 'question');
     expect(attachment.width, isNull);
     expect((await db.select(db.reviewStates).getSingle()).intervalDays, 12);
+
+    final fresh = sqlite3.openInMemory();
+    final freshDb = QeDatabase.forTesting(NativeDatabase.opened(fresh));
+    await freshDb.customSelect('SELECT 1').get();
+    expect(describe(raw), describe(fresh));
+    await freshDb.close();
+    await db.close();
+  });
+
+  test('v11 database reads the pages of an import by index', () async {
+    final raw = sqlite3.openInMemory();
+    final old = v11.DatabaseAtV11(
+      NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+    );
+    await old.customSelect('SELECT 1').get();
+    raw.execute('''
+      CREATE INDEX idx_staged_questions_batch_id ON staged_questions(batch_id);
+      INSERT INTO import_batches (id, source_type, source_name, pack_uid,
+                                  state, created_at)
+      VALUES (1, 'csv', 'pack.csv', 'pack-1', 'staged', 0);
+      INSERT INTO staged_questions (batch_id, row_no, canonical_json,
+                                    content_hash, validation_json, "action")
+      VALUES (1, 1, '{}', 'h', '[]', 'add');
+    ''');
+    await old.close();
+
+    final db = QeDatabase.forTesting(NativeDatabase.opened(raw));
+    expect(await db.select(db.stagedQuestions).get(), hasLength(1));
+    expect(
+      objects(raw, 'index'),
+      isNot(contains('idx_staged_questions_batch_id')),
+    );
+
+    // The query of DiffService.walk: found and sorted by the index.
+    final plan = raw
+        .select(
+          'EXPLAIN QUERY PLAN SELECT * FROM staged_questions '
+          'WHERE batch_id = 1 AND row_no > 500 ORDER BY row_no LIMIT 500',
+        )
+        .map((r) => r['detail'] as String)
+        .single;
+    expect(plan, contains('idx_staged_questions_batch_row'));
 
     final fresh = sqlite3.openInMemory();
     final freshDb = QeDatabase.forTesting(NativeDatabase.opened(fresh));

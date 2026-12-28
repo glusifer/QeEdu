@@ -187,7 +187,7 @@ void main() {
           .customSelect("SELECT name FROM sqlite_master WHERE type='index'")
           .get();
       final indexNames = indexes.map((r) => r.read<String>('name')).toList();
-      expect(indexNames, contains('idx_staged_questions_batch_id'));
+      expect(indexNames, contains('idx_staged_questions_batch_row'));
       expect(indexNames, contains('idx_staged_questions_batch_hash'));
 
       await db.close();
