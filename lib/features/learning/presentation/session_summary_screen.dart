@@ -427,13 +427,19 @@ class _QuestionReviewCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: borderColor),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(options[i], style: theme.textTheme.bodyMedium),
-                  ),
-                  ?trailingWidget,
-                ],
+              // The label goes under an answer that leaves it no room.
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    Text(options[i], style: theme.textTheme.bodyMedium),
+                    ?trailingWidget,
+                  ],
+                ),
               ),
             );
           }),

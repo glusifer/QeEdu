@@ -426,6 +426,62 @@ void main() {
     },
   );
 
+  testWidgets('the summary leaves room for the answers at 200 % text', (
+    tester,
+  ) async {
+    await pumpOnPhone(
+      tester,
+      const SessionSummaryScreen(
+        totalQuestions: 1,
+        correctAnswers: 0,
+        finalXp: 10,
+        currentStreak: 1,
+        previousXp: 0,
+        userResponses: [
+          QuestionReviewItem(
+            question: Question(
+              id: 1,
+              packId: 1,
+              topicId: 1,
+              questionUid: 'q1',
+              contentHash: 'hash',
+              qtype: 'single',
+              stem: 'What is API 570?',
+              optionsJson: '["Piping Code","Vessel Code","Tank Code"]',
+              correctJson: '[0]',
+              explanation: '',
+              reference: '',
+              subtopic: '',
+              difficulty: 1,
+              tags: '',
+              mediaJson: '[]',
+              isActive: true,
+            ),
+            isCorrect: false,
+            selectedIndices: [1],
+            responseMs: 2500,
+          ),
+        ],
+        isSingleRun: true,
+      ),
+      overrides: [
+        achievementEngineProvider.overrideWithValue(
+          AchievementEngine(db, const SystemClock()),
+        ),
+      ],
+      textScale: 2,
+      locale: const Locale('ru'),
+    );
+    await tester.pumpAndSettle();
+    for (final answer in ['Piping Code', 'Vessel Code']) {
+      expect(
+        tester.getSize(find.text(answer, skipOffstage: false)).width,
+        greaterThan(150),
+        reason: answer,
+      );
+    }
+  });
+
   testWidgets(
     'SessionSummaryScreen renders original clean summary when isSingleRun is false',
     (tester) async {
