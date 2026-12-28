@@ -307,6 +307,28 @@ void main() {
     expect([for (final row in log) row.responseMs], [5000, 6000]);
   });
 
+  test('listening to a word is not response time', () async {
+    await seedQuestions(2);
+    final clock = MutableClock(start);
+    final notifier = await startSession(clock);
+
+    clock.advance(const Duration(seconds: 2));
+    notifier.pauseTimer(PauseReason.speech);
+    clock.advance(const Duration(seconds: 8));
+    notifier.resumeTimer(PauseReason.speech);
+    clock.advance(const Duration(seconds: 3));
+    await notifier.reveal(true, selectedIndices: [0]);
+    // The word is cut off by going on, so its end is never reported.
+    notifier.pauseTimer(PauseReason.speech);
+    await notifier.answer();
+
+    clock.advance(const Duration(seconds: 6));
+    await notifier.reveal(true, selectedIndices: [0]);
+
+    final log = await db.select(db.reviewLog).get();
+    expect([for (final row in log) row.responseMs], [5000, 6000]);
+  });
+
   test(
     'a stored response time is at most two minutes (spec §13.4.2)',
     () async {

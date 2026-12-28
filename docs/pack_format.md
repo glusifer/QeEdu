@@ -143,3 +143,12 @@ Pack export (FR-1.8) writes canonical QE-CSV/1: metadata block (known keys, curr
 
 ---
 
+## 12.12 Pronunciation
+
+A pack needs no sound files: the app finds the English words of a card and says them with the phone's own voice, British if there is one. Words are always read as English, whatever `language` says.
+
+- **In the question:** a word or phrase of up to four words, one per line. A transcription between slashes or square brackets, text in round brackets and a translation are left out: `knife /naɪf/` says "knife". With a transcription, or in a word added by hand, a phrase can be longer.
+- **In the answer:** if the question has another alphabet or a gap (`___`) and no English word, the right answer is said instead, and only after answering.
+- **Not at all:** ordinary questions, and true or false statements.
+
+The voice doesn't read the transcription. Words with two pronunciations, such as "read" or "live", may be said the other way.

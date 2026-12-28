@@ -78,7 +78,9 @@ void main() {
 
     app.read(routerProvider).go('/session');
     await settleDb(tester);
-    expect(find.text('bridge'), findsOneWidget);
+    expect(find.widgetWithText(SelectableText, 'bridge'), findsOneWidget);
+    // It can be heard, like any word (docs/pack_format.md, section 12.12).
+    expect(find.widgetWithText(FilledButton, 'bridge'), findsOneWidget);
     // Its own answer, the other word's, and the one all seeded questions have.
     final choices = {
       for (final t in tester.widgetList<QeOptionTile>(

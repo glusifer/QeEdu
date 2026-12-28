@@ -15,6 +15,8 @@ import 'package:qe_edu/features/media/presentation/own_media_sheet.dart';
 import 'package:qe_edu/features/media/presentation/question_media.dart';
 import 'package:qe_edu/features/notes/data/notes_repository.dart';
 import 'package:qe_edu/features/notes/presentation/note_editor_sheet.dart';
+import 'package:qe_edu/features/speech/domain/card_words.dart';
+import 'package:qe_edu/features/speech/presentation/word_sounds.dart';
 
 import 'qe_option_tile.dart';
 
@@ -36,6 +38,9 @@ class QuestionCard extends ConsumerStatefulWidget {
   /// A video plays or a picture fills the screen, or that ended.
   final ValueChanged<bool>? onWatching;
 
+  /// A word is being said, or that ended.
+  final ValueChanged<bool>? onListening;
+
   const QuestionCard({
     super.key,
     required this.question,
@@ -46,6 +51,7 @@ class QuestionCard extends ConsumerStatefulWidget {
     required this.onReveal,
     required this.onNext,
     this.onWatching,
+    this.onListening,
   });
 
   @override
@@ -186,6 +192,10 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
           textDirection: contentDirection(widget.question.stem),
           style: theme.textTheme.headlineSmall,
         ),
+        WordSounds(
+          words: questionWords(widget.question),
+          onListening: widget.onListening,
+        ),
         _media(MediaPlace.question),
         const SizedBox(height: 24),
         ...List.generate(_options.length, (uiIndex) {
@@ -253,6 +263,7 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                     ),
                   ],
                 ),
+                WordSounds(words: answerWords(widget.question)),
                 const SizedBox(height: 8),
                 Text(
                   widget.question.explanation.isNotEmpty

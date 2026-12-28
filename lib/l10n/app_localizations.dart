@@ -2859,6 +2859,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave'**
   String get discard;
+
+  /// No description provided for @listenToWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to “{word}”'**
+  String listenToWord(String word);
+
+  /// No description provided for @noEnglishVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no English voice it can use now.'**
+  String get noEnglishVoice;
+
+  /// No description provided for @noBritishVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no British voice, so you hear another English accent.'**
+  String get noBritishVoice;
+
+  /// No description provided for @mediaVolumeIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The media volume is off. Turn it up to hear the word.'**
+  String get mediaVolumeIsOff;
+
+  /// No description provided for @wordNotSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'The word couldn’t be played. Try again.'**
+  String get wordNotSaid;
+
+  /// No description provided for @voiceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice settings'**
+  String get voiceSettings;
 }
 
 class _AppLocalizationsDelegate

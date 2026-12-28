@@ -1708,4 +1708,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get discard => 'Verlassen';
+
+  @override
+  String listenToWord(String word) {
+    return '„$word“ anhören';
+  }
+
+  @override
+  String get noEnglishVoice =>
+      'Dieses Handy hat gerade keine nutzbare englische Stimme.';
+
+  @override
+  String get noBritishVoice =>
+      'Dieses Handy hat keine britische Stimme, daher hörst du einen anderen englischen Akzent.';
+
+  @override
+  String get mediaVolumeIsOff =>
+      'Die Medienlautstärke ist aus. Erhöhe sie, um das Wort zu hören.';
+
+  @override
+  String get wordNotSaid =>
+      'Das Wort konnte nicht abgespielt werden. Versuche es noch einmal.';
+
+  @override
+  String get voiceSettings => 'Stimmeinstellungen';
 }

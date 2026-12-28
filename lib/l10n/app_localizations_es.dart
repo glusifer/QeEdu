@@ -1710,4 +1710,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get discard => 'Salir';
+
+  @override
+  String listenToWord(String word) {
+    return 'Escuchar «$word»';
+  }
+
+  @override
+  String get noEnglishVoice =>
+      'Este teléfono no tiene ahora ninguna voz en inglés que pueda usar.';
+
+  @override
+  String get noBritishVoice =>
+      'Este teléfono no tiene voz británica, así que oyes otro acento inglés.';
+
+  @override
+  String get mediaVolumeIsOff =>
+      'El volumen multimedia está a cero. Súbelo para oír la palabra.';
+
+  @override
+  String get wordNotSaid =>
+      'No se pudo reproducir la palabra. Inténtalo de nuevo.';
+
+  @override
+  String get voiceSettings => 'Ajustes de voz';
 }

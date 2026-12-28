@@ -458,5 +458,11 @@
   "deleteWordHint": "Fortschritt und Notiz werden ebenfalls gelöscht.",
   "discardWordTitle": "Ohne Speichern verlassen?",
   "discardWordHint": "Deine Eingaben gehen verloren.",
-  "discard": "Verlassen"
+  "discard": "Verlassen",
+  "listenToWord": "„{word}“ anhören",
+  "noEnglishVoice": "Dieses Handy hat gerade keine nutzbare englische Stimme.",
+  "noBritishVoice": "Dieses Handy hat keine britische Stimme, daher hörst du einen anderen englischen Akzent.",
+  "mediaVolumeIsOff": "Die Medienlautstärke ist aus. Erhöhe sie, um das Wort zu hören.",
+  "wordNotSaid": "Das Wort konnte nicht abgespielt werden. Versuche es noch einmal.",
+  "voiceSettings": "Stimmeinstellungen"
 }

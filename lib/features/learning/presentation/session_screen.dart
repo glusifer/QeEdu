@@ -298,6 +298,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     onWatching: (watching) => watching
                         ? notifier.pauseTimer(PauseReason.media)
                         : notifier.resumeTimer(PauseReason.media),
+                    onListening: (listening) => listening
+                        ? notifier.pauseTimer(PauseReason.speech)
+                        : notifier.resumeTimer(PauseReason.speech),
                   ),
                 ),
               ),

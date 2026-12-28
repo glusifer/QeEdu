@@ -952,5 +952,12 @@
   "deleteWordHint": "Its progress and note are deleted too.",
   "discardWordTitle": "Leave without saving?",
   "discardWordHint": "What you typed will be lost.",
-  "discard": "Leave"
+  "discard": "Leave",
+  "listenToWord": "Listen to “{word}”",
+  "@listenToWord": {"placeholders": {"word": {"type": "String"}}},
+  "noEnglishVoice": "This phone has no English voice it can use now.",
+  "noBritishVoice": "This phone has no British voice, so you hear another English accent.",
+  "mediaVolumeIsOff": "The media volume is off. Turn it up to hear the word.",
+  "wordNotSaid": "The word couldn’t be played. Try again.",
+  "voiceSettings": "Voice settings"
 }

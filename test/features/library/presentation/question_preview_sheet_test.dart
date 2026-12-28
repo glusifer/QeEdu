@@ -4,25 +4,32 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/features/library/presentation/widgets/question_preview_sheet.dart';
+import 'package:qe_edu/features/speech/data/word_speaker.dart';
 
+import '../../../support/fake_speaker.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/study_db.dart';
 
 void main() {
   late QeDatabase db;
+  late FakeSpeaker speaker;
 
-  setUp(() => db = memoryDb());
+  setUp(() {
+    db = memoryDb();
+    speaker = FakeSpeaker();
+  });
   tearDown(() => db.close());
 
-  Future<QuestionWithTopic> question(WidgetTester tester) async =>
+  Future<QuestionWithTopic> question(WidgetTester tester, String? stem) async =>
       (await tester.runAsync(() async {
         await seedPack(db);
         await db
             .update(db.questions)
             .write(
-              const QuestionsCompanion(
-                optionsJson: Value('["Alpha","Beta","Gamma"]'),
-                correctJson: Value('[1]'),
+              QuestionsCompanion(
+                stem: Value.absentIfNull(stem),
+                optionsJson: const Value('["Alpha","Beta","Gamma"]'),
+                correctJson: const Value('[1]'),
               ),
             );
         return QuestionWithTopic(
@@ -35,8 +42,9 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(360, 780),
     double textScale = 1,
+    String? stem,
   }) async {
-    final qt = await question(tester);
+    final qt = await question(tester, stem);
     await pumpOnPhone(
       tester,
       Builder(
@@ -45,7 +53,10 @@ void main() {
           child: const Text('open'),
         ),
       ),
-      overrides: [dbProvider.overrideWithValue(db)],
+      overrides: [
+        dbProvider.overrideWithValue(db),
+        wordSpeakerProvider.overrideWithValue(speaker),
+      ],
       size: size,
       textScale: textScale,
     );
@@ -79,5 +90,16 @@ void main() {
       50,
       scrollable: find.byType(Scrollable).last,
     );
+  });
+
+  testWidgets('the preview says the words of a card, the answer too', (
+    tester,
+  ) async {
+    await open(tester, stem: 'бета');
+    await tester.tap(find.widgetWithText(FilledButton, 'Beta'));
+    await tester.pump();
+    expect(speaker.said, ['Beta']);
+    speaker.end();
+    await tester.pump();
   });
 }

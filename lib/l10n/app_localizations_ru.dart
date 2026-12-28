@@ -1734,4 +1734,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get discard => 'Выйти';
+
+  @override
+  String listenToWord(String word) {
+    return 'Прослушать «$word»';
+  }
+
+  @override
+  String get noEnglishVoice =>
+      'На телефоне нет английского голоса, который можно использовать сейчас.';
+
+  @override
+  String get noBritishVoice =>
+      'На телефоне нет британского голоса, поэтому звучит другой английский акцент.';
+
+  @override
+  String get mediaVolumeIsOff =>
+      'Громкость мультимедиа на нуле. Прибавьте звук, чтобы услышать слово.';
+
+  @override
+  String get wordNotSaid => 'Не удалось произнести слово. Попробуйте ещё раз.';
+
+  @override
+  String get voiceSettings => 'Настройки голоса';
 }

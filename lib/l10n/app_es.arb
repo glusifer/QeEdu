@@ -458,5 +458,11 @@
   "deleteWordHint": "También se eliminan su progreso y su nota.",
   "discardWordTitle": "¿Salir sin guardar?",
   "discardWordHint": "Se perderá lo que has escrito.",
-  "discard": "Salir"
+  "discard": "Salir",
+  "listenToWord": "Escuchar «{word}»",
+  "noEnglishVoice": "Este teléfono no tiene ahora ninguna voz en inglés que pueda usar.",
+  "noBritishVoice": "Este teléfono no tiene voz británica, así que oyes otro acento inglés.",
+  "mediaVolumeIsOff": "El volumen multimedia está a cero. Súbelo para oír la palabra.",
+  "wordNotSaid": "No se pudo reproducir la palabra. Inténtalo de nuevo.",
+  "voiceSettings": "Ajustes de voz"
 }

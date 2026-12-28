@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qe_edu/features/speech/data/word_speaker.dart';
 
 /// Static checks on the Android manifest (audit F-01, F-09).
 void main() {
@@ -67,5 +68,22 @@ void main() {
       File('$res/raw/keep.xml').readAsStringSync(),
       contains('@drawable/$name'),
     );
+  });
+
+  test('the app may use the voices of the phone', () {
+    // Android 11 and later hide them from apps that don't ask.
+    expect(manifest, contains('android.intent.action.TTS_SERVICE'));
+  });
+
+  test('WordSpeaker.kt answers with the names the app knows', () {
+    final kotlin = File(
+      'android/app/src/main/kotlin/com/qualityedify/qe_edu/WordSpeaker.kt',
+    ).readAsStringSync();
+    final names = SpeechOutcome.values.map((o) => o.name).toSet();
+    final sent = RegExp(
+      r'(?:finish|success)\((?:if \(it\.isBritish\) )?"(\w+)"'
+      r'(?: else "(\w+)")?\)',
+    ).allMatches(kotlin).expand((m) => [m[1], m[2]]).nonNulls.toSet();
+    expect(sent, names);
   });
 }

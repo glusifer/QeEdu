@@ -1675,4 +1675,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discard => 'Leave';
+
+  @override
+  String listenToWord(String word) {
+    return 'Listen to “$word”';
+  }
+
+  @override
+  String get noEnglishVoice =>
+      'This phone has no English voice it can use now.';
+
+  @override
+  String get noBritishVoice =>
+      'This phone has no British voice, so you hear another English accent.';
+
+  @override
+  String get mediaVolumeIsOff =>
+      'The media volume is off. Turn it up to hear the word.';
+
+  @override
+  String get wordNotSaid => 'The word couldn’t be played. Try again.';
+
+  @override
+  String get voiceSettings => 'Voice settings';
 }

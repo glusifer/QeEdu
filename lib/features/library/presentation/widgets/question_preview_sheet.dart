@@ -16,6 +16,8 @@ import 'package:qe_edu/features/learning/domain/choice_filler.dart';
 import 'package:qe_edu/features/media/domain/media_item.dart';
 import 'package:qe_edu/features/media/presentation/own_media_sheet.dart';
 import 'package:qe_edu/features/media/presentation/question_media.dart';
+import 'package:qe_edu/features/speech/domain/card_words.dart';
+import 'package:qe_edu/features/speech/presentation/word_sounds.dart';
 
 class QuestionPreviewSheet extends ConsumerWidget {
   final QuestionWithTopic questionWithTopic;
@@ -102,6 +104,8 @@ class QuestionPreviewSheet extends ConsumerWidget {
           const Divider(),
           const SizedBox(height: 8),
           Text(q.stem, style: theme.textTheme.bodyLarge),
+          // The preview marks the right answer, so nothing is given away.
+          WordSounds(words: [...questionWords(q), ...answerWords(q)]),
           QuestionMedia(
             questionId: q.id,
             mediaJson: q.mediaJson,
