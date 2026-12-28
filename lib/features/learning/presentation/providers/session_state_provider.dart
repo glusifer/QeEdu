@@ -7,7 +7,6 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/db/study_data_changes.dart';
 import 'package:qe_edu/core/db/tables.dart' show SessionRowState;
 import 'package:qe_edu/core/utils/clock.dart';
-import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
@@ -257,7 +256,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     ];
     final position = answered.length - _hiddenAnswered.length;
 
-    state = SessionState(
+    final resumed = SessionState(
       status: SessionStatus.answering,
       queue: [for (final id in ids) ?active[id]],
       currentIndex: position,
@@ -274,6 +273,7 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
       ).getSessionReviewItems(row.id),
       isSingleRun: row.singleRun,
     );
+    state = await _withDueSteps(resumed);
 
     if (position < state.queue.length) return;
     // The app closed between the last answer and "Next", or the remaining
@@ -441,10 +441,10 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     if (!state.isSingleRun) {
       if (outcome.next.srsState == SrsState.learning ||
           outcome.next.srsState == SrsState.relearning) {
-        // Steps due today come back in this session; the one-day step waits
-        // for tomorrow (spec §13.6.2).
+        // A step without a delay comes back after a few cards. The others
+        // wait until they are due (spec §13.6.2): see [_withDueSteps].
         if (outcome.next.dueAt != null &&
-            outcome.next.dueAt! < dueFrom(now, 1)) {
+            outcome.next.dueAt! <= now.millisecondsSinceEpoch) {
           final gap = config.sameSessionGapCards;
           final insertIndex = (state.currentIndex + 1 + gap)
               .clamp(0, updatedQueue.length)
@@ -509,19 +509,57 @@ class SessionStateNotifier extends StateNotifier<SessionState> {
     );
   }
 
+  /// [session] with the cards at its end whose next step fell due since they
+  /// were answered here, such as the 10-minute step (spec §13.10.5). Those
+  /// still waiting when it ends are the first of the next session.
+  Future<SessionState> _withDueSteps(SessionState session) async {
+    if (session.isSingleRun) return session;
+    final position = session.currentIndex;
+    final ahead = {for (final q in session.queue.skip(position)) q.id};
+    final answered = {
+      for (final q in session.queue.take(position))
+        if (!ahead.contains(q.id)) q.id: q,
+    };
+    final due =
+        await (db.select(db.reviewStates)
+              ..where(
+                (t) =>
+                    t.questionId.isIn(answered.keys) &
+                    t.srsState.isIn([
+                      SrsState.learning.name,
+                      SrsState.relearning.name,
+                    ]) &
+                    t.isSuspended.equals(false) &
+                    t.dueAt.isSmallerOrEqualValue(
+                      clock.now().millisecondsSinceEpoch,
+                    ),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.dueAt)]))
+            .get();
+    if (due.isEmpty) return session;
+    return session.copyWith(
+      queue: [
+        ...session.queue,
+        for (final row in due) answered[row.questionId]!,
+      ],
+    );
+  }
+
   Future<void> _advance(_SavedAnswer saved) async {
     final nextIndex = state.currentIndex + 1;
-    final next = state.copyWith(
-      queue: saved.queue,
-      currentIndex: nextIndex,
-      answeredCount: saved.answeredCount,
-      correctCount: saved.correctCount,
-      baseXpEarnedInSession: saved.baseXp,
-      userResponses: saved.responses,
+    final next = await _withDueSteps(
+      state.copyWith(
+        queue: saved.queue,
+        currentIndex: nextIndex,
+        answeredCount: saved.answeredCount,
+        correctCount: saved.correctCount,
+        baseXpEarnedInSession: saved.baseXp,
+        userResponses: saved.responses,
+      ),
     );
-    if (nextIndex >= saved.queue.length) {
+    if (nextIndex >= next.queue.length) {
       await _finish(next);
-    } else {
+    } else if (mounted) {
       // A video or a word of the question before may have been playing until
       // now.
       _pauses.removeAll([PauseReason.media, PauseReason.speech]);
