@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
@@ -11,6 +12,7 @@ import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/timezone.dart' show TZDateTime;
 
 import '../../support/study_db.dart';
 
@@ -94,6 +96,7 @@ class _RecordingPlugin implements FlutterLocalNotificationsPlugin {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late QeDatabase db;
   late SettingsService settings;
   late _RecordingPlugin plugin;
@@ -251,6 +254,22 @@ void main() {
       );
     },
   );
+
+  test('reminders follow the device to another time zone', () async {
+    const channel = MethodChannel('flutter_timezone');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await seedFresh(1);
+    final notifications = engine();
+
+    for (final zone in ['Asia/Baku', 'America/New_York']) {
+      messenger.setMockMethodCallHandler(channel, (_) async => zone);
+      await notifications.scheduleAllEnabled();
+      final daily = plugin.scheduled.where((s) => s.id == 1001).single;
+      expect((daily.when as TZDateTime).location.name, zone);
+    }
+  });
 
   test('an unsupported device locale falls back to English', () async {
     await seedFresh(1);
