@@ -82,7 +82,11 @@ class BackupService {
   }) async {
     try {
       final zipPath = await createBackupArchive();
-      await saveBackupToFolder(zipPath, folder);
+      try {
+        await saveBackupToFolder(zipPath, folder);
+      } finally {
+        await File(zipPath).delete();
+      }
       await pruneOldest(folder, keepN);
       await recordBackupResult(ok: true);
       return true;
@@ -148,7 +152,10 @@ class BackupService {
       await dir.create(recursive: true);
     }
     final dest = p.join(folderPath, p.basename(zipPath));
-    await File(zipPath).copy(dest);
+    // Under its real name only once complete: half a copy would count as the
+    // newest backup, and push out a good one.
+    final part = await File(zipPath).copy('$dest.part');
+    await part.rename(dest);
   }
 
   /// Lists `.qebackup` files in [folderPath], newest first.
@@ -183,9 +190,29 @@ class BackupService {
     }
   }
 
+  /// Deletes what earlier backups left in the temporary folder: archives that
+  /// were shared (the receiving app may read them for a while, so nothing
+  /// knows when to delete them) and work folders of interrupted runs. Each is
+  /// as large as all study data (audit C-33).
+  Future<void> _deleteLeftovers(Directory tempDir) async {
+    final yesterday = _clock.now().subtract(const Duration(days: 1));
+    final ours = RegExp(r'^(qe_\d+\.qebackup|(backup|restore)_\d+)$');
+    await for (final entry in tempDir.list()) {
+      if (!ours.hasMatch(p.basename(entry.path))) continue;
+      try {
+        if ((await entry.stat()).modified.isBefore(yesterday)) {
+          await entry.delete(recursive: true);
+        }
+      } on FileSystemException {
+        // Android clears this folder too, when space runs low.
+      }
+    }
+  }
+
   /// Creates a .qebackup ZIP in a temporary directory and returns the path.
   Future<String> createBackupArchive() async {
     final tempDir = this.tempDir ?? await getTemporaryDirectory();
+    await _deleteLeftovers(tempDir);
     final backupId = _clock.now().millisecondsSinceEpoch;
     final workDir = Directory(p.join(tempDir.path, 'backup_$backupId'));
     await workDir.create();

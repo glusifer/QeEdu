@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_engine.dart';
 import 'package:qe_edu/features/gamification/domain/streak_engine.dart';
+import 'package:qe_edu/features/learning/domain/learning_providers.dart';
 
 /// Provides the AchievementEngine.
 final achievementEngineProvider = Provider<AchievementEngine>((ref) {

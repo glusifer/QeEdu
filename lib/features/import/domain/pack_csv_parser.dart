@@ -9,7 +9,7 @@ import 'validation_finding.dart';
 
 class PackCsvParser {
   static const int _maxFileSize = 25 * 1024 * 1024; // 25 MB
-  static const int _maxRows = 50000;
+  static const int _maxQuestions = 50000;
 
   final PackValidator _validator = PackValidator();
   final List<ParsedQuestion> _questions = [];
@@ -19,7 +19,7 @@ class PackCsvParser {
 
   Future<ParsedPack> parseString(String csvContent) async {
     // Basic limit
-    if (utf8.encode(csvContent).length > _maxFileSize) {
+    if (_utf8Length(csvContent) > _maxFileSize) {
       _validator.addError(FindingCode.e021, custom: 'Exceeds 25 MB');
       return _buildResult();
     }
@@ -39,53 +39,50 @@ class PackCsvParser {
     }
 
     // Check delimiter by looking at first non-# line
-    String delimiter = ',';
-    final lines = const LineSplitter().convert(sanitizedContent);
-    String? headerLine;
-    for (final line in lines) {
-      if (!line.startsWith('#')) {
-        headerLine = line;
-        break;
-      }
-    }
+    final headerLine = _firstLine(sanitizedContent);
 
-    if (headerLine == null || headerLine.trim().isEmpty) {
+    if (headerLine.trim().isEmpty) {
       _validator.addError(FindingCode.e008);
       return _buildResult();
     }
 
-    if (headerLine.contains(';') && !headerLine.contains(',')) {
-      delimiter = ';';
-      _validator.addWarning(FindingCode.w001);
-    }
+    final semicolons = headerLine.contains(';') && !headerLine.contains(',');
+    if (semicolons) _validator.addWarning(FindingCode.w001);
+    final delimiter = semicolons ? ';' : ',';
 
-    // Replace \r\n with \n to simplify
-    final normalizedContent = sanitizedContent.replaceAll('\r\n', '\n');
-    final List<List<dynamic>> rows = Csv(
+    final rows = Csv(
       lineDelimiter: '\n',
-      fieldDelimiter: ',',
-    ).decode(normalizedContent);
-    // Re-run with correct delimiter
-    final finalRows = delimiter == ';'
-        ? Csv(
-            lineDelimiter: '\n',
-            fieldDelimiter: ';',
-          ).decode(normalizedContent)
-        : rows;
+      fieldDelimiter: delimiter,
+    ).decode(sanitizedContent.replaceAll('\r\n', '\n'));
 
-    if (finalRows.isEmpty) {
+    if (rows.isEmpty) {
       _validator.addError(FindingCode.e008);
       return _buildResult();
     }
 
-    if (finalRows.length > _maxRows) {
-      _validator.addError(FindingCode.e021, custom: 'Exceeds 50k rows');
-      return _buildResult();
-    }
-
-    _processRows(finalRows, delimiter);
+    _processRows(rows, delimiter);
 
     return _buildResult();
+  }
+
+  /// The size of [text] as a file. Encoding a large one only to measure it
+  /// costs as much memory again, so that is left for the unclear cases: a
+  /// character takes one to three bytes.
+  static int _utf8Length(String text) =>
+      text.length > _maxFileSize || text.length * 3 <= _maxFileSize
+      ? text.length
+      : utf8.encode(text).length;
+
+  /// The first line that isn't a # line, or an empty text.
+  static String _firstLine(String content) {
+    var start = 0;
+    while (content.startsWith('#', start)) {
+      final end = content.indexOf('\n', start);
+      if (end == -1) return '';
+      start = end + 1;
+    }
+    final end = content.indexOf('\n', start);
+    return content.substring(start, end == -1 ? null : end);
   }
 
   void _processRows(List<List<dynamic>> rows, String delimiter) {
@@ -114,6 +111,11 @@ class PackCsvParser {
 
         _validateMetadata(metaDict);
         _validateHeaders(headers, physicalLine);
+        // The # lines and the header are not questions (N-01).
+        if (rows.length - physicalLine > _maxQuestions) {
+          _validator.addError(FindingCode.e021, custom: 'Exceeds 50k rows');
+          return;
+        }
         continue;
       }
 

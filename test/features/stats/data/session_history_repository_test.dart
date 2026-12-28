@@ -73,32 +73,32 @@ void main() {
 
   tearDown(() async => database.close());
 
-  // ── getCompletedSessions ─────────────────────────────────────────────────
-  group('getCompletedSessions', () {
-    test('returns only completed sessions', () async {
-      await insertSession(state: 'completed', startedAt: 1000, endedAt: 2000);
+  // ── getFinishedSessions ─────────────────────────────────────────────────
+  group('getFinishedSessions', () {
+    test('returns only finished sessions', () async {
+      await insertSession(state: 'finished', startedAt: 1000, endedAt: 2000);
       await insertSession(state: 'active', startedAt: 3000);
-      await insertSession(state: 'completed', startedAt: 4000, endedAt: 5000);
+      await insertSession(state: 'finished', startedAt: 4000, endedAt: 5000);
 
-      final sessions = await repo.getCompletedSessions();
+      final sessions = await repo.getFinishedSessions();
       expect(sessions.length, 2);
-      expect(sessions.every((s) => s.state == 'completed'), isTrue);
+      expect(sessions.every((s) => s.state == 'finished'), isTrue);
     });
 
     test('returns sessions ordered newest first', () async {
-      await insertSession(state: 'completed', startedAt: 1000, endedAt: 1500);
-      await insertSession(state: 'completed', startedAt: 5000, endedAt: 5500);
-      await insertSession(state: 'completed', startedAt: 3000, endedAt: 3500);
+      await insertSession(state: 'finished', startedAt: 1000, endedAt: 1500);
+      await insertSession(state: 'finished', startedAt: 5000, endedAt: 5500);
+      await insertSession(state: 'finished', startedAt: 3000, endedAt: 3500);
 
-      final sessions = await repo.getCompletedSessions();
+      final sessions = await repo.getFinishedSessions();
       expect(sessions[0].startedAt, 5000);
       expect(sessions[1].startedAt, 3000);
       expect(sessions[2].startedAt, 1000);
     });
 
-    test('returns empty list when no completed sessions', () async {
+    test('returns empty list when no finished sessions', () async {
       await insertSession(state: 'active', startedAt: 1000);
-      final sessions = await repo.getCompletedSessions();
+      final sessions = await repo.getFinishedSessions();
       expect(sessions, isEmpty);
     });
   });
@@ -111,7 +111,7 @@ void main() {
       final qId = await insertQuestion(packId, topicId);
 
       final sessionId = await insertSession(
-        state: 'completed',
+        state: 'finished',
         startedAt: 1000,
         endedAt: 2000,
       );
@@ -163,7 +163,7 @@ void main() {
           );
 
       final sessionId = await insertSession(
-        state: 'completed',
+        state: 'finished',
         startedAt: 1000,
         endedAt: 3000,
       );
@@ -209,20 +209,20 @@ void main() {
   group('durationMs', () {
     test('returns endedAt - startedAt when endedAt present', () async {
       final id = await insertSession(
-        state: 'completed',
+        state: 'finished',
         startedAt: 1000,
         endedAt: 5500,
       );
-      final session = (await repo.getCompletedSessions()).firstWhere(
+      final session = (await repo.getFinishedSessions()).firstWhere(
         (s) => s.id == id,
       );
       expect(SessionHistoryRepository.durationMs(session), 4500);
     });
 
     test('returns null when endedAt is null', () async {
-      final id = await insertSession(state: 'completed', startedAt: 1000);
-      // Manually fetch since getCompletedSessions only returns completed
-      final sessions = await repo.getCompletedSessions();
+      final id = await insertSession(state: 'finished', startedAt: 1000);
+      // Manually fetch since getFinishedSessions only returns finished
+      final sessions = await repo.getFinishedSessions();
       final session = sessions.firstWhere((s) => s.id == id);
       expect(SessionHistoryRepository.durationMs(session), isNull);
     });

@@ -41,3 +41,17 @@ int dueFrom(DateTime day, int n) {
   final targetLocal = DateTime(start.year, start.month, start.day + n, 4, 0, 0);
   return targetLocal.millisecondsSinceEpoch;
 }
+
+/// The ISO 8601 week of [date], such as `2026-W01`. A week belongs to the
+/// year its Thursday is in, so the last days of December can be in week 1.
+String isoWeekKey(DateTime date) {
+  // UTC, so a clock change can't shorten the difference.
+  final thursday = DateTime.utc(
+    date.year,
+    date.month,
+    date.day + DateTime.thursday - date.weekday,
+  );
+  final dayOfYear = thursday.difference(DateTime.utc(thursday.year)).inDays;
+  final week = (dayOfYear ~/ 7 + 1).toString().padLeft(2, '0');
+  return '${thursday.year}-W$week';
+}

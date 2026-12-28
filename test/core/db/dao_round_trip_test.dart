@@ -78,9 +78,14 @@ void main() {
       ),
     );
 
-    final questions = await questionsDao.watchQuestionsForPack(packId).first;
-    expect(questions.length, 1);
-    expect(questions.first.questionUid, 'q-1');
+    final questions = await questionsDao
+        .watchPage(
+          (packId: packId, topicId: null, qtype: null),
+          limit: 10,
+          offset: 0,
+        )
+        .first;
+    expect(questions.single.question.questionUid, 'q-1');
   });
 
   test('WAL + FK pragmas verified', () async {
@@ -227,7 +232,7 @@ void main() {
   );
 
   test(
-    'getCustomPracticeCards respects includeNew and remainingNew cap',
+    'getCustomPracticeCards serves new questions only with includeNew',
     () async {
       final packId = await database.packsDao.insertPack(
         PacksCompanion.insert(
@@ -265,19 +270,19 @@ void main() {
             ),
           );
 
-      // Case 1: remainingNew = 0, includeNew = false -> fresh card ignored
+      // Case 1: includeNew = false -> fresh card ignored
       final resWithoutNew = await database.learningDao.getCustomPracticeCards(
         10,
-        0,
+        dueBeforeMs: 0,
         packId: packId,
         includeNew: false,
       );
       expect(resWithoutNew, isEmpty);
 
-      // Case 2: remainingNew = 0, includeNew = true -> fresh card served
+      // Case 2: includeNew = true -> fresh card served
       final resWithNew = await database.learningDao.getCustomPracticeCards(
         10,
-        0,
+        dueBeforeMs: 0,
         packId: packId,
         includeNew: true,
       );

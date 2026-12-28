@@ -7,25 +7,30 @@ import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
+import 'package:qe_edu/features/collections/presentation/collections_screen.dart';
 import 'package:qe_edu/features/library/presentation/widgets/question_preview_sheet.dart';
 import 'package:qe_edu/features/library/presentation/widgets/question_row.dart';
 
 class CollectionDetailScreen extends ConsumerWidget {
   final int collectionId;
-  final String title;
 
-  const CollectionDetailScreen({
-    super.key,
-    required this.collectionId,
-    required this.title,
-  });
+  const CollectionDetailScreen({super.key, required this.collectionId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final questionsAsync = ref.watch(collectionQuestionsProvider(collectionId));
 
+    final collection = ref
+        .watch(collectionsStreamProvider)
+        .valueOrNull
+        ?.where((c) => c.collection.id == collectionId)
+        .firstOrNull
+        ?.collection;
+
     return Scaffold(
-      appBar: QeAppBar(title: title),
+      appBar: QeAppBar(
+        title: collection == null ? '' : collectionName(context, collection),
+      ),
       body: questionsAsync.when(
         data: (questions) {
           if (questions.isEmpty) {
@@ -43,12 +48,7 @@ class CollectionDetailScreen extends ConsumerWidget {
               final qt = questions[index];
               return QuestionRow(
                 questionWithTopic: qt,
-                onTap: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (context) =>
-                      QuestionPreviewSheet(questionWithTopic: qt),
-                ),
+                onTap: () => QuestionPreviewSheet.show(context, qt),
               );
             },
           );

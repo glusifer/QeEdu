@@ -298,9 +298,6 @@ void main() {
             .into(db.appMeta)
             .insert(const AppMetaEntry(key: 'streak_current', value: '2'));
         await db
-            .into(db.appMeta)
-            .insert(const AppMetaEntry(key: 'xp_total', value: '100'));
-        await db
             .into(db.dailyStats)
             .insert(
               const DailyStatsCompanion(

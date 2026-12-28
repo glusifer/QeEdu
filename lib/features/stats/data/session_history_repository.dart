@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/db/tables.dart' show SessionRowState;
 import 'package:qe_edu/features/learning/domain/question_review_item.dart';
 
 class SessionHistoryRepository {
@@ -10,10 +11,10 @@ class SessionHistoryRepository {
   static int? durationMs(Session s) =>
       s.endedAt != null ? s.endedAt! - s.startedAt : null;
 
-  /// Fetch all completed sessions, ordered by most recent first.
-  Future<List<Session>> getCompletedSessions() async {
+  /// All finished sessions, most recent first.
+  Future<List<Session>> getFinishedSessions() async {
     final query = db.select(db.sessions)
-      ..where((t) => t.state.equals('completed'))
+      ..where((t) => t.state.equals(SessionRowState.finished.name))
       ..orderBy([
         (t) => OrderingTerm(expression: t.startedAt, mode: OrderingMode.desc),
       ]);

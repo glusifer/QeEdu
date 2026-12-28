@@ -11,11 +11,15 @@
 // plan (§22.6), then this file, then the code. Do not delete or relax these to
 // make a build pass.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
+import 'package:qe_edu/features/learning/domain/answer_processor.dart';
 import 'package:qe_edu/features/learning/domain/grade.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
+import 'package:qe_edu/features/learning/domain/srs_engine.dart';
 import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 
 void main() {
@@ -259,40 +263,58 @@ void main() {
       expect(config.fastThresholdMs, lessThan(config.hesitationThresholdMs));
     });
 
-    test('(f) Review-kind emission matrix (3.9)', () {
-      // In processAnswer, reviewKind is determined purely by state and args.
-      // 1. Acquisition states = 'learning'
-      // 2. Not acquisition, argsMode == 'daily', dueAt <= now = 'scheduled'
-      // 3. Not acquisition, argsMode == 'daily', dueAt > now = 'extra'
-      // 4. Not acquisition, argsMode != 'daily' = 'extra'
-      // We will verify this logic indirectly via our understanding of the code.
-      // Since processAnswer takes a whole DB and Engine, testing it directly here is heavy,
-      // but we can ensure the logic matches the invariant description.
-      // Wait, we can test this logic quickly if we extract it or just document it.
-      // Let's implement a quick mock test of the logic block.
+    test('(f) Review-kind emission matrix (3.9, spec §13.13)', () {
+      const config = SrsConfig();
+      final processor = AnswerProcessor(
+        config: config,
+        gradeDeriver: const GradeDeriver(config),
+        engine: const QeSREngine(config: config),
+      );
+      const question = Question(
+        id: 1,
+        packId: 1,
+        topicId: 1,
+        questionUid: 'q1',
+        contentHash: 'hash',
+        qtype: 'single',
+        stem: 'stem',
+        optionsJson: '[]',
+        correctJson: '[]',
+        difficulty: 1,
+        explanation: '',
+        isActive: true,
+        mediaJson: '[]',
+        reference: '',
+        subtopic: '',
+        tags: '',
+      );
+      final now = DateTime(2026, 1, 1, 12);
+      String kind(SrsState state, {required int dueInDays}) => processor
+          .processAnswer(
+            question: question,
+            oldSnapshot: ReviewSnapshot(
+              srsState: state,
+              dueAt: dueFrom(now, dueInDays),
+            ),
+            isCorrect: true,
+            responseMs: 5000,
+            recentAccuracy: const [],
+            now: now,
+            wasWeak: false,
+          )
+          .reviewKind;
 
-      String getReviewKind(SrsState state, String argsMode, bool isDue) {
-        final isAcquisitionState =
-            state == SrsState.fresh ||
-            state == SrsState.learning ||
-            state == SrsState.relearning;
-        if (isAcquisitionState) {
-          return 'learning';
-        } else if (argsMode == 'daily') {
-          return isDue ? 'scheduled' : 'extra';
-        } else {
-          return 'extra';
-        }
+      for (final state in [
+        SrsState.fresh,
+        SrsState.learning,
+        SrsState.relearning,
+      ]) {
+        expect(kind(state, dueInDays: 0), 'learning');
+        expect(kind(state, dueInDays: 1), 'learning');
       }
-
-      expect(getReviewKind(SrsState.fresh, 'daily', true), 'learning');
-      expect(getReviewKind(SrsState.learning, 'extra', false), 'learning');
-      expect(getReviewKind(SrsState.relearning, 'daily', false), 'learning');
-
-      expect(getReviewKind(SrsState.review, 'daily', true), 'scheduled');
-      expect(getReviewKind(SrsState.review, 'daily', false), 'extra');
-
-      expect(getReviewKind(SrsState.review, 'cram', true), 'extra');
+      expect(kind(SrsState.review, dueInDays: -3), 'scheduled');
+      expect(kind(SrsState.review, dueInDays: 0), 'scheduled');
+      expect(kind(SrsState.review, dueInDays: 1), 'extra');
     });
   });
 }

@@ -45,7 +45,6 @@ void main() {
       recentAccuracy: [],
       now: DateTime(2026, 1, 1),
       wasWeak: false,
-      argsMode: 'daily',
     );
 
     expect(outcome.reviewKind, equals('learning'));
@@ -97,7 +96,6 @@ void main() {
         recentAccuracy: [],
         now: now,
         wasWeak: false,
-        argsMode: 'daily',
       );
 
       expect(outcome.reviewKind, equals('scheduled'));

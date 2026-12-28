@@ -133,7 +133,7 @@ void main() {
     expect((await stateOf('q1')).intervalDays, 45);
     expect((await stateOf('q3')).srsState, 'fresh');
     expect((await db.select(db.questionNotes).getSingle()).body, 'my note');
-    expect(await collections.isStarred(after.id), isTrue);
+    expect(await collections.watchStarredIds().first, contains(after.id));
     expect(await db.select(db.certificationPacks).get(), hasLength(1));
     expect((await db.select(db.topics).getSingle()).introSeen, isTrue);
 
@@ -170,7 +170,7 @@ void main() {
     expect(
       (await dao.getCustomPracticeCards(
         10,
-        10,
+        dueBeforeMs: nowMs,
         includeNew: true,
       )).map((q) => q.questionUid),
       ['q1'],
@@ -179,7 +179,14 @@ void main() {
     expect(await stats.getWeakCount(), 0);
     expect((await stats.getDueForecast(1)).single.dueCount, 0);
     expect(await SearchRepository(db).search('Stem q2'), isEmpty);
-    expect(await library.watchQuestions(packId).first, hasLength(1));
+    expect(
+      await db.questionsDao.watchCount((
+        packId: packId,
+        topicId: null,
+        qtype: null,
+      )).first,
+      1,
+    );
     expect(
       (await library.watchChapterStats(packId).first).map((c) => c.topic.name),
       ['Audits'],
@@ -199,14 +206,14 @@ void main() {
     expect((await question('q2')).isActive, isTrue);
     expect((await stateOf('q2')).intervalDays, 45);
     expect(await dao.getDueCount(nowMs), 1);
-    expect(await collections.isStarred(q2.id), isTrue);
+    expect(await collections.watchStarredIds().first, contains(q2.id));
   });
 
   test('an unstudied question removed from the pack is not new', () async {
     await repository.writeNewPack(_pack([_q('q1'), _q('q2')]));
     await repository.writeNewPack(_pack([_q('q1')], version: 2));
 
-    expect(await db.learningDao.getNewCount(), 1);
+    expect(await db.learningDao.getNewLeftToday(10, 0), 1);
     expect((await db.learningDao.getNewCards(10)).map((q) => q.questionUid), [
       'q1',
     ]);

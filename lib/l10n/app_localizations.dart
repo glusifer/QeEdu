@@ -141,12 +141,6 @@ abstract class AppLocalizations {
   /// **'Start Over'**
   String get startOver;
 
-  /// No description provided for @dragDropQecsvHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag & Drop QE-CSV Here'**
-  String get dragDropQecsvHere;
-
   /// No description provided for @pickQecsvFile.
   ///
   /// In en, this message translates to:
@@ -532,29 +526,11 @@ abstract class AppLocalizations {
   /// **'Please restart the app to apply the restored data'**
   String get pleaseRestartTheAppToApplyTheRestoredData;
 
-  /// No description provided for @exitApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Exit App'**
-  String get exitApp;
-
   /// No description provided for @restartApp.
   ///
   /// In en, this message translates to:
   /// **'Restart app'**
   String get restartApp;
-
-  /// No description provided for @replayOnboarding.
-  ///
-  /// In en, this message translates to:
-  /// **'Replay Onboarding'**
-  String get replayOnboarding;
-
-  /// No description provided for @viewTheIntroductoryScreensAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'View the introductory screens again'**
-  String get viewTheIntroductoryScreensAgain;
 
   /// No description provided for @about.
   ///
@@ -880,6 +856,30 @@ abstract class AppLocalizations {
   /// **'Topic'**
   String get topic;
 
+  /// No description provided for @chapterAndQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {chapter}, Question {question}'**
+  String chapterAndQuestion(int chapter, int question);
+
+  /// No description provided for @questionTypeSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'One answer'**
+  String get questionTypeSingle;
+
+  /// No description provided for @questionTypeMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'Several answers'**
+  String get questionTypeMulti;
+
+  /// No description provided for @questionTypeTrueFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'True or false'**
+  String get questionTypeTrueFalse;
+
   /// No description provided for @questionType.
   ///
   /// In en, this message translates to:
@@ -909,6 +909,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview: {uid}'**
   String questionPreviewTitle(String uid);
+
+  /// No description provided for @starred.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred'**
+  String get starred;
 
   /// No description provided for @removeFromStarred.
   ///
@@ -976,6 +982,12 @@ abstract class AppLocalizations {
   /// **'Create'**
   String get create;
 
+  /// No description provided for @manageCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename or delete'**
+  String get manageCollection;
+
   /// No description provided for @renameCollection.
   ///
   /// In en, this message translates to:
@@ -994,23 +1006,23 @@ abstract class AppLocalizations {
   /// **'Track an exam date and link packs to it so Library and Home can show your progress.'**
   String get noCertificationsYetHint;
 
-  /// No description provided for @certificationNoExamDateStatus.
+  /// No description provided for @certificationNoExamDate.
   ///
   /// In en, this message translates to:
-  /// **'No exam date set • {status}'**
-  String certificationNoExamDateStatus(String status);
+  /// **'No exam date set'**
+  String get certificationNoExamDate;
 
-  /// No description provided for @certificationDaysToExamStatus.
+  /// No description provided for @certificationDaysToExam.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day to exam} other{{count} days to exam}} • {status}'**
-  String certificationDaysToExamStatus(int count, String status);
+  /// **'{count, plural, =1{1 day to exam} other{{count} days to exam}}'**
+  String certificationDaysToExam(int count);
 
-  /// No description provided for @certificationExamPassedStatus.
+  /// No description provided for @certificationExamPassed.
   ///
   /// In en, this message translates to:
-  /// **'Exam date passed • {status}'**
-  String certificationExamPassedStatus(String status);
+  /// **'Exam date passed'**
+  String get certificationExamPassed;
 
   /// No description provided for @newCertification.
   ///
@@ -1035,6 +1047,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exam: {date}'**
   String examOnDate(String date);
+
+  /// No description provided for @certificationExamToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam today'**
+  String get certificationExamToday;
+
+  /// No description provided for @removeExamDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove exam date'**
+  String get removeExamDate;
 
   /// No description provided for @linkedPacks.
   ///
@@ -1245,6 +1269,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your data is safe. Try again.'**
   String get yourDataIsSafeTryAgain;
+
+  /// No description provided for @answerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer couldn\'t be saved. Check the free space on your phone.'**
+  String get answerNotSaved;
 
   /// No description provided for @retry.
   ///
@@ -1528,6 +1558,12 @@ abstract class AppLocalizations {
   /// **'Undo update'**
   String get undoUpdate;
 
+  /// No description provided for @restoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get restoring;
+
   /// No description provided for @undoing.
   ///
   /// In en, this message translates to:
@@ -1719,30 +1755,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Active Packs'**
   String get activePacks;
-
-  /// No description provided for @welcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome'**
-  String get welcome;
-
-  /// No description provided for @onboarding.
-  ///
-  /// In en, this message translates to:
-  /// **'Onboarding'**
-  String get onboarding;
-
-  /// No description provided for @welcomeToQeEdu.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to QE Edu!'**
-  String get welcomeToQeEdu;
-
-  /// No description provided for @getStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Get Started'**
-  String get getStarted;
 
   /// No description provided for @appFailedToStart.
   ///
@@ -2032,12 +2044,6 @@ abstract class AppLocalizations {
   /// **'{count} mastered'**
   String masteredCount(int count);
 
-  /// No description provided for @weekShortLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'W{week}'**
-  String weekShortLabel(String week);
-
   /// No description provided for @activityHeatmap.
   ///
   /// In en, this message translates to:
@@ -2259,6 +2265,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chapter'**
   String get sessionModeChapter;
+
+  /// No description provided for @sessionModeCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get sessionModeCollection;
 
   /// No description provided for @durationSecondsShort.
   ///
@@ -2595,6 +2607,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weekly progress summary'**
   String get notifWeeklySummaryChannelDescription;
+
+  /// No description provided for @fewerQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer questions'**
+  String get fewerQuestions;
+
+  /// No description provided for @moreQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'More questions'**
+  String get moreQuestions;
+
+  /// No description provided for @deleteNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String deleteNamed(String name);
+
+  /// No description provided for @deleteCollectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The questions stay in your packs.'**
+  String get deleteCollectionHint;
+
+  /// No description provided for @deleteExamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your packs and progress stay.'**
+  String get deleteExamHint;
 }
 
 class _AppLocalizationsDelegate

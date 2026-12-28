@@ -5,8 +5,6 @@ import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 
-const String starredCollectionName = 'Starred';
-
 final collectionsRepositoryProvider = Provider<CollectionsRepository>((ref) {
   return CollectionsRepository(ref.watch(dbProvider), ref.watch(clockProvider));
 });
@@ -28,22 +26,39 @@ class CollectionsRepository {
 
   const CollectionsRepository(this.db, this.clock);
 
+  /// The starred collection first, then the others by name. Follows every
+  /// change to their questions too.
   Stream<List<CollectionWithCount>> watchCollections() {
-    final query = db.select(db.collections)
-      ..orderBy([
-        (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
-      ]);
-
-    return query.watch().asyncMap((rows) async {
-      final result = <CollectionWithCount>[];
-      for (final c in rows) {
-        final ids = await getQuestionIds(c.id);
-        result.add(
-          CollectionWithCount(collection: c, questionCount: ids.length),
-        );
-      }
-      return result;
-    });
+    final count = db.questions.id.count();
+    final query =
+        db.select(db.collections).join([
+            leftOuterJoin(
+              db.collectionItems,
+              db.collectionItems.collectionId.equalsExp(db.collections.id),
+              useColumns: false,
+            ),
+            leftOuterJoin(
+              db.questions,
+              db.questions.id.equalsExp(db.collectionItems.questionId) &
+                  db.questions.isActive.equals(true),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([count])
+          ..groupBy([db.collections.id])
+          ..orderBy([
+            OrderingTerm.desc(db.collections.isSystem),
+            OrderingTerm.asc(db.collections.name),
+          ]);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          CollectionWithCount(
+            collection: row.readTable(db.collections),
+            questionCount: row.read(count)!,
+          ),
+      ],
+    );
   }
 
   Future<int> createCollection(String name) async {
@@ -75,9 +90,19 @@ class CollectionsRepository {
   Future<int> getOrCreateStarredCollectionId() async {
     final existing = await (db.select(
       db.collections,
-    )..where((t) => t.name.equals(starredCollectionName))).getSingleOrNull();
+    )..where((t) => t.isSystem.equals(true))).getSingleOrNull();
     if (existing != null) return existing.id;
-    return createCollection(starredCollectionName);
+    final now = clock.now().millisecondsSinceEpoch;
+    return db
+        .into(db.collections)
+        .insert(
+          CollectionsCompanion.insert(
+            name: 'Starred',
+            isSystem: const Value(true),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
   }
 
   Future<void> addQuestion(int collectionId, int questionId) async {
@@ -101,25 +126,20 @@ class CollectionsRepository {
         .go();
   }
 
-  /// Whether [questionId] is a member of the implicit "Starred" collection.
-  ///
-  /// A point lookup rather than a `watch()` stream on purpose: this is read once
-  /// per rendered question row, and a stream per row would hold one live drift
-  /// query per visible list item. Callers invalidate [isStarredProvider] after
-  /// [toggleStarred] — the same pattern `questionNoteProvider` uses.
-  Future<bool> isStarred(int questionId) async {
+  /// The ids of all starred questions: one query for every star on screen.
+  Stream<Set<int>> watchStarredIds() {
+    final id = db.collectionItems.questionId;
     final query =
-        db.select(db.collectionItems).join([
+        db.selectOnly(db.collectionItems).join([
             innerJoin(
               db.collections,
               db.collections.id.equalsExp(db.collectionItems.collectionId),
+              useColumns: false,
             ),
           ])
-          ..where(db.collections.name.equals(starredCollectionName))
-          ..where(db.collectionItems.questionId.equals(questionId));
-
-    final rows = await query.get();
-    return rows.isNotEmpty;
+          ..addColumns([id])
+          ..where(db.collections.isSystem.equals(true));
+    return query.map((row) => row.read(id)!).watch().map((ids) => ids.toSet());
   }
 
   Future<void> toggleStarred(int questionId) async {
@@ -199,13 +219,18 @@ final collectionsStreamProvider = StreamProvider<List<CollectionWithCount>>((
   return ref.watch(collectionsRepositoryProvider).watchCollections();
 });
 
-final collectionQuestionsProvider =
-    StreamProvider.family<List<QuestionWithTopic>, int>((ref, collectionId) {
+final collectionQuestionsProvider = StreamProvider.autoDispose
+    .family<List<QuestionWithTopic>, int>((ref, collectionId) {
       return ref
           .watch(collectionsRepositoryProvider)
           .watchCollectionQuestions(collectionId);
     });
 
-final isStarredProvider = FutureProvider.family<bool, int>((ref, questionId) {
-  return ref.watch(collectionsRepositoryProvider).isStarred(questionId);
+final _starredIdsProvider = StreamProvider<Set<int>>((ref) {
+  return ref.watch(collectionsRepositoryProvider).watchStarredIds();
 });
+
+final isStarredProvider = Provider.autoDispose.family<bool, int>(
+  (ref, questionId) =>
+      ref.watch(_starredIdsProvider).valueOrNull?.contains(questionId) ?? false,
+);

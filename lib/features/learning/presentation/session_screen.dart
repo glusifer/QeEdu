@@ -12,14 +12,38 @@ import 'package:qe_edu/features/collections/data/collections_repository.dart';
 import 'package:qe_edu/features/learning/presentation/providers/session_state_provider.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/question_card.dart';
 
-class SessionScreen extends ConsumerWidget {
+class SessionScreen extends ConsumerStatefulWidget {
   final SessionArgs args;
 
   const SessionScreen({super.key, required this.args});
 
+  @override
+  ConsumerState<SessionScreen> createState() => _SessionScreenState();
+}
+
+class _SessionScreenState extends ConsumerState<SessionScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  SessionArgs get args => widget.args;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () => ref.read(sessionStateProvider(args).notifier).pauseTimer(),
+      onShow: () => ref.read(sessionStateProvider(args).notifier).resumeTimer(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   /// Back to where the session was opened from, or Home when it was opened
   /// from a reminder, the widget or a link and is the only route.
-  static void _leave(BuildContext context) {
+  void _leave(BuildContext context) {
     if (context.canPop()) {
       context.pop();
     } else {
@@ -28,7 +52,7 @@ class SessionScreen extends ConsumerWidget {
   }
 
   /// D-01 (plan §6.12): confirm leaving; graded answers are already saved.
-  Future<void> _confirmClose(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmClose(BuildContext context) async {
     final state = ref.read(sessionStateProvider(args));
     if (state.answeredCount == 0) {
       await ref.read(sessionStateProvider(args).notifier).abandon();
@@ -58,6 +82,28 @@ class SessionScreen extends ConsumerWidget {
     }
   }
 
+  /// Moves on, or says that the answer couldn't be saved (a full phone, for
+  /// example) and offers to try again.
+  Future<void> _next() async {
+    try {
+      await ref.read(sessionStateProvider(args).notifier).answer();
+    } catch (e) {
+      debugPrint('Saving the answer failed: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.answerNotSaved),
+            action: SnackBarAction(
+              label: context.l10n.retry,
+              onPressed: () => unawaited(_next()),
+            ),
+          ),
+        );
+    }
+  }
+
   void _goToSummary(BuildContext context, SessionState state) {
     context.pushReplacementNamed(
       QeRoutes.sessionSummary,
@@ -74,7 +120,7 @@ class SessionScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final state = ref.watch(sessionStateProvider(args));
     final notifier = ref.read(sessionStateProvider(args).notifier);
 
@@ -157,7 +203,7 @@ class SessionScreen extends ConsumerWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _confirmClose(context, ref);
+        if (!didPop) _confirmClose(context);
       },
       child: Shortcuts(
         shortcuts: <ShortcutActivator, Intent>{
@@ -168,7 +214,7 @@ class SessionScreen extends ConsumerWidget {
           actions: <Type, Action<Intent>>{
             CloseSessionIntent: CallbackAction<CloseSessionIntent>(
               onInvoke: (intent) {
-                _confirmClose(context, ref);
+                _confirmClose(context);
                 return null;
               },
             ),
@@ -183,17 +229,16 @@ class SessionScreen extends ConsumerWidget {
             appBar: AppBar(
               leading: IconButton(
                 icon: const Icon(Icons.close),
-                onPressed: () => _confirmClose(context, ref),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () => _confirmClose(context),
               ),
               actions: [
                 if (state.status == SessionStatus.revealed)
                   Consumer(
                     builder: (context, ref, _) {
-                      final isStarred =
-                          ref
-                              .watch(isStarredProvider(question.id))
-                              .valueOrNull ??
-                          false;
+                      final isStarred = ref.watch(
+                        isStarredProvider(question.id),
+                      );
                       return IconButton(
                         icon: Icon(
                           isStarred ? Icons.star : Icons.star_border,
@@ -204,12 +249,9 @@ class SessionScreen extends ConsumerWidget {
                         tooltip: isStarred
                             ? context.l10n.removeFromStarred
                             : context.l10n.addToStarred,
-                        onPressed: () async {
-                          await ref
-                              .read(collectionsRepositoryProvider)
-                              .toggleStarred(question.id);
-                          ref.invalidate(isStarredProvider(question.id));
-                        },
+                        onPressed: () => ref
+                            .read(collectionsRepositoryProvider)
+                            .toggleStarred(question.id),
                       );
                     },
                   ),
@@ -237,27 +279,22 @@ class SessionScreen extends ConsumerWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 720),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(24.0),
-                    child: QuestionCard(
-                      key: ValueKey(state.currentIndex),
-                      question: question,
-                      sessionId: notifier.sessionId ?? 0,
-                      position: state.currentIndex,
-                      isRevealed: state.status == SessionStatus.revealed,
-                      isSaving: state.isSaving,
-                      onReveal: (isCorrect, selectedIndices) {
-                        unawaited(
-                          notifier.reveal(
-                            isCorrect,
-                            selectedIndices: selectedIndices,
-                          ),
-                        );
-                      },
-                      onNext: () {
-                        notifier.answer();
-                      },
-                    ),
+                  child: QuestionCard(
+                    key: ValueKey(state.currentIndex),
+                    question: question,
+                    sessionId: notifier.sessionId ?? 0,
+                    position: state.currentIndex,
+                    isRevealed: state.status == SessionStatus.revealed,
+                    isSaving: state.isSaving,
+                    onReveal: (isCorrect, selectedIndices) {
+                      unawaited(
+                        notifier.reveal(
+                          isCorrect,
+                          selectedIndices: selectedIndices,
+                        ),
+                      );
+                    },
+                    onNext: () => unawaited(_next()),
                   ),
                 ),
               ),

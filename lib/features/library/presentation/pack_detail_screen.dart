@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/core/utils/large_text.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
-import 'package:qe_edu/features/backup/presentation/undo_to_safety_copy.dart';
+import 'package:qe_edu/features/backup/presentation/restore_and_restart.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
 import 'package:qe_edu/features/library/data/library_repository.dart';
 
@@ -92,57 +93,48 @@ class PackDetailScreen extends ConsumerWidget {
                         Text(pack.overview, style: theme.textTheme.bodyLarge),
                         const SizedBox(height: 24),
                       ],
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: QeBorderRadius.round,
-                                ),
-                                minimumSize: const Size(0, 48),
-                              ),
-                              onPressed: () {
-                                final totalPackQuestions = statsAsync
-                                    .asData
-                                    ?.value
-                                    .fold<int>(
-                                      0,
-                                      (sum, c) => sum + c.totalQuestions,
-                                    );
-                                showModalBottomSheet<void>(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  builder: (context) => SessionSetupSheet(
-                                    mode: 'custom',
-                                    packId: pack.id,
-                                    maxAvailable: totalPackQuestions,
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.play_arrow),
-                              label: Text(context.l10n.practiceAll),
+                      _PackActions(
+                        practice: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: QeBorderRadius.round,
                             ),
+                            minimumSize: const Size(0, 48),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: QeBorderRadius.round,
-                                ),
-                                minimumSize: const Size(0, 48),
-                              ),
-                              onPressed: () {
-                                context.push(
-                                  '/${QeRoutes.library}/${pack.id}/questions',
+                          onPressed: () {
+                            final totalPackQuestions = statsAsync.asData?.value
+                                .fold<int>(
+                                  0,
+                                  (sum, c) => sum + c.totalQuestions,
                                 );
-                              },
-                              icon: const Icon(Icons.list),
-                              label: Text(context.l10n.browseQuestions),
+                            showModalBottomSheet<void>(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (context) => SessionSetupSheet(
+                                mode: 'custom',
+                                packId: pack.id,
+                                maxAvailable: totalPackQuestions,
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.play_arrow),
+                          label: Text(context.l10n.practiceAll),
+                        ),
+                        browse: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: QeBorderRadius.round,
                             ),
+                            minimumSize: const Size(0, 48),
                           ),
-                        ],
+                          onPressed: () {
+                            context.push(
+                              '/${QeRoutes.library}/${pack.id}/questions',
+                            );
+                          },
+                          icon: const Icon(Icons.list),
+                          label: Text(context.l10n.browseQuestions),
+                        ),
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
@@ -306,4 +298,28 @@ class PackDetailScreen extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// The two main buttons: side by side, or below each other when the text is
+/// large.
+class _PackActions extends StatelessWidget {
+  final Widget practice;
+  final Widget browse;
+
+  const _PackActions({required this.practice, required this.browse});
+
+  @override
+  Widget build(BuildContext context) => context.hasLargeText
+      ? Column(
+          spacing: 12,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [practice, browse],
+        )
+      : Row(
+          spacing: 8,
+          children: [
+            Expanded(child: practice),
+            Expanded(child: browse),
+          ],
+        );
 }

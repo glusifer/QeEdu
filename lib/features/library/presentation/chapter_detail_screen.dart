@@ -112,14 +112,8 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 1.5,
-                children: [
+              QeMetricGrid(
+                tiles: [
                   QeMetricTile(
                     value: '${stats.totalQuestions}',
                     label: context.l10n.totalQuestions,

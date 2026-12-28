@@ -29,9 +29,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startOver => 'Start Over';
 
   @override
-  String get dragDropQecsvHere => 'Drag & Drop QE-CSV Here';
-
-  @override
   String get pickQecsvFile => 'Pick QE-CSV File';
 
   @override
@@ -258,17 +255,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please restart the app to apply the restored data';
 
   @override
-  String get exitApp => 'Exit App';
-
-  @override
   String get restartApp => 'Restart app';
-
-  @override
-  String get replayOnboarding => 'Replay Onboarding';
-
-  @override
-  String get viewTheIntroductoryScreensAgain =>
-      'View the introductory screens again';
 
   @override
   String get about => 'About';
@@ -443,6 +430,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topic => 'Topic';
 
   @override
+  String chapterAndQuestion(int chapter, int question) {
+    return 'Chapter $chapter, Question $question';
+  }
+
+  @override
+  String get questionTypeSingle => 'One answer';
+
+  @override
+  String get questionTypeMulti => 'Several answers';
+
+  @override
+  String get questionTypeTrueFalse => 'True or false';
+
+  @override
   String get questionType => 'Question Type';
 
   @override
@@ -468,6 +469,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String questionPreviewTitle(String uid) {
     return 'Preview: $uid';
   }
+
+  @override
+  String get starred => 'Starred';
 
   @override
   String get removeFromStarred => 'Remove from Starred';
@@ -513,6 +517,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get create => 'Create';
 
   @override
+  String get manageCollection => 'Rename or delete';
+
+  @override
   String get renameCollection => 'Rename Collection';
 
   @override
@@ -523,25 +530,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Track an exam date and link packs to it so Library and Home can show your progress.';
 
   @override
-  String certificationNoExamDateStatus(String status) {
-    return 'No exam date set • $status';
-  }
+  String get certificationNoExamDate => 'No exam date set';
 
   @override
-  String certificationDaysToExamStatus(int count, String status) {
+  String certificationDaysToExam(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count days to exam',
       one: '1 day to exam',
     );
-    return '$_temp0 • $status';
+    return '$_temp0';
   }
 
   @override
-  String certificationExamPassedStatus(String status) {
-    return 'Exam date passed • $status';
-  }
+  String get certificationExamPassed => 'Exam date passed';
 
   @override
   String get newCertification => 'New Certification';
@@ -556,6 +559,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String examOnDate(String date) {
     return 'Exam: $date';
   }
+
+  @override
+  String get certificationExamToday => 'Exam today';
+
+  @override
+  String get removeExamDate => 'Remove exam date';
 
   @override
   String get linkedPacks => 'Linked packs';
@@ -687,6 +696,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourDataIsSafeTryAgain => 'Your data is safe. Try again.';
+
+  @override
+  String get answerNotSaved =>
+      'Your answer couldn\'t be saved. Check the free space on your phone.';
 
   @override
   String get retry => 'Retry';
@@ -885,6 +898,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undoUpdate => 'Undo update';
 
   @override
+  String get restoring => 'Restoring…';
+
+  @override
   String get undoing => 'Undoing…';
 
   @override
@@ -1008,18 +1024,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activePacks => 'Active Packs';
-
-  @override
-  String get welcome => 'Welcome';
-
-  @override
-  String get onboarding => 'Onboarding';
-
-  @override
-  String get welcomeToQeEdu => 'Welcome to QE Edu!';
-
-  @override
-  String get getStarted => 'Get Started';
 
   @override
   String get appFailedToStart => 'qeEdu failed to start';
@@ -1177,11 +1181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String weekShortLabel(String week) {
-    return 'W$week';
-  }
-
-  @override
   String get activityHeatmap => 'Activity Heatmap';
 
   @override
@@ -1327,6 +1326,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionModeChapter => 'Chapter';
+
+  @override
+  String get sessionModeCollection => 'Collection';
 
   @override
   String durationSecondsShort(int seconds) {
@@ -1531,4 +1533,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifWeeklySummaryChannelDescription => 'Weekly progress summary';
+
+  @override
+  String get fewerQuestions => 'Fewer questions';
+
+  @override
+  String get moreQuestions => 'More questions';
+
+  @override
+  String deleteNamed(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get deleteCollectionHint => 'The questions stay in your packs.';
+
+  @override
+  String get deleteExamHint => 'Your packs and progress stay.';
 }

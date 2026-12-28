@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
@@ -99,22 +100,58 @@ void main() {
     });
 
     test(
-      'toggleStarred adds then removes from implicit Starred collection',
+      'toggleStarred adds then removes from the starred collection',
       () async {
         final packId = await insertPack();
         final topicId = await insertTopic(packId);
         final qId = await insertQuestion(packId, topicId, 'Q-1');
 
-        expect(await repo.isStarred(qId), isFalse);
+        expect(await repo.watchStarredIds().first, isEmpty);
 
         await repo.toggleStarred(qId);
-        expect(await repo.isStarred(qId), isTrue);
-
+        expect(await repo.watchStarredIds().first, {qId});
         final collections = await repo.watchCollections().first;
-        expect(collections.single.collection.name, starredCollectionName);
+        expect(collections.single.collection.isSystem, isTrue);
 
         await repo.toggleStarred(qId);
-        expect(await repo.isStarred(qId), isFalse);
+        expect(await repo.watchStarredIds().first, isEmpty);
+      },
+    );
+
+    test('stars are kept apart from a collection the learner calls Starred '
+        '(C-16)', () async {
+      final packId = await insertPack();
+      final topicId = await insertTopic(packId);
+      final qId = await insertQuestion(packId, topicId, 'Q-1');
+      final own = await repo.createCollection('Starred');
+
+      await repo.toggleStarred(qId);
+      expect(await repo.getQuestionIds(own), isEmpty);
+      // Renaming or deleting that one leaves the stars alone.
+      await repo.deleteCollection(own);
+      expect(await repo.watchStarredIds().first, {qId});
+    });
+
+    test(
+      'counts follow the questions, not only the collections (C-17)',
+      () async {
+        final packId = await insertPack();
+        final topicId = await insertTopic(packId);
+        final qId = await insertQuestion(packId, topicId, 'Q-1');
+        final id = await repo.createCollection('Exam Day');
+
+        final counts = repo.watchCollections().map(
+          (c) => c.single.questionCount,
+        );
+        final seen = expectLater(counts, emitsInOrder([0, 1, 0]));
+        await pumpEventQueue();
+        await repo.addQuestion(id, qId);
+        await pumpEventQueue();
+        // A pack update removed the question.
+        await (database.update(database.questions)
+              ..where((q) => q.id.equals(qId)))
+            .write(const QuestionsCompanion(isActive: Value(false)));
+        await seen;
       },
     );
 

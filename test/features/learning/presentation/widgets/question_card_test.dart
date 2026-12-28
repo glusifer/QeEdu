@@ -10,6 +10,8 @@ import 'package:qe_edu/features/learning/presentation/widgets/question_card.dart
 import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:qe_edu/l10n/localizations_delegates.dart';
 
+import '../../../../support/pump_app.dart';
+
 Question _question() => Question(
   id: 1,
   packId: 1,
@@ -41,16 +43,14 @@ Widget _card({
     localizationsDelegates: qeLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: SingleChildScrollView(
-        child: QuestionCard(
-          question: _question(),
-          sessionId: 1,
-          position: position,
-          isRevealed: isRevealed,
-          isSaving: isSaving,
-          onReveal: (_, _) {},
-          onNext: () {},
-        ),
+      body: QuestionCard(
+        question: _question(),
+        sessionId: 1,
+        position: position,
+        isRevealed: isRevealed,
+        isSaving: isSaving,
+        onReveal: (_, _) {},
+        onNext: () {},
       ),
     ),
   ),
@@ -138,5 +138,48 @@ void main() {
     expect(stem.textDirection, TextDirection.ltr);
     final option = tester.widget<Text>(find.text('A1'));
     expect(option.textDirection, TextDirection.ltr);
+  });
+
+  testWidgets('Next stays in reach at 200 % text on a small phone (N-U4)', (
+    tester,
+  ) async {
+    var next = 0;
+    await pumpOnPhone(
+      tester,
+      Scaffold(
+        body: QuestionCard(
+          question: _question().copyWith(
+            stem: 'Which record does the auditor need? ' * 6,
+            explanation: 'The programme sets the scope. ' * 20,
+          ),
+          sessionId: 1,
+          position: 1,
+          isRevealed: true,
+          onReveal: (_, _) {},
+          onNext: () => next++,
+        ),
+      ),
+      size: const Size(320, 568),
+      textScale: 2,
+    );
+    await tester.pumpAndSettle();
+    final button = find.widgetWithText(FilledButton, 'Next');
+    expect(button.hitTestable(), findsOneWidget);
+    await tester.tap(button);
+    expect(next, 1);
+    // The card scrolled far enough to show that there is an explanation.
+    expect(find.text('Explanation').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('the options not chosen stay readable after the answer (O-15)', (
+    tester,
+  ) async {
+    Color? colorOf(String option) =>
+        tester.widget<Text>(find.text(option)).style?.color;
+    await tester.pumpWidget(_card(position: 1));
+    final before = colorOf('D1');
+    await tester.pumpWidget(_card(position: 1, isRevealed: true));
+    await tester.pumpAndSettle();
+    expect(colorOf('D1'), before);
   });
 }

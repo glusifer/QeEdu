@@ -1,33 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
+import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 
+final _topicAccuracyProvider = FutureProvider.autoDispose<List<TopicAccuracy>>(
+  (ref) => ref.watch(statsRepositoryProvider).getTopicAccuracy(),
+);
+
 /// S-42: Topic accuracy table per §14.6.
-/// Sorted ascending by accuracy (weakest first).
-/// Rows tap → question browser filtered by topic (future).
+/// Sorted ascending by accuracy (weakest first); a tap opens the chapter.
 class TopicsScreen extends ConsumerWidget {
   const TopicsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.watch(statsRepositoryProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: QeAppBar(title: context.l10n.topicAccuracy),
-      body: FutureBuilder<List<TopicAccuracy>>(
-        future: repo.getTopicAccuracy(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          final topics = snapshot.data!;
-
+      body: QeAsyncView(
+        value: ref.watch(_topicAccuracyProvider),
+        onRetry: () => ref.invalidate(_topicAccuracyProvider),
+        builder: (topics) {
           if (topics.isEmpty) {
             return Center(
               child: QeEmptyState(
@@ -51,47 +51,63 @@ class TopicsScreen extends ConsumerWidget {
                   ? context.qeColors.qeWarning
                   : theme.colorScheme.error;
 
-              return QePanel(
-                child: Row(
-                  children: [
-                    // Accuracy circle
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: accuracyColor.withValues(alpha: 0.15),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        '$pct%',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: accuracyColor,
-                          fontWeight: FontWeight.bold,
+              return InkWell(
+                borderRadius: QeBorderRadius.lg,
+                onTap: () => context.push(
+                  '/${QeRoutes.library}/${topic.packId}'
+                  '/chapter/${topic.topicId}',
+                ),
+                child: QePanel(
+                  child: Row(
+                    children: [
+                      // Accuracy circle
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: accuracyColor.withValues(alpha: 0.15),
+                        ),
+                        padding: const EdgeInsets.all(6),
+                        alignment: Alignment.center,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '$pct%',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: accuracyColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            topic.topicName,
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          Text(
-                            context.l10n.reviewsCount(topic.reviewCount),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              topic.topicName,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            // Two packs can have a chapter of the same name.
+                            Text(
+                              topic.packTitle,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                            Text(
+                              context.l10n.reviewsCount(topic.reviewCount),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ],
+                      Icon(
+                        Icons.chevron_right,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

@@ -11,6 +11,8 @@ String modeLabel(AppLocalizations l10n, String mode) {
       return l10n.sessionModeWeak;
     case 'new':
       return l10n.sessionModeNew;
+    case 'collection':
+      return l10n.sessionModeCollection;
     case 'chapter':
       return l10n.sessionModeChapter;
     default:

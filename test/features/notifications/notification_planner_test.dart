@@ -62,19 +62,7 @@ void main() {
       final content = NotificationPlanner.streakAtRisk(
         l10n,
         currentStreak: 2,
-        goalMetToday: false,
         reviewsDoneToday: 5,
-        dailyGoal: 20,
-      );
-      expect(content, isNull);
-    });
-
-    test('ineligible when goalMetToday is true', () {
-      final content = NotificationPlanner.streakAtRisk(
-        l10n,
-        currentStreak: 5,
-        goalMetToday: true,
-        reviewsDoneToday: 20,
         dailyGoal: 20,
       );
       expect(content, isNull);
@@ -86,7 +74,6 @@ void main() {
         final content = NotificationPlanner.streakAtRisk(
           l10n,
           currentStreak: 7,
-          goalMetToday: false,
           reviewsDoneToday: 12,
           dailyGoal: 20,
         );
@@ -103,7 +90,6 @@ void main() {
       final content = NotificationPlanner.streakAtRisk(
         l10n,
         currentStreak: 4,
-        goalMetToday: false,
         reviewsDoneToday: 19,
         dailyGoal: 20,
       );

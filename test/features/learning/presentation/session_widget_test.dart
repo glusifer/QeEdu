@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +20,9 @@ import 'package:qe_edu/features/notifications/domain/notification_providers.dart
 import 'package:qe_edu/l10n/app_localizations.dart';
 import 'package:qe_edu/l10n/localizations_delegates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../support/pump_app.dart';
+import '../../../support/study_db.dart';
 
 class MockNotificationEngine implements NotificationEngine {
   @override
@@ -53,7 +55,7 @@ void main() {
   late SharedPreferences prefs;
 
   setUp(() async {
-    db = QeDatabase.forTesting(DatabaseConnection(NativeDatabase.memory()));
+    db = memoryDb();
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
   });
@@ -501,4 +503,38 @@ void main() {
       expect(find.text('Session Complete!'), findsNothing);
     },
   );
+
+  testWidgets('an answer that cannot be saved is reported, with Retry '
+      '(C-13)', (tester) async {
+    await tester.runAsync(() => seedPack(db, chapters: {'T': 2}));
+    await tester.runAsync(
+      () => db.customStatement(
+        'CREATE TRIGGER full BEFORE INSERT ON review_log '
+        "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+      ),
+    );
+    await pumpOnPhone(
+      tester,
+      const SessionScreen(args: SessionArgs()),
+      overrides: [
+        dbProvider.overrideWithValue(db),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        streakEngineProvider.overrideWithValue(MockStreakEngine()),
+      ],
+    );
+    await settleDb(tester);
+    await tester.tap(find.text('A').last);
+    await settleDb(tester);
+    await tester.tap(find.text('Next'));
+    await settleDb(tester);
+    expect(find.textContaining("couldn't be saved"), findsOneWidget);
+
+    await tester.runAsync(() => db.customStatement('DROP TRIGGER full'));
+    await tester.tap(find.text('Retry'));
+    await settleDb(tester);
+    expect(await tester.runAsync(() => db.select(db.reviewLog).get()), [
+      isA<ReviewLogEntry>(),
+    ]);
+    await closeApp(tester);
+  });
 }

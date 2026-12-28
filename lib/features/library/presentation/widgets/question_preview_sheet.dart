@@ -14,29 +14,26 @@ class QuestionPreviewSheet extends ConsumerWidget {
 
   const QuestionPreviewSheet({super.key, required this.questionWithTopic});
 
+  static Future<void> show(BuildContext context, QuestionWithTopic question) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (context) => QuestionPreviewSheet(questionWithTopic: question),
+      );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final q = questionWithTopic.question;
     final theme = Theme.of(context);
-    final isStarred = ref.watch(isStarredProvider(q.id)).valueOrNull ?? false;
+    final isStarred = ref.watch(isStarredProvider(q.id));
 
-    List<String> options = [];
-    try {
-      final decoded = jsonDecode(q.optionsJson);
-      if (decoded is List) {
-        options = decoded.map((e) => e.toString()).toList();
-      }
-    } catch (_) {}
+    // Both are written by the importer: option texts, and the positions of
+    // the correct ones.
+    final options = (jsonDecode(q.optionsJson) as List).cast<String>();
+    final correct = (jsonDecode(q.correctJson) as List).cast<int>();
 
-    List<String> correct = [];
-    try {
-      final decoded = jsonDecode(q.correctJson);
-      if (decoded is List) {
-        correct = decoded.map((e) => e.toString()).toList();
-      }
-    } catch (_) {}
-
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsetsDirectional.only(
         start: 16,
         end: 16,
@@ -53,7 +50,7 @@ class QuestionPreviewSheet extends ConsumerWidget {
               Expanded(
                 child: Text(
                   context.l10n.questionPreviewTitle(
-                    formatQuestionUid(q.questionUid),
+                    formatQuestionUid(context.l10n, q.questionUid),
                   ),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -68,16 +65,12 @@ class QuestionPreviewSheet extends ConsumerWidget {
                 tooltip: isStarred
                     ? context.l10n.removeFromStarred
                     : context.l10n.addToStarred,
-                onPressed: () async {
-                  await ref
-                      .read(collectionsRepositoryProvider)
-                      .toggleStarred(q.id);
-                  ref.invalidate(isStarredProvider(q.id));
-                  ref.invalidate(collectionsStreamProvider);
-                },
+                onPressed: () =>
+                    ref.read(collectionsRepositoryProvider).toggleStarred(q.id),
               ),
               IconButton(
                 icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -91,7 +84,7 @@ class QuestionPreviewSheet extends ConsumerWidget {
               context,
               String.fromCharCode(65 + i),
               options[i],
-              correct.contains(String.fromCharCode(65 + i)),
+              correct.contains(i),
             ),
           if (q.explanation.isNotEmpty) ...[
             const SizedBox(height: 16),

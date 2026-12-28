@@ -21,6 +21,7 @@ This chapter is the complete behavioral specification of scheduling, grading, we
 | `maxIntervalDays` | 365 ⚙ | 30–730 | cap |
 | `hesitationThresholdMs` | 25,000 ⚙ | 10–60 s | correct-but-slow boundary |
 | `fastThresholdMs` | 6,000 ⚙ | 3–15 s | easy-eligibility boundary |
+| `readingFreeChars` / `readingCharsPerSecond` | 200 / 15 | fixed | reading time added for long questions (§13.5.2) |
 | `dailyNewLimit` | 15 ⚙ | 0–50 | new questions/day |
 | `sessionSize` | 20 ⚙ | 5–100 | default session length |
 | `weakInjectionPct` | 20 ⚙ | 0–40 | % of session reserved for weak items |
@@ -33,6 +34,8 @@ This chapter is the complete behavioral specification of scheduling, grading, we
 | `sameSessionGapCards` | 10 | fixed | re-ask distance for failed cards |
 | `fuzzPct` | 0.05 | fixed | deterministic interval fuzz |
 | `dailyGoalReviews` | 20 ⚙ | 5–200 | streak goal |
+
+**What a fresh install uses.** Three settings start from another value than the engine constant above, on purpose (FR-H3, resolution A): `maxIntervalDays` 36,500 (no one-year cap for lifelong learning), `dailyNewLimit` 10 (a manageable load for dense codebooks) and the Gentle steps (for working professionals).
 
 ## 13.2 Question lifecycle overview
 
@@ -70,9 +73,11 @@ There are **no manual grade buttons** (§13.5.6). Grade is computed:
 | Condition | Grade |
 |---|---|
 | incorrect | `again` |
-| correct ∧ responseMs > hesitationThresholdMs | `hard` |
+| correct ∧ responseMs > hesitationThresholdMs + reading time | `hard` |
 | correct ∧ responseMs ≤ fastThresholdMs ∧ consecutive_correct(before this answer) ≥ 2 | `easy` |
 | correct otherwise | `good` |
+
+   Reading time = 1 s per 15 characters of stem and options beyond the first 200, so a long question isn't graded `hard` for its length. Response time excludes the time the app is off screen.
 
 3. **13.5.3** Multi-answer questions use the same table (commit moment = Confirm tap).
 4. **13.5.4** The derived grade is shown subtly on the reveal ("Scheduled: 6 days") but never as judgment ("too slow!" is forbidden copy).
@@ -114,7 +119,8 @@ If answered `d` days late and correct, SM-2 credit for the extra elapsed time: e
 
 ## 13.7 Review cycles & the day boundary
 
-- **13.7.1** "Due today" = `due_at ≤ endOfToday(23:59:59.999 local)`. Overdue items remain due until answered.
+- **13.7.0** A study day starts at **04:00 local** and is named by the calendar date it starts on (`date_key`). "Today", "tomorrow" and "per day" mean this day everywhere: queues, limits, streaks, statistics and reminders.
+- **13.7.1** "Due today" = `due_at` falls before the next study day starts. Overdue items remain due until answered.
 - **13.7.2** New-question intake counts against `dailyNewLimit` per local `date_key` (count of `was_new` logs today).
 - **13.7.3** Nothing is ever auto-buried or auto-skipped; the queue never expires (rejected Anki's bury/leech-suspend automation — silent removal erodes trust).
 - **13.7.4** Clock changes/timezone travel: date_keys are computed from local time at the moment of the event; no retroactive rewrites (§15.6.3 for notifications).
@@ -137,7 +143,7 @@ If answered `d` days late and correct, SM-2 credit for the extra elapsed time: e
 ### 13.10.1 Daily Session queue (built at session start, one DB pass)
 1. **Learning due:** `srs_state ∈ (learning,relearning) ∧ due_at ≤ now` — ordered due_at asc.
 2. **Review due:** `srs_state=review ∧ due today (§13.7.1)` — ordered: overdue-days desc, then is_weak desc, then due_at asc.
-3. **Weak injection:** if weak items not already included < `floor(sessionSize × weakInjectionPct%)`, add top-up from Weak-Practice ordering (§13.8.4) — these are `extra` kind (§13.13).
+3. **Weak injection:** if weak items not already included < `floor(sessionSize × weakInjectionPct%)`, add top-up from Weak-Practice ordering (§13.8.4) — these are `extra` kind and don't move their schedule when answered correctly (§13.13).
 4. **New:** `fresh` questions up to `min(remaining capacity, dailyNewLimit − newSeenToday)`; ordered by (pack imported_at asc, topic sort_order, question sort/uid) — authored order respected (decision: authors sequence pedagogically; random new-intake rejected).
 Total truncated to `sessionSize` in the priority order 1→4 (learning/review never displaced by weak/new).
 
@@ -177,12 +183,12 @@ Completion bonus +20 (only if planned queue exhausted); daily-goal-crossed bonus
 Applied to the **session total** (per-answer sums + bonuses), rounded down: streak 0–6 ×1.0; 7–29 ×1.1; ≥ 30 ×1.2. Multiplier uses the streak value at session start.
 
 ### 13.11.4 Levels
-`level(xp)` = largest L ≥ 1 with `cumulativeXp ≥ 250 × L × (L−1)`. (L1=0, L2=500, L3=1,500, L4=3,000, L5=5,000 … quadratic — early levels fast, later levels steady.) Level-up detection compares before/after session totals → B-04. XP never decreases; no XP for suspended-question operations, imports, or app usage (XP = retrieval work only, §4.6).
+`level(xp)` = largest L ≥ 1 with `cumulativeXp ≥ 250 × L × (L−1)`. (L1=0, L2=500, L3=1,500, L4=3,000, L5=5,000 … quadratic — early levels fast, later levels steady.) Level-up detection compares before/after session totals → B-04. The sum of `daily_stats.xp_earned` is the only record of all XP; a session bonus goes to the day of its last answer. XP never decreases; no XP for suspended-question operations, imports, or app usage (XP = retrieval work only, §4.6).
 
 ## 13.12 Streaks & daily goal
 
 1. **13.12.1** A day is **complete** when `reviews_done(date_key) ≥ dailyGoalReviews` **or** (`reviews_done ≥ 1` ∧ no review/learning items remain due that day ∧ new intake exhausted `min(dailyNewLimit, fresh available)`) — the "small backlog day" clause so users with 3 due items can keep streaks by clearing them.
-2. **13.12.2** Day = local date_key; boundary midnight local (§11.2). Goal changes apply from the current day forward.
+2. **13.12.2** Day = local date_key, which starts at 04:00 (§13.7.0). Goal changes apply from the current day forward.
 3. **13.12.3** Evaluation is transactional with each review write; `streak_current`/`streak_best`/`daily_stats.goal_met` updated immediately (no end-of-day job needed for *completing*).
 4. **13.12.4 Freezes:** earn 1 per 7 consecutive completed days (at day 7, 14, …), stored max 2. Consumption check runs at first app open of a new day (§13.12.5): for each missed calendar day since `last_open_date_key` (exclusive) that broke completion, consume one freeze and write a `daily_stats` row (`goal_met=0, freeze_consumed=1`, streak preserved); if none left → `streak_current=0`. Multiple missed days consume multiple freezes in date order.
 5. **13.12.5** Trigger points for the catch-up evaluation: app bootstrap, app resume from background, and before any Home render where `last_open_date_key ≠ today`. Idempotent by design (keyed on date rows).
@@ -190,7 +196,12 @@ Applied to the **session total** (per-answer sums + bonuses), rounded down: stre
 
 ## 13.13 Custom & Weak practice scheduling
 
-Practice sessions (mode `custom`/`weak`) grade and schedule **normally** — a real retrieval event must update the schedule or the log lies. `review_kind` = `extra` when the item was not due (`fresh` intake in custom practice still counts against dailyNewLimit; when the limit is hit, custom practice serves due→weak→**already-seen** items ordered by longest-un-reviewed, never extra fresh ones). Re-practicing a non-due review item applies §13.6.3 with `d=0` (early review: interval recomputed from current interval — accepted minor deviation from pure SM-2, documented for P-PWR).
+Practice sessions (mode `custom`/`weak`) may serve items that are not due. An item is due when `due_at` is null or falls before the next logical day starts (04:00).
+
+1. **13.13.1 Not due, correct:** state, `learning_step`, `interval_days`, `due_at`, ease and `repetitions` stay as they are; only `consecutive_correct` grows, so practice can still cure a weak flag (§13.8.2). The scheduled gap hasn't passed, so the answer is no evidence that a longer one would work: without this rule, five rounds in one evening moved a card from 1 day to about 130.
+2. **13.13.2 Not due, incorrect:** the normal rules apply (lapse, relearning). Forgetting early is real evidence.
+3. **13.13.3 Due:** the normal rules apply, whatever the session mode.
+4. **13.13.4** `review_kind` = `extra` when the item was not due. Practice serves due→weak→**already-seen** items ordered by longest-un-reviewed. Fresh items fill what is left only when the learner switched on "Include new questions"; that explicit choice isn't held to dailyNewLimit, but it counts against it.
 
 ## 13.14 Reserved for future (not built)
 

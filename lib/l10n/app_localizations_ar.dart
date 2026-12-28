@@ -29,9 +29,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startOver => 'البدء من جديد';
 
   @override
-  String get dragDropQecsvHere => 'اسحب وأفلت ملف QE-CSV هنا';
-
-  @override
   String get pickQecsvFile => 'اختر ملف QE-CSV';
 
   @override
@@ -267,17 +264,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يرجى إعادة تشغيل التطبيق لتطبيق البيانات المستعادة';
 
   @override
-  String get exitApp => 'الخروج من التطبيق';
-
-  @override
   String get restartApp => 'إعادة تشغيل التطبيق';
-
-  @override
-  String get replayOnboarding => 'إعادة المقدمة';
-
-  @override
-  String get viewTheIntroductoryScreensAgain =>
-      'عرض الشاشات التعريفية مرة أخرى';
 
   @override
   String get about => 'حول التطبيق';
@@ -452,6 +439,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get topic => 'الموضوع';
 
   @override
+  String chapterAndQuestion(int chapter, int question) {
+    return 'الفصل $chapter، السؤال $question';
+  }
+
+  @override
+  String get questionTypeSingle => 'إجابة واحدة';
+
+  @override
+  String get questionTypeMulti => 'عدة إجابات';
+
+  @override
+  String get questionTypeTrueFalse => 'صح أو خطأ';
+
+  @override
   String get questionType => 'نوع السؤال';
 
   @override
@@ -481,6 +482,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String questionPreviewTitle(String uid) {
     return 'معاينة: $uid';
   }
+
+  @override
+  String get starred => 'المميّزة بنجمة';
 
   @override
   String get removeFromStarred => 'إزالة من المميّزة بنجمة';
@@ -530,6 +534,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get create => 'إنشاء';
 
   @override
+  String get manageCollection => 'إعادة التسمية أو الحذف';
+
+  @override
   String get renameCollection => 'إعادة تسمية المجموعة';
 
   @override
@@ -540,12 +547,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'حدّد موعد الاختبار واربط الحزم به لتعرض المكتبة والصفحة الرئيسية تقدّمك.';
 
   @override
-  String certificationNoExamDateStatus(String status) {
-    return 'لم يُحدَّد موعد الاختبار • $status';
-  }
+  String get certificationNoExamDate => 'لم يُحدَّد موعد الاختبار';
 
   @override
-  String certificationDaysToExamStatus(int count, String status) {
+  String certificationDaysToExam(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -556,13 +561,11 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'يوم واحد على الاختبار',
       zero: 'الاختبار اليوم',
     );
-    return '$_temp0 • $status';
+    return '$_temp0';
   }
 
   @override
-  String certificationExamPassedStatus(String status) {
-    return 'انقضى موعد الاختبار • $status';
-  }
+  String get certificationExamPassed => 'انقضى موعد الاختبار';
 
   @override
   String get newCertification => 'شهادة جديدة';
@@ -577,6 +580,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String examOnDate(String date) {
     return 'الاختبار: $date';
   }
+
+  @override
+  String get certificationExamToday => 'الاختبار اليوم';
+
+  @override
+  String get removeExamDate => 'إزالة موعد الاختبار';
 
   @override
   String get linkedPacks => 'الحزم المرتبطة';
@@ -710,6 +719,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yourDataIsSafeTryAgain => 'بياناتك آمنة. حاول مرة أخرى.';
+
+  @override
+  String get answerNotSaved =>
+      'تعذّر حفظ إجابتك. تحقّق من المساحة الخالية في هاتفك.';
 
   @override
   String get retry => 'إعادة المحاولة';
@@ -928,6 +941,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get undoUpdate => 'التراجع عن التحديث';
 
   @override
+  String get restoring => 'جارٍ الاستعادة…';
+
+  @override
   String get undoing => 'جارٍ التراجع…';
 
   @override
@@ -1057,18 +1073,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get activePacks => 'الحزم النشطة';
-
-  @override
-  String get welcome => 'مرحبًا';
-
-  @override
-  String get onboarding => 'التعريف بالتطبيق';
-
-  @override
-  String get welcomeToQeEdu => 'مرحبًا بك في QE Edu!';
-
-  @override
-  String get getStarted => 'ابدأ';
 
   @override
   String get appFailedToStart => 'تعذّر تشغيل qeEdu';
@@ -1237,11 +1241,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String weekShortLabel(String week) {
-    return 'أ$week';
-  }
-
-  @override
   String get activityHeatmap => 'خريطة النشاط الحرارية';
 
   @override
@@ -1395,6 +1394,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sessionModeChapter => 'فصل';
+
+  @override
+  String get sessionModeCollection => 'مجموعة';
 
   @override
   String durationSecondsShort(int seconds) {
@@ -1615,4 +1617,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifWeeklySummaryChannelDescription => 'ملخص أسبوعي للتقدّم';
+
+  @override
+  String get fewerQuestions => 'أسئلة أقل';
+
+  @override
+  String get moreQuestions => 'أسئلة أكثر';
+
+  @override
+  String deleteNamed(String name) {
+    return 'حذف «$name»؟';
+  }
+
+  @override
+  String get deleteCollectionHint => 'تبقى الأسئلة في حزمك.';
+
+  @override
+  String get deleteExamHint => 'تبقى حزمك وتقدمك كما هي.';
 }

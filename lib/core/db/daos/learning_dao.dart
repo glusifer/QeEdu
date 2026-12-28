@@ -66,6 +66,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
   Future<List<Question>> getWeakPracticeCards(
     int limit,
     List<int> excludeIds, {
+    int? packId,
     int? topicId,
   }) async {
     final query =
@@ -82,9 +83,8 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     if (excludeIds.isNotEmpty) {
       query.where(questions.id.isNotIn(excludeIds));
     }
-    if (topicId != null) {
-      query.where(questions.topicId.equals(topicId));
-    }
+    if (packId != null) query.where(questions.packId.equals(packId));
+    if (topicId != null) query.where(questions.topicId.equals(topicId));
 
     // Note: Plan accuracy-window primary key sorting is deferred (requires subquery).
     // Uses lapses DESC as primary key and lastReviewedAt ASC as secondary tie-breaker.
@@ -161,23 +161,31 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     return result.read(countExp) ?? 0;
   }
 
-  Future<int> getNewCount() async {
+  /// New questions the learner can still start today: what [dailyNewLimit]
+  /// leaves, or fewer when the packs run out.
+  Future<int> getNewLeftToday(int dailyNewLimit, int startOfTodayMs) async {
+    final left = dailyNewLimit - await getNewSeenToday(startOfTodayMs);
+    if (left <= 0) return 0;
     final countExp = reviewStates.questionId.count();
     final query = _countActive(countExp);
     query.where(
       reviewStates.srsState.equals('fresh') &
           reviewStates.isSuspended.equals(false),
     );
-    final result = await query.getSingle();
-    return result.read(countExp) ?? 0;
+    final fresh = (await query.getSingle()).read(countExp) ?? 0;
+    return fresh < left ? fresh : left;
   }
 
-  Future<int> getWeakCount() async {
+  /// Weak questions; with [dueByMs], only those due by then.
+  Future<int> getWeakCount({int? dueByMs}) async {
     final countExp = reviewStates.questionId.count();
     final query = _countActive(countExp);
     query.where(
       reviewStates.isWeak.equals(true) & reviewStates.isSuspended.equals(false),
     );
+    if (dueByMs != null) {
+      query.where(reviewStates.dueAt.isSmallerOrEqualValue(dueByMs));
+    }
     final result = await query.getSingle();
     return result.read(countExp) ?? 0;
   }
@@ -202,135 +210,63 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     ''');
   }
 
+  /// Questions for practice in a chosen scope (spec §13.13): the ones due
+  /// before [dueBeforeMs] first, then weak ones, then those not seen for the
+  /// longest time. Unseen questions fill what is left, only when [includeNew].
   Future<List<Question>> getCustomPracticeCards(
-    int limit,
-    int remainingNew, {
+    int limit, {
+    required int dueBeforeMs,
     int? packId,
     int? topicId,
     bool includeNew = false,
   }) async {
     await ensureReviewStatesExist();
 
-    // 1. Fetch reviewed cards
-    final qReviewed =
-        select(questions).join([
-            innerJoin(
-              reviewStates,
-              reviewStates.questionId.equalsExp(questions.id),
-            ),
-          ])
-          ..where(questions.isActive.equals(true))
-          ..where(reviewStates.srsState.isNotIn(['fresh']))
-          ..where(reviewStates.isSuspended.equals(false));
-
-    if (packId != null) qReviewed.where(questions.packId.equals(packId));
-    if (topicId != null) qReviewed.where(questions.topicId.equals(topicId));
-    qReviewed.limit(limit);
-
-    final reviewedRows = await qReviewed.get();
-    final result = reviewedRows.map((r) => r.readTable(questions)).toList();
-
-    // For explicit custom practice, exempt new cards from the daily cap
-    // ONLY when includeNew is user-enabled in setup. Silent fallbacks cap at remainingNew.
-    final bool allowUnlimitedNew = includeNew;
-    final effectiveMaxNew = allowUnlimitedNew
-        ? (limit - result.length)
-        : (remainingNew > 0 ? remainingNew : 0);
-
-    if (result.length < limit && effectiveMaxNew > 0) {
-      final takeNew = (limit - result.length < effectiveMaxNew)
-          ? (limit - result.length)
-          : effectiveMaxNew;
-
-      final qNew =
-          select(questions).join([
-              innerJoin(
-                reviewStates,
-                reviewStates.questionId.equalsExp(questions.id),
-              ),
-            ])
-            ..where(questions.isActive.equals(true))
-            ..where(reviewStates.srsState.equals('fresh'))
-            ..where(reviewStates.isSuspended.equals(false));
-
-      if (packId != null) qNew.where(questions.packId.equals(packId));
-      if (topicId != null) qNew.where(questions.topicId.equals(topicId));
-      qNew.limit(takeNew);
-
-      final newRows = await qNew.get();
-      result.addAll(newRows.map((r) => r.readTable(questions)));
+    JoinedSelectStatement<HasResultSet, dynamic> inScope() {
+      final query = select(questions).join([
+        innerJoin(
+          reviewStates,
+          reviewStates.questionId.equalsExp(questions.id),
+          useColumns: false,
+        ),
+        innerJoin(
+          topics,
+          topics.id.equalsExp(questions.topicId),
+          useColumns: false,
+        ),
+      ])..where(questions.isActive & reviewStates.isSuspended.not());
+      if (packId != null) query.where(questions.packId.equals(packId));
+      if (topicId != null) query.where(questions.topicId.equals(topicId));
+      return query;
     }
 
-    // 3. Fallback A: Fetch non-suspended cards (excluding fresh cards unless allowUnlimitedNew is true)
-    if (result.length < limit) {
-      final existingIds = result.map((q) => q.id).toList();
-      final qAny =
-          select(questions).join([
-              innerJoin(
-                reviewStates,
-                reviewStates.questionId.equalsExp(questions.id),
-              ),
-            ])
-            ..where(questions.isActive.equals(true))
-            ..where(reviewStates.isSuspended.equals(false));
+    final seen =
+        await (inScope()
+              ..where(reviewStates.srsState.equals('fresh').not())
+              ..orderBy([
+                OrderingTerm.desc(
+                  reviewStates.dueAt.isSmallerThanValue(dueBeforeMs),
+                ),
+                OrderingTerm.desc(reviewStates.isWeak),
+                OrderingTerm.asc(reviewStates.lastReviewedAt),
+              ])
+              ..limit(limit))
+            .map((row) => row.readTable(questions))
+            .get();
+    if (!includeNew || seen.length >= limit) return seen;
 
-      if (!allowUnlimitedNew) {
-        qAny.where(reviewStates.srsState.isNotIn(['fresh']));
-      }
-
-      if (existingIds.isNotEmpty) {
-        qAny.where(questions.id.isNotIn(existingIds));
-      }
-      if (packId != null) qAny.where(questions.packId.equals(packId));
-      if (topicId != null) qAny.where(questions.topicId.equals(topicId));
-      qAny.limit(limit - result.length);
-
-      final anyRows = await qAny.get();
-      result.addAll(anyRows.map((r) => r.readTable(questions)));
-    }
-
-    // 4. Fallback B (Unlimited Practice Guarantee):
-    // If result is empty or still below limit, pull non-suspended cards in scope (even if in result)
-    // so the user can always practice as much as they want!
-    if (result.length < limit) {
-      final qAllInScope =
-          select(questions).join([
-              innerJoin(
-                reviewStates,
-                reviewStates.questionId.equalsExp(questions.id),
-              ),
-            ])
-            ..where(questions.isActive.equals(true))
-            ..where(reviewStates.isSuspended.equals(false));
-
-      if (!allowUnlimitedNew) {
-        qAllInScope.where(reviewStates.srsState.isNotIn(['fresh']));
-      }
-
-      if (packId != null) qAllInScope.where(questions.packId.equals(packId));
-      if (topicId != null) qAllInScope.where(questions.topicId.equals(topicId));
-      qAllInScope.limit(limit);
-
-      final allInScopeRows = await qAllInScope.get();
-      final pool = allInScopeRows.map((r) => r.readTable(questions)).toList();
-
-      if (pool.isNotEmpty) {
-        if (result.isEmpty) {
-          result.addAll(pool);
-        } else {
-          final existingIds = result.map((q) => q.id).toSet();
-          for (final q in pool) {
-            if (!existingIds.contains(q.id)) {
-              result.add(q);
-              existingIds.add(q.id);
-              if (result.length >= limit) break;
-            }
-          }
-        }
-      }
-    }
-
-    return result;
+    final unseen =
+        await (inScope()
+              ..where(reviewStates.srsState.equals('fresh'))
+              ..orderBy([
+                OrderingTerm.asc(questions.packId),
+                OrderingTerm.asc(topics.sortOrder),
+                OrderingTerm.asc(questions.id),
+              ])
+              ..limit(limit - seen.length))
+            .map((row) => row.readTable(questions))
+            .get();
+    return [...seen, ...unseen];
   }
 
   Future<List<Question>> getQuestionsByIds(List<int> ids) async {
@@ -389,12 +325,22 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
     });
   }
 
-  /// Adds bonus XP to a day that already has answers. Bonus XP is not an
-  /// answer, so no review or accuracy counter moves (audit C-07).
-  Future<void> addBonusXp({required String dateKey, required int xp}) async {
+  /// All XP so far. The daily rows are its only record, so every screen shows
+  /// the same total (audit C-36).
+  Future<int> getLifetimeXp() async {
+    final sum = dailyStats.xpEarned.sum();
+    final row = await (selectOnly(dailyStats)..addColumns([sum])).getSingle();
+    return row.read(sum) ?? 0;
+  }
+
+  /// Adds bonus XP to the day of the last answer, also when the study day has
+  /// changed since. Bonus XP is not an answer, so no review or accuracy
+  /// counter moves (audit C-07).
+  Future<void> addBonusXp(int xp) async {
     await customUpdate(
-      'UPDATE daily_stats SET xp_earned = xp_earned + ? WHERE date_key = ?',
-      variables: [Variable.withInt(xp), Variable.withString(dateKey)],
+      'UPDATE daily_stats SET xp_earned = xp_earned + ? WHERE date_key = '
+      '(SELECT MAX(date_key) FROM daily_stats WHERE reviews_done > 0)',
+      variables: [Variable.withInt(xp)],
       updates: {dailyStats},
       updateKind: UpdateKind.update,
     );
@@ -402,7 +348,7 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
 
   Future<Session?> getActiveSession() async {
     final query = select(sessions)
-      ..where((t) => t.state.equals('active'))
+      ..where((t) => t.state.equals(SessionRowState.active.name))
       ..orderBy([(t) => OrderingTerm.desc(t.startedAt)])
       ..limit(1);
     return await query.getSingleOrNull();
@@ -411,12 +357,12 @@ class LearningDao extends DatabaseAccessor<QeDatabase> with _$LearningDaoMixin {
   Future<void> abandonStaleSessions(int olderThanMs, int nowMs) async {
     await (update(sessions)..where(
           (t) =>
-              t.state.equals('active') &
+              t.state.equals(SessionRowState.active.name) &
               t.startedAt.isSmallerThanValue(olderThanMs),
         ))
         .write(
           SessionsCompanion(
-            state: const Value('abandoned'),
+            state: Value(SessionRowState.abandoned.name),
             endedAt: Value(nowMs),
           ),
         );

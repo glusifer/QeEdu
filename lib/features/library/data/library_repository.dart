@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/learning/domain/mastery.dart';
 import 'package:qe_edu/features/library/domain/chapter_detail_stats.dart';
 import 'package:qe_edu/features/library/domain/chapter_stats.dart';
@@ -17,22 +18,34 @@ final packsStreamProvider = StreamProvider<List<Pack>>((ref) {
   return repo.watchAllPacks();
 });
 
-final questionsStreamProvider =
-    StreamProvider.family<List<QuestionWithTopic>, int>((ref, packId) {
+const questionPageSize = 50;
+
+final questionCountProvider = StreamProvider.autoDispose
+    .family<int, QuestionFilter>(
+      (ref, filter) => ref.watch(dbProvider).questionsDao.watchCount(filter),
+    );
+
+/// One page of the question browser; only the pages on screen are kept.
+final questionPageProvider = StreamProvider.autoDispose
+    .family<List<QuestionWithTopic>, ({QuestionFilter filter, int page})>(
+      (ref, key) => ref
+          .watch(dbProvider)
+          .questionsDao
+          .watchPage(
+            key.filter,
+            limit: questionPageSize,
+            offset: key.page * questionPageSize,
+          ),
+    );
+
+final chapterStatsProvider = StreamProvider.autoDispose
+    .family<List<ChapterStats>, int>((ref, packId) {
       final repo = ref.watch(libraryRepositoryProvider);
-      return repo.watchQuestions(packId);
+      return repo.watchChapterStats(packId);
     });
 
-final chapterStatsProvider = StreamProvider.family<List<ChapterStats>, int>((
-  ref,
-  packId,
-) {
-  final repo = ref.watch(libraryRepositoryProvider);
-  return repo.watchChapterStats(packId);
-});
-
-final chapterDetailStatsProvider =
-    StreamProvider.family<ChapterDetailStats?, int>((ref, topicId) {
+final chapterDetailStatsProvider = StreamProvider.autoDispose
+    .family<ChapterDetailStats?, int>((ref, topicId) {
       final repo = ref.watch(libraryRepositoryProvider);
       return repo.watchChapterDetailStats(topicId);
     });
@@ -51,10 +64,6 @@ class LibraryRepository {
     await _db.packsDao.deletePack(id);
   }
 
-  Stream<List<QuestionWithTopic>> watchQuestions(int packId) {
-    return _db.questionsDao.watchQuestionsWithTopics(packId);
-  }
-
   Future<void> renamePack(int packId, String newTitle) async {
     await _db.packsDao.renamePack(
       packId,
@@ -63,148 +72,80 @@ class LibraryRepository {
     );
   }
 
+  /// The pack's chapters in order. A chapter whose questions were all removed
+  /// by a pack update only exists to keep their progress, so it is left out.
   Stream<List<ChapterStats>> watchChapterStats(int packId) {
-    final query =
-        _db.select(_db.topics).join([
-            leftOuterJoin(
-              _db.questions,
-              _db.questions.topicId.equalsExp(_db.topics.id),
-            ),
-            leftOuterJoin(
-              _db.reviewStates,
-              _db.reviewStates.questionId.equalsExp(_db.questions.id),
-            ),
-            leftOuterJoin(
-              _db.reviewLog,
-              _db.reviewLog.questionId.equalsExp(_db.questions.id),
-            ),
-          ])
-          ..where(_db.topics.packId.equals(packId))
-          ..orderBy([OrderingTerm.asc(_db.topics.sortOrder)]);
-
-    return query.watch().map((rows) {
-      final map = <int, ChapterStats>{};
-      for (final row in rows) {
-        final topic = row.readTable(_db.topics);
-        final question = row.readTableOrNull(_db.questions);
-        final review = row.readTableOrNull(_db.reviewStates);
-
-        if (!map.containsKey(topic.id)) {
-          map[topic.id] = ChapterStats(
-            topic: topic,
-            totalQuestions: 0,
-            weakQuestions: 0,
-            masteredQuestions: 0,
-          );
-        }
-
-        if (question != null && question.isActive) {
-          final current = map[topic.id]!;
-          final int newTotal = current.totalQuestions + 1;
-          int newWeak = current.weakQuestions;
-          int newMastered = current.masteredQuestions;
-
-          if (review != null) {
-            if (review.isWeak) newWeak++;
-            if (isReviewStateMastered(review)) {
-              newMastered++;
-            }
-          }
-
-          map[topic.id] = ChapterStats(
-            topic: topic,
-            totalQuestions: newTotal,
-            weakQuestions: newWeak,
-            masteredQuestions: newMastered,
-          );
-        }
-      }
-      // A chapter whose questions were all removed by a pack update only
-      // exists to keep their progress.
-      return map.values.where((c) => c.totalQuestions > 0).toList()
-        ..sort((a, b) => a.topic.sortOrder.compareTo(b.topic.sortOrder));
-    });
-  }
-
-  Stream<ChapterDetailStats?> watchChapterDetailStats(int topicId) {
-    final query = _db.select(_db.topics).join([
-      leftOuterJoin(
-        _db.questions,
-        _db.questions.topicId.equalsExp(_db.topics.id),
-      ),
-      leftOuterJoin(
-        _db.reviewStates,
-        _db.reviewStates.questionId.equalsExp(_db.questions.id),
-      ),
-      leftOuterJoin(
-        _db.reviewLog,
-        _db.reviewLog.questionId.equalsExp(_db.questions.id),
-      ),
-    ])..where(_db.topics.id.equals(topicId));
-
-    return query.watch().asyncMap((_) async {
-      return await getChapterDetailStats(topicId);
-    });
-  }
-
-  Future<ChapterDetailStats?> getChapterDetailStats(int topicId) async {
-    final topic = await (_db.select(
-      _db.topics,
-    )..where((t) => t.id.equals(topicId))).getSingleOrNull();
-    if (topic == null) return null;
-
-    final now = _clock.now();
-    final endOfTodayMs =
-        DateTime(
-          now.year,
-          now.month,
-          now.day,
-        ).add(const Duration(days: 1)).millisecondsSinceEpoch -
-        1;
-
-    final qRows = await (_db.select(
-      _db.questions,
-    )..where((q) => q.topicId.equals(topicId) & q.isActive.equals(true))).get();
-    final questionIds = qRows.map((q) => q.id).toList();
-
-    int due = 0;
-    int weak = 0;
-    int mastered = 0;
-
-    if (questionIds.isNotEmpty) {
-      final reviews = await (_db.select(
-        _db.reviewStates,
-      )..where((r) => r.questionId.isIn(questionIds))).get();
-      for (final r in reviews) {
-        if (!r.isSuspended) {
-          if (r.isWeak) weak++;
-          if (r.srsState == 'review' || r.srsState == 'learning') {
-            if (r.dueAt != null && r.dueAt! <= endOfTodayMs) due++;
-          }
-          if (isReviewStateMastered(r)) mastered++;
-        }
-      }
-    }
-
-    double? accuracy;
-    if (questionIds.isNotEmpty) {
-      final logRows = await (_db.select(
-        _db.reviewLog,
-      )..where((l) => l.questionId.isIn(questionIds))).get();
-      if (logRows.isNotEmpty) {
-        final correct = logRows.where((l) => l.wasCorrect).length;
-        accuracy = (correct / logRows.length) * 100;
-      }
-    }
-
-    return ChapterDetailStats(
-      topic: topic,
-      totalQuestions: qRows.length,
-      due: due,
-      weak: weak,
-      mastered: mastered,
-      accuracy: accuracy,
+    final counts = _ChapterCounts(_db);
+    final query = counts.query([counts.total, counts.weak, counts.mastered])
+      ..where(_db.topics.packId.equals(packId))
+      ..groupBy([_db.topics.id], having: counts.total.isBiggerThanValue(0))
+      ..orderBy([
+        OrderingTerm.asc(_db.topics.sortOrder),
+        OrderingTerm.asc(_db.topics.id),
+      ]);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          ChapterStats(
+            topic: row.readTable(_db.topics),
+            totalQuestions: row.read(counts.total)!,
+            weakQuestions: row.read(counts.weak)!,
+            masteredQuestions: row.read(counts.mastered)!,
+          ),
+      ],
     );
+  }
+
+  Stream<ChapterDetailStats?> watchChapterDetailStats(int topicId) =>
+      _chapterDetail(topicId).watchSingleOrNull();
+
+  Future<ChapterDetailStats?> getChapterDetailStats(int topicId) =>
+      _chapterDetail(topicId).getSingleOrNull();
+
+  Selectable<ChapterDetailStats> _chapterDetail(int topicId) {
+    final counts = _ChapterCounts(_db);
+    final due = counts.dueBy(logicalDayEnd(_clock.now()));
+
+    // The share of correct answers, in its own query: joined to the counts,
+    // every answer would count its question once more (audit C-02).
+    final answered = _db.alias(_db.questions, 'answered');
+    final correct = _db.reviewLog.wasCorrect.cast<int>().avg();
+    final accuracy = subqueryExpression<double>(
+      _db.selectOnly(_db.reviewLog).join([
+          innerJoin(
+            answered,
+            answered.id.equalsExp(_db.reviewLog.questionId),
+            useColumns: false,
+          ),
+        ])
+        ..addColumns([correct])
+        ..where(
+          answered.topicId.equalsExp(_db.topics.id) &
+              answered.isActive.equals(true),
+        ),
+    );
+
+    final query =
+        counts.query([
+            counts.total,
+            due,
+            counts.weak,
+            counts.mastered,
+            accuracy,
+          ])
+          ..where(_db.topics.id.equals(topicId))
+          ..groupBy([_db.topics.id]);
+    return query.map((row) {
+      final share = row.read(accuracy);
+      return ChapterDetailStats(
+        topic: row.readTable(_db.topics),
+        totalQuestions: row.read(counts.total)!,
+        due: row.read(due)!,
+        weak: row.read(counts.weak)!,
+        mastered: row.read(counts.mastered)!,
+        accuracy: share == null ? null : share * 100,
+      );
+    });
   }
 
   Future<void> markIntroSeen(int topicId) async {
@@ -212,4 +153,43 @@ class LibraryRepository {
       const TopicsCompanion(introSeen: Value(true)),
     );
   }
+}
+
+/// Counts of a chapter's active questions, by review state. SQLite does the
+/// counting: a pack with 50,000 questions would otherwise be read whole.
+class _ChapterCounts {
+  _ChapterCounts(this._db);
+
+  final QeDatabase _db;
+
+  late final total = _db.questions.id.count();
+  late final weak = _count(_db.reviewStates.isWeak.equals(true));
+  late final mastered = _count(masteredWhere(_db.reviewStates));
+
+  Expression<int> dueBy(DateTime end) => _count(
+    _db.reviewStates.srsState.equals('fresh').not() &
+        _db.reviewStates.dueAt.isSmallerOrEqualValue(
+          end.millisecondsSinceEpoch,
+        ),
+  );
+
+  Expression<int> _count(Expression<bool> filter) => _db.questions.id.count(
+    filter: _db.reviewStates.isSuspended.equals(false) & filter,
+  );
+
+  JoinedSelectStatement<HasResultSet, dynamic> query(
+    List<Expression<Object>> columns,
+  ) => _db.select(_db.topics).join([
+    leftOuterJoin(
+      _db.questions,
+      _db.questions.topicId.equalsExp(_db.topics.id) &
+          _db.questions.isActive.equals(true),
+      useColumns: false,
+    ),
+    leftOuterJoin(
+      _db.reviewStates,
+      _db.reviewStates.questionId.equalsExp(_db.questions.id),
+      useColumns: false,
+    ),
+  ])..addColumns(columns);
 }

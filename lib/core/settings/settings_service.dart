@@ -119,7 +119,7 @@ class SettingsService {
   Future<void> setMaxIntervalDays(int value) async =>
       await _prefs.setInt(_kMaxIntervalDays, value);
 
-  double get weakInjectionPct => _prefs.getDouble(_kWeakInjectionPct) ?? 0.15;
+  double get weakInjectionPct => _prefs.getDouble(_kWeakInjectionPct) ?? 0.20;
   Future<void> setWeakInjectionPct(double value) async =>
       await _prefs.setDouble(_kWeakInjectionPct, value);
 

@@ -46,6 +46,7 @@ class ImportRepository {
       pack: pack,
       onProgress: onProgress,
     );
+    await _db.compact();
   }
 }
 

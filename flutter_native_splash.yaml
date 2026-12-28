@@ -1,17 +1,17 @@
+# The splash images in android/app/src/main/res are made by hand from
+# tool/branding/logo.png: 288 dp wide (Android 12+ draws them at that size) and
+# one per screen density, shared by light and dark mode. This generator would
+# add a second full-size copy for each mode and Android version, so delete
+# those again if you run it.
 flutter_native_splash:
   color: "#121212"
-  image: "assets/images/logo.png"
-  color_dark: "#121212"
-  image_dark: "assets/images/logo.png"
-  
+  image: "tool/branding/logo.png"
+
   android_12:
-    image: "assets/images/logo.png"
-    image_dark: "assets/images/logo.png"
+    image: "tool/branding/logo.png"
     color: "#121212"
-    color_dark: "#121212"
     icon_background_color: "#121212"
-    icon_background_color_dark: "#121212"
-    
+
   android: true
   ios: false
   web: false

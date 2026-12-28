@@ -55,18 +55,19 @@ class CertificationsRepository {
         );
   }
 
+  /// Changes only the given fields. `Value(null)` removes the exam date.
   Future<void> updateCertification(
     int id, {
     String? name,
-    DateTime? examDate,
+    Value<DateTime?> examDate = const Value.absent(),
     int? targetScore,
     String? status,
   }) async {
     await (db.update(db.certifications)..where((t) => t.id.equals(id))).write(
       CertificationsCompanion(
         name: name != null ? Value(name) : const Value.absent(),
-        examDate: examDate != null
-            ? Value(examDate.millisecondsSinceEpoch)
+        examDate: examDate.present
+            ? Value(examDate.value?.millisecondsSinceEpoch)
             : const Value.absent(),
         targetScore: targetScore != null
             ? Value(targetScore)
@@ -100,24 +101,6 @@ class CertificationsRepository {
       db.certificationPacks,
     )..where((t) => t.certId.equals(certId))).get();
     return rows.map((r) => r.packId).toSet();
-  }
-
-  /// Maps packId -> certification name, for the Library grouping header.
-  /// Packs with no linked certification are simply absent from the map.
-  Future<Map<int, String>> getPackCertificationNames() async {
-    final query = db.select(db.certificationPacks).join([
-      innerJoin(
-        db.certifications,
-        db.certifications.id.equalsExp(db.certificationPacks.certId),
-      ),
-    ]);
-    final rows = await query.get();
-    return {
-      for (final r in rows)
-        r.readTable(db.certificationPacks).packId: r
-            .readTable(db.certifications)
-            .name,
-    };
   }
 
   /// Groups all non-deleted packs by their linked certification, sorted by
@@ -161,24 +144,31 @@ class CertificationsRepository {
       return groups;
     });
   }
+}
 
-  /// The soonest upcoming certification exam (examDate in the future),
-  /// or null if none is scheduled.
-  Future<Certification?> getNearestUpcomingExam() async {
-    final nowMs = clock.now().millisecondsSinceEpoch;
-    final rows =
-        await (db.select(db.certifications)
-              ..where((t) => t.examDate.isBiggerOrEqualValue(nowMs))
-              ..orderBy([
-                (t) => OrderingTerm(
-                  expression: t.examDate,
-                  mode: OrderingMode.asc,
-                ),
-              ])
-              ..limit(1))
-            .get();
-    return rows.isEmpty ? null : rows.first;
+/// Whole calendar days from [now] to the exam: 0 on the day itself, negative
+/// after it, null without a date.
+int? daysToExam(Certification c, DateTime now) {
+  final ms = c.examDate;
+  if (ms == null) return null;
+  final exam = DateTime.fromMillisecondsSinceEpoch(ms);
+  // UTC, so a clock change can't shorten the difference.
+  return DateTime.utc(
+    exam.year,
+    exam.month,
+    exam.day,
+  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+}
+
+/// The soonest exam that is today or later, or null.
+Certification? nearestExam(List<Certification> certifications, DateTime now) {
+  Certification? nearest;
+  for (final c in certifications) {
+    final days = daysToExam(c, now);
+    if (days == null || days < 0) continue;
+    if (nearest == null || c.examDate! < nearest.examDate!) nearest = c;
   }
+  return nearest;
 }
 
 final certificationsStreamProvider = StreamProvider<List<Certification>>((ref) {
@@ -187,8 +177,4 @@ final certificationsStreamProvider = StreamProvider<List<Certification>>((ref) {
 
 final packGroupsProvider = StreamProvider<List<PackGroup>>((ref) {
   return ref.watch(certificationsRepositoryProvider).watchPackGroups();
-});
-
-final nearestExamProvider = FutureProvider<Certification?>((ref) {
-  return ref.watch(certificationsRepositoryProvider).getNearestUpcomingExam();
 });

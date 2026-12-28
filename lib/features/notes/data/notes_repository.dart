@@ -51,6 +51,15 @@ class NotesRepository {
         );
   }
 
+  /// The ids of all questions with a note: one query for a whole list.
+  Stream<Set<int>> watchNotedIds() {
+    final id = db.questionNotes.questionId;
+    return (db.selectOnly(db.questionNotes)..addColumns([id]))
+        .map((row) => row.read(id)!)
+        .watch()
+        .map((ids) => ids.toSet());
+  }
+
   /// Streams all notes for [packId], newest first, joined with question+topic.
   Stream<List<NoteWithQuestion>> watchNotesForPack(int packId) {
     final query =
@@ -83,18 +92,17 @@ class NotesRepository {
   }
 }
 
-final questionNoteProvider = FutureProvider.family<String?, int>((
-  ref,
-  questionId,
-) {
-  final repo = ref.watch(notesRepositoryProvider);
-  return repo.getNoteForQuestion(questionId);
+final _notedIdsProvider = StreamProvider<Set<int>>((ref) {
+  return ref.watch(notesRepositoryProvider).watchNotedIds();
 });
 
+final hasNoteProvider = Provider.autoDispose.family<bool, int>(
+  (ref, questionId) =>
+      ref.watch(_notedIdsProvider).valueOrNull?.contains(questionId) ?? false,
+);
+
 /// Streams all [NoteWithQuestion] for a pack, refreshing on any note change.
-final allNotesProvider = StreamProvider.family<List<NoteWithQuestion>, int>((
-  ref,
-  packId,
-) {
-  return ref.watch(notesRepositoryProvider).watchNotesForPack(packId);
-});
+final allNotesProvider = StreamProvider.autoDispose
+    .family<List<NoteWithQuestion>, int>((ref, packId) {
+      return ref.watch(notesRepositoryProvider).watchNotesForPack(packId);
+    });

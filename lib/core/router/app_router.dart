@@ -26,6 +26,7 @@ import '../../features/library/presentation/pack_detail_screen.dart';
 import '../../features/library/presentation/question_browser_screen.dart';
 import '../../features/notes/presentation/notes_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/search/presentation/search_screen.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/stats/presentation/heatmap_screen.dart';
@@ -126,6 +127,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => const AiPromptScreen(),
                   ),
                   GoRoute(
+                    path: 'search',
+                    name: QeRoutes.search,
+                    builder: (context, state) => const SearchScreen(),
+                  ),
+                  GoRoute(
                     path: 'certifications',
                     name: QeRoutes.certifications,
                     builder: (context, state) => const CertificationsScreen(),
@@ -135,12 +141,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     name: QeRoutes.collectionDetail,
                     builder: (context, state) {
                       final id = int.parse(state.pathParameters['id']!);
-                      final extra = state.extra;
-                      final title = extra is String ? extra : 'Collection';
-                      return CollectionDetailScreen(
-                        collectionId: id,
-                        title: title,
-                      );
+                      return CollectionDetailScreen(collectionId: id);
                     },
                   ),
                   GoRoute(

@@ -76,7 +76,12 @@ class StatsDashboardNotifier extends StateNotifier<StatsDashboardState> {
     await refresh();
   }
 
+  /// Counts the loads, so that a slow older one can't replace the numbers of
+  /// a newer one.
+  int _lastLoad = 0;
+
   Future<void> _load() async {
+    final load = ++_lastLoad;
     final todayKey = dateKey(clock.now());
 
     final results = await Future.wait([
@@ -95,7 +100,7 @@ class StatsDashboardNotifier extends StateNotifier<StatsDashboardState> {
       repo.getDueForecast(14), // 12
     ]);
 
-    if (!mounted) return;
+    if (!mounted || load != _lastLoad) return;
     state = StatsDashboardState(
       reviewsToday: results[0] as int,
       lifetimeReviews: results[1] as int,

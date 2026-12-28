@@ -5,6 +5,10 @@ class PackValidator {
 
   List<ValidationFinding> get findings => _findings;
 
+  /// Kept while adding: the parser asks after every row, and searching all
+  /// findings each time made a long file with many warnings crawl (C-32).
+  bool hasErrors = false;
+
   void addError(
     FindingCode code, {
     int? row,
@@ -12,6 +16,7 @@ class PackValidator {
     String? value,
     String custom = '',
   }) {
+    hasErrors = true;
     _findings.add(
       ValidationFinding(
         code: code,
@@ -40,6 +45,4 @@ class PackValidator {
       ),
     );
   }
-
-  bool get hasErrors => _findings.any((f) => f.isError);
 }

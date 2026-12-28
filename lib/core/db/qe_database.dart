@@ -12,7 +12,6 @@ import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 import 'daos/learning_dao.dart';
 import 'daos/packs_dao.dart';
 import 'daos/questions_dao.dart';
-import 'daos/sessions_dao.dart';
 import 'history_repair.dart';
 import 'tables.dart';
 
@@ -39,14 +38,14 @@ part 'qe_database.g.dart';
     Certifications,
     CertificationPacks,
   ],
-  daos: [PacksDao, QuestionsDao, SessionsDao, LearningDao],
+  daos: [PacksDao, QuestionsDao, LearningDao],
 )
 class QeDatabase extends _$QeDatabase {
   QeDatabase() : super(_openConnection());
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration {
@@ -67,6 +66,7 @@ class QeDatabase extends _$QeDatabase {
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_review_log_question_id ON review_log(question_id);',
         );
+        await _createParentIndexes();
       },
       onUpgrade: (m, from, to) async {
         if (from < 2) {
@@ -134,10 +134,30 @@ class QeDatabase extends _$QeDatabase {
           await m.createTable(certifications);
           await m.createTable(certificationPacks);
         }
+        if (from < 10) {
+          // Schema v10: the star button's collection is marked, not found by
+          // its name; a resumed session knows it was a single run.
+          await m.addColumn(sessions, sessions.singleRun);
+          if (from == 9) {
+            // Before v9 the table was created just above, complete.
+            await m.addColumn(collections, collections.isSystem);
+            await customStatement(
+              'UPDATE collections SET is_system = 1 WHERE id = '
+              "(SELECT MIN(id) FROM collections WHERE name = 'Starred')",
+            );
+          }
+          await _createParentIndexes();
+        }
+        if (from >= 5 && from < 10) {
+          // Every import used to leave a second copy of its pack behind.
+          await customStatement('DELETE FROM staged_questions');
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
         await customStatement('PRAGMA journal_mode=WAL;');
+
+        if (details.hadUpgrade) await compact();
 
         // Auto-heal guard: only run auto-heal if orphaned question rows exist
         final orphanCheck = await customSelect(
@@ -163,6 +183,43 @@ class QeDatabase extends _$QeDatabase {
         }
       },
     );
+  }
+
+  /// Gives the space of deleted rows back to the phone once it is worth
+  /// rewriting the file. SQLite on its own only keeps it for later rows.
+  Future<void> compact() async {
+    Future<int> pragma(String name) async =>
+        (await customSelect('PRAGMA $name').getSingle()).data.values.single
+            as int;
+    final free = await pragma('freelist_count') * await pragma('page_size');
+    if (free < compactFrom) return;
+    try {
+      await customStatement('VACUUM');
+    } catch (e) {
+      // Needs as much free space again as the data takes. Without it the
+      // file just stays larger.
+      debugPrint('[Database] Compacting failed: $e');
+    }
+  }
+
+  /// The unused space, in bytes, that [compact] acts on.
+  static const compactFrom = 4 * 1024 * 1024;
+
+  /// Without these, opening a pack or a chapter reads every question, and
+  /// deleting a question reads every row that could point at it.
+  Future<void> _createParentIndexes() async {
+    for (final (table, column) in const [
+      ('questions', 'pack_id'),
+      ('questions', 'topic_id'),
+      ('review_log', 'session_id'),
+      ('collection_items', 'question_id'),
+      ('attachments', 'question_id'),
+      ('question_revisions', 'question_id'),
+    ]) {
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_${table}_$column ON $table($column);',
+      );
+    }
   }
 
   Future<void> _createFtsObjects(Migrator m) async {

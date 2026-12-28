@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
@@ -85,29 +86,57 @@ void main() {
       expect(await repo.getLinkedPackIds(id), isEmpty);
     });
 
-    test(
-      'getNearestUpcomingExam ignores past exams and picks soonest',
-      () async {
-        await repo.createCertification(
-          name: 'Past Exam',
-          examDate: DateTime(2025, 1, 1),
-        );
-        final farId = await repo.createCertification(
-          name: 'Far Exam',
-          examDate: DateTime(2026, 6, 1),
-        );
-        final nearId = await repo.createCertification(
-          name: 'Near Exam',
-          examDate: DateTime(2026, 2, 1),
-        );
-        await repo.createCertification(name: 'No Date Exam');
+    test('the exam date can be moved and removed', () async {
+      final id = await repo.createCertification(
+        name: 'Exam',
+        examDate: DateTime(2026, 2, 1),
+      );
+      final moved = DateTime(2026, 3, 1);
+      await repo.updateCertification(id, examDate: Value(moved));
+      expect(
+        (await repo.watchCertifications().first).single.examDate,
+        moved.millisecondsSinceEpoch,
+      );
+      await repo.updateCertification(id, name: 'Renamed');
+      expect(
+        (await repo.watchCertifications().first).single.examDate,
+        isNotNull,
+      );
+      await repo.updateCertification(id, examDate: const Value(null));
+      expect((await repo.watchCertifications().first).single.examDate, isNull);
+    });
+  });
 
-        final nearest = await repo.getNearestUpcomingExam();
-        expect(nearest, isNotNull);
-        expect(nearest!.id, nearId);
-        expect(nearest.id, isNot(farId));
-      },
+  group('exam countdown (O-11)', () {
+    Certification exam(int id, DateTime? date) => Certification(
+      id: id,
+      name: 'Exam $id',
+      examDate: date?.millisecondsSinceEpoch,
+      status: 'planned',
+      createdAt: 0,
+      updatedAt: 0,
     );
+
+    test('counts calendar days, not 24-hour periods', () {
+      final c = exam(1, DateTime(2026, 3, 10));
+      expect(daysToExam(c, DateTime(2026, 3, 8, 23)), 2);
+      expect(daysToExam(c, DateTime(2026, 3, 9, 20)), 1);
+      expect(daysToExam(c, DateTime(2026, 3, 10, 20)), 0);
+      expect(daysToExam(c, DateTime(2026, 3, 11)), -1);
+      expect(daysToExam(exam(2, null), DateTime(2026)), isNull);
+    });
+
+    test('the soonest exam stays until its day is over', () {
+      final certs = [
+        exam(1, DateTime(2025)),
+        exam(2, null),
+        exam(3, DateTime(2026, 6)),
+        exam(4, DateTime(2026, 2)),
+      ];
+      expect(nearestExam(certs, DateTime(2026, 2, 1, 20))!.id, 4);
+      expect(nearestExam(certs, DateTime(2026, 2, 2))!.id, 3);
+      expect(nearestExam(certs, DateTime(2027)), isNull);
+    });
   });
 
   group('grouping query', () {
@@ -158,18 +187,6 @@ void main() {
         final certified = groups.where((g) => g.certification != null).toList();
         expect(certified.first.certification!.id, nearId);
         expect(certified.last.certification!.id, farId);
-      },
-    );
-
-    test(
-      'getPackCertificationNames maps packId to certification name',
-      () async {
-        final packA = await insertPack('a');
-        final certId = await repo.createCertification(name: 'CKA');
-        await repo.linkPack(certId, packA);
-
-        final map = await repo.getPackCertificationNames();
-        expect(map[packA], 'CKA');
       },
     );
   });

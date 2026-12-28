@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 class SessionSetupSheet extends ConsumerStatefulWidget {
@@ -29,12 +32,21 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
   @override
   void initState() {
     super.initState();
-    if (widget.maxAvailable != null && widget.maxAvailable! > 0) {
-      _sessionSize = widget.maxAvailable! < 20 ? widget.maxAvailable! : 20;
-    } else {
-      _sessionSize = 20;
-    }
+    _sessionSize = min(ref.read(settingsServiceProvider).sessionSize, _max);
   }
+
+  int get _max => switch (widget.maxAvailable) {
+    final available? when available > 0 => available,
+    _ => 100,
+  };
+
+  /// Goes to the next multiple of five, or to the end (O-18).
+  void _change(int direction) => setState(() {
+    final fives = direction > 0
+        ? _sessionSize ~/ 5 + 1
+        : (_sessionSize - 1) ~/ 5;
+    _sessionSize = (fives * 5).clamp(1, _max);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -47,12 +59,9 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
         ? context.l10n.allWeakQuestions
         : context.l10n.selectedPackTopic;
 
-    final maxBound = widget.maxAvailable != null && widget.maxAvailable! > 0
-        ? widget.maxAvailable!
-        : 100;
-
     return SafeArea(
-      child: Padding(
+      // Scrolls when large text or a phone held sideways leaves too little room.
+      child: SingleChildScrollView(
         padding: EdgeInsetsDirectional.only(
           start: 24,
           end: 24,
@@ -79,16 +88,14 @@ class _SessionSetupSheetState extends ConsumerState<SessionSetupSheet> {
                   ),
                 ),
                 IconButton(
-                  onPressed: _sessionSize > 1
-                      ? () => setState(() => _sessionSize -= 1)
-                      : null,
+                  tooltip: context.l10n.fewerQuestions,
+                  onPressed: _sessionSize > 1 ? () => _change(-1) : null,
                   icon: const Icon(Icons.remove_circle_outline),
                 ),
                 Text('$_sessionSize', style: theme.textTheme.titleMedium),
                 IconButton(
-                  onPressed: _sessionSize < maxBound
-                      ? () => setState(() => _sessionSize += 1)
-                      : null,
+                  tooltip: context.l10n.moreQuestions,
+                  onPressed: _sessionSize < _max ? () => _change(1) : null,
                   icon: const Icon(Icons.add_circle_outline),
                 ),
               ],

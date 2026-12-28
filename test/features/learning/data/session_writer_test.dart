@@ -9,6 +9,8 @@ import 'package:qe_edu/features/learning/domain/grade.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 
+import '../../../support/study_db.dart';
+
 class MockStreakEngine implements StreakEngine {
   final bool goalMetResult;
   MockStreakEngine({this.goalMetResult = false});
@@ -73,9 +75,6 @@ void main() {
           ),
         );
 
-    await db
-        .into(db.appMeta)
-        .insert(const AppMetaEntry(key: 'xp_total', value: '10'));
     await db
         .into(db.appMeta)
         .insert(const AppMetaEntry(key: 'weak_cures_total', value: '2'));
@@ -151,12 +150,6 @@ void main() {
     expect(stats.correctDone, equals(1));
     expect(stats.timeMs, equals(5000));
 
-    // Verify AppMeta
-    final totalXpRow = await (db.select(
-      db.appMeta,
-    )..where((t) => t.key.equals('xp_total'))).getSingle();
-    expect(totalXpRow.value, equals('55')); // 10 initial + 15 answer + 30 goal
-
     final curesRow = await (db.select(
       db.appMeta,
     )..where((t) => t.key.equals('weak_cures_total'))).getSingle();
@@ -167,4 +160,51 @@ void main() {
     expect(log.wasCorrect, isTrue);
     expect(log.grade, equals('good'));
   });
+
+  test(
+    '13.15 example 10: the 20th answer of the day earns the goal bonus',
+    () async {
+      final now = DateTime(2026, 1, 1, 12);
+      await seedPack(db, chapters: {'T': 5});
+      await db
+          .into(db.dailyStats)
+          .insert(
+            DailyStatsCompanion.insert(
+              dateKey: '2026-01-01',
+              reviewsDone: const Value(18),
+            ),
+          );
+      final writer = SessionWriter(
+        db: db,
+        streakEngine: StreakEngine(db: db, config: const SrsConfig()),
+      );
+
+      final crossed = <bool>[];
+      for (final question in (await db.select(db.questions).get()).take(3)) {
+        crossed.add(
+          await writer.writeAnswerOutcome(
+            question: question,
+            oldSnapshot: const ReviewSnapshot(srsState: SrsState.fresh),
+            oldStateRow: null,
+            outcome: const AnswerOutcome(
+              next: ReviewSnapshot(srsState: SrsState.learning),
+              grade: Grade.good,
+              newWeak: false,
+              cured: false,
+              answerXp: 10,
+              reviewKind: 'learning',
+            ),
+            isCorrect: true,
+            responseMs: 5000,
+            now: now,
+            sessionId: 1,
+            wasWeak: false,
+          ),
+        );
+      }
+
+      expect(crossed, [false, true, false]);
+      expect((await db.select(db.dailyStats).getSingle()).xpEarned, 60);
+    },
+  );
 }

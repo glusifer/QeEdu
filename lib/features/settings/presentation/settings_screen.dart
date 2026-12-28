@@ -1,10 +1,8 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
-import 'package:qe_edu/core/presentation/app_restart_scope.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
@@ -13,6 +11,7 @@ import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/backup/data/restore_flow.dart';
 import 'package:qe_edu/features/backup/data/safety_backup_service.dart';
 import 'package:qe_edu/features/backup/presentation/backup_providers.dart';
+import 'package:qe_edu/features/backup/presentation/restore_and_restart.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
 import 'package:qe_edu/l10n/app_localizations.dart';
 
@@ -49,35 +48,13 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         children: [
           QeDividerCategory(label: context.l10n.accountAndProgression),
-          ListTile(
-            leading: const Icon(Icons.flag),
-            title: Text(context.l10n.dailyGoal),
-            subtitle: Text(context.l10n.reviewsPerDay(dailyGoal)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () async {
-              // Simple dialog to update daily goal
-              final goal = await showDialog<int>(
-                context: context,
-                builder: (c) => AlertDialog(
-                  title: Text(context.l10n.setDailyGoal),
-                  content: DropdownButton<int>(
-                    value: dailyGoal,
-                    items: [10, 20, 30, 50, 100]
-                        .map(
-                          (v) => DropdownMenuItem(
-                            value: v,
-                            child: Text(context.l10n.reviewsCount(v)),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) => Navigator.of(c).pop(v),
-                  ),
-                ),
-              );
-              if (goal != null) {
-                await ref.read(dailyGoalProvider.notifier).updateGoal(goal);
-              }
-            },
+          _IntPickerTile(
+            icon: Icons.flag,
+            title: context.l10n.dailyGoal,
+            value: dailyGoal,
+            options: const [10, 20, 30, 50, 100],
+            format: context.l10n.reviewsPerDay,
+            onChanged: ref.read(dailyGoalProvider.notifier).updateGoal,
           ),
           QeDividerCategory(label: context.l10n.learning),
           _IntPickerTile(
@@ -130,7 +107,7 @@ class SettingsScreen extends ConsumerWidget {
           _IntPickerTile(
             icon: Icons.error_outline,
             title: context.l10n.weakQuestionInjection,
-            value: (settings.weakInjectionPct * 100).toInt(),
+            value: (settings.weakInjectionPct * 100).round(),
             options: const [0, 10, 20, 30, 40],
             format: context.l10n.percentValue,
             onChanged: (v) => _applyLearning(
@@ -389,61 +366,10 @@ class SettingsScreen extends ConsumerWidget {
               context.l10n.restoreProgressFromAQebackupFileRequiresRestart,
             ),
             onTap: () async {
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (c) => AlertDialog(
-                  title: Text(context.l10n.restoreBackup2),
-                  content: Text(
-                    context
-                        .l10n
-                        .thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed,
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(c, false),
-                      child: Text(context.l10n.cancel),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(c, true),
-                      child: Text(context.l10n.restore),
-                    ),
-                  ],
-                ),
-              );
-
-              if (confirmed != true) return;
-
-              try {
-                final db = ref.read(dbProvider);
-                final success = await RestoreFlow.pickAndRestore(
-                  db,
-                  ref.read(clockProvider),
-                  beforeSwap: ref.read(safetyBackupProvider).create,
-                );
-                if (success && context.mounted) {
-                  await showDialog<void>(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (c) => AlertDialog(
-                      title: Text(context.l10n.restoreSuccessful),
-                      content: Text(
-                        context.l10n.pleaseRestartTheAppToApplyTheRestoredData,
-                      ),
-                      actions: [
-                        FilledButton(
-                          onPressed: () => AppRestartScope.restart(c),
-                          child: Text(context.l10n.restartApp),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.l10n.restoreFailed('$e'))),
-                  );
-                }
+              if (!await _confirmRestore(context)) return;
+              final file = await RestoreFlow.pickFile();
+              if (file != null && context.mounted) {
+                await restoreBackup(context, file);
               }
             },
           ),
@@ -509,7 +435,6 @@ class SettingsScreen extends ConsumerWidget {
       return;
     }
 
-    final dateFormat = DateFormat('MMM d, yyyy • HH:mm');
     final chosen = await showModalBottomSheet<BackupFileInfo>(
       context: context,
       isScrollControlled: true,
@@ -536,7 +461,7 @@ class SettingsScreen extends ConsumerWidget {
                 final sizeKb = (b.bytes / 1024).toStringAsFixed(0);
                 return ListTile(
                   leading: const Icon(Icons.archive),
-                  title: Text(dateFormat.format(b.modified)),
+                  title: Text(context.dateAndTime(b.modified)),
                   subtitle: Text(context.l10n.fileSizeKb(sizeKb)),
                   onTap: () => Navigator.pop(context, b),
                 );
@@ -549,61 +474,34 @@ class SettingsScreen extends ConsumerWidget {
 
     if (chosen == null || !context.mounted) return;
 
+    if (await _confirmRestore(context) && context.mounted) {
+      await restoreBackup(context, chosen.file);
+    }
+  }
+
+  Future<bool> _confirmRestore(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(context.l10n.restoreBackup2),
+        title: Text(c.l10n.restoreBackup2),
         content: Text(
-          context
+          c
               .l10n
               .thisWillPermanentlyOverwriteAllYourCurrentProgressAndSettingsTheAppWillRestartAfterRestorationProceed,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: Text(context.l10n.cancel),
+            child: Text(c.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: Text(context.l10n.restore),
+            child: Text(c.l10n.restore),
           ),
         ],
       ),
     );
-    if (confirmed != true || !context.mounted) return;
-
-    try {
-      final success = await RestoreFlow.executeRestore(
-        chosen.file,
-        ref.read(dbProvider),
-        ref.read(clockProvider),
-        beforeSwap: ref.read(safetyBackupProvider).create,
-      );
-      if (success && context.mounted) {
-        await showDialog<void>(
-          context: context,
-          barrierDismissible: false,
-          builder: (c) => AlertDialog(
-            title: Text(context.l10n.restoreSuccessful),
-            content: Text(
-              context.l10n.pleaseRestartTheAppToApplyTheRestoredData,
-            ),
-            actions: [
-              FilledButton(
-                onPressed: () => AppRestartScope.restart(c),
-                child: Text(context.l10n.restartApp),
-              ),
-            ],
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.restoreFailed('$e'))),
-        );
-      }
-    }
+    return confirmed ?? false;
   }
 }
 
@@ -638,7 +536,7 @@ class _IntPickerTile extends StatelessWidget {
           builder: (c) => SimpleDialog(
             title: Text(title),
             children: [
-              for (final opt in {...options, value})
+              for (final opt in {...options, value}.toList()..sort())
                 // ignore: deprecated_member_use
                 RadioListTile<int>(
                   value: opt,

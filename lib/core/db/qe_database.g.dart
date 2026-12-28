@@ -3456,6 +3456,21 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _singleRunMeta = const VerificationMeta(
+    'singleRun',
+  );
+  @override
+  late final GeneratedColumn<bool> singleRun = GeneratedColumn<bool>(
+    'single_run',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("single_run" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3470,6 +3485,7 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
     xpEarned,
     state,
     queueJson,
+    singleRun,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3569,6 +3585,12 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
     } else if (isInserting) {
       context.missing(_queueJsonMeta);
     }
+    if (data.containsKey('single_run')) {
+      context.handle(
+        _singleRunMeta,
+        singleRun.isAcceptableOrUnknown(data['single_run']!, _singleRunMeta),
+      );
+    }
     return context;
   }
 
@@ -3626,6 +3648,10 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
         DriftSqlType.string,
         data['${effectivePrefix}queue_json'],
       )!,
+      singleRun: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}single_run'],
+      )!,
     );
   }
 
@@ -3648,6 +3674,9 @@ class Session extends DataClass implements Insertable<Session> {
   final int xpEarned;
   final String state;
   final String queueJson;
+
+  /// Every question once, without repeats of the ones answered wrong.
+  final bool singleRun;
   const Session({
     required this.id,
     required this.startedAt,
@@ -3661,6 +3690,7 @@ class Session extends DataClass implements Insertable<Session> {
     required this.xpEarned,
     required this.state,
     required this.queueJson,
+    required this.singleRun,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3683,6 +3713,7 @@ class Session extends DataClass implements Insertable<Session> {
     map['xp_earned'] = Variable<int>(xpEarned);
     map['state'] = Variable<String>(state);
     map['queue_json'] = Variable<String>(queueJson);
+    map['single_run'] = Variable<bool>(singleRun);
     return map;
   }
 
@@ -3706,6 +3737,7 @@ class Session extends DataClass implements Insertable<Session> {
       xpEarned: Value(xpEarned),
       state: Value(state),
       queueJson: Value(queueJson),
+      singleRun: Value(singleRun),
     );
   }
 
@@ -3727,6 +3759,7 @@ class Session extends DataClass implements Insertable<Session> {
       xpEarned: serializer.fromJson<int>(json['xpEarned']),
       state: serializer.fromJson<String>(json['state']),
       queueJson: serializer.fromJson<String>(json['queueJson']),
+      singleRun: serializer.fromJson<bool>(json['singleRun']),
     );
   }
   @override
@@ -3745,6 +3778,7 @@ class Session extends DataClass implements Insertable<Session> {
       'xpEarned': serializer.toJson<int>(xpEarned),
       'state': serializer.toJson<String>(state),
       'queueJson': serializer.toJson<String>(queueJson),
+      'singleRun': serializer.toJson<bool>(singleRun),
     };
   }
 
@@ -3761,6 +3795,7 @@ class Session extends DataClass implements Insertable<Session> {
     int? xpEarned,
     String? state,
     String? queueJson,
+    bool? singleRun,
   }) => Session(
     id: id ?? this.id,
     startedAt: startedAt ?? this.startedAt,
@@ -3774,6 +3809,7 @@ class Session extends DataClass implements Insertable<Session> {
     xpEarned: xpEarned ?? this.xpEarned,
     state: state ?? this.state,
     queueJson: queueJson ?? this.queueJson,
+    singleRun: singleRun ?? this.singleRun,
   );
   Session copyWithCompanion(SessionsCompanion data) {
     return Session(
@@ -3795,6 +3831,7 @@ class Session extends DataClass implements Insertable<Session> {
       xpEarned: data.xpEarned.present ? data.xpEarned.value : this.xpEarned,
       state: data.state.present ? data.state.value : this.state,
       queueJson: data.queueJson.present ? data.queueJson.value : this.queueJson,
+      singleRun: data.singleRun.present ? data.singleRun.value : this.singleRun,
     );
   }
 
@@ -3812,7 +3849,8 @@ class Session extends DataClass implements Insertable<Session> {
           ..write('correctCount: $correctCount, ')
           ..write('xpEarned: $xpEarned, ')
           ..write('state: $state, ')
-          ..write('queueJson: $queueJson')
+          ..write('queueJson: $queueJson, ')
+          ..write('singleRun: $singleRun')
           ..write(')'))
         .toString();
   }
@@ -3831,6 +3869,7 @@ class Session extends DataClass implements Insertable<Session> {
     xpEarned,
     state,
     queueJson,
+    singleRun,
   );
   @override
   bool operator ==(Object other) =>
@@ -3847,7 +3886,8 @@ class Session extends DataClass implements Insertable<Session> {
           other.correctCount == this.correctCount &&
           other.xpEarned == this.xpEarned &&
           other.state == this.state &&
-          other.queueJson == this.queueJson);
+          other.queueJson == this.queueJson &&
+          other.singleRun == this.singleRun);
 }
 
 class SessionsCompanion extends UpdateCompanion<Session> {
@@ -3863,6 +3903,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
   final Value<int> xpEarned;
   final Value<String> state;
   final Value<String> queueJson;
+  final Value<bool> singleRun;
   const SessionsCompanion({
     this.id = const Value.absent(),
     this.startedAt = const Value.absent(),
@@ -3876,6 +3917,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
     this.xpEarned = const Value.absent(),
     this.state = const Value.absent(),
     this.queueJson = const Value.absent(),
+    this.singleRun = const Value.absent(),
   });
   SessionsCompanion.insert({
     this.id = const Value.absent(),
@@ -3890,6 +3932,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
     this.xpEarned = const Value.absent(),
     required String state,
     required String queueJson,
+    this.singleRun = const Value.absent(),
   }) : startedAt = Value(startedAt),
        mode = Value(mode),
        state = Value(state),
@@ -3907,6 +3950,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
     Expression<int>? xpEarned,
     Expression<String>? state,
     Expression<String>? queueJson,
+    Expression<bool>? singleRun,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3921,6 +3965,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
       if (xpEarned != null) 'xp_earned': xpEarned,
       if (state != null) 'state': state,
       if (queueJson != null) 'queue_json': queueJson,
+      if (singleRun != null) 'single_run': singleRun,
     });
   }
 
@@ -3937,6 +3982,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
     Value<int>? xpEarned,
     Value<String>? state,
     Value<String>? queueJson,
+    Value<bool>? singleRun,
   }) {
     return SessionsCompanion(
       id: id ?? this.id,
@@ -3951,6 +3997,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
       xpEarned: xpEarned ?? this.xpEarned,
       state: state ?? this.state,
       queueJson: queueJson ?? this.queueJson,
+      singleRun: singleRun ?? this.singleRun,
     );
   }
 
@@ -3993,6 +4040,9 @@ class SessionsCompanion extends UpdateCompanion<Session> {
     if (queueJson.present) {
       map['queue_json'] = Variable<String>(queueJson.value);
     }
+    if (singleRun.present) {
+      map['single_run'] = Variable<bool>(singleRun.value);
+    }
     return map;
   }
 
@@ -4010,7 +4060,8 @@ class SessionsCompanion extends UpdateCompanion<Session> {
           ..write('correctCount: $correctCount, ')
           ..write('xpEarned: $xpEarned, ')
           ..write('state: $state, ')
-          ..write('queueJson: $queueJson')
+          ..write('queueJson: $queueJson, ')
+          ..write('singleRun: $singleRun')
           ..write(')'))
         .toString();
   }
@@ -8169,6 +8220,21 @@ class $CollectionsTable extends Collections
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _isSystemMeta = const VerificationMeta(
+    'isSystem',
+  );
+  @override
+  late final GeneratedColumn<bool> isSystem = GeneratedColumn<bool>(
+    'is_system',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_system" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -8192,7 +8258,13 @@ class $CollectionsTable extends Collections
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, createdAt, updatedAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    isSystem,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8215,6 +8287,12 @@ class $CollectionsTable extends Collections
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('is_system')) {
+      context.handle(
+        _isSystemMeta,
+        isSystem.isAcceptableOrUnknown(data['is_system']!, _isSystemMeta),
+      );
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -8249,6 +8327,10 @@ class $CollectionsTable extends Collections
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      isSystem: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_system'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -8269,11 +8351,16 @@ class $CollectionsTable extends Collections
 class Collection extends DataClass implements Insertable<Collection> {
   final int id;
   final String name;
+
+  /// The one behind the star button. Its name is translated on screen, and it
+  /// can't be renamed or deleted.
+  final bool isSystem;
   final int createdAt;
   final int updatedAt;
   const Collection({
     required this.id,
     required this.name,
+    required this.isSystem,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -8282,6 +8369,7 @@ class Collection extends DataClass implements Insertable<Collection> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
+    map['is_system'] = Variable<bool>(isSystem);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -8291,6 +8379,7 @@ class Collection extends DataClass implements Insertable<Collection> {
     return CollectionsCompanion(
       id: Value(id),
       name: Value(name),
+      isSystem: Value(isSystem),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -8304,6 +8393,7 @@ class Collection extends DataClass implements Insertable<Collection> {
     return Collection(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      isSystem: serializer.fromJson<bool>(json['isSystem']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -8314,6 +8404,7 @@ class Collection extends DataClass implements Insertable<Collection> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
+      'isSystem': serializer.toJson<bool>(isSystem),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -8322,11 +8413,13 @@ class Collection extends DataClass implements Insertable<Collection> {
   Collection copyWith({
     int? id,
     String? name,
+    bool? isSystem,
     int? createdAt,
     int? updatedAt,
   }) => Collection(
     id: id ?? this.id,
     name: name ?? this.name,
+    isSystem: isSystem ?? this.isSystem,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -8334,6 +8427,7 @@ class Collection extends DataClass implements Insertable<Collection> {
     return Collection(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      isSystem: data.isSystem.present ? data.isSystem.value : this.isSystem,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -8344,6 +8438,7 @@ class Collection extends DataClass implements Insertable<Collection> {
     return (StringBuffer('Collection(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('isSystem: $isSystem, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -8351,13 +8446,14 @@ class Collection extends DataClass implements Insertable<Collection> {
   }
 
   @override
-  int get hashCode => Object.hash(id, name, createdAt, updatedAt);
+  int get hashCode => Object.hash(id, name, isSystem, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Collection &&
           other.id == this.id &&
           other.name == this.name &&
+          other.isSystem == this.isSystem &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -8365,17 +8461,20 @@ class Collection extends DataClass implements Insertable<Collection> {
 class CollectionsCompanion extends UpdateCompanion<Collection> {
   final Value<int> id;
   final Value<String> name;
+  final Value<bool> isSystem;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   const CollectionsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.isSystem = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   CollectionsCompanion.insert({
     this.id = const Value.absent(),
     required String name,
+    this.isSystem = const Value.absent(),
     required int createdAt,
     required int updatedAt,
   }) : name = Value(name),
@@ -8384,12 +8483,14 @@ class CollectionsCompanion extends UpdateCompanion<Collection> {
   static Insertable<Collection> custom({
     Expression<int>? id,
     Expression<String>? name,
+    Expression<bool>? isSystem,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (isSystem != null) 'is_system': isSystem,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -8398,12 +8499,14 @@ class CollectionsCompanion extends UpdateCompanion<Collection> {
   CollectionsCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
+    Value<bool>? isSystem,
     Value<int>? createdAt,
     Value<int>? updatedAt,
   }) {
     return CollectionsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      isSystem: isSystem ?? this.isSystem,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -8417,6 +8520,9 @@ class CollectionsCompanion extends UpdateCompanion<Collection> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (isSystem.present) {
+      map['is_system'] = Variable<bool>(isSystem.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -8432,6 +8538,7 @@ class CollectionsCompanion extends UpdateCompanion<Collection> {
     return (StringBuffer('CollectionsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('isSystem: $isSystem, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -9422,7 +9529,6 @@ abstract class _$QeDatabase extends GeneratedDatabase {
       $CertificationPacksTable(this);
   late final PacksDao packsDao = PacksDao(this as QeDatabase);
   late final QuestionsDao questionsDao = QuestionsDao(this as QeDatabase);
-  late final SessionsDao sessionsDao = SessionsDao(this as QeDatabase);
   late final LearningDao learningDao = LearningDao(this as QeDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -12393,6 +12499,7 @@ typedef $$SessionsTableCreateCompanionBuilder =
       Value<int> xpEarned,
       required String state,
       required String queueJson,
+      Value<bool> singleRun,
     });
 typedef $$SessionsTableUpdateCompanionBuilder =
     SessionsCompanion Function({
@@ -12408,6 +12515,7 @@ typedef $$SessionsTableUpdateCompanionBuilder =
       Value<int> xpEarned,
       Value<String> state,
       Value<String> queueJson,
+      Value<bool> singleRun,
     });
 
 class $$SessionsTableFilterComposer
@@ -12476,6 +12584,11 @@ class $$SessionsTableFilterComposer
 
   ColumnFilters<String> get queueJson => $composableBuilder(
     column: $table.queueJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get singleRun => $composableBuilder(
+    column: $table.singleRun,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -12548,6 +12661,11 @@ class $$SessionsTableOrderingComposer
     column: $table.queueJson,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get singleRun => $composableBuilder(
+    column: $table.singleRun,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SessionsTableAnnotationComposer
@@ -12600,6 +12718,9 @@ class $$SessionsTableAnnotationComposer
 
   GeneratedColumn<String> get queueJson =>
       $composableBuilder(column: $table.queueJson, builder: (column) => column);
+
+  GeneratedColumn<bool> get singleRun =>
+      $composableBuilder(column: $table.singleRun, builder: (column) => column);
 }
 
 class $$SessionsTableTableManager
@@ -12642,6 +12763,7 @@ class $$SessionsTableTableManager
                 Value<int> xpEarned = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<String> queueJson = const Value.absent(),
+                Value<bool> singleRun = const Value.absent(),
               }) => SessionsCompanion(
                 id: id,
                 startedAt: startedAt,
@@ -12655,6 +12777,7 @@ class $$SessionsTableTableManager
                 xpEarned: xpEarned,
                 state: state,
                 queueJson: queueJson,
+                singleRun: singleRun,
               ),
           createCompanionCallback:
               ({
@@ -12670,6 +12793,7 @@ class $$SessionsTableTableManager
                 Value<int> xpEarned = const Value.absent(),
                 required String state,
                 required String queueJson,
+                Value<bool> singleRun = const Value.absent(),
               }) => SessionsCompanion.insert(
                 id: id,
                 startedAt: startedAt,
@@ -12683,6 +12807,7 @@ class $$SessionsTableTableManager
                 xpEarned: xpEarned,
                 state: state,
                 queueJson: queueJson,
+                singleRun: singleRun,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -15451,6 +15576,7 @@ typedef $$CollectionsTableCreateCompanionBuilder =
     CollectionsCompanion Function({
       Value<int> id,
       required String name,
+      Value<bool> isSystem,
       required int createdAt,
       required int updatedAt,
     });
@@ -15458,6 +15584,7 @@ typedef $$CollectionsTableUpdateCompanionBuilder =
     CollectionsCompanion Function({
       Value<int> id,
       Value<String> name,
+      Value<bool> isSystem,
       Value<int> createdAt,
       Value<int> updatedAt,
     });
@@ -15506,6 +15633,11 @@ class $$CollectionsTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSystem => $composableBuilder(
+    column: $table.isSystem,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15564,6 +15696,11 @@ class $$CollectionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isSystem => $composableBuilder(
+    column: $table.isSystem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -15589,6 +15726,9 @@ class $$CollectionsTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSystem =>
+      $composableBuilder(column: $table.isSystem, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -15652,11 +15792,13 @@ class $$CollectionsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<bool> isSystem = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
               }) => CollectionsCompanion(
                 id: id,
                 name: name,
+                isSystem: isSystem,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -15664,11 +15806,13 @@ class $$CollectionsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
+                Value<bool> isSystem = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
               }) => CollectionsCompanion.insert(
                 id: id,
                 name: name,
+                isSystem: isSystem,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),

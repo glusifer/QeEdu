@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../utils/l10n_extension.dart';
 import 'qe_destructive_button.dart';
 import 'qe_primary_button.dart';
 
@@ -7,7 +8,6 @@ class QeConfirmDialog extends StatelessWidget {
   final String title;
   final String content;
   final String confirmLabel;
-  final String cancelLabel;
   final bool isDestructive;
 
   const QeConfirmDialog({
@@ -15,28 +15,27 @@ class QeConfirmDialog extends StatelessWidget {
     required this.title,
     required this.content,
     required this.confirmLabel,
-    this.cancelLabel = 'Cancel',
     this.isDestructive = false,
   });
 
-  static Future<bool?> show(
+  /// Whether the learner confirmed; false when they closed the dialog.
+  static Future<bool> show(
     BuildContext context, {
     required String title,
     required String content,
-    String confirmLabel = 'Confirm',
-    String cancelLabel = 'Cancel',
+    required String confirmLabel,
     bool isDestructive = false,
-  }) {
-    return showDialog<bool>(
+  }) async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => QeConfirmDialog(
         title: title,
         content: content,
         confirmLabel: confirmLabel,
-        cancelLabel: cancelLabel,
         isDestructive: isDestructive,
       ),
     );
+    return confirmed ?? false;
   }
 
   @override
@@ -47,7 +46,7 @@ class QeConfirmDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancelLabel),
+          child: Text(context.l10n.cancel),
         ),
         if (isDestructive)
           QeDestructiveButton(

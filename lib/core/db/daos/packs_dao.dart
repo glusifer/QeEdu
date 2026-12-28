@@ -12,6 +12,28 @@ class PacksDao extends DatabaseAccessor<QeDatabase> with _$PacksDaoMixin {
     return select(packs).watch();
   }
 
+  /// The [limit] packs to go on with: the last studied first, then the newest.
+  Future<List<Pack>> getPacksToContinue(int limit) {
+    final lastStudied = db.reviewStates.lastReviewedAt.max();
+    final query =
+        select(packs).join([
+            innerJoin(db.questions, db.questions.packId.equalsExp(packs.id)),
+            innerJoin(
+              db.reviewStates,
+              db.reviewStates.questionId.equalsExp(db.questions.id),
+            ),
+          ])
+          ..where(packs.isArchived.not() & db.questions.isActive)
+          ..groupBy([packs.id])
+          ..orderBy([
+            OrderingTerm.desc(lastStudied),
+            OrderingTerm.desc(packs.importedAt),
+          ])
+          ..limit(limit)
+          ..addColumns([lastStudied]);
+    return query.map((row) => row.readTable(packs)).get();
+  }
+
   Future<int> insertPack(PacksCompanion pack) {
     return into(packs).insert(pack);
   }

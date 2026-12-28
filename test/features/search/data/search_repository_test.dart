@@ -41,10 +41,42 @@ void main() {
     await db.close();
   });
 
-  test('sanitizeQuery strips FTS operators and appends prefix matching', () {
-    expect(repo.sanitizeQuery('WPS* welding(1)'), 'WPS* AND welding* AND 1*');
-    expect(repo.sanitizeQuery('  *  '), '');
-    expect(repo.sanitizeQuery('"quoted" :hello:'), 'quoted* AND hello*');
+  test('what the user types is text, never query syntax (C-10)', () async {
+    expect(repo.toFtsQuery('WPS* welding(1)'), '"WPS*"* AND "welding(1)"*');
+    expect(repo.toFtsQuery('  *  '), '');
+    expect(repo.toFtsQuery('5" pipe'), '"5"""* AND "pipe"*');
+
+    await db
+        .into(db.questions)
+        .insert(
+          QuestionsCompanion.insert(
+            packId: 1,
+            topicId: 1,
+            questionUid: 'q1',
+            contentHash: 'hash1',
+            qtype: 'single',
+            stem:
+                'API-510 and B31.3 allow a 9.5% margin on a 1/2 inch weld, '
+                "but what's NOT allowed? Überdruck",
+            optionsJson: '[]',
+            correctJson: '[]',
+          ),
+        );
+    for (final typed in [
+      'API-510',
+      'B31.3',
+      '9.5%',
+      '1/2',
+      "what's",
+      'weld,',
+      'NOT',
+      'allow AND',
+      '"weld"',
+      'überdr',
+    ]) {
+      expect(await repo.search(typed), hasLength(1), reason: typed);
+    }
+    expect(await repo.search('API-570'), isEmpty);
   });
 
   test('trigger sync tests: insert, update, delete', () async {

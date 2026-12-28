@@ -5,25 +5,24 @@ import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
 import 'package:qe_edu/features/stats/presentation/providers/stats_dashboard_provider.dart';
 
+final _heatmapProvider = FutureProvider.autoDispose<List<HeatmapDay>>(
+  (ref) => ref.watch(statsRepositoryProvider).getHeatmapData(),
+);
+
 /// S-44: Heatmap grid (P2 feature) showing 26 weeks of activity.
 class HeatmapScreen extends ConsumerWidget {
   const HeatmapScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.watch(statsRepositoryProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: QeAppBar(title: context.l10n.activityHeatmap),
-      body: FutureBuilder<List<HeatmapDay>>(
-        future: repo.getHeatmapData(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          final data = snapshot.data!;
+      body: QeAsyncView(
+        value: ref.watch(_heatmapProvider),
+        onRetry: () => ref.invalidate(_heatmapProvider),
+        builder: (data) {
           if (data.isEmpty) {
             return Center(child: Text(context.l10n.noData));
           }
@@ -154,7 +153,7 @@ class HeatmapScreen extends ConsumerWidget {
               return Tooltip(
                 message: context.l10n.reviewsOnDate(
                   dayData.reviewsDone,
-                  dayData.dateKey,
+                  context.mediumDate(DateTime.parse(dayData.dateKey)),
                 ),
                 child: Container(
                   width: 14,

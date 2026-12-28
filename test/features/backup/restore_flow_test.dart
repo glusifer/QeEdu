@@ -129,13 +129,47 @@ void main() {
   });
 
   test(
+    'a failure after the database was closed asks for a restart (G-05)',
+    () async {
+      final database = dbBytes();
+      final good = {'manifest.json': manifest(), 'data.db': database};
+      Future<bool> restoreInto(File backup, Directory folder) =>
+          RestoreFlow.executeRestore(
+            backup,
+            current,
+            clock,
+            tempDir: temp,
+            appDocDir: folder,
+            prefs: prefs,
+          );
+      Matcher fails({required bool needsRestart}) => throwsA(
+        isA<RestoreException>().having(
+          (e) => e.needsRestart,
+          'needsRestart',
+          needsRestart,
+        ),
+      );
+
+      await expectLater(
+        restoreInto(backupWith({'data.db': database}), docs),
+        fails(needsRestart: false),
+      );
+      await expectLater(
+        restoreInto(backupWith(good), Directory(p.join(root.path, 'missing'))),
+        fails(needsRestart: true),
+      );
+      expect(liveMarker(), 'live');
+    },
+  );
+
+  test(
     'a database newer than the app is refused, whatever the manifest says',
     () async {
       await expectLater(
         restore(
           backupWith({
             'manifest.json': manifest(schema: 9),
-            'data.db': dbBytes(userVersion: 10),
+            'data.db': dbBytes(userVersion: current.schemaVersion + 1),
           }),
         ),
         throwsA(isA<RestoreException>()),

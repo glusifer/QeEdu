@@ -29,6 +29,7 @@ class SessionWriter {
   }) async {
     final keyForDate = dateKey(now);
     final wasNew = oldSnapshot.srsState == SrsState.fresh;
+    final storedMs = responseMs.clamp(0, 120000); // spec §13.4.2
     bool goalNewlyMet = false;
 
     await db.transaction(() async {
@@ -60,36 +61,16 @@ class SessionWriter {
         dateKey: keyForDate,
         isCorrect: isCorrect,
         wasNew: wasNew,
-        responseMs: responseMs.clamp(0, 120000), // Cap at 120s
+        responseMs: storedMs,
         xpEarned: outcome.answerXp,
       );
-
-      final xpTotalRow = await (db.select(
-        db.appMeta,
-      )..where((t) => t.key.equals('xp_total'))).getSingleOrNull();
-      int currentTotalXp = int.tryParse(xpTotalRow?.value ?? '0') ?? 0;
-      currentTotalXp += outcome.answerXp;
-
-      await db
-          .into(db.appMeta)
-          .insertOnConflictUpdate(
-            AppMetaEntry(key: 'xp_total', value: currentTotalXp.toString()),
-          );
 
       goalNewlyMet = await streakEngine.evaluateGoalAfterReview(
         keyForDate,
         now.millisecondsSinceEpoch,
       );
 
-      if (goalNewlyMet) {
-        await db.learningDao.addBonusXp(dateKey: keyForDate, xp: 30);
-        currentTotalXp += 30;
-        await db
-            .into(db.appMeta)
-            .insertOnConflictUpdate(
-              AppMetaEntry(key: 'xp_total', value: currentTotalXp.toString()),
-            );
-      }
+      if (goalNewlyMet) await db.learningDao.addBonusXp(30);
 
       if (outcome.cured) {
         final weakCuresRow = await (db.select(
@@ -116,11 +97,15 @@ class SessionWriter {
               reviewedAt: now.millisecondsSinceEpoch,
               wasCorrect: isCorrect,
               grade: outcome.grade.name,
-              responseMs: responseMs,
+              responseMs: storedMs,
               wasNew: wasNew,
               reviewKind: outcome.reviewKind,
               stateBefore: Value(oldSnapshot.srsState.name),
               stateAfter: Value(outcome.next.srsState.name),
+              intervalBefore: Value(oldSnapshot.reviewInterval),
+              intervalAfter: Value(outcome.next.reviewInterval),
+              easeBefore: Value(oldSnapshot.ease),
+              easeAfter: Value(outcome.next.ease),
             ),
           );
 

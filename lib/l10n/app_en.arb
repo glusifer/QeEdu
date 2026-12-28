@@ -6,7 +6,6 @@
   "profile": "Profile",
   "importContent": "Import Content",
   "startOver": "Start Over",
-  "dragDropQecsvHere": "Drag & Drop QE-CSV Here",
   "pickQecsvFile": "Pick QE-CSV File",
   "parsingAndValidating": "Parsing and Validating...",
   "cancel": "Cancel",
@@ -92,10 +91,7 @@
   "restore": "Restore",
   "restoreSuccessful": "Restore Successful",
   "pleaseRestartTheAppToApplyTheRestoredData": "Please restart the app to apply the restored data",
-  "exitApp": "Exit App",
   "restartApp": "Restart app",
-  "replayOnboarding": "Replay Onboarding",
-  "viewTheIntroductoryScreensAgain": "View the introductory screens again",
   "about": "About",
   "noData": "No Data",
   "noActivityDataYet": "No activity data yet",
@@ -184,6 +180,20 @@
   "questions": "Questions",
   "filterQuestions": "Filter Questions",
   "topic": "Topic",
+  "chapterAndQuestion": "Chapter {chapter}, Question {question}",
+  "@chapterAndQuestion": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      },
+      "question": {
+        "type": "int"
+      }
+    }
+  },
+  "questionTypeSingle": "One answer",
+  "questionTypeMulti": "Several answers",
+  "questionTypeTrueFalse": "True or false",
   "questionType": "Question Type",
   "rename": "Rename",
   "packQuestionCount": "{count, plural, =1{1 Question} other{{count} Questions}}",
@@ -210,6 +220,7 @@
       }
     }
   },
+  "starred": "Starred",
   "removeFromStarred": "Remove from Starred",
   "addToStarred": "Add to Starred",
   "explanation": "Explanation",
@@ -228,36 +239,20 @@
   },
   "collectionName": "Collection name",
   "create": "Create",
+  "manageCollection": "Rename or delete",
   "renameCollection": "Rename Collection",
   "noCertificationsYet": "No Certifications Yet",
   "noCertificationsYetHint": "Track an exam date and link packs to it so Library and Home can show your progress.",
-  "certificationNoExamDateStatus": "No exam date set • {status}",
-  "@certificationNoExamDateStatus": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "certificationDaysToExamStatus": "{count, plural, =1{1 day to exam} other{{count} days to exam}} • {status}",
-  "@certificationDaysToExamStatus": {
+  "certificationNoExamDate": "No exam date set",
+  "certificationDaysToExam": "{count, plural, =1{1 day to exam} other{{count} days to exam}}",
+  "@certificationDaysToExam": {
     "placeholders": {
       "count": {
         "type": "int"
-      },
-      "status": {
-        "type": "String"
       }
     }
   },
-  "certificationExamPassedStatus": "Exam date passed • {status}",
-  "@certificationExamPassedStatus": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
+  "certificationExamPassed": "Exam date passed",
   "newCertification": "New Certification",
   "name": "Name",
   "noExamDate": "No exam date",
@@ -269,6 +264,8 @@
       }
     }
   },
+  "certificationExamToday": "Exam today",
+  "removeExamDate": "Remove exam date",
   "linkedPacks": "Linked packs",
   "searchQuestionsHint": "Search questions...",
   "searchLibrary": "Search Library",
@@ -370,6 +367,7 @@
   "couldNotLoadYourProgress": "Couldn't load your progress",
   "couldNotLoadYourProfile": "Couldn't load your profile",
   "yourDataIsSafeTryAgain": "Your data is safe. Try again.",
+  "answerNotSaved": "Your answer couldn't be saved. Check the free space on your phone.",
   "retry": "Retry",
   "noPacksYet": "No Packs Yet",
   "importYourFirstPackHint": "Import your first flashcard pack to start learning.",
@@ -504,6 +502,7 @@
   },
   "undo": "Undo",
   "undoUpdate": "Undo update",
+  "restoring": "Restoring…",
   "undoing": "Undoing…",
   "packDeleted": "\"{title}\" deleted",
   "@packDeleted": {
@@ -602,10 +601,6 @@
   "reviews": "Reviews",
   "bestStreak": "Best Streak",
   "activePacks": "Active Packs",
-  "welcome": "Welcome",
-  "onboarding": "Onboarding",
-  "welcomeToQeEdu": "Welcome to QE Edu!",
-  "getStarted": "Get Started",
   "appFailedToStart": "qeEdu failed to start",
   "errorDetailsCopied": "Error details copied to clipboard",
   "copyDetails": "Copy Details",
@@ -682,14 +677,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "weekShortLabel": "W{week}",
-  "@weekShortLabel": {
-    "placeholders": {
-      "week": {
-        "type": "String"
       }
     }
   },
@@ -813,6 +800,7 @@
   "sessionModeWeak": "Weak Focus",
   "sessionModeNew": "New Cards",
   "sessionModeChapter": "Chapter",
+  "sessionModeCollection": "Collection",
   "durationSecondsShort": "{seconds}s",
   "@durationSecondsShort": {
     "placeholders": {
@@ -918,5 +906,11 @@
   "notifDailyRemindersChannelDescription": "Daily study reminders",
   "notifStreakAlertsChannelName": "Streak Alerts",
   "notifStreakAlertsChannelDescription": "Alerts to protect your streak",
-  "notifWeeklySummaryChannelDescription": "Weekly progress summary"
+  "notifWeeklySummaryChannelDescription": "Weekly progress summary",
+  "fewerQuestions": "Fewer questions",
+  "moreQuestions": "More questions",
+  "deleteNamed": "Delete “{name}”?",
+  "@deleteNamed": {"placeholders": {"name": {"type": "String"}}},
+  "deleteCollectionHint": "The questions stay in your packs.",
+  "deleteExamHint": "Your packs and progress stay."
 }

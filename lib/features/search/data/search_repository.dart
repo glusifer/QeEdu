@@ -1,18 +1,21 @@
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 
 class SearchResult {
-  final Question question;
-  final String? snippetStem;
-  final String? snippetOptions;
-  final String? snippetExplanation;
+  /// The match and its surroundings, with `<b>` around the matched words.
+  final String snippetStem;
+  final String snippetExplanation;
+  final QuestionWithTopic questionWithTopic;
 
-  SearchResult({
-    required this.question,
-    this.snippetStem,
-    this.snippetOptions,
-    this.snippetExplanation,
+  const SearchResult({
+    required this.questionWithTopic,
+    required this.snippetStem,
+    required this.snippetExplanation,
   });
+
+  Question get question => questionWithTopic.question;
 }
 
 class SearchRepository {
@@ -20,79 +23,47 @@ class SearchRepository {
 
   SearchRepository(this._db);
 
-  String sanitizeQuery(String input) {
-    // Strip FTS operators: " * ( ) :
-    final sanitized = input.replaceAll(RegExp(r'["*():]'), ' ');
-    final terms = sanitized
-        .split(RegExp(r'\s+'))
-        .where((s) => s.isNotEmpty)
-        .toList();
-    if (terms.isEmpty) return '';
-    return terms.map((t) => '$t*').join(' AND ');
-  }
+  /// Turns what the user typed into an FTS5 query: every word has to occur,
+  /// the end of a word may be missing. Each word is quoted, so terms such as
+  /// `API-510`, `B31.3` or `NOT` are text and not query syntax.
+  String toFtsQuery(String input) => input
+      .split(RegExp(r'\s+'))
+      .where((word) => word.contains(RegExp(r'[\p{L}\p{N}]', unicode: true)))
+      .map((word) => '"${word.replaceAll('"', '""')}"*')
+      .join(' AND ');
 
-  Future<List<SearchResult>> search(
-    String query, {
-    int limit = 50,
-    int offset = 0,
-    int? packId,
-  }) async {
-    final sanitized = sanitizeQuery(query);
-    if (sanitized.isEmpty) return [];
+  Future<List<SearchResult>> search(String input, {int limit = 50}) async {
+    final query = toFtsQuery(input);
+    if (query.isEmpty) return const [];
 
-    final q = sanitized.replaceAll("'", "''"); // escape single quotes for SQL
+    // Columns: stem=0, options=1, explanation=2, tags=3.
+    final hits = await _db
+        .customSelect(
+          '''
+          SELECT q.id AS id,
+            snippet(question_fts, 0, '<b>', '</b>', '...', 10) AS stem,
+            snippet(question_fts, 2, '<b>', '</b>', '...', 10) AS explanation
+          FROM question_fts
+          INNER JOIN questions q ON q.id = question_fts.rowid
+          WHERE question_fts MATCH ? AND q.is_active = 1
+          ORDER BY bm25(question_fts, 10.0, 5.0, 2.0, 1.0), q.id
+          LIMIT ?
+          ''',
+          variables: [Variable.withString(query), Variable.withInt(limit)],
+        )
+        .get();
 
-    // Snippet indexes matching FTS columns:
-    // stem=0, options_text=1, explanation=2, tags=3
-    final packFilter = packId != null ? 'AND q.pack_id = $packId' : '';
-
-    final sql =
-        '''
-      SELECT 
-        q.id as q_id, q.pack_id, q.topic_id, q.question_uid, q.content_hash, 
-        q.qtype, q.stem, q.options_json, q.correct_json, q.explanation, 
-        q.reference, q.subtopic, q.difficulty, q.tags, q.media_json, q.is_active,
-        snippet(question_fts, 0, '<b>', '</b>', '...', 10) as snippet_stem,
-        snippet(question_fts, 1, '<b>', '</b>', '...', 10) as snippet_options,
-        snippet(question_fts, 2, '<b>', '</b>', '...', 10) as snippet_explanation
-      FROM question_fts
-      INNER JOIN questions q ON q.id = question_fts.rowid
-      WHERE question_fts MATCH '$q' AND q.is_active = 1 $packFilter
-      ORDER BY bm25(question_fts, 10.0, 5.0, 2.0, 1.0) ASC, q.id ASC
-      LIMIT $limit OFFSET $offset
-    ''';
-
-    final rows = await _db.customSelect(sql).get();
-
-    return rows.map((row) {
-      final qData = {
-        'id': row.read<int>('q_id'),
-        'pack_id': row.read<int>('pack_id'),
-        'topic_id': row.read<int>('topic_id'),
-        'question_uid': row.read<String>('question_uid'),
-        'content_hash': row.read<String>('content_hash'),
-        'qtype': row.read<String>('qtype'),
-        'stem': row.read<String>('stem'),
-        'options_json': row.read<String>('options_json'),
-        'correct_json': row.read<String>('correct_json'),
-        'explanation': row.read<String>('explanation'),
-        'reference': row.read<String>('reference'),
-        'subtopic': row.read<String>('subtopic'),
-        'difficulty': row.read<int>('difficulty'),
-        'tags': row.read<String>('tags'),
-        'media_json': row.read<String>('media_json'),
-        'is_active': row.read<bool>('is_active'),
-      };
-
-      final question = _db.questions.map(qData);
-
-      return SearchResult(
-        question: question,
-        snippetStem: row.readNullable<String>('snippet_stem'),
-        snippetOptions: row.readNullable<String>('snippet_options'),
-        snippetExplanation: row.readNullable<String>('snippet_explanation'),
-      );
-    }).toList();
+    final questions = await _db.questionsDao.getWithTopics([
+      for (final hit in hits) hit.read<int>('id'),
+    ]);
+    return [
+      for (final hit in hits)
+        SearchResult(
+          questionWithTopic: questions[hit.read<int>('id')]!,
+          snippetStem: hit.read<String>('stem'),
+          snippetExplanation: hit.read<String>('explanation'),
+        ),
+    ];
   }
 }
 

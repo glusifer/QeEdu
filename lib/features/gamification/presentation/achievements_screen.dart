@@ -8,10 +8,10 @@ import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
 import 'package:qe_edu/features/gamification/presentation/achievement_text.dart';
 
-final achievementsProvider = FutureProvider<List<Achievement>>((ref) async {
-  final db = ref.watch(dbProvider);
-  return await db.select(db.achievements).get();
-});
+final achievementsProvider = StreamProvider.autoDispose<List<Achievement>>(
+  (ref) =>
+      ref.watch(dbProvider).select(ref.watch(dbProvider).achievements).watch(),
+);
 
 /// S-51: Achievements gallery.
 class AchievementsScreen extends ConsumerWidget {

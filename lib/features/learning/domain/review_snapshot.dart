@@ -1,3 +1,4 @@
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/learning/domain/srs_config.dart';
 
 class ReviewSnapshot {
@@ -22,6 +23,13 @@ class ReviewSnapshot {
     this.consecutiveCorrect = 0,
     this.intervalBeforeLapse,
   });
+
+  /// Whether this card is due by the end of the logical day of [now]. An
+  /// answer before that is extra practice (spec §13.13).
+  bool isDue(DateTime now) => dueAt == null || dueAt! < dueFrom(now, 1);
+
+  /// The review interval in effect: none before a card reaches review.
+  int get reviewInterval => srsState == SrsState.review ? intervalDays : 0;
 
   ReviewSnapshot copyWith({
     SrsState? srsState,

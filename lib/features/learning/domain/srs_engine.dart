@@ -23,6 +23,11 @@ class QeSREngine {
       consecutiveCorrect: isCorrect ? state.consecutiveCorrect + 1 : 0,
     );
 
+    // Extra practice (spec §13.13): the gap this card is scheduled for hasn't
+    // passed, so a correct answer says nothing about the next one. A wrong
+    // answer does, and brings the card back.
+    if (isCorrect && !state.isDue(now)) return next;
+
     if (next.srsState == SrsState.fresh) {
       next = next.copyWith(
         srsState: SrsState.learning,
@@ -64,26 +69,26 @@ class QeSREngine {
       );
     }
 
+    // A card can hold a step the current preset doesn't have, after a switch
+    // from Standard to Gentle steps (audit C-08): it counts as the last one.
+    final step = state.learningStep.clamp(0, steps.length - 1);
+
     if (grade == Grade.hard) {
       // Repeat current step
-      final delayMins = steps[state.learningStep];
-      final delayMs = delayMins * 60 * 1000;
-      return state.copyWith(dueAt: now.millisecondsSinceEpoch + delayMs);
+      return state.copyWith(
+        learningStep: step,
+        dueAt: _stepDueAt(steps[step], now),
+      );
     }
 
     if (grade == Grade.good) {
-      final nextStep = state.learningStep + 1;
+      final nextStep = step + 1;
       if (nextStep < steps.length) {
         // More steps remain
-        final delayMins = steps[nextStep];
-        final delayMs = delayMins * 60 * 1000;
-        int dueTime = now.millisecondsSinceEpoch + delayMs;
-
-        if (delayMins >= 1440) {
-          dueTime = dueFrom(now, 1);
-        }
-
-        return state.copyWith(learningStep: nextStep, dueAt: dueTime);
+        return state.copyWith(
+          learningStep: nextStep,
+          dueAt: _stepDueAt(steps[nextStep], now),
+        );
       } else {
         // Graduate. intervalBeforeLapse isn't persisted between answers, but
         // intervalDays stays untouched during relearning (spec §13.5), so it
@@ -214,6 +219,11 @@ class QeSREngine {
       dueAt: dueFrom(now, interval),
     );
   }
+
+  /// Day-long steps fall due at the start of a day, like review intervals.
+  int _stepDueAt(int minutes, DateTime now) => minutes >= 1440
+      ? dueFrom(now, minutes ~/ 1440)
+      : now.millisecondsSinceEpoch + minutes * 60 * 1000;
 
   List<int> _getSteps(bool isRelearning) {
     final preset = useGentleSteps

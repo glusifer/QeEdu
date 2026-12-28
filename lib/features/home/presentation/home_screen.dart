@@ -20,11 +20,15 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeState = ref.watch(homeStateProvider);
-    final nearestExam = ref.watch(nearestExamProvider).valueOrNull;
+    final now = ref.watch(clockProvider).now();
+    final exam = nearestExam(
+      ref.watch(certificationsStreamProvider).valueOrNull ?? const [],
+      now,
+    );
     final theme = Theme.of(context);
 
     // Greeting based on time
-    final hour = ref.watch(clockProvider).now().hour;
+    final hour = now.hour;
     String greeting = context.l10n.goodMorning;
     if (hour >= 12 && hour < 17) {
       greeting = context.l10n.goodAfternoon;
@@ -52,12 +56,19 @@ class HomeScreen extends ConsumerWidget {
       );
     }
 
+    void practiceWeak() => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) =>
+          SessionSetupSheet(mode: 'weak', maxAvailable: homeState.weakCount),
+    );
+
     return Scaffold(
       appBar: QeAppBar(
         title: greeting,
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 16.0),
+            padding: const EdgeInsetsDirectional.only(end: 16.0),
             child: QeStreakBadge(days: homeState.streakCurrent),
           ),
         ],
@@ -65,28 +76,31 @@ class HomeScreen extends ConsumerWidget {
       body: SafeArea(
         child: !homeState.hasAnyPacks
             ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    QeEmptyState(
-                      icon: Icons.library_books,
-                      title: context.l10n.noPacksYet,
-                      hint: context.l10n.importYourFirstPackHint,
-                      buttonLabel: context.l10n.importPack,
-                      onButtonPressed: () => context.go('/${QeRoutes.import}'),
-                    ),
-                    const SizedBox(height: 16),
-                    TextButton(
-                      onPressed: () {
-                        // Navigate to import and pass the sample pack flag
-                        context.go(
-                          '/${QeRoutes.import}',
-                          extra: {'sample': true},
-                        );
-                      },
-                      child: Text(context.l10n.tryTheSamplePack),
-                    ),
-                  ],
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      QeEmptyState(
+                        icon: Icons.library_books,
+                        title: context.l10n.noPacksYet,
+                        hint: context.l10n.importYourFirstPackHint,
+                        buttonLabel: context.l10n.importPack,
+                        onButtonPressed: () =>
+                            context.push('/${QeRoutes.import}'),
+                      ),
+                      const SizedBox(height: 16),
+                      TextButton(
+                        onPressed: () {
+                          // Navigate to import and pass the sample pack flag
+                          context.push(
+                            '/${QeRoutes.import}',
+                            extra: {'sample': true},
+                          );
+                        },
+                        child: Text(context.l10n.tryTheSamplePack),
+                      ),
+                    ],
+                  ),
                 ),
               )
             : SingleChildScrollView(
@@ -94,20 +108,15 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (nearestExam != null &&
-                        nearestExam.examDate != null) ...[
+                    if (exam != null) ...[
                       Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         child: QeBadgeChip(
-                          label: nearestExam.name,
-                          count: () {
-                            final days = DateTime.fromMillisecondsSinceEpoch(
-                              nearestExam.examDate!,
-                            ).difference(ref.read(clockProvider).now()).inDays;
-                            return days <= 0
-                                ? context.l10n.examCountdownToday
-                                : context.l10n.examCountdownDays(days);
-                          }(),
+                          label: exam.name,
+                          count: switch (daysToExam(exam, now)!) {
+                            0 => context.l10n.examCountdownToday,
+                            final days => context.l10n.examCountdownDays(days),
+                          },
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -156,45 +165,32 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     if (homeState.activeSessionId != null) ...[
-                      QePanel(
+                      QeNotice(
+                        icon: Icons.play_circle_fill,
+                        iconColor: theme.colorScheme.primary,
                         color: theme.colorScheme.primaryContainer,
-                        child: Row(
+                        text: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.play_circle_fill,
-                              color: theme.colorScheme.primary,
-                              size: 32,
+                            Text(
+                              context.l10n.activeSession,
+                              style: theme.textTheme.titleMedium,
                             ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    context.l10n.activeSession,
-                                    style: theme.textTheme.titleMedium,
-                                  ),
-                                  Text(
-                                    context.l10n.youHaveASessionInProgress,
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ElevatedButton(
-                              onPressed: () {
-                                context.push(
-                                  '/${QeRoutes.session}',
-                                  extra: {
-                                    'mode': homeState.activeSessionMode,
-                                    'resumeSessionId':
-                                        homeState.activeSessionId,
-                                  },
-                                );
-                              },
-                              child: Text(context.l10n.continueAction),
+                            Text(
+                              context.l10n.youHaveASessionInProgress,
+                              style: theme.textTheme.bodySmall,
                             ),
                           ],
+                        ),
+                        action: ElevatedButton(
+                          onPressed: () => context.push(
+                            '/${QeRoutes.session}',
+                            extra: {
+                              'mode': homeState.activeSessionMode,
+                              'resumeSessionId': homeState.activeSessionId,
+                            },
+                          ),
+                          child: Text(context.l10n.continueAction),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -204,51 +200,23 @@ class HomeScreen extends ConsumerWidget {
                       newAvailable: homeState.newAvailableCount,
                       weakCount: homeState.weakCount,
                       onWeakTapped: () {
-                        if (homeState.weakCount > 0) {
-                          showModalBottomSheet<void>(
-                            context: context,
-                            isScrollControlled: true,
-                            builder: (context) => SessionSetupSheet(
-                              mode: 'weak',
-                              maxAvailable: homeState.weakCount,
-                            ),
-                          );
-                        }
+                        if (homeState.weakCount > 0) practiceWeak();
                       },
                     ),
                     if (homeState.weakCount > 0) ...[
                       const SizedBox(height: 16),
-                      QePanel(
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.warning_amber_rounded,
-                              color: context.qeColors.qeWarning,
-                              size: 32,
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Text(
-                                context.l10n.weakQuestionsNeedAttention(
-                                  homeState.weakCount,
-                                ),
-                                style: theme.textTheme.bodyMedium,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                showModalBottomSheet<void>(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  builder: (context) => SessionSetupSheet(
-                                    mode: 'weak',
-                                    maxAvailable: homeState.weakCount,
-                                  ),
-                                );
-                              },
-                              child: Text(context.l10n.practiceWeak),
-                            ),
-                          ],
+                      QeNotice(
+                        icon: Icons.warning_amber_rounded,
+                        iconColor: context.qeColors.qeWarning,
+                        text: Text(
+                          context.l10n.weakQuestionsNeedAttention(
+                            homeState.weakCount,
+                          ),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        action: TextButton(
+                          onPressed: practiceWeak,
+                          child: Text(context.l10n.practiceWeak),
                         ),
                       ),
                     ],
@@ -259,11 +227,11 @@ class HomeScreen extends ConsumerWidget {
                     QeSectionHeader(
                       title: context.l10n.achievements,
                       actionLabel: context.l10n.viewAll,
-                      onAction: () => context.go('/achievements'),
+                      onAction: () => context.push('/achievements'),
                     ),
                     const SizedBox(height: 8),
                     InkWell(
-                      onTap: () => context.go('/achievements'),
+                      onTap: () => context.push('/achievements'),
                       borderRadius: QeBorderRadius.lg,
                       child: QePanel(
                         child: Row(

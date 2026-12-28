@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
+import 'package:qe_edu/features/library/presentation/widgets/question_preview_sheet.dart';
 import 'package:qe_edu/features/search/data/search_repository.dart';
 import 'package:qe_edu/features/search/presentation/widgets/highlight_text_builder.dart';
 
@@ -64,25 +65,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         title: TextField(
           controller: _searchController,
           autofocus: true,
-          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+          textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: context.l10n.searchQuestionsHint,
-            hintStyle: TextStyle(
-              color: Theme.of(
-                context,
-              ).colorScheme.onPrimary.withValues(alpha: 0.7),
-            ),
             border: InputBorder.none,
           ),
           onChanged: _onSearchChanged,
-        ),
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.onPrimary,
         ),
         actions: [
           if (_query.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.clear),
+              tooltip: context.l10n.clear,
               onPressed: () {
                 _searchController.clear();
                 _onSearchChanged('');
@@ -114,26 +108,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   itemBuilder: (context, index) {
                     final result = results[index];
                     return ListTile(
-                      title: RichText(
-                        text: HighlightTextBuilder.build(
-                          result.snippetStem ?? result.question.stem,
-                          context,
-                        ),
+                      title: Text.rich(
+                        HighlightTextBuilder.build(result.snippetStem, context),
                       ),
-                      subtitle: result.snippetExplanation != null
-                          ? RichText(
-                              text: HighlightTextBuilder.build(
-                                result.snippetExplanation!,
+                      subtitle: result.snippetExplanation.isEmpty
+                          ? null
+                          : Text.rich(
+                              HighlightTextBuilder.build(
+                                result.snippetExplanation,
                                 context,
                                 baseStyle: Theme.of(
                                   context,
                                 ).textTheme.bodySmall,
                               ),
-                            )
-                          : null,
-                      onTap: () {
-                        // In future: navigate to question detail or session
-                      },
+                            ),
+                      onTap: () => QuestionPreviewSheet.show(
+                        context,
+                        result.questionWithTopic,
+                      ),
                     );
                   },
                 );

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qe_edu/features/learning/domain/srs_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'settings_service.dart';
@@ -58,6 +57,7 @@ class DailyGoalNotifier extends Notifier<int> {
   Future<void> updateGoal(int value) async {
     await ref.read(settingsServiceProvider).setDailyGoal(value);
     state = value;
+    ref.read(settingsRevisionProvider.notifier).bump();
   }
 }
 
@@ -125,6 +125,8 @@ final weeklySummaryEnabledProvider =
       WeeklySummaryEnabledNotifier.new,
     );
 
+/// Goes up whenever a setting is written. [SettingsService] doesn't announce
+/// changes, so whatever reads it directly has to watch this.
 class SettingsRevisionNotifier extends Notifier<int> {
   @override
   int build() => 0;
@@ -136,40 +138,3 @@ final settingsRevisionProvider =
     NotifierProvider<SettingsRevisionNotifier, int>(
       SettingsRevisionNotifier.new,
     );
-
-// Advanced configs
-final dailyNewLimitProvider = StateProvider<int>(
-  (ref) => ref.watch(settingsServiceProvider).dailyNewLimit,
-);
-final sessionSizeProvider = StateProvider<int>(
-  (ref) => ref.watch(settingsServiceProvider).sessionSize,
-);
-final hesitationThresholdSecProvider = StateProvider<int>(
-  (ref) => ref.watch(settingsServiceProvider).hesitationThresholdSec,
-);
-final fastThresholdSecProvider = StateProvider<int>(
-  (ref) => ref.watch(settingsServiceProvider).fastThresholdSec,
-);
-final maxIntervalDaysProvider = StateProvider<int>(
-  (ref) => ref.watch(settingsServiceProvider).maxIntervalDays,
-);
-final weakInjectionPctProvider = StateProvider<double>(
-  (ref) => ref.watch(settingsServiceProvider).weakInjectionPct,
-);
-final gentleStepsProvider = StateProvider<bool>(
-  (ref) => ref.watch(settingsServiceProvider).gentleSteps,
-);
-
-/// Provides the SrsConfig populated from user settings.
-final srsConfigProvider = Provider<SrsConfig>((ref) {
-  final prefs = ref.watch(settingsServiceProvider);
-  return SrsConfig(
-    dailyGoalReviews: prefs.dailyGoal,
-    dailyNewLimit: prefs.dailyNewLimit,
-    sessionSize: prefs.sessionSize,
-    hesitationThresholdMs: prefs.hesitationThresholdSec * 1000,
-    fastThresholdMs: prefs.fastThresholdSec * 1000,
-    maxIntervalDays: prefs.maxIntervalDays,
-    weakInjectionPct: (prefs.weakInjectionPct * 100).toInt(),
-  );
-});

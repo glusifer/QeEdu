@@ -28,6 +28,7 @@ void main() {
       mode: 'daily',
       state: 'finished',
       queueJson: '[]',
+      singleRun: false,
       plannedCount: 0,
       answeredCount: 0,
       correctCount: 0,

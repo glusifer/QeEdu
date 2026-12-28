@@ -11,8 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A safety copy of all study data is made before a pack update, a pack
   deletion and a restore. The first two offer Undo right away; the last three
   copies are under Settings, Safety copies.
+- Question search opens from the Library and finds codes such as API-510.
+- An exam can lose its date.
+- Android 13 and later offer the app's languages in the system settings.
 
 ### Changed
+- Extra practice leaves the schedule alone when the answer is right. A wrong
+  answer still brings the question back.
+- Weak questions fill up to 20 % of a session (was 15 %).
+- Next and Confirm stay at the bottom of the screen, a phone held sideways
+  gets the menu at the side, and every screen fits at 200 % text.
+- "Continue learning" lists the packs studied last.
+- Deleting a collection or an exam asks first.
+- Imports leave no second copy of the pack in the database, the images take
+  0.6 MB instead of 36 MB, and dashboards reload once per answer.
 - Android only: the iOS, Windows, Linux, macOS and web builds were removed.
 - The home-screen widget was removed.
 - An answer is saved the moment it is revealed; Next waits for the save and
@@ -54,6 +66,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   day's statistics.
 - Completed days, review counts and streaks that earlier versions recorded
   wrongly are corrected once, when the app is first opened.
+- The one-day learning step waits for tomorrow, and reading a long question
+  no longer counts as hesitating.
+- Home offers only what is left to do today.
+- Learning settings take effect at once.
+- Session history, the Retention and Velocity screens and chapter numbers
+  show real figures; the question preview marks the correct answer.
+- Import and Achievements lead back to Home.
+- A finished day no longer cancels tomorrow's reminder, and the exam
+  countdown lasts until exam day is over.
+- An interrupted session continues where it stopped.
+- Every achievement can be earned, and only when it is.
+- Profile, the session summary and the achievements share one XP total.
 
 ## [1.0.0] - 2026-07-21
 

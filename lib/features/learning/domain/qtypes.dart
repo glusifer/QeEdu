@@ -6,11 +6,3 @@ abstract final class QTypes {
   static const String multi = 'multi';
   static const String truefalse = 'truefalse';
 }
-
-/// Review-kind string constants as stored in `review_log.review_kind`
-/// (plan §11.4.6 / §13.13).
-abstract final class ReviewKinds {
-  static const String scheduled = 'scheduled';
-  static const String learning = 'learning';
-  static const String extra = 'extra';
-}

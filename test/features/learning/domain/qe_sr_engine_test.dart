@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qe_edu/core/utils/date_utils.dart';
 import 'package:qe_edu/features/learning/domain/grade.dart';
 import 'package:qe_edu/features/learning/domain/grade_deriver.dart';
 import 'package:qe_edu/features/learning/domain/review_snapshot.dart';
@@ -158,6 +159,44 @@ void main() {
 
       // Step 1 delay is 10 min
       expect(result.dueAt, now.millisecondsSinceEpoch + 10 * 60 * 1000);
+    });
+
+    test('a step the current preset lacks counts as its last one (C-08)', () {
+      const gentle = QeSREngine(config: config, useGentleSteps: true);
+      final now = DateTime(2023, 1, 1, 12, 0);
+
+      // Step 2 of Standard; Gentle has steps 0 and 1 (one day).
+      const learning = ReviewSnapshot(
+        srsState: SrsState.learning,
+        learningStep: 2,
+      );
+      final hard = gentle.processAnswer(
+        state: learning,
+        grade: Grade.hard,
+        now: now,
+        questionUid: 'q',
+      );
+      expect(hard.learningStep, 1);
+      expect(hard.dueAt, DateTime(2023, 1, 2, 4).millisecondsSinceEpoch);
+      final good = gentle.processAnswer(
+        state: learning,
+        grade: Grade.good,
+        now: now,
+        questionUid: 'q',
+      );
+      expect(good.srsState, SrsState.review);
+
+      final relearning = gentle.processAnswer(
+        state: const ReviewSnapshot(
+          srsState: SrsState.relearning,
+          learningStep: 1,
+          intervalDays: 10,
+        ),
+        grade: Grade.hard,
+        now: now,
+        questionUid: 'q',
+      );
+      expect(relearning.learningStep, 0);
     });
 
     test('learning -> good on step 1 advances to day step (1440m)', () {
@@ -333,6 +372,58 @@ void main() {
     });
   });
 
+  group('extra practice (C-14, spec §13.13)', () {
+    const engine = QeSREngine(config: SrsConfig());
+    final now = DateTime(2023, 1, 1, 12);
+    ReviewSnapshot answer(ReviewSnapshot state, Grade grade) => engine
+        .processAnswer(state: state, grade: grade, now: now, questionUid: 'q');
+
+    test('correct answers leave a card that is not due where it is', () {
+      var state = ReviewSnapshot(
+        srsState: SrsState.review,
+        intervalDays: 1,
+        repetitions: 1,
+        dueAt: dueFrom(now, 1),
+      );
+      for (var round = 0; round < 5; round++) {
+        state = answer(state, round < 2 ? Grade.good : Grade.easy);
+      }
+      expect(state.intervalDays, 1);
+      expect(state.dueAt, dueFrom(now, 1));
+      expect(state.ease, 2.5);
+      expect(state.repetitions, 1);
+      // Still counts towards curing a weak flag (spec §13.8.2).
+      expect(state.consecutiveCorrect, 5);
+    });
+
+    test("a one-day learning step can't be practised away", () {
+      final next = answer(
+        ReviewSnapshot(
+          srsState: SrsState.learning,
+          learningStep: 2,
+          dueAt: dueFrom(now, 1),
+        ),
+        Grade.good,
+      );
+      expect(next.srsState, SrsState.learning);
+      expect(next.dueAt, dueFrom(now, 1));
+    });
+
+    test('a wrong answer still brings the card back', () {
+      final next = answer(
+        ReviewSnapshot(
+          srsState: SrsState.review,
+          intervalDays: 30,
+          dueAt: dueFrom(now, 20),
+        ),
+        Grade.again,
+      );
+      expect(next.srsState, SrsState.relearning);
+      expect(next.lapses, 1);
+      expect(next.dueAt, now.millisecondsSinceEpoch);
+    });
+  });
+
   group('GradeDeriver', () {
     const deriver = GradeDeriver(SrsConfig());
 
@@ -356,6 +447,21 @@ void main() {
         ),
         Grade.hard,
       );
+    });
+
+    test('reading a long question is not hesitating (O-02)', () {
+      Grade gradeAt(int ms, int textLength) => deriver.deriveGrade(
+        isCorrect: true,
+        responseMs: ms,
+        textLength: textLength,
+        beforeState: const ReviewSnapshot(srsState: SrsState.review),
+      );
+
+      // 500 characters: 20 s of reading on top of the 25 s.
+      expect(gradeAt(45000, 500), Grade.good);
+      expect(gradeAt(45001, 500), Grade.hard);
+      expect(gradeAt(25000, 200), Grade.good);
+      expect(gradeAt(25001, 200), Grade.hard);
     });
 
     test('correct, fast, and consecutive >= 2 is easy', () {

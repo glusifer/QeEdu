@@ -19,11 +19,12 @@ class QeSectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: QeSpace.sm),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title.toUpperCase(),
-            style: Theme.of(context).textTheme.titleMedium,
+          Expanded(
+            child: Text(
+              title.toUpperCase(),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
           if (actionLabel != null && onAction != null)
             TextButton(onPressed: onAction, child: Text(actionLabel!)),

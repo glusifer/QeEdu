@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
+import 'package:qe_edu/features/learning/domain/mastery.dart';
 
 /// The engine that evaluates achievement triggers per §14.8.
 class AchievementEngine {
@@ -18,16 +19,16 @@ class AchievementEngine {
   ) async {
     await db.transaction(() async {
       // first_steps
-      await _unlockIfEligible('first_steps', 1);
+      await _setProgress('first_steps', 1);
 
       // perfect_20
       if (answersCount >= 20 && correctCount == answersCount) {
-        await _unlockIfEligible('perfect_20', 1);
+        await _setProgress('perfect_20', 1);
       }
 
       // early_bird
       if (isBefore0900) {
-        await _unlockIfEligible('early_bird', 1);
+        await _setProgress('early_bird', 1);
       }
     });
   }
@@ -67,92 +68,93 @@ class AchievementEngine {
   /// Called when a pack is imported.
   Future<void> evaluateImport(int activePacksCount) async {
     await db.transaction(() async {
-      await _unlockIfEligible('first_import', 1);
+      await _setProgress('first_import', 1);
       await _setProgress('packs_5', activePacksCount);
     });
   }
 
+  /// Called after a session: a whole chapter or a whole pack mastered.
+  Future<void> evaluateMastery() async {
+    for (final (code, column) in [
+      ('topic_master', db.questions.topicId),
+      ('pack_complete', db.questions.packId),
+    ]) {
+      if ((await _find(code))?.unlockedAt != null) continue;
+      final open = db.questions.id.count(
+        filter: masteredWhere(db.reviewStates).not(),
+      );
+      final complete =
+          db.selectOnly(db.questions).join([
+              innerJoin(
+                db.reviewStates,
+                db.reviewStates.questionId.equalsExp(db.questions.id),
+                useColumns: false,
+              ),
+            ])
+            ..addColumns([column])
+            ..where(db.questions.isActive.equals(true))
+            ..groupBy([column], having: open.equals(0))
+            ..limit(1);
+      if ((await complete.get()).isNotEmpty) await _setProgress(code, 1);
+    }
+  }
+
+  static const _explorerViews = {'search': 1, 'browser': 2, 'stats': 4};
+  static const _explorerKey = 'explorer_views';
+
   /// Called when UI features are used (explorer).
   /// View names: 'search', 'browser', 'stats'
   Future<void> evaluateUiInteraction(String viewName) async {
-    int bit = 0;
-    if (viewName == 'search') bit = 1;
-    if (viewName == 'browser') bit = 2;
-    if (viewName == 'stats') bit = 4;
-
-    if (bit == 0) return;
+    final bit = _explorerViews[viewName];
+    if (bit == null) return;
 
     await db.transaction(() async {
-      final current = await _getProgress('explorer');
-      final next = current | bit;
-      if (next != current) {
-        await _setProgress('explorer', next);
-      }
+      final meta = await (db.select(
+        db.appMeta,
+      )..where((t) => t.key.equals(_explorerKey))).getSingleOrNull();
+      // Earlier versions kept the visited views in the progress number, so
+      // Stats alone (4) counted as all three (audit G-04).
+      final before =
+          int.tryParse(meta?.value ?? '') ??
+          (await _find('explorer'))?.progress ??
+          0;
+      final views = before | bit;
+      if (meta != null && views == before) return;
+      await db
+          .into(db.appMeta)
+          .insertOnConflictUpdate(
+            AppMetaEntry(key: _explorerKey, value: '$views'),
+          );
+      await _setProgress(
+        'explorer',
+        _explorerViews.values.where((v) => views & v != 0).length,
+      );
     });
   }
 
-  Future<int> _getProgress(String code) async {
-    final row = await (db.select(
-      db.achievements,
-    )..where((t) => t.code.equals(code))).getSingleOrNull();
-    return row?.progress ?? 0;
-  }
+  Future<Achievement?> _find(String code) => (db.select(
+    db.achievements,
+  )..where((t) => t.code.equals(code))).getSingleOrNull();
 
-  Future<void> _setProgress(String code, int progress) async {
+  Future<void> _setProgress(String code, int value) async {
     final def = AchievementCatalog.getByCode(code);
     if (def == null) return;
+    final row = await _find(code);
+    if (row?.unlockedAt != null) return;
 
-    final row = await (db.select(
-      db.achievements,
-    )..where((t) => t.code.equals(code))).getSingleOrNull();
-
-    if (row != null && row.unlockedAt != null) return; // Already unlocked
-
-    int newProgress = progress;
-    // Cap progress at target
-    if (newProgress > def.target) newProgress = def.target;
-    // For explorer, progress is bits, but target is 3 interactions (7 = 1|2|4).
-    if (code == 'explorer') {
-      int count = 0;
-      if ((progress & 1) != 0) count++;
-      if ((progress & 2) != 0) count++;
-      if ((progress & 4) != 0) count++;
-      if (count < 3) {
-        newProgress = progress; // Store bitmask until target (3) met
-      } else {
-        newProgress = 3;
-      }
-    }
-
-    if (row == null) {
-      await db
-          .into(db.achievements)
-          .insert(
-            AchievementsCompanion.insert(code: code, progress: const Value(0)),
-          );
-    }
-
-    if (newProgress >= def.target) {
-      await db
-          .update(db.achievements)
-          .replace(
-            Achievement(
-              code: code,
-              progress: def.target,
-              unlockedAt: clock.now().millisecondsSinceEpoch,
-              seen: false,
-            ),
-          );
-    } else {
-      if (row == null || row.progress != newProgress) {
-        await (db.update(db.achievements)..where((t) => t.code.equals(code)))
-            .write(AchievementsCompanion(progress: Value(newProgress)));
-      }
-    }
-  }
-
-  Future<void> _unlockIfEligible(String code, int value) async {
-    await _setProgress(code, value);
+    final progress = value.clamp(0, def.target);
+    if (row != null && row.progress == progress) return;
+    final unlocked = progress == def.target;
+    await db
+        .into(db.achievements)
+        .insertOnConflictUpdate(
+          Achievement(
+            code: code,
+            progress: progress,
+            unlockedAt: unlocked ? clock.now().millisecondsSinceEpoch : null,
+            seen: false,
+          ),
+        );
   }
 
   /// Returns un-seen achievements and marks them seen.
