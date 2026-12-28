@@ -22,6 +22,7 @@ void main() {
     bool correct = true,
     int seconds = 9,
     DateTime? at,
+    String uid = 'q',
   }) => engine.processAnswer(
     state: state,
     grade: deriver.deriveGrade(
@@ -30,7 +31,7 @@ void main() {
       beforeState: state,
     ),
     now: at ?? now,
-    questionUid: 'q',
+    questionUid: uid,
   );
 
   ReviewSnapshot review(int interval, {double ease = 2.5, int daysLate = 0}) =>
@@ -143,5 +144,36 @@ void main() {
       ),
       2,
     );
+  });
+
+  test('the ease is capped before it stretches an easy interval (§13.6.3)', () {
+    // Quick answers count as easy after a few right ones.
+    final practised = review(50, ease: 2.8).copyWith(consecutiveCorrect: 3);
+    // 50 days × 2.80 × 1.3, not × 2.95 × 1.3.
+    for (var i = 0; i < 20; i++) {
+      final card = answer(practised, seconds: 2, uid: 'q$i');
+      expect(card.ease, 2.8);
+      expect(card.intervalDays, closeTo(182, 182 * config.fuzzPct + 1));
+    }
+  });
+
+  test('relearned cards do not all come back on the same day (§13.6.3)', () {
+    final intervals = {
+      for (var i = 0; i < 20; i++)
+        answer(
+          answer(answer(review(200), correct: false, uid: 'q$i'), uid: 'q$i'),
+          at: now.add(const Duration(minutes: 10)),
+          uid: 'q$i',
+        ).intervalDays,
+    };
+    expect(intervals.length, greaterThan(5));
+    expect(intervals, everyElement(closeTo(100, 5)));
+  });
+
+  test('a day late lasts until 04:00, not midnight (§13.7.0)', () {
+    // Two days late would add a day to the interval before it is multiplied.
+    final onTime = answer(review(20)).intervalDays;
+    final afterMidnight = DateTime(2026, 3, 12, 2);
+    expect(answer(review(20), at: afterMidnight).intervalDays, onTime);
   });
 }

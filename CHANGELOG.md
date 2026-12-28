@@ -73,8 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reminders are delivered, survive reboots and app updates, and no longer
   need the exact-alarm permission.
 - Links to the daily session open it, and closing it returns Home.
-- Restore checks the backup before replacing data and rolls back on failure;
-  the app restarts in place afterwards.
+- Restore checks the backup before replacing data and rolls back on failure,
+  settings included; the app restarts in place afterwards.
 - Auto-backup writes to a folder it can use and reports failures.
 - Android system backup keeps the study database.
 - Release builds are signed with the Play upload key only.
@@ -95,6 +95,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Import and Achievements lead back to Home.
 - A finished day no longer cancels tomorrow's reminder, and the exam
   countdown lasts until exam day is over.
+- Intervals grow by the capped ease, cards relearned together spread over
+  several days, and a card is a day late only from 04:00.
 - An interrupted session continues where it stopped.
 - Every achievement can be earned, and only when it is.
 - Profile, the session summary and the achievements share one XP total.
