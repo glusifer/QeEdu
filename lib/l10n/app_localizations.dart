@@ -2739,6 +2739,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A CSV file, or a zip with the CSV and its pictures and videos'**
   String get importFileTypes;
+
+  /// No description provided for @addWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Add word'**
+  String get addWord;
+
+  /// No description provided for @editWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit word'**
+  String get editWord;
+
+  /// No description provided for @chapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter'**
+  String get chapter;
+
+  /// No description provided for @chooseChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a chapter'**
+  String get chooseChapter;
+
+  /// No description provided for @word.
+  ///
+  /// In en, this message translates to:
+  /// **'Word'**
+  String get word;
+
+  /// No description provided for @answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get answer;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get fieldRequired;
+
+  /// No description provided for @optionalFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optionalFields;
+
+  /// No description provided for @wrongAnswersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong answers you leave empty are borrowed from other questions of this pack.'**
+  String get wrongAnswersHint;
+
+  /// No description provided for @wrongAnswerNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong answer {number}'**
+  String wrongAnswerNumber(int number);
+
+  /// No description provided for @wrongAnswerIsRight.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the right answer'**
+  String get wrongAnswerIsRight;
+
+  /// No description provided for @wrongAnswerNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This pack has no answers to borrow yet. Enter at least one wrong answer.'**
+  String get wrongAnswerNeeded;
+
+  /// No description provided for @otherChoicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A session adds wrong answers from other questions of this pack.'**
+  String get otherChoicesHint;
+
+  /// No description provided for @reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get reference;
+
+  /// No description provided for @wordAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'“{word}” added to {chapter}'**
+  String wordAdded(String word, String chapter);
+
+  /// No description provided for @addedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by you'**
+  String get addedByYou;
+
+  /// No description provided for @deleteWordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Its progress and note are deleted too.'**
+  String get deleteWordHint;
+
+  /// No description provided for @discardWordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get discardWordTitle;
+
+  /// No description provided for @discardWordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed will be lost.'**
+  String get discardWordHint;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get discard;
 }
 
 class _AppLocalizationsDelegate

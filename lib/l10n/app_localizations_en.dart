@@ -1608,4 +1608,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importFileTypes =>
       'A CSV file, or a zip with the CSV and its pictures and videos';
+
+  @override
+  String get addWord => 'Add word';
+
+  @override
+  String get editWord => 'Edit word';
+
+  @override
+  String get chapter => 'Chapter';
+
+  @override
+  String get chooseChapter => 'Choose a chapter';
+
+  @override
+  String get word => 'Word';
+
+  @override
+  String get answer => 'Answer';
+
+  @override
+  String get fieldRequired => 'Required';
+
+  @override
+  String get optionalFields => 'Optional';
+
+  @override
+  String get wrongAnswersHint =>
+      'Wrong answers you leave empty are borrowed from other questions of this pack.';
+
+  @override
+  String wrongAnswerNumber(int number) {
+    return 'Wrong answer $number';
+  }
+
+  @override
+  String get wrongAnswerIsRight => 'This is the right answer';
+
+  @override
+  String get wrongAnswerNeeded =>
+      'This pack has no answers to borrow yet. Enter at least one wrong answer.';
+
+  @override
+  String get otherChoicesHint =>
+      'A session adds wrong answers from other questions of this pack.';
+
+  @override
+  String get reference => 'Reference';
+
+  @override
+  String wordAdded(String word, String chapter) {
+    return '“$word” added to $chapter';
+  }
+
+  @override
+  String get addedByYou => 'Added by you';
+
+  @override
+  String get deleteWordHint => 'Its progress and note are deleted too.';
+
+  @override
+  String get discardWordTitle => 'Leave without saving?';
+
+  @override
+  String get discardWordHint => 'What you typed will be lost.';
+
+  @override
+  String get discard => 'Leave';
 }

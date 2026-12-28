@@ -1640,4 +1640,72 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importFileTypes =>
       'Eine CSV-Datei oder ein ZIP mit der CSV und ihren Bildern und Videos';
+
+  @override
+  String get addWord => 'Wort hinzufügen';
+
+  @override
+  String get editWord => 'Wort bearbeiten';
+
+  @override
+  String get chapter => 'Kapitel';
+
+  @override
+  String get chooseChapter => 'Kapitel auswählen';
+
+  @override
+  String get word => 'Wort';
+
+  @override
+  String get answer => 'Antwort';
+
+  @override
+  String get fieldRequired => 'Pflichtfeld';
+
+  @override
+  String get optionalFields => 'Optional';
+
+  @override
+  String get wrongAnswersHint =>
+      'Leere falsche Antworten werden aus anderen Fragen dieses Pakets übernommen.';
+
+  @override
+  String wrongAnswerNumber(int number) {
+    return 'Falsche Antwort $number';
+  }
+
+  @override
+  String get wrongAnswerIsRight => 'Das ist die richtige Antwort';
+
+  @override
+  String get wrongAnswerNeeded =>
+      'Dieses Paket hat noch keine passenden Antworten. Gib mindestens eine falsche ein.';
+
+  @override
+  String get otherChoicesHint =>
+      'In einer Sitzung kommen falsche Antworten aus anderen Fragen dieses Pakets dazu.';
+
+  @override
+  String get reference => 'Quelle';
+
+  @override
+  String wordAdded(String word, String chapter) {
+    return '„$word“ hinzugefügt: $chapter';
+  }
+
+  @override
+  String get addedByYou => 'Von dir hinzugefügt';
+
+  @override
+  String get deleteWordHint =>
+      'Fortschritt und Notiz werden ebenfalls gelöscht.';
+
+  @override
+  String get discardWordTitle => 'Ohne Speichern verlassen?';
+
+  @override
+  String get discardWordHint => 'Deine Eingaben gehen verloren.';
+
+  @override
+  String get discard => 'Verlassen';
 }

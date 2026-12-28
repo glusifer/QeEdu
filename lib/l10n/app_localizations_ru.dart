@@ -1667,4 +1667,71 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get importFileTypes =>
       'Файл CSV или zip-архив с CSV, изображениями и видео';
+
+  @override
+  String get addWord => 'Добавить слово';
+
+  @override
+  String get editWord => 'Изменить слово';
+
+  @override
+  String get chapter => 'Глава';
+
+  @override
+  String get chooseChapter => 'Выберите главу';
+
+  @override
+  String get word => 'Слово';
+
+  @override
+  String get answer => 'Ответ';
+
+  @override
+  String get fieldRequired => 'Обязательное поле';
+
+  @override
+  String get optionalFields => 'Необязательно';
+
+  @override
+  String get wrongAnswersHint =>
+      'Пустые неправильные ответы берутся из других вопросов этого набора.';
+
+  @override
+  String wrongAnswerNumber(int number) {
+    return 'Неправильный ответ $number';
+  }
+
+  @override
+  String get wrongAnswerIsRight => 'Это правильный ответ';
+
+  @override
+  String get wrongAnswerNeeded =>
+      'В этом наборе пока нет подходящих ответов. Введите хотя бы один неправильный.';
+
+  @override
+  String get otherChoicesHint =>
+      'Во время занятия добавятся неправильные ответы из других вопросов этого набора.';
+
+  @override
+  String get reference => 'Источник';
+
+  @override
+  String wordAdded(String word, String chapter) {
+    return '«$word» добавлено: $chapter';
+  }
+
+  @override
+  String get addedByYou => 'Добавлено вами';
+
+  @override
+  String get deleteWordHint => 'Прогресс и заметка тоже будут удалены.';
+
+  @override
+  String get discardWordTitle => 'Выйти без сохранения?';
+
+  @override
+  String get discardWordHint => 'Введённый текст будет потерян.';
+
+  @override
+  String get discard => 'Выйти';
 }

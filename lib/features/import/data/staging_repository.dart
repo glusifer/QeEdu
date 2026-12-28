@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/features/import/domain/content_hash.dart';
 import 'package:qe_edu/features/import/domain/diff_service.dart';
 import 'package:qe_edu/features/import/domain/parsed_pack.dart';
@@ -303,10 +304,18 @@ class StagingRepository {
     if (existing == null) return _db.into(_db.packs).insert(companion);
 
     final renamed = await _wasRenamed(existing);
+    final ownWords = await _db.questions
+        .count(
+          where: (q) =>
+              q.packId.equals(existing.id) &
+              q.questionUid.like('$ownUidPrefix%'),
+        )
+        .getSingle();
     await (_db.update(_db.packs)..where((p) => p.id.equals(existing.id))).write(
       companion.copyWith(
         importedAt: const Value.absent(),
         title: renamed ? const Value.absent() : null,
+        questionCount: Value(pack.questions.length + ownWords),
       ),
     );
     return existing.id;
@@ -383,12 +392,13 @@ class StagingRepository {
   }
 
   /// Hides the questions of [packId] that batch [batchId] doesn't contain, and
-  /// drops chapters nothing belongs to any more.
+  /// drops chapters nothing belongs to any more. The learner's own words stay.
   Future<void> _deactivateMissing(int packId, int batchId, int nowMs) async {
     await _db.customUpdate(
       '''
       UPDATE questions SET is_active = 0, updated_at = ?
-      WHERE pack_id = ? AND is_active = 1 AND question_uid NOT IN (
+      WHERE pack_id = ? AND is_active = 1
+      AND question_uid NOT LIKE '$ownUidPrefix%' AND question_uid NOT IN (
         SELECT json_extract(canonical_json, '\$.id')
         FROM staged_questions WHERE batch_id = ?
       )

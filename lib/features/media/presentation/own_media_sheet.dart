@@ -13,6 +13,7 @@ import 'package:qe_edu/features/media/data/media_store.dart';
 import 'package:qe_edu/features/media/data/own_media_repository.dart';
 import 'package:qe_edu/features/media/domain/media_item.dart';
 import 'package:qe_edu/features/media/domain/media_type.dart';
+import 'package:qe_edu/features/media/presentation/media_problem_text.dart';
 
 /// Opens [OwnMediaSheet].
 class OwnMediaButton extends ConsumerWidget {
@@ -72,11 +73,7 @@ class _OwnMediaSheetState extends ConsumerState<OwnMediaSheet> {
       final file = await picker.pickMedia();
       if (file != null) await media.add(widget.questionId, file);
     } on MediaException catch (e) {
-      error = switch (e.problem) {
-        MediaProblem.unsupported => l10n.mediaUnsupported,
-        MediaProblem.tooLarge => l10n.mediaTooLarge,
-        MediaProblem.damaged => l10n.mediaDamaged,
-      };
+      error = mediaProblemText(l10n, e.problem);
     } catch (e) {
       error = l10n.mediaNotAdded('$e');
     }

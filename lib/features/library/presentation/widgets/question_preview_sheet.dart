@@ -1,13 +1,18 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
+import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
+import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/core/utils/question_uid_formatter.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
+import 'package:qe_edu/features/learning/domain/choice_filler.dart';
 import 'package:qe_edu/features/media/domain/media_item.dart';
 import 'package:qe_edu/features/media/presentation/own_media_sheet.dart';
 import 'package:qe_edu/features/media/presentation/question_media.dart';
@@ -29,6 +34,7 @@ class QuestionPreviewSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final q = questionWithTopic.question;
     final theme = Theme.of(context);
+    final isOwn = isOwnUid(q.questionUid);
     final isStarred = ref.watch(isStarredProvider(q.id));
 
     // Both are written by the importer: option texts, and the positions of
@@ -60,6 +66,20 @@ class QuestionPreviewSheet extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (isOwn)
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: context.l10n.editWord,
+                  onPressed: () {
+                    final router = GoRouter.of(context);
+                    Navigator.pop(context);
+                    unawaited(
+                      router.push(
+                        '/${QeRoutes.library}/${q.packId}/words/${q.id}',
+                      ),
+                    );
+                  },
+                ),
               OwnMediaButton(questionId: q.id),
               IconButton(
                 icon: Icon(
@@ -94,6 +114,13 @@ class QuestionPreviewSheet extends ConsumerWidget {
               String.fromCharCode(65 + i),
               options[i],
               correct.contains(i),
+            ),
+          if (isOwn && options.length < ChoiceFiller.choices)
+            Text(
+              context.l10n.otherChoicesHint,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           if (q.explanation.isNotEmpty) ...[
             const SizedBox(height: 16),

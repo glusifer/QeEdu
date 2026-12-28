@@ -144,7 +144,7 @@ If answered `d` days late and correct, SM-2 credit for the extra elapsed time: e
 1. **Learning due:** `srs_state ∈ (learning,relearning) ∧ due_at ≤ now` — ordered due_at asc.
 2. **Review due:** `srs_state=review ∧ due today (§13.7.1)` — ordered: overdue-days desc, then is_weak desc, then due_at asc.
 3. **Weak injection:** if weak items not already included < `floor(sessionSize × weakInjectionPct%)`, add top-up from Weak-Practice ordering (§13.8.4) — these are `extra` kind and don't move their schedule when answered correctly (§13.13).
-4. **New:** `fresh` questions up to `min(remaining capacity, dailyNewLimit − newSeenToday)`; ordered by (pack imported_at asc, topic sort_order, question sort/uid) — authored order respected (decision: authors sequence pedagogically; random new-intake rejected).
+4. **New:** `fresh` questions up to `min(remaining capacity, dailyNewLimit − newSeenToday)`; words the learner added by hand first (else they would wait behind the whole pack), then ordered by (pack imported_at asc, topic sort_order, question sort/uid) — authored order respected (decision: authors sequence pedagogically; random new-intake rejected).
 Total truncated to `sessionSize` in the priority order 1→4 (learning/review never displaced by weak/new).
 
 ### 13.10.2 Interleaving

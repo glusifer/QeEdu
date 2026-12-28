@@ -1690,4 +1690,71 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get importFileTypes =>
       'ملف CSV، أو ملف zip يضم ملف CSV وصوره ومقاطع الفيديو';
+
+  @override
+  String get addWord => 'إضافة كلمة';
+
+  @override
+  String get editWord => 'تعديل الكلمة';
+
+  @override
+  String get chapter => 'الفصل';
+
+  @override
+  String get chooseChapter => 'اختر فصلاً';
+
+  @override
+  String get word => 'الكلمة';
+
+  @override
+  String get answer => 'الإجابة';
+
+  @override
+  String get fieldRequired => 'حقل مطلوب';
+
+  @override
+  String get optionalFields => 'اختياري';
+
+  @override
+  String get wrongAnswersHint =>
+      'تُؤخذ الإجابات الخاطئة الفارغة من أسئلة أخرى في هذه الحزمة.';
+
+  @override
+  String wrongAnswerNumber(int number) {
+    return 'إجابة خاطئة $number';
+  }
+
+  @override
+  String get wrongAnswerIsRight => 'هذه هي الإجابة الصحيحة';
+
+  @override
+  String get wrongAnswerNeeded =>
+      'لا توجد في هذه الحزمة إجابات مناسبة بعد. أدخل إجابة خاطئة واحدة على الأقل.';
+
+  @override
+  String get otherChoicesHint =>
+      'تضيف الجلسة إجابات خاطئة من أسئلة أخرى في هذه الحزمة.';
+
+  @override
+  String get reference => 'المرجع';
+
+  @override
+  String wordAdded(String word, String chapter) {
+    return 'أُضيفت «$word» إلى $chapter';
+  }
+
+  @override
+  String get addedByYou => 'أضفتها أنت';
+
+  @override
+  String get deleteWordHint => 'سيُحذف تقدمها وملاحظتها أيضاً.';
+
+  @override
+  String get discardWordTitle => 'الخروج دون حفظ؟';
+
+  @override
+  String get discardWordHint => 'سيضيع ما كتبته.';
+
+  @override
+  String get discard => 'خروج';
 }

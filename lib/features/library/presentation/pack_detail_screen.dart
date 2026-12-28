@@ -32,6 +32,12 @@ class PackDetailScreen extends ConsumerWidget {
         }
 
         return Scaffold(
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: () =>
+                context.push('/${QeRoutes.library}/${pack.id}/words/new'),
+            icon: const Icon(Icons.add),
+            label: Text(context.l10n.addWord),
+          ),
           body: CustomScrollView(
             slivers: [
               SliverAppBar(
@@ -229,7 +235,8 @@ class PackDetailScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
+              // Room to scroll the last chapter out from under the button.
+              const SliverPadding(padding: EdgeInsets.only(bottom: 88)),
             ],
           ),
         );

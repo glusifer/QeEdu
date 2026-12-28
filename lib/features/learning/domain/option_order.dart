@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/features/learning/domain/fnv_hash.dart';
 import 'package:qe_edu/features/learning/domain/qtypes.dart';
 
@@ -13,13 +14,18 @@ const _orderSensitive = {
   'false',
 };
 
+/// Whether [option] only makes sense where the author put it.
+bool dependsOnOrder(String option) =>
+    _orderSensitive.contains(option.trim().toLowerCase());
+
 /// Display order of a question's options, as indices into [options]
 /// (spec §13.4.4–13.4.5).
 ///
 /// Fisher-Yates seeded with `fnv1a32("uid|sessionId|position")`, so the same
 /// question gets the same order at the same position and a new order when
 /// re-asked later. `truefalse` questions, and any question with an option
-/// such as "All of the above", keep their authored order entirely.
+/// such as "All of the above", keep their authored order entirely. Words added by
+/// hand are stored with the right answer first, so they are always shuffled.
 List<int> optionOrder({
   required List<String> options,
   required String qtype,
@@ -29,9 +35,7 @@ List<int> optionOrder({
 }) {
   final order = List.generate(options.length, (i) => i);
   if (qtype == QTypes.truefalse) return order;
-  if (options.any((o) => _orderSensitive.contains(o.trim().toLowerCase()))) {
-    return order;
-  }
+  if (!isOwnUid(questionUid) && options.any(dependsOnOrder)) return order;
   final seed = fnv1a32('$questionUid|$sessionId|$position');
   return order..shuffle(Random(seed));
 }

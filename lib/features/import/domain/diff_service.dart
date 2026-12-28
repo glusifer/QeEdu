@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
+import 'package:qe_edu/core/utils/own_question.dart';
 
 class DiffResult {
   /// New questions, including ones a previous version had removed.
@@ -62,7 +63,8 @@ class DiffService {
   /// Classifies the staged rows of [batchId] against the questions of [packId]
   /// (null when the pack isn't installed), records each row's action, and hands
   /// the rows to [onPage] in pages. Questions are matched by their pack id,
-  /// which is stable across versions (docs/pack_format.md).
+  /// which is stable across versions (docs/pack_format.md). Words the learner
+  /// added by hand are not part of the comparison.
   Future<DiffResult> walk({
     required int batchId,
     required int? packId,
@@ -75,7 +77,10 @@ class DiffService {
       final rows =
           await (_db.selectOnly(q)
                 ..addColumns([q.id, q.questionUid, q.isActive])
-                ..where(q.packId.equals(packId)))
+                ..where(
+                  q.packId.equals(packId) &
+                      q.questionUid.like('$ownUidPrefix%').not(),
+                ))
               .get();
       for (final r in rows) {
         live[r.read(q.questionUid)!] = (
