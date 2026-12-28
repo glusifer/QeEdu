@@ -16,17 +16,22 @@ import io.flutter.plugin.common.MethodChannel
 import java.util.Locale
 
 /**
- * Says English words with the phone's own voices. The other side is
+ * Says words and reads questions with the phone's own voices. The other side is
  * lib/features/speech/data/word_speaker.dart; the outcomes are the names of
- * its SpeechOutcome. The speech service starts with the first word, not with
+ * its SpeechOutcome. The speech service starts with the first text, not with
  * the app. Everything here runs on the main thread.
  */
 class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
     MethodChannel.MethodCallHandler {
 
-    private class Request(val id: String, val word: String, val result: MethodChannel.Result) {
+    private class Request(
+        val id: String,
+        val text: String,
+        val locale: Locale,
+        val result: MethodChannel.Result,
+    ) {
         var usesNetwork = false
-        var isBritish = true
+        var hasAccent = true
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -41,6 +46,11 @@ class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
         channel.setMethodCallHandler(this)
     }
 
+    fun stop() {
+        finish("stopped")
+        tts?.stop()
+    }
+
     fun close() {
         channel.setMethodCallHandler(null)
         finish("stopped")
@@ -49,10 +59,9 @@ class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "speak" -> speak(call.arguments as String, result)
+            "speak" -> speak(call.argument("text")!!, call.argument("language")!!, result)
             "stop" -> {
-                finish("stopped")
-                tts?.stop()
+                stop()
                 result.success(null)
             }
             "openVoiceSettings" -> {
@@ -63,7 +72,7 @@ class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
         }
     }
 
-    private fun speak(word: String, result: MethodChannel.Result) {
+    private fun speak(text: String, language: String, result: MethodChannel.Result) {
         finish("stopped")
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) {
@@ -71,12 +80,12 @@ class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
             result.success("muted")
             return
         }
-        request = Request("${++lastId}", word, result)
+        request = Request("${++lastId}", text, Locale.forLanguageTag(language), result)
         if (isReady) say(offlineOnly = false) else start()
     }
 
     private fun start(engine: String? = null) {
-        // It is starting already, and says the latest word when it's ready.
+        // It is starting already, and says the latest text when it's ready.
         if (tts != null) return
         // Posted: without a speech service this is called before the
         // constructor returns.
@@ -113,38 +122,38 @@ class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
     private fun say(offlineOnly: Boolean) {
         val tts = tts ?: return
         val request = request ?: return
-        val hasEnglish = tts.setLanguage(Locale.UK) >= TextToSpeech.LANG_AVAILABLE
-        val voice = bestVoice(tts, offlineOnly)
+        val hasLanguage = tts.setLanguage(request.locale) >= TextToSpeech.LANG_AVAILABLE
+        val voice = bestVoice(tts, request.locale, offlineOnly)
         if (voice != null) {
             tts.voice = voice
-            request.isBritish = isBritish(voice)
+            request.hasAccent = hasAccent(voice, request.locale)
             request.usesNetwork = voice.isNetworkConnectionRequired
-        } else if (!hasEnglish || offlineOnly) {
+        } else if (!hasLanguage || offlineOnly) {
             finish("noVoice")
             return
         }
-        val queued = tts.speak(request.word, TextToSpeech.QUEUE_FLUSH, null, request.id)
+        val queued = tts.speak(request.text, TextToSpeech.QUEUE_FLUSH, null, request.id)
         if (queued != TextToSpeech.SUCCESS) {
-            // The service has gone away. The next word starts it again.
+            // The service has gone away. The next text starts it again.
             shutDown()
             finish("failed")
         }
     }
 
-    /** British first, then one that needs no internet, then the phone's choice. */
-    private fun bestVoice(tts: TextToSpeech, offlineOnly: Boolean): Voice? {
+    /** The accent first, then one that needs no internet, then the phone's choice. */
+    private fun bestVoice(tts: TextToSpeech, locale: Locale, offlineOnly: Boolean): Voice? {
         // Some phones throw here instead of returning nothing.
         val preferred = runCatching { tts.voice }.getOrNull()
         val all = runCatching { tts.voices }.getOrNull().orEmpty()
         return all
             .filter { voice ->
-                iso3(voice.locale) == "eng" &&
+                iso3(voice.locale) == iso3(locale) &&
                     TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in voice.features.orEmpty() &&
                     !(offlineOnly && voice.isNetworkConnectionRequired)
             }
             .maxWithOrNull(
                 compareBy(
-                    { isBritish(it) },
+                    { hasAccent(it, locale) },
                     { !it.isNetworkConnectionRequired },
                     { it.name == preferred?.name },
                     { it.quality },
@@ -155,14 +164,16 @@ class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
 
     private fun iso3(locale: Locale) = runCatching { locale.isO3Language }.getOrNull()
 
-    /** Samsung writes the country as GBR. */
-    private fun isBritish(voice: Voice) = voice.locale.country in setOf("GB", "GBR")
+    /** Whether [voice] is from the country asked for. Samsung writes GBR for GB. */
+    private fun hasAccent(voice: Voice, wanted: Locale) =
+        wanted.country.isEmpty() ||
+            voice.locale.country in setOf(wanted.country, wanted.isO3Country)
 
     private val progress = object : UtteranceProgressListener() {
         override fun onStart(id: String?) = Unit
 
         override fun onDone(id: String?) = onEnd(id) {
-            finish(if (it.isBritish) "done" else "otherAccent")
+            finish(if (it.hasAccent) "done" else "otherAccent")
         }
 
         override fun onStop(id: String?, interrupted: Boolean) = onEnd(id) { finish("stopped") }
@@ -178,7 +189,7 @@ class WordSpeaker(private val context: Context, messenger: BinaryMessenger) :
             }
         }
 
-        /** Called on a thread of the service; skips words that were cut off. */
+        /** Called on a thread of the service; skips texts that were cut off. */
         private fun onEnd(id: String?, action: (Request) -> Unit) {
             main.post { request?.takeIf { it.id == id }?.let(action) }
         }

@@ -1778,12 +1778,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mediaVolumeIsOff =>
-      'El volumen multimedia está a cero. Súbelo para oír la palabra.';
+      'El volumen multimedia está a cero. Súbelo para escuchar.';
 
   @override
-  String get wordNotSaid =>
-      'No se pudo reproducir la palabra. Inténtalo de nuevo.';
+  String get wordNotSaid => 'No se pudo reproducir. Inténtalo de nuevo.';
 
   @override
   String get voiceSettings => 'Ajustes de voz';
+
+  @override
+  String get listen => 'Escuchar';
+
+  @override
+  String get stopListening => 'Parar';
+
+  @override
+  String get noVoiceForLanguage =>
+      'Este teléfono no tiene ahora ninguna voz para este idioma que pueda usar.';
 }

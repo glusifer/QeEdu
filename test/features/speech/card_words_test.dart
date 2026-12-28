@@ -113,4 +113,32 @@ void main() {
       expect(answerWords(_card('нож', correct: [7])), isEmpty);
     });
   });
+
+  group('read aloud as a whole:', () {
+    for (final (stem, text) in [
+      ('What is NDT?', 'What is NDT?'),
+      ('Что такое коррозия?', 'Что такое коррозия?'),
+      ('A code is ____ by ASME.', 'A code is  …  by ASME.'),
+      // Vocabulary cards have buttons for their words.
+      ('knife /naɪf/', null),
+      ('2 + 2 = ?', null),
+      ('', null),
+    ]) {
+      test('"$stem"', () => expect(questionToRead(_card(stem)), text));
+    }
+
+    test('not a translation whose answer is the English word', () {
+      expect(questionToRead(_card('нож', options: ['knife', 'cup'])), isNull);
+    });
+
+    test('a Russian question whose answer is an English term', () {
+      const stem = 'Какой метод самый точный?';
+      expect(questionToRead(_card(stem, options: ['Radiography', 'x'])), stem);
+    });
+
+    test('true or false statements too', () {
+      const stem = 'Steel rusts';
+      expect(questionToRead(_card(stem, qtype: 'truefalse')), stem);
+    });
+  });
 }

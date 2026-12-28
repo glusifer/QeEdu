@@ -477,7 +477,10 @@
   "listenToWord": "Escuchar «{word}»",
   "noEnglishVoice": "Este teléfono no tiene ahora ninguna voz en inglés que pueda usar.",
   "noBritishVoice": "Este teléfono no tiene voz británica, así que oyes otro acento inglés.",
-  "mediaVolumeIsOff": "El volumen multimedia está a cero. Súbelo para oír la palabra.",
-  "wordNotSaid": "No se pudo reproducir la palabra. Inténtalo de nuevo.",
-  "voiceSettings": "Ajustes de voz"
+  "mediaVolumeIsOff": "El volumen multimedia está a cero. Súbelo para escuchar.",
+  "wordNotSaid": "No se pudo reproducir. Inténtalo de nuevo.",
+  "voiceSettings": "Ajustes de voz",
+  "listen": "Escuchar",
+  "stopListening": "Parar",
+  "noVoiceForLanguage": "Este teléfono no tiene ahora ninguna voz para este idioma que pueda usar."
 }

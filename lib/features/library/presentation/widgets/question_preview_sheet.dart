@@ -122,7 +122,11 @@ class QuestionPreviewSheet extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(q.stem, style: theme.textTheme.bodyLarge),
           // The preview marks the right answer, so nothing is given away.
-          WordSounds(words: [...questionWords(q), ...answerWords(q)]),
+          WordSounds(
+            packId: q.packId,
+            words: [...questionWords(q), ...answerWords(q)],
+            question: questionToRead(q),
+          ),
           QuestionMedia(
             questionId: q.id,
             mediaJson: q.mediaJson,

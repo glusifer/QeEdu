@@ -1776,12 +1776,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mediaVolumeIsOff =>
-      'Die Medienlautstärke ist aus. Erhöhe sie, um das Wort zu hören.';
+      'Die Medienlautstärke ist aus. Erhöhe sie zum Anhören.';
 
   @override
   String get wordNotSaid =>
-      'Das Wort konnte nicht abgespielt werden. Versuche es noch einmal.';
+      'Das konnte nicht abgespielt werden. Versuche es noch einmal.';
 
   @override
   String get voiceSettings => 'Stimmeinstellungen';
+
+  @override
+  String get listen => 'Anhören';
+
+  @override
+  String get stopListening => 'Stopp';
+
+  @override
+  String get noVoiceForLanguage =>
+      'Dieses Handy hat gerade keine nutzbare Stimme für diese Sprache.';
 }

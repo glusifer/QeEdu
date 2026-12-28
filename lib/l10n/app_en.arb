@@ -973,7 +973,10 @@
   "@listenToWord": {"placeholders": {"word": {"type": "String"}}},
   "noEnglishVoice": "This phone has no English voice it can use now.",
   "noBritishVoice": "This phone has no British voice, so you hear another English accent.",
-  "mediaVolumeIsOff": "The media volume is off. Turn it up to hear the word.",
-  "wordNotSaid": "The word couldn’t be played. Try again.",
-  "voiceSettings": "Voice settings"
+  "mediaVolumeIsOff": "The media volume is off. Turn it up to listen.",
+  "wordNotSaid": "It couldn’t be played. Try again.",
+  "voiceSettings": "Voice settings",
+  "listen": "Listen",
+  "stopListening": "Stop",
+  "noVoiceForLanguage": "This phone has no voice for this language it can use now."
 }

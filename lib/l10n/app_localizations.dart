@@ -2971,13 +2971,13 @@ abstract class AppLocalizations {
   /// No description provided for @mediaVolumeIsOff.
   ///
   /// In en, this message translates to:
-  /// **'The media volume is off. Turn it up to hear the word.'**
+  /// **'The media volume is off. Turn it up to listen.'**
   String get mediaVolumeIsOff;
 
   /// No description provided for @wordNotSaid.
   ///
   /// In en, this message translates to:
-  /// **'The word couldn’t be played. Try again.'**
+  /// **'It couldn’t be played. Try again.'**
   String get wordNotSaid;
 
   /// No description provided for @voiceSettings.
@@ -2985,6 +2985,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice settings'**
   String get voiceSettings;
+
+  /// No description provided for @listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get listen;
+
+  /// No description provided for @stopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopListening;
+
+  /// No description provided for @noVoiceForLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no voice for this language it can use now.'**
+  String get noVoiceForLanguage;
 }
 
 class _AppLocalizationsDelegate

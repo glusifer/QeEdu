@@ -91,7 +91,7 @@ void main() {
     ).readAsStringSync();
     final names = SpeechOutcome.values.map((o) => o.name).toSet();
     final sent = RegExp(
-      r'(?:finish|success)\((?:if \(it\.isBritish\) )?"(\w+)"'
+      r'(?:finish|success)\((?:if \(it\.hasAccent\) )?"(\w+)"'
       r'(?: else "(\w+)")?\)',
     ).allMatches(kotlin).expand((m) => [m[1], m[2]]).nonNulls.toSet();
     expect(sent, names);

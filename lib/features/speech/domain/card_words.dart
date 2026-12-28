@@ -27,6 +27,21 @@ List<String> answerWords(Question q) {
   }
 }
 
+/// What to read aloud on a card without words of its own: the whole question.
+/// Null for a vocabulary card.
+String? questionToRead(Question q) {
+  // "нож", whose answer is said later. "Какой стандарт?" is a question.
+  final isTranslation =
+      !_latin.hasMatch(q.stem) &&
+      !q.stem.contains('?') &&
+      q.stem.trim().split(RegExp(r'\s+')).length <= _maxWords &&
+      answerWords(q).isNotEmpty;
+  final isVocabulary = isTranslation || questionWords(q).isNotEmpty;
+  if (isVocabulary || !_letter.hasMatch(q.stem)) return null;
+  // A pause, where the voice would say "underscore".
+  return q.stem.replaceAll(RegExp('_{2,}'), ' … ').trim();
+}
+
 /// More words than this are a sentence, unless a transcription follows.
 const _maxWords = 4;
 
@@ -40,6 +55,7 @@ final _otherScript = RegExp(
   r'(?!\p{Script=Latin})(?!\p{Script=Common})\p{L}',
   unicode: true,
 );
+final _letter = RegExp(r'\p{L}', unicode: true);
 final _latin = RegExp(r'\p{Script=Latin}', unicode: true);
 final _latinRun = RegExp(
   r"\p{Script=Latin}[\p{Script=Latin}\p{M}'’ -]*",

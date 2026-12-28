@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,15 +103,61 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('an ordinary question has no button', (tester) async {
-    await pumpCard(
-      tester,
-      'What is spaced repetition?',
-      options: const ['A technique', 'A book'],
-      revealed: true,
-    );
+  group('an ordinary question', () {
+    const stem = 'What is spaced repetition?';
+    const options = ['A technique', 'A book'];
+
+    testWidgets('is read aloud, and a second tap stops it', (tester) async {
+      await pumpCard(tester, stem, options: options);
+      await tester.tap(find.widgetWithText(FilledButton, 'Listen'));
+      await tester.pump();
+      expect(speaker.said, [stem]);
+      expect(speaker.languages, ['en-GB']);
+      expect(listening, [true]);
+      await tester.tap(find.widgetWithText(FilledButton, 'Stop'));
+      await tester.pump();
+      expect(speaker.said, [stem]);
+      expect(listening, [true, false]);
+      expect(find.widgetWithText(FilledButton, 'Listen'), findsOneWidget);
+    });
+
+    testWidgets('goes quiet when it is answered', (tester) async {
+      await pumpCard(tester, stem, options: options);
+      await tester.tap(buttons);
+      await tester.pump();
+      await pumpCard(tester, stem, options: options, revealed: true);
+      expect(speaker.stops, 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('is read in the language of its pack', (tester) async {
+      await tester.runAsync(() async {
+        await seedPack(db);
+        await db
+            .update(db.packs)
+            .write(const PacksCompanion(language: Value('de')));
+      });
+      await pumpCard(tester, 'Was ist Korrosion?', options: options);
+      await settleDb(tester);
+      await tester.tap(buttons);
+      await pumpCard(tester, 'Что такое коррозия?', options: options);
+      await settleDb(tester);
+      await tester.tap(buttons);
+      expect(speaker.languages, ['de', 'ru']);
+      speaker.end(SpeechOutcome.noVoice);
+      await tester.pump();
+      expect(find.textContaining('no voice for this language'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a word goes on when the card is answered', (tester) async {
+    await pumpCard(tester, 'knife');
+    await tester.tap(buttons);
+    await tester.pump();
+    await pumpCard(tester, 'knife', revealed: true);
+    expect(speaker.stops, 0);
+    speaker.end();
     await tester.pumpAndSettle();
-    expect(buttons, findsNothing);
   });
 
   testWidgets('leaving the card stops the word', (tester) async {
@@ -196,14 +243,14 @@ void main() {
           call = c;
           return outcome.name;
         });
-        expect(await WordSpeaker().speak('knife'), outcome);
+        expect(await WordSpeaker().speak('knife', 'en-GB'), outcome);
         expect(call!.method, 'speak');
-        expect(call!.arguments, 'knife');
+        expect(call!.arguments, {'text': 'knife', 'language': 'en-GB'});
       });
     }
 
     test('that has no speech at all gives an error, not a crash', () async {
-      expect(await WordSpeaker().speak('knife'), SpeechOutcome.failed);
+      expect(await WordSpeaker().speak('knife', 'en-GB'), SpeechOutcome.failed);
       await WordSpeaker().stop();
       await WordSpeaker().openVoiceSettings();
     });

@@ -146,10 +146,11 @@ Pack export (FR-1.8) writes canonical QE-CSV/1: metadata block (known keys, curr
 
 ## 12.12 Pronunciation
 
-A pack needs no sound files: the app finds the English words of a card and says them with the phone's own voice, British if there is one. Words are always read as English, whatever `language` says.
+A pack needs no sound files: the phone's own voice says the words of a vocabulary card and reads the questions of every other card.
 
-- **In the question:** a word or phrase of up to four words, one per line. A transcription between slashes or square brackets, text in round brackets and a translation are left out: `knife /naɪf/` says "knife". With a transcription, or in a word added by hand, a phrase can be longer.
-- **In the answer:** if the question has another alphabet or a gap (`___`) and no English word, the right answer is said instead, and only after answering.
-- **Not at all:** ordinary questions, and true or false statements.
+- **Words in the question:** a word or phrase of up to four words, one per line. A transcription between slashes or square brackets, text in round brackets and a translation are left out: `knife /naɪf/` says "knife". With a transcription, or in a word added by hand, a phrase can be longer.
+- **Words in the answer:** if the question has another alphabet or a gap (`___`) and no English word, the right answer is said instead, and only after answering.
+- **Whole questions:** a card without a word in the question is read aloud with "Listen". A gap is a pause.
+- **The language** is the pack's `language`, so set it correctly. Text in another alphabet is read in the usual language for it: a Cyrillic text in an English pack as Russian, an English word in a Russian pack as English. English is British if the phone has such a voice.
 
 The voice doesn't read the transcription. Words with two pronunciations, such as "read" or "live", may be said the other way.

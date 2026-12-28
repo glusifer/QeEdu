@@ -1821,11 +1821,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يوجد على هذا الهاتف صوت بريطاني، لذلك تسمع لهجة إنجليزية أخرى.';
 
   @override
-  String get mediaVolumeIsOff => 'مستوى صوت الوسائط صفر. ارفعه لسماع الكلمة.';
+  String get mediaVolumeIsOff => 'مستوى صوت الوسائط صفر. ارفعه للاستماع.';
 
   @override
-  String get wordNotSaid => 'تعذّر نطق الكلمة. حاول مرة أخرى.';
+  String get wordNotSaid => 'تعذّر التشغيل. حاول مرة أخرى.';
 
   @override
   String get voiceSettings => 'إعدادات الصوت';
+
+  @override
+  String get listen => 'استماع';
+
+  @override
+  String get stopListening => 'إيقاف';
+
+  @override
+  String get noVoiceForLanguage =>
+      'لا يوجد على هذا الهاتف صوت لهذه اللغة يمكن استخدامه الآن.';
 }

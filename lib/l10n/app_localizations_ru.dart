@@ -1802,11 +1802,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mediaVolumeIsOff =>
-      'Громкость мультимедиа на нуле. Прибавьте звук, чтобы услышать слово.';
+      'Громкость мультимедиа на нуле. Прибавьте звук.';
 
   @override
-  String get wordNotSaid => 'Не удалось произнести слово. Попробуйте ещё раз.';
+  String get wordNotSaid => 'Не удалось воспроизвести. Попробуйте ещё раз.';
 
   @override
   String get voiceSettings => 'Настройки голоса';
+
+  @override
+  String get listen => 'Прослушать';
+
+  @override
+  String get stopListening => 'Стоп';
+
+  @override
+  String get noVoiceForLanguage =>
+      'На телефоне нет голоса для этого языка, который можно использовать сейчас.';
 }

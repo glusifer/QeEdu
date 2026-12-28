@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:qe_edu/features/speech/data/word_speaker.dart';
 
-/// Stands in for the phone's voices. A word lasts until [end].
+/// Stands in for the phone's voices. A text lasts until [end].
 class FakeSpeaker implements WordSpeaker {
   final said = <String>[];
+  final languages = <String>[];
   int stops = 0;
   int settingsOpened = 0;
   Completer<SpeechOutcome>? _word;
@@ -15,9 +16,10 @@ class FakeSpeaker implements WordSpeaker {
   }
 
   @override
-  Future<SpeechOutcome> speak(String word) {
+  Future<SpeechOutcome> speak(String text, String language) {
     end(SpeechOutcome.stopped);
-    said.add(word);
+    said.add(text);
+    languages.add(language);
     return (_word = Completer()).future;
   }
 

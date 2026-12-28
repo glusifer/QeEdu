@@ -34,6 +34,13 @@ class PacksDao extends DatabaseAccessor<QeDatabase> with _$PacksDaoMixin {
     return query.map((row) => row.readTable(packs)).get();
   }
 
+  Future<String?> getLanguage(int id) {
+    final query = selectOnly(packs)
+      ..addColumns([packs.language])
+      ..where(packs.id.equals(id));
+    return query.map((row) => row.read(packs.language)).getSingleOrNull();
+  }
+
   Future<int> insertPack(PacksCompanion pack) {
     return into(packs).insert(pack);
   }

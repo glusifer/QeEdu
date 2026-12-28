@@ -38,7 +38,7 @@ class QuestionCard extends ConsumerStatefulWidget {
   /// A video plays or a picture fills the screen, or that ended.
   final ValueChanged<bool>? onWatching;
 
-  /// A word is being said, or that ended.
+  /// A word or the question is being said, or that ended.
   final ValueChanged<bool>? onListening;
 
   const QuestionCard({
@@ -193,7 +193,10 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
           style: theme.textTheme.headlineSmall,
         ),
         WordSounds(
+          packId: widget.question.packId,
           words: questionWords(widget.question),
+          question: questionToRead(widget.question),
+          isAnswered: widget.isRevealed,
           onListening: widget.onListening,
         ),
         _media(MediaPlace.question),
@@ -263,7 +266,10 @@ class _QuestionCardState extends ConsumerState<QuestionCard> {
                     ),
                   ],
                 ),
-                WordSounds(words: answerWords(widget.question)),
+                WordSounds(
+                  packId: widget.question.packId,
+                  words: answerWords(widget.question),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   widget.question.explanation.isNotEmpty

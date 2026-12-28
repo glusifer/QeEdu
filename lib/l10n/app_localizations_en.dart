@@ -1742,11 +1742,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaVolumeIsOff =>
-      'The media volume is off. Turn it up to hear the word.';
+      'The media volume is off. Turn it up to listen.';
 
   @override
-  String get wordNotSaid => 'The word couldn’t be played. Try again.';
+  String get wordNotSaid => 'It couldn’t be played. Try again.';
 
   @override
   String get voiceSettings => 'Voice settings';
+
+  @override
+  String get listen => 'Listen';
+
+  @override
+  String get stopListening => 'Stop';
+
+  @override
+  String get noVoiceForLanguage =>
+      'This phone has no voice for this language it can use now.';
 }

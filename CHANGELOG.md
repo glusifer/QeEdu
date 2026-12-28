@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   session and in the question preview. The phone's own voice is used, British
   if there is one. When the English word is the answer, its button appears
   after answering (docs/pack_format.md, section 12.12).
+- "Listen" reads any other question aloud, in the language of its pack.
 - "Add word" in a pack or a chapter adds words by hand: chapter, word and
   answer, and optionally wrong answers, an explanation, a reference, pictures
   and videos. Missing wrong answers are borrowed from other questions of the
