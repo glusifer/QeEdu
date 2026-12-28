@@ -124,6 +124,12 @@ void main() {
             await tester.tap(option);
             await settleDb(tester, rounds: 5);
             checkButtonsHaveNames(screen);
+          } else {
+            screen = 'a session with nothing to do';
+            router.go('/session');
+            await settleDb(tester, rounds: 5);
+            expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+            checkButtonsHaveNames(screen);
           }
           await closeApp(tester);
         } finally {
@@ -225,11 +231,17 @@ Future<void> _seed(QeDatabase db) async {
       .insert(
         SessionsCompanion.insert(
           startedAt: now.millisecondsSinceEpoch,
+          endedAt: Value(
+            now
+                .add(const Duration(minutes: 25, seconds: 40))
+                .millisecondsSinceEpoch,
+          ),
           mode: 'daily',
           state: 'finished',
           queueJson: '[]',
           answeredCount: const Value(12),
           correctCount: const Value(9),
+          xpEarned: const Value(135),
         ),
       );
 }
