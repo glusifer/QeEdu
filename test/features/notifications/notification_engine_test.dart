@@ -260,6 +260,21 @@ void main() {
     expect(plugin.scheduled.where((s) => s.id == 1001), isEmpty);
   });
 
+  test('no daily reminder while every pack is paused, on later days '
+      'either', () async {
+    await seedFresh(3);
+    Iterable<int> daily() => [
+      for (final s in plugin.scheduled)
+        if (s.id == 1001 || (s.id > 1010 && s.id < 1020)) s.id,
+    ];
+    await db.packsDao.setPaused(1, true);
+    await engine().scheduleAllEnabled();
+    expect(daily(), isEmpty);
+    await db.packsDao.setPaused(1, false);
+    await engine().scheduleAllEnabled();
+    expect(daily(), hasLength(7));
+  });
+
   test('notification copy follows a Russian device locale (F-27)', () async {
     await seedFresh(1);
     await db

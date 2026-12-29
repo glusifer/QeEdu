@@ -64,6 +64,14 @@ class PacksDao extends DatabaseAccessor<QeDatabase> with _$PacksDaoMixin {
     );
   }
 
+  /// Whether the learner paused every pack there is.
+  Future<bool> allPaused() async {
+    final paused = await (selectOnly(
+      packs,
+    )..addColumns([packs.isPaused])).map((r) => r.read(packs.isPaused)!).get();
+    return paused.isNotEmpty && !paused.contains(false);
+  }
+
   Future<void> renamePack(int id, String newTitle, {required int nowMs}) async {
     await (update(packs)..where((t) => t.id.equals(id))).write(
       PacksCompanion(title: Value(newTitle), updatedAt: Value(nowMs)),

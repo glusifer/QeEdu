@@ -64,6 +64,9 @@ class LibraryRepository {
     await _db.packsDao.deletePack(id);
   }
 
+  Future<void> setPaused(int packId, bool paused) =>
+      _db.packsDao.setPaused(packId, paused);
+
   Future<void> renamePack(int packId, String newTitle) async {
     await _db.packsDao.renamePack(
       packId,

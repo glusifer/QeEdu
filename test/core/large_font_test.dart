@@ -66,6 +66,7 @@ void main() {
       sourceFile: '',
       questionCount: 10,
       isArchived: false,
+      isPaused: false,
       importedAt: DateTime(2026, 10, 14).millisecondsSinceEpoch,
       updatedAt: 0,
       overview: '',

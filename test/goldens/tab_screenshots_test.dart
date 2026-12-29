@@ -110,6 +110,7 @@ void main() {
     sourceFile: 'api570.csv',
     questionCount: 150,
     isArchived: false,
+    isPaused: false,
     importedAt: 1700000000000,
     updatedAt: 1700000000000,
     overview: 'API 570 Certification Prep',

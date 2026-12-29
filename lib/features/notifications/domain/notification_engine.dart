@@ -169,6 +169,9 @@ class NotificationEngine {
   }
 
   Future<void> _scheduleDailyReminder(AppLocalizations l10n) async {
+    // Nothing comes up on the later days either.
+    if (await _db.packsDao.allPaused()) return;
+
     // Parse time setting (e.g. "19:00")
     final timeParts = _settings.notificationTime.split(':');
     final hour = int.tryParse(timeParts[0]) ?? 19;

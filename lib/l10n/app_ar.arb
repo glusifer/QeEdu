@@ -494,5 +494,12 @@
   "voiceSettings": "إعدادات الصوت",
   "listen": "استماع",
   "stopListening": "إيقاف",
-  "noVoiceForLanguage": "لا يوجد على هذا الهاتف صوت لهذه اللغة يمكن استخدامه الآن."
+  "noVoiceForLanguage": "لا يوجد على هذا الهاتف صوت لهذه اللغة يمكن استخدامه الآن.",
+  "packsYouStudy": "الحزم التي تدرسها",
+  "packsYouStudyCount": "{studied} من {total}",
+  "packsYouStudyHint": "أوقف تشغيل حزمة لإيقافها مؤقتًا. يبقى تقدمك محفوظًا، وتنتظر مراجعاتها حتى تشغّلها من جديد.",
+  "paused": "متوقفة مؤقتًا",
+  "allPacksPaused": "كل الحزم متوقفة مؤقتًا",
+  "choosePacks": "اختيار الحزم",
+  "packSwitchNotSaved": "تعذّر حفظ التغيير. حاول مرة أخرى."
 }

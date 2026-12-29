@@ -122,9 +122,10 @@ If answered `d` days late and correct, SM-2 credit for the extra elapsed time: e
 - **13.7.0** A study day starts at **04:00 local** and is named by the calendar date it starts on (`date_key`). "Today", "tomorrow" and "per day" mean this day everywhere: queues, limits, streaks, statistics and reminders.
 - **13.7.1** "Due today" = `due_at` falls before the next study day starts. Overdue items remain due until answered.
 - **13.7.2** New-question intake counts against `dailyNewLimit` per local `date_key` (count of `was_new` logs today).
-- **13.7.3** Nothing is ever auto-buried or auto-skipped; the queue never expires (rejected Anki's bury/leech-suspend automation — silent removal erodes trust).
+- **13.7.3** Nothing is ever auto-buried or auto-skipped; the queue never expires (rejected Anki's bury/leech-suspend automation — silent removal erodes trust). The learner can pause a whole pack; that is their own choice, and it is shown.
 - **13.7.4** Clock changes/timezone travel: date_keys are computed from local time at the moment of the event; no retroactive rewrites (§15.6.3 for notifications).
 - **13.7.5** Vacation catch-up: no special mode; overdue credit (§13.6.5) plus queue ordering (§13.10.3) handle backlogs. Rejected "vacation rescheduling" tools for v1.
+- **13.7.6 Paused packs** (`packs.is_paused`): a paused pack gives nothing to the daily session (§13.10.1, all of its steps), nor to practice across all packs (§13.13), and isn't counted on Home, in the daily reminder, in the daily goal (§13.12.1) or in the review forecast. Its schedule doesn't move: when it comes back its reviews are overdue, and §13.6.5 and §13.10.3 handle them. Practice of that pack, of one of its chapters or of a collection works as before. A session that has already started keeps its cards. A pause doesn't protect the streak.
 
 ## 13.8 Weak questions
 
@@ -144,7 +145,7 @@ If answered `d` days late and correct, SM-2 credit for the extra elapsed time: e
 1. **Learning due:** `srs_state ∈ (learning,relearning) ∧ due_at ≤ now` — ordered due_at asc.
 2. **Review due:** `srs_state=review ∧ due today (§13.7.1)` — ordered: overdue-days desc, then is_weak desc, then due_at asc.
 3. **Weak injection:** if weak items not already included < `floor(sessionSize × weakInjectionPct%)`, add top-up from Weak-Practice ordering (§13.8.4) — these are `extra` kind and don't move their schedule when answered correctly (§13.13).
-4. **New:** `fresh` questions up to `min(remaining capacity, dailyNewLimit − newSeenToday)`; words the learner added by hand first (else they would wait behind the whole pack), then ordered by (pack imported_at asc, topic sort_order, question sort/uid) — authored order respected (decision: authors sequence pedagogically; random new-intake rejected).
+4. **New:** `fresh` questions up to `min(remaining capacity, dailyNewLimit − newSeenToday)`; words the learner added by hand first (else they would wait behind the whole pack), then one card from each pack in turn. The pack whose last new card was answered the longest ago has the first turn, packs that never gave one before all others, ties by imported_at, so the turn goes on in the next session and on the next day. Within a pack: (topic sort_order, question id) — authored order respected (decision: authors sequence pedagogically; random new-intake rejected). Decision: strict import order rejected, because at 10 new cards a day a pack of 1,000 held back every later pack for 100 days.
 Total truncated to `sessionSize` in the priority order 1→4 (learning/review never displaced by weak/new).
 
 ### 13.10.2 Interleaving
@@ -187,7 +188,7 @@ Applied to the **session total** (per-answer sums + bonuses), rounded down: stre
 
 ## 13.12 Streaks & daily goal
 
-1. **13.12.1** A day is **complete** when `reviews_done(date_key) ≥ dailyGoalReviews` **or** (`reviews_done ≥ 1` ∧ no review/learning items remain due that day ∧ new intake exhausted `min(dailyNewLimit, fresh available)`) — the "small backlog day" clause so users with 3 due items can keep streaks by clearing them.
+1. **13.12.1** A day is **complete** when `reviews_done(date_key) ≥ dailyGoalReviews` **or** (`reviews_done ≥ 1` ∧ no review/learning items remain due that day ∧ new intake exhausted `min(dailyNewLimit, fresh available)`; both without paused packs, §13.7.6) — the "small backlog day" clause so users with 3 due items can keep streaks by clearing them.
 2. **13.12.2** Day = local date_key, which starts at 04:00 (§13.7.0). Goal changes apply from the current day forward.
 3. **13.12.3** Evaluation is transactional with each review write; `streak_current`/`streak_best`/`daily_stats.goal_met` updated immediately (no end-of-day job needed for *completing*).
 4. **13.12.4 Freezes:** earn 1 per 7 consecutive completed days (at day 7, 14, …), stored max 2. Consumption check runs at first app open of a new day (§13.12.5): for each missed calendar day since `last_open_date_key` (exclusive) that broke completion, consume one freeze and write a `daily_stats` row (`goal_met=0, freeze_consumed=1`, streak preserved); if none left → `streak_current=0`. Multiple missed days consume multiple freezes in date order.

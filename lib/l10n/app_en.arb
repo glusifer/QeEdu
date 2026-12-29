@@ -997,5 +997,13 @@
   "voiceSettings": "Voice settings",
   "listen": "Listen",
   "stopListening": "Stop",
-  "noVoiceForLanguage": "This phone has no voice for this language it can use now."
+  "noVoiceForLanguage": "This phone has no voice for this language it can use now.",
+  "packsYouStudy": "Packs you study",
+  "packsYouStudyCount": "{studied} of {total}",
+  "@packsYouStudyCount": {"placeholders": {"studied": {"type": "int"}, "total": {"type": "int"}}},
+  "packsYouStudyHint": "Switch a pack off to pause it. Your progress stays, and its reviews wait until you switch it on again.",
+  "paused": "Paused",
+  "allPacksPaused": "All packs are paused",
+  "choosePacks": "Choose packs",
+  "packSwitchNotSaved": "The change couldn’t be saved. Try again."
 }

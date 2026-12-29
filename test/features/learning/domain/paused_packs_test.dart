@@ -73,7 +73,10 @@ void main() {
       final builder = SessionQueueBuilder(db: db, config: const SrsConfig());
       await db.packsDao.setPaused(pack, true);
       expect(await builder.buildWeakQueue(10), isEmpty);
-      expect(await builder.buildCustomQueue(10, now, includeNew: true), []);
+      expect(
+        await builder.buildCustomQueue(10, now, includeNew: true),
+        isEmpty,
+      );
     });
 
     test('can still be practised by hand', () async {

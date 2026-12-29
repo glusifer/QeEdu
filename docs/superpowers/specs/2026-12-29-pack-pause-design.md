@@ -1,7 +1,7 @@
 # Pausing packs and sharing new cards: design
 
-Date: 2026-12-29. Based on master `d81d5b9`. Status: waiting for review.
-No code has been written for it.
+Date: 2026-12-29. Based on master `d81d5b9`. Status: approved and built
+(pull request 14).
 
 ## Why
 

@@ -494,5 +494,12 @@
   "voiceSettings": "Stimmeinstellungen",
   "listen": "Anhören",
   "stopListening": "Stopp",
-  "noVoiceForLanguage": "Dieses Handy hat gerade keine nutzbare Stimme für diese Sprache."
+  "noVoiceForLanguage": "Dieses Handy hat gerade keine nutzbare Stimme für diese Sprache.",
+  "packsYouStudy": "Pakete, die du lernst",
+  "packsYouStudyCount": "{studied} von {total}",
+  "packsYouStudyHint": "Schalte ein Paket aus, um es zu pausieren. Dein Fortschritt bleibt, und seine Wiederholungen warten, bis du es wieder einschaltest.",
+  "paused": "Pausiert",
+  "allPacksPaused": "Alle Pakete sind pausiert",
+  "choosePacks": "Pakete auswählen",
+  "packSwitchNotSaved": "Die Änderung konnte nicht gespeichert werden. Versuch es noch einmal."
 }

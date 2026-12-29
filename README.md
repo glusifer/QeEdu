@@ -24,6 +24,8 @@ multiple-choice questions scheduled by a spaced-repetition algorithm (QE-SR).
   [docs/algorithm.md](docs/algorithm.md).
 - The daily session mixes due reviews and new questions up to your daily
   goal. Wrong answers come back later in the same session.
+- New questions come from your packs in turn, and a pack can be paused to
+  leave it out of daily study.
 
 ### Library and the QE-CSV format
 - Study packs are plain CSV files in the open `QE-CSV` format, editable in
