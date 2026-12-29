@@ -23,7 +23,11 @@ class PacksDao extends DatabaseAccessor<QeDatabase> with _$PacksDaoMixin {
               db.reviewStates.questionId.equalsExp(db.questions.id),
             ),
           ])
-          ..where(packs.isArchived.not() & db.questions.isActive)
+          ..where(
+            packs.isArchived.not() &
+                packs.isPaused.not() &
+                db.questions.isActive,
+          )
           ..groupBy([packs.id])
           ..orderBy([
             OrderingTerm.desc(lastStudied),
@@ -51,6 +55,13 @@ class PacksDao extends DatabaseAccessor<QeDatabase> with _$PacksDaoMixin {
 
   Future<int> deletePack(int id) {
     return (delete(packs)..where((t) => t.id.equals(id))).go();
+  }
+
+  /// Takes a pack out of daily study or back in. Its schedule stays.
+  Future<void> setPaused(int id, bool paused) async {
+    await (update(packs)..where((t) => t.id.equals(id))).write(
+      PacksCompanion(isPaused: Value(paused)),
+    );
   }
 
   Future<void> renamePack(int id, String newTitle, {required int nowMs}) async {

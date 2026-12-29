@@ -150,7 +150,8 @@ class StatsRepository {
   ];
 
   // ── ST-9: Due forecast (next N days) ──
-  /// Returns forecast of due cards per day for the next [days] days. Today
+  /// Returns forecast of due cards per day for the next [days] days, without
+  /// those of paused packs, which won't come up. Today
   /// includes everything overdue, so it matches the number on Home.
   Future<List<ForecastDay>> getDueForecast(int days) async {
     final now = clock.now();
@@ -160,7 +161,8 @@ class StatsRepository {
         await (_activeReviewStates()
               ..addColumns([db.reviewStates.dueAt, countExp])
               ..where(
-                db.reviewStates.isSuspended.equals(false) &
+                db.learningDao.inStudy &
+                    db.reviewStates.isSuspended.equals(false) &
                     db.reviewStates.srsState.equals('fresh').not() &
                     db.reviewStates.dueAt.isSmallerThanValue(
                       dueFrom(now, days),
