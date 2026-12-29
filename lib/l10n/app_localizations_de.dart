@@ -514,6 +514,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyCollection => 'Leere Sammlung';
 
   @override
+  String get emptyOwnCollectionHint =>
+      'Öffne eine Frage unter „Fragen durchsuchen“ und tippe auf das Lesezeichen, um sie hier hinzuzufügen.';
+
+  @override
+  String get addToCollection => 'Zur Sammlung hinzufügen';
+
+  @override
   String get emptyCollectionHint =>
       'Markiere eine Frage unter „Fragen durchsuchen“ mit einem Stern, um sie hier hinzuzufügen.';
 

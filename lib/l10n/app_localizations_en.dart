@@ -506,6 +506,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyCollection => 'Empty Collection';
 
   @override
+  String get emptyOwnCollectionHint =>
+      'Open a question in Browse Questions and tap the bookmark icon to add it here.';
+
+  @override
+  String get addToCollection => 'Add to collection';
+
+  @override
   String get emptyCollectionHint =>
       'Star a question from Browse Questions to add it here.';
 

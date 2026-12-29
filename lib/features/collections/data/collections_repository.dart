@@ -142,6 +142,14 @@ class CollectionsRepository {
     return query.map((row) => row.read(id)!).watch().map((ids) => ids.toSet());
   }
 
+  /// The ids of the collections that contain [questionId].
+  Stream<Set<int>> watchCollectionsOf(int questionId) =>
+      (db.select(db.collectionItems)
+            ..where((t) => t.questionId.equals(questionId)))
+          .map((item) => item.collectionId)
+          .watch()
+          .map((ids) => ids.toSet());
+
   Future<void> toggleStarred(int questionId) async {
     final starredId = await getOrCreateStarredCollectionId();
     final existing =
@@ -234,3 +242,27 @@ final isStarredProvider = Provider.autoDispose.family<bool, int>(
   (ref, questionId) =>
       ref.watch(_starredIdsProvider).valueOrNull?.contains(questionId) ?? false,
 );
+
+final questionCollectionsProvider = StreamProvider.autoDispose
+    .family<Set<int>, int>(
+      (ref, questionId) => ref
+          .watch(collectionsRepositoryProvider)
+          .watchCollectionsOf(questionId),
+    );
+
+/// Whether the question is in a collection of the learner's own, not counting
+/// Starred.
+final inOwnCollectionProvider = Provider.autoDispose.family<bool, int>((
+  ref,
+  questionId,
+) {
+  final ids =
+      ref.watch(questionCollectionsProvider(questionId)).valueOrNull ??
+      const <int>{};
+  final collections =
+      ref.watch(collectionsStreamProvider).valueOrNull ??
+      const <CollectionWithCount>[];
+  return collections.any(
+    (c) => !c.collection.isSystem && ids.contains(c.collection.id),
+  );
+});

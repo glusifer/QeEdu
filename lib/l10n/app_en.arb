@@ -238,6 +238,8 @@
   "addToStarred": "Add to Starred",
   "explanation": "Explanation",
   "emptyCollection": "Empty Collection",
+  "emptyOwnCollectionHint": "Open a question in Browse Questions and tap the bookmark icon to add it here.",
+  "addToCollection": "Add to collection",
   "emptyCollectionHint": "Star a question from Browse Questions to add it here.",
   "practice": "Practice",
   "noCollectionsYet": "No Collections Yet",

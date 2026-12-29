@@ -145,6 +145,8 @@
   "addToStarred": "Añadir a Destacadas",
   "explanation": "Explicación",
   "emptyCollection": "Colección vacía",
+  "emptyOwnCollectionHint": "Abre una pregunta en Explorar preguntas y toca el icono de marcador para añadirla aquí.",
+  "addToCollection": "Añadir a una colección",
   "emptyCollectionHint": "Marca una pregunta con estrella en Explorar preguntas para añadirla aquí.",
   "practice": "Practicar",
   "noCollectionsYet": "Aún no hay colecciones",

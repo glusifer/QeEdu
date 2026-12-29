@@ -67,6 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `riverpod_lint` were dropped because they crash on Dart 3.14.
 
 ### Fixed
+- Your own collections can be filled: the bookmark in the question preview
+  adds a question to them or takes it out.
 - A note can be written from the question preview in Browse, as My Notes says.
 - Automatic backups go to Download/QeEdu when the phone gives the app no
   storage folder of its own, instead of a private folder that nothing else

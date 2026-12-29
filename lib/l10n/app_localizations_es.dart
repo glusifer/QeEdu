@@ -512,6 +512,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get emptyCollection => 'Colección vacía';
 
   @override
+  String get emptyOwnCollectionHint =>
+      'Abre una pregunta en Explorar preguntas y toca el icono de marcador para añadirla aquí.';
+
+  @override
+  String get addToCollection => 'Añadir a una colección';
+
+  @override
   String get emptyCollectionHint =>
       'Marca una pregunta con estrella en Explorar preguntas para añadirla aquí.';
 

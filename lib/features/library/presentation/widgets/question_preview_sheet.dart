@@ -12,6 +12,7 @@ import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/core/utils/question_uid_formatter.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
+import 'package:qe_edu/features/collections/presentation/collection_picker_sheet.dart';
 import 'package:qe_edu/features/learning/domain/choice_filler.dart';
 import 'package:qe_edu/features/library/data/question_edits_repository.dart';
 import 'package:qe_edu/features/media/domain/media_item.dart';
@@ -53,6 +54,7 @@ class QuestionPreviewSheet extends ConsumerWidget {
     final isOwn = isOwnUid(q.questionUid);
     final isStarred = ref.watch(isStarredProvider(q.id));
     final hasNote = ref.watch(hasNoteProvider(q.id));
+    final inCollection = ref.watch(inOwnCollectionProvider(q.id));
 
     // Both are written by the importer: option texts, and the positions of
     // the correct ones.
@@ -113,6 +115,15 @@ class QuestionPreviewSheet extends ConsumerWidget {
                 ),
                 tooltip: context.l10n.questionNote,
                 onPressed: () => unawaited(NoteEditorSheet.show(context, q.id)),
+              ),
+              IconButton(
+                icon: Icon(
+                  inCollection ? Icons.bookmark : Icons.bookmark_border,
+                  color: inCollection ? theme.colorScheme.primary : null,
+                ),
+                tooltip: context.l10n.addToCollection,
+                onPressed: () =>
+                    unawaited(CollectionPickerSheet.show(context, q.id)),
               ),
               IconButton(
                 icon: Icon(

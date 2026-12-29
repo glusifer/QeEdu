@@ -145,6 +145,8 @@
   "addToStarred": "إضافة إلى المميّزة بنجمة",
   "explanation": "الشرح",
   "emptyCollection": "مجموعة فارغة",
+  "emptyOwnCollectionHint": "افتح سؤالًا في «تصفّح الأسئلة» واضغط على أيقونة الإشارة المرجعية لإضافته هنا.",
+  "addToCollection": "إضافة إلى مجموعة",
   "emptyCollectionHint": "ميّز سؤالًا بنجمة من «تصفح الأسئلة» لإضافته هنا.",
   "practice": "تدرّب",
   "noCollectionsYet": "لا توجد مجموعات بعد",

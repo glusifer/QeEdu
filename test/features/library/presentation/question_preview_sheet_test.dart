@@ -120,4 +120,19 @@ void main() {
     expect(find.byIcon(Icons.note), findsOneWidget);
     await closeApp(tester);
   });
+
+  testWidgets('the preview leads to the collections', (tester) async {
+    await open(tester);
+    await tester.tap(find.byTooltip('Add to collection'));
+    await settleDb(tester);
+    await tester.tap(find.text('New Collection'));
+    await settleDb(tester);
+    await tester.enterText(find.byType(TextField), 'Hard ones');
+    await tester.tap(find.text('Create'));
+    await settleDb(tester);
+    await tester.tapAt(const Offset(10, 10));
+    await settleDb(tester);
+    expect(find.byIcon(Icons.bookmark), findsOneWidget);
+    await closeApp(tester);
+  });
 }

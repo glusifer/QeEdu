@@ -518,6 +518,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get emptyCollection => 'Пустая коллекция';
 
   @override
+  String get emptyOwnCollectionHint =>
+      'Откройте вопрос в разделе «Просмотр вопросов» и нажмите значок закладки, чтобы добавить его сюда.';
+
+  @override
+  String get addToCollection => 'Добавить в коллекцию';
+
+  @override
   String get emptyCollectionHint =>
       'Отметьте вопрос звёздочкой в разделе «Просмотр вопросов», чтобы добавить его сюда.';
 

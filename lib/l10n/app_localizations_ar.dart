@@ -519,6 +519,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emptyCollection => 'مجموعة فارغة';
 
   @override
+  String get emptyOwnCollectionHint =>
+      'افتح سؤالًا في «تصفّح الأسئلة» واضغط على أيقونة الإشارة المرجعية لإضافته هنا.';
+
+  @override
+  String get addToCollection => 'إضافة إلى مجموعة';
+
+  @override
   String get emptyCollectionHint =>
       'ميّز سؤالًا بنجمة من «تصفح الأسئلة» لإضافته هنا.';
 

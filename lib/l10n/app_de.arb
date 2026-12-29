@@ -145,6 +145,8 @@
   "addToStarred": "Zu Markierten hinzufügen",
   "explanation": "Erklärung",
   "emptyCollection": "Leere Sammlung",
+  "emptyOwnCollectionHint": "Öffne eine Frage unter „Fragen durchsuchen“ und tippe auf das Lesezeichen, um sie hier hinzuzufügen.",
+  "addToCollection": "Zur Sammlung hinzufügen",
   "emptyCollectionHint": "Markiere eine Frage unter „Fragen durchsuchen“ mit einem Stern, um sie hier hinzuzufügen.",
   "practice": "Üben",
   "noCollectionsYet": "Noch keine Sammlungen",
