@@ -102,4 +102,22 @@ void main() {
     speaker.end();
     await tester.pump();
   });
+
+  testWidgets('a note can be written from the preview, as My Notes says', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.byTooltip('Question Note'));
+    await settleDb(tester);
+    await tester.enterText(find.byType(TextField), 'Remember this');
+    await tester.tap(find.text('Save Note'));
+    await settleDb(tester);
+
+    final note = await tester.runAsync(
+      () => db.select(db.questionNotes).getSingle(),
+    );
+    expect(note!.body, 'Remember this');
+    expect(find.byIcon(Icons.note), findsOneWidget);
+    await closeApp(tester);
+  });
 }

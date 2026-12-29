@@ -17,6 +17,8 @@ import 'package:qe_edu/features/library/data/question_edits_repository.dart';
 import 'package:qe_edu/features/media/domain/media_item.dart';
 import 'package:qe_edu/features/media/presentation/own_media_sheet.dart';
 import 'package:qe_edu/features/media/presentation/question_media.dart';
+import 'package:qe_edu/features/notes/data/notes_repository.dart';
+import 'package:qe_edu/features/notes/presentation/note_editor_sheet.dart';
 import 'package:qe_edu/features/speech/domain/card_words.dart';
 import 'package:qe_edu/features/speech/presentation/word_sounds.dart';
 
@@ -50,6 +52,7 @@ class QuestionPreviewSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final isOwn = isOwnUid(q.questionUid);
     final isStarred = ref.watch(isStarredProvider(q.id));
+    final hasNote = ref.watch(hasNoteProvider(q.id));
 
     // Both are written by the importer: option texts, and the positions of
     // the correct ones.
@@ -81,6 +84,16 @@ class QuestionPreviewSheet extends ConsumerWidget {
                 ),
               ),
               IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+          // Below the title: beside it they leave no room for its text.
+          Wrap(
+            children: [
+              IconButton(
                 icon: const Icon(Icons.edit_outlined),
                 tooltip: isOwn
                     ? context.l10n.editWord
@@ -95,6 +108,14 @@ class QuestionPreviewSheet extends ConsumerWidget {
               OwnMediaButton(questionId: q.id),
               IconButton(
                 icon: Icon(
+                  hasNote ? Icons.note : Icons.note_add_outlined,
+                  color: hasNote ? theme.colorScheme.primary : null,
+                ),
+                tooltip: context.l10n.questionNote,
+                onPressed: () => unawaited(NoteEditorSheet.show(context, q.id)),
+              ),
+              IconButton(
+                icon: Icon(
                   isStarred ? Icons.star : Icons.star_border,
                   color: isStarred ? theme.colorScheme.primary : null,
                 ),
@@ -103,11 +124,6 @@ class QuestionPreviewSheet extends ConsumerWidget {
                     : context.l10n.addToStarred,
                 onPressed: () =>
                     ref.read(collectionsRepositoryProvider).toggleStarred(q.id),
-              ),
-              IconButton(
-                icon: const Icon(Icons.close),
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
