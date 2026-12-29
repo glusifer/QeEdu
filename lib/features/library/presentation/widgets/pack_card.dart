@@ -44,7 +44,7 @@ class PackCard extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                       // Large text leaves room for a word or two per line.
-                      maxLines: 3,
+                      maxLines: 6,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
