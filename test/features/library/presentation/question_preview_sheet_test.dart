@@ -135,4 +135,27 @@ void main() {
     expect(find.byIcon(Icons.bookmark), findsOneWidget);
     await closeApp(tester);
   });
+
+  testWidgets('Save Note stays above the keyboard with the phone sideways', (
+    tester,
+  ) async {
+    // A Redmi Note 8 Pro on its side, with the keyboard open.
+    await open(tester, size: const Size(851, 393));
+    await tester.tap(find.byTooltip('Question Note'));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 230);
+    await settleDb(tester);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.byType(ElevatedButton)).bottom,
+      lessThanOrEqualTo(393 - 230),
+    );
+    await tester.enterText(find.byType(TextField), 'Remember this');
+    await tester.tap(find.text('Save Note'));
+    await settleDb(tester);
+    final note = await tester.runAsync(
+      () => db.select(db.questionNotes).getSingle(),
+    );
+    expect(note!.body, 'Remember this');
+    await closeApp(tester);
+  });
 }
