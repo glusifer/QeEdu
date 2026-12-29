@@ -107,15 +107,30 @@ class NotificationEngine {
 
   Future<bool> requestPermission() async {
     if (Platform.isAndroid) {
-      final plugin = _plugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
-      final result = await plugin?.requestNotificationsPermission();
+      final result = await _android?.requestNotificationsPermission();
       return result ?? false;
     }
     return false;
   }
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+
+  /// Whether Android lets the app send reminders at the exact minute. Without
+  /// this access, which only the learner can give in the system settings, it
+  /// may deliver them up to an hour late.
+  Future<bool> canBeOnTime() async =>
+      await _android?.canScheduleExactNotifications() ?? false;
+
+  /// Opens the system page for that access and returns the answer.
+  Future<bool> askToBeOnTime() async =>
+      await _android?.requestExactAlarmsPermission() ?? false;
+
+  /// How [_schedule] sends everything. The learner can take the access back
+  /// at any time, so it is asked for on every run.
+  AndroidScheduleMode _mode = AndroidScheduleMode.inexactAllowWhileIdle;
 
   Future<void> _lastSchedule = Future.value();
 
@@ -130,6 +145,10 @@ class NotificationEngine {
     await _plugin.cancelAll();
 
     if (!_settings.notificationsEnabled) return;
+
+    _mode = await canBeOnTime()
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
 
     // Resolved at schedule time, so a language change applies on the next
     // reschedule.
@@ -202,7 +221,7 @@ class NotificationEngine {
         channelDescription: l10n.notifDailyRemindersChannelDescription,
       ),
     ),
-    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    androidScheduleMode: _mode,
     payload: 'qeedu://session/daily',
   );
 
@@ -246,7 +265,7 @@ class NotificationEngine {
         ),
       ),
       // Once: by the next evening the streak or the goal may have changed.
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: _mode,
       payload: 'qeedu://session/daily',
     );
   }
@@ -268,7 +287,7 @@ class NotificationEngine {
           channelDescription: l10n.notifWeeklySummaryChannelDescription,
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: _mode,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       payload: 'qeedu://stats',
     );

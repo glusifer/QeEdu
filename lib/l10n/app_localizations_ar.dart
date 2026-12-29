@@ -205,6 +205,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get streakAtRisk => 'السلسلة في خطر';
 
   @override
+  String get remindersOnTime => 'تذكيرات في موعدها';
+
+  @override
+  String get remindersOnTimeAllowed => 'تصل التذكيرات في الدقيقة التي حددتها';
+
+  @override
+  String get remindersOnTimeHint =>
+      'قد يرسل Android التذكيرات متأخرة حتى ساعة. اضغط للسماح لتطبيق QeEdu بإرسالها في موعدها.';
+
+  @override
   String get alertWhenYouMightLoseYourStreak => 'تنبيه عند خطر فقدان سلسلتك';
 
   @override
@@ -519,6 +529,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emptyCollection => 'مجموعة فارغة';
 
   @override
+  String get emptyOwnCollectionHint =>
+      'افتح سؤالًا في «تصفّح الأسئلة» واضغط على أيقونة الإشارة المرجعية لإضافته هنا.';
+
+  @override
+  String get addToCollection => 'إضافة إلى مجموعة';
+
+  @override
   String get emptyCollectionHint =>
       'ميّز سؤالًا بنجمة من «تصفح الأسئلة» لإضافته هنا.';
 
@@ -829,7 +846,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String xpEarnedToday(int xp) {
-    return '+$xp XP اليوم';
+    return '‎+$xp XP اليوم';
   }
 
   @override
@@ -1307,12 +1324,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '+$count يوم',
-      many: '+$count يومًا',
-      few: '+$count أيام',
-      two: '+2 يومان',
-      one: '+1 يوم',
-      zero: '+0 يوم',
+      other: '‎+$count يوم',
+      many: '‎+$count يومًا',
+      few: '‎+$count أيام',
+      two: '‎+2 يومان',
+      one: '‎+1 يوم',
+      zero: '‎+0 يوم',
     );
     return '$_temp0';
   }
@@ -1334,7 +1351,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String xpGainedBadge(int xp) {
-    return '+$xp XP';
+    return '‎+$xp XP';
   }
 
   @override

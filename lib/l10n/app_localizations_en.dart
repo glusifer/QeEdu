@@ -195,6 +195,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get streakAtRisk => 'Streak at Risk';
 
   @override
+  String get remindersOnTime => 'Reminders on time';
+
+  @override
+  String get remindersOnTimeAllowed => 'Reminders come at the minute you set';
+
+  @override
+  String get remindersOnTimeHint =>
+      'Android may send reminders up to an hour late. Tap to allow QeEdu to be on time.';
+
+  @override
   String get alertWhenYouMightLoseYourStreak =>
       'Alert when you might lose your streak';
 
@@ -504,6 +514,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyCollection => 'Empty Collection';
+
+  @override
+  String get emptyOwnCollectionHint =>
+      'Open a question in Browse Questions and tap the bookmark icon to add it here.';
+
+  @override
+  String get addToCollection => 'Add to collection';
 
   @override
   String get emptyCollectionHint =>

@@ -4,6 +4,7 @@ import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
 import 'package:qe_edu/features/collections/presentation/collection_detail_screen.dart';
+import 'package:qe_edu/features/collections/presentation/collection_picker_sheet.dart';
 import 'package:qe_edu/features/collections/presentation/collections_screen.dart';
 
 import '../../support/pump_app.dart';
@@ -89,6 +90,56 @@ void main() {
     );
     await settleDb(tester);
     expect(find.text('Markierte'), findsOneWidget);
+    await closeApp(tester);
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('a question goes into a collection of my own, and out again', (
+    tester,
+  ) async {
+    final db = memoryDb();
+    final repo = CollectionsRepository(db, const SystemClock());
+    final own = (await tester.runAsync(() async {
+      await seedPack(db);
+      await repo.toggleStarred(1);
+      return repo.createCollection('Exam Day');
+    }))!;
+    Future<List<int>> ids() async =>
+        (await tester.runAsync(() => repo.getQuestionIds(own)))!;
+
+    await pumpOnPhone(
+      tester,
+      CollectionDetailScreen(collectionId: own),
+      overrides: [dbProvider.overrideWithValue(db)],
+    );
+    await settleDb(tester);
+    // Not the star: that is for Starred only.
+    expect(find.textContaining('tap the bookmark icon'), findsOneWidget);
+
+    await pumpOnPhone(
+      tester,
+      const Scaffold(body: CollectionPickerSheet(questionId: 1)),
+      overrides: [dbProvider.overrideWithValue(db)],
+    );
+    await settleDb(tester);
+    // Starred has its own button.
+    expect(find.byType(CheckboxListTile), findsOneWidget);
+    await tester.tap(find.text('Exam Day'));
+    await settleDb(tester);
+    expect(await ids(), [1]);
+    await tester.tap(find.text('Exam Day'));
+    await settleDb(tester);
+    expect(await ids(), isEmpty);
+
+    await tester.tap(find.text('New Collection'));
+    await settleDb(tester);
+    await tester.enterText(find.byType(TextField), 'Hard ones');
+    await tester.tap(find.text('Create'));
+    await settleDb(tester);
+    final boxes = tester.widgetList<CheckboxListTile>(
+      find.byType(CheckboxListTile),
+    );
+    expect([for (final box in boxes) box.value], [false, true]);
     await closeApp(tester);
     await tester.runAsync(db.close);
   });

@@ -75,7 +75,8 @@ class CollectionsScreen extends ConsumerWidget {
     );
   }
 
-  static Future<void> createCollectionDialog(
+  /// Returns the new collection's id, or null when cancelled.
+  static Future<int?> createCollectionDialog(
     BuildContext context,
     WidgetRef ref,
   ) async {
@@ -102,9 +103,8 @@ class CollectionsScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (name != null && name.isNotEmpty) {
-      await ref.read(collectionsRepositoryProvider).createCollection(name);
-    }
+    if (name == null || name.isEmpty) return null;
+    return ref.read(collectionsRepositoryProvider).createCollection(name);
   }
 
   void _showManageSheet(

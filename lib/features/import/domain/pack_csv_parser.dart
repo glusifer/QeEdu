@@ -280,7 +280,13 @@ class PackCsvParser {
 
   void _parseDataRow(List<dynamic> row, List<String> headers, int rowNum) {
     if (row.length != headers.length) {
-      _validator.addError(FindingCode.e020, row: rowNum);
+      _validator.addError(
+        FindingCode.e020,
+        row: rowNum,
+        custom:
+            'expected ${headers.length} fields like the header row, '
+            'found ${row.length}',
+      );
       return;
     }
 

@@ -118,7 +118,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get customPractice => 'Своя практика';
 
   @override
-  String get deletePack => 'Удалить пакет?';
+  String get deletePack => 'Удалить набор?';
 
   @override
   String get delete => 'Удалить';
@@ -130,7 +130,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get applyFilters => 'Применить фильтры';
 
   @override
-  String get noActivePacks => 'Нет активных пакетов.';
+  String get noActivePacks => 'Нет активных наборов.';
 
   @override
   String get openSourceLicenses => 'Лицензии с открытым исходным кодом';
@@ -158,7 +158,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorNoQuestionFound => 'Ошибка: вопрос не найден.';
 
   @override
-  String get tryTheSamplePack => 'Попробуйте образец пакета';
+  String get tryTheSamplePack => 'Попробуйте образец набора';
 
   @override
   String get practiceWeak => 'Отработка слабых';
@@ -201,6 +201,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get streakAtRisk => 'Серия под угрозой';
+
+  @override
+  String get remindersOnTime => 'Напоминания вовремя';
+
+  @override
+  String get remindersOnTimeAllowed => 'Напоминания приходят в заданную минуту';
+
+  @override
+  String get remindersOnTimeHint =>
+      'Android может присылать напоминания с опозданием до часа. Нажмите, чтобы разрешить QeEdu присылать их вовремя.';
 
   @override
   String get alertWhenYouMightLoseYourStreak =>
@@ -518,6 +528,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get emptyCollection => 'Пустая коллекция';
 
   @override
+  String get emptyOwnCollectionHint =>
+      'Откройте вопрос в разделе «Просмотр вопросов» и нажмите значок закладки, чтобы добавить его сюда.';
+
+  @override
+  String get addToCollection => 'Добавить в коллекцию';
+
+  @override
   String get emptyCollectionHint =>
       'Отметьте вопрос звёздочкой в разделе «Просмотр вопросов», чтобы добавить его сюда.';
 
@@ -743,14 +760,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get retry => 'Повторить';
 
   @override
-  String get noPacksYet => 'Пакетов пока нет';
+  String get noPacksYet => 'Наборов пока нет';
 
   @override
   String get importYourFirstPackHint =>
-      'Импортируйте первый пакет карточек, чтобы начать обучение.';
+      'Импортируйте первый набор карточек, чтобы начать обучение.';
 
   @override
-  String get importPack => 'Импортировать пакет';
+  String get importPack => 'Импортировать набор';
 
   @override
   String get examCountdownToday => 'сегодня';
@@ -1078,7 +1095,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bestStreak => 'Лучшая серия';
 
   @override
-  String get activePacks => 'Активные пакеты';
+  String get activePacks => 'Активные наборы';
 
   @override
   String get appFailedToStart => 'Не удалось запустить qeEdu';
@@ -1370,7 +1387,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allWeakQuestions => 'Все слабые вопросы';
 
   @override
-  String get selectedPackTopic => 'Выбранный пакет/тема';
+  String get selectedPackTopic => 'Выбранный набор/тема';
 
   @override
   String sessionScope(String scope) {
@@ -1514,23 +1531,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get achievementTopicMasterDescription => 'Полностью освойте одну тему';
 
   @override
-  String get achievementPackCompleteName => 'Пакет пройден';
+  String get achievementPackCompleteName => 'Набор пройден';
 
   @override
   String get achievementPackCompleteDescription =>
-      'Полностью освойте один пакет';
+      'Полностью освойте один набор';
 
   @override
   String get achievementFirstImportName => 'Библиотекарь';
 
   @override
-  String get achievementFirstImportDescription => 'Импортируйте первый пакет';
+  String get achievementFirstImportDescription => 'Импортируйте первый набор';
 
   @override
   String get achievementPacks5Name => 'Коллекционер';
 
   @override
-  String get achievementPacks5Description => 'Имейте 5 активных пакетов';
+  String get achievementPacks5Description => 'Имейте 5 активных наборов';
 
   @override
   String get achievementExplorerName => 'Исследователь';

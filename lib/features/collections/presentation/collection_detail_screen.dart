@@ -38,7 +38,9 @@ class CollectionDetailScreen extends ConsumerWidget {
               child: QeEmptyState(
                 icon: Icons.bookmark_border,
                 title: context.l10n.emptyCollection,
-                hint: context.l10n.emptyCollectionHint,
+                hint: collection?.isSystem ?? true
+                    ? context.l10n.emptyCollectionHint
+                    : context.l10n.emptyOwnCollectionHint,
               ),
             );
           }

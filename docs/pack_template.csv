@@ -6,6 +6,6 @@
 # author: Your Name Here
 # description: A template pack showing the basics of the QE-CSV/1 format
 id,type,question,option_a,option_b,option_c,option_d,option_e,option_f,correct,explanation,topic,subtopic,difficulty,tags,reference,image,audio,video
-q01,single,"What is the capital of France?","Paris","London","Berlin","Madrid",,,A,"Paris is the capital of France.",Geography,Europe,2,capitals,,,
-q02,truefalse,"The sky is blue.",,,,,,A,"Due to Rayleigh scattering.",Science,Physics,1,nature,,,
-q03,multi,"Select the prime numbers:","4","5","6","7",,,B; D,"5 and 7 are prime numbers, while 4 and 6 are composite.",Math,Arithmetic,3,primes,,,
+q01,single,"What is the capital of France?","Paris","London","Berlin","Madrid",,,A,"Paris is the capital of France.",Geography,Europe,2,capitals,,,,
+q02,truefalse,"The sky is blue.",,,,,,,A,"Due to Rayleigh scattering.",Science,Physics,1,nature,,,,
+q03,multi,"Select the prime numbers:","4","5","6","7",,,B; D,"5 and 7 are prime numbers, while 4 and 6 are composite.",Math,Arithmetic,3,primes,,,,

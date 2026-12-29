@@ -28,10 +28,10 @@ void main() {
     expect(manifest, contains('android.intent.action.MY_PACKAGE_REPLACED'));
   });
 
-  test('asks for no exact-alarm permission: every schedule is inexact '
-      '(F-09, Play policy)', () {
-    expect(manifest, isNot(contains('USE_EXACT_ALARM')));
-    expect(manifest, isNot(contains('SCHEDULE_EXACT_ALARM')));
+  test('exact reminders use the permission the learner gives, not the one '
+      'Google Play keeps for alarm clocks (F-09)', () {
+    expect(manifest, contains('android.permission.SCHEDULE_EXACT_ALARM"'));
+    expect(manifest, isNot(contains('permission.USE_EXACT_ALARM')));
   });
 
   test('Android backup includes the study database on purpose (F-34)', () {

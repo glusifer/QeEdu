@@ -200,6 +200,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get streakAtRisk => 'Serie in Gefahr';
 
   @override
+  String get remindersOnTime => 'Pünktliche Erinnerungen';
+
+  @override
+  String get remindersOnTimeAllowed =>
+      'Erinnerungen kommen zur eingestellten Minute';
+
+  @override
+  String get remindersOnTimeHint =>
+      'Android darf Erinnerungen bis zu eine Stunde später senden. Tippe hier, damit QeEdu pünktlich sein darf.';
+
+  @override
   String get alertWhenYouMightLoseYourStreak =>
       'Warnung wenn deine Serie gefährdet ist';
 
@@ -512,6 +523,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get emptyCollection => 'Leere Sammlung';
+
+  @override
+  String get emptyOwnCollectionHint =>
+      'Öffne eine Frage unter „Fragen durchsuchen“ und tippe auf das Lesezeichen, um sie hier hinzuzufügen.';
+
+  @override
+  String get addToCollection => 'Zur Sammlung hinzufügen';
 
   @override
   String get emptyCollectionHint =>
