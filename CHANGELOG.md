@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Android 13 and later offer the app's languages in the system settings.
 
 ### Changed
+- A switched-off switch is easy to see in dark mode.
 - New cards come from the packs in turn. Before, a pack gave none until every
   pack imported earlier had run out.
 - Extra practice leaves the schedule alone when the answer is right. A wrong
