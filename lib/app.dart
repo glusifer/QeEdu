@@ -7,6 +7,7 @@ import 'package:qe_edu/core/theme/qe_motion.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/backup/data/backup_service.dart';
+import 'package:qe_edu/features/backup/presentation/backup_providers.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
 import 'package:qe_edu/features/media/data/media_store.dart';
 import 'package:qe_edu/features/notifications/domain/notification_providers.dart';
@@ -97,7 +98,9 @@ class _QeAppState extends ConsumerState<QeApp> {
     if (!settings.autoBackupEnabled) return;
     final folder =
         settings.autoBackupFolder ??
-        await BackupService.defaultAutoBackupFolder();
+        await BackupService.defaultAutoBackupFolder(
+          publicFolder: ref.read(publicBackupFolderProvider),
+        );
 
     final lastAtRow = await (db.select(
       db.appMeta,

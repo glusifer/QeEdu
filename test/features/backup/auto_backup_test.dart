@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
@@ -111,5 +112,54 @@ void main() {
     final blocker = File(p.join(root.path, 'blocker'))..writeAsStringSync('x');
     expect(await BackupService.isWritable(root.path), isTrue);
     expect(await BackupService.isWritable(p.join(blocker.path, 'x')), isFalse);
+  });
+
+  group('the default folder', () {
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        channel,
+        (call) async => p.join(root.path, 'private'),
+      );
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    });
+
+    test('is the public one when the phone gives the app no folder of its '
+        'own', () async {
+      final public = p.join(root.path, 'Download', 'QeEdu');
+      expect(
+        await BackupService.defaultAutoBackupFolder(publicFolder: public),
+        public,
+      );
+    });
+
+    test('is private when the public one takes no files', () async {
+      final blocker = File(p.join(root.path, 'x'))..writeAsStringSync('x');
+      expect(
+        await BackupService.defaultAutoBackupFolder(
+          publicFolder: p.join(blocker.path, 'QeEdu'),
+        ),
+        p.join(root.path, 'private', 'Backups'),
+      );
+    });
+  });
+
+  test('a backup saved by hand stays when old automatic ones go', () async {
+    final folder = p.join(root.path, 'backups');
+    await service.saveToPhone(await service.createBackupArchive(), folder);
+    final byHand = Directory(folder).listSync().single.path;
+    expect(p.basename(byHand), startsWith('qeedu_backup_20'));
+
+    for (var i = 0; i < 3; i++) {
+      await service.runAutoBackup(folder: folder, keepN: 1);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+
+    final left = Directory(folder).listSync().map((e) => e.path).toList();
+    expect(left, hasLength(2));
+    expect(left, contains(byHand));
   });
 }

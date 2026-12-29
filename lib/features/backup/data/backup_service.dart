@@ -4,7 +4,6 @@ import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 import 'package:drift/drift.dart' as drift;
-import 'package:file_picker/file_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -52,18 +51,41 @@ class BackupService {
     }
   }
 
+  /// The folder other apps and a computer can read, and that stays when the
+  /// app is uninstalled. Android 11 and later let an app create its own files
+  /// here without a permission. Null outside Android.
+  static final String? publicFolder = Platform.isAndroid
+      ? '/storage/emulated/0/Download/QeEdu'
+      : null;
+
   /// Where auto-backups go unless the user picked a folder that passed
-  /// [isWritable]: the app's own external files folder, which needs no
-  /// permission on any Android version (scoped storage makes most picked
-  /// folders unwritable through `dart:io`).
-  static Future<String> defaultAutoBackupFolder() async {
-    final base = Platform.isAndroid
-        ? await getExternalStorageDirectory()
-        : null;
+  /// [isWritable]: the first of these that takes a file.
+  /// 1. The app's own external files folder. It needs no permission, but some
+  ///    Android builds fail to create it.
+  /// 2. [publicFolder].
+  /// 3. The app's private documents, which nothing outside the app can read.
+  static Future<String> defaultAutoBackupFolder({String? publicFolder}) async {
+    final external = await _externalFilesFolder();
+    for (final folder in [
+      if (external != null) p.join(external, _backupsFolder),
+      ?publicFolder,
+    ]) {
+      if (await isWritable(folder)) return folder;
+    }
     return p.join(
-      (base ?? await getApplicationDocumentsDirectory()).path,
-      'Backups',
+      (await getApplicationDocumentsDirectory()).path,
+      _backupsFolder,
     );
+  }
+
+  static const _backupsFolder = 'Backups';
+
+  static Future<String?> _externalFilesFolder() async {
+    try {
+      return (await getExternalStorageDirectory())?.path;
+    } catch (_) {
+      return null; // Not Android, or the phone can't provide it.
+    }
   }
 
   /// True when the app can create [folderPath] and write a file in it.
@@ -154,13 +176,17 @@ class BackupService {
   }
 
   /// Copies an existing backup archive into a persistent folder
-  /// (as opposed to [saveBackup], which shares/prompts for a one-off save).
-  Future<void> saveBackupToFolder(String zipPath, String folderPath) async {
+  /// (as opposed to [shareBackup], which hands it to another app).
+  Future<void> saveBackupToFolder(
+    String zipPath,
+    String folderPath, {
+    String? name,
+  }) async {
     final dir = Directory(folderPath);
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
-    final dest = p.join(folderPath, p.basename(zipPath));
+    final dest = p.join(folderPath, name ?? p.basename(zipPath));
     // Under its real name only once complete: half a copy would count as the
     // newest backup, and push out a good one.
     final part = await File(zipPath).copy('$dest.part');
@@ -190,9 +216,16 @@ class BackupService {
     return infos;
   }
 
-  /// Deletes backups in [folderPath] beyond the newest [keepN].
+  /// The names of automatic backups, see [createBackupArchive].
+  static final _automaticName = RegExp(r'^qe_\d+\.qebackup$');
+
+  /// Deletes automatic backups in [folderPath] beyond the newest [keepN].
+  /// Backups saved by hand ([saveToPhone]) can be in the same folder and stay.
   Future<void> pruneOldest(String folderPath, int keepN) async {
-    final backups = await listBackupsInFolder(folderPath);
+    final backups = [
+      for (final backup in await listBackupsInFolder(folderPath))
+        if (_automaticName.hasMatch(p.basename(backup.file.path))) backup,
+    ];
     final toDelete = selectFilesToPrune(backups, keepN);
     for (final b in toDelete) {
       await b.file.delete();
@@ -350,23 +383,28 @@ class BackupService {
     await encoder.close();
   });
 
-  /// Prompts the user to save/share the backup file.
-  Future<void> saveBackup(String zipPath) async {
-    if (Platform.isAndroid || Platform.isIOS) {
-      // ignore: deprecated_member_use
-      await Share.shareXFiles([
-        XFile(zipPath, mimeType: 'application/zip'),
-      ], subject: 'QE Edu Backup');
-    } else {
-      final outputFile = await FilePicker.platform.saveFile(
-        dialogTitle: 'Save Backup',
-        fileName: p.basename(zipPath),
-        type: FileType.custom,
-        allowedExtensions: ['qebackup'],
-      );
-      if (outputFile != null) {
-        await File(zipPath).copy(outputFile);
-      }
-    }
+  /// Saves the backup file in [folder] under a name that tells its date.
+  Future<void> saveToPhone(String zipPath, String folder) {
+    final now = _clock.now().toIso8601String();
+    final stamp = now
+        .split('.')
+        .first
+        .replaceAll(':', '-')
+        .replaceAll('T', '_');
+    return saveBackupToFolder(
+      zipPath,
+      folder,
+      name: 'qeedu_backup_$stamp.qebackup',
+    );
+  }
+
+  /// Hands the backup file to another app. False when the user closed the
+  /// share sheet without choosing one.
+  Future<bool> shareBackup(String zipPath) async {
+    // ignore: deprecated_member_use
+    final result = await Share.shareXFiles([
+      XFile(zipPath, mimeType: 'application/zip'),
+    ], subject: 'QE Edu Backup');
+    return result.status != ShareResultStatus.dismissed;
   }
 }

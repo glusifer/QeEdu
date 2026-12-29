@@ -477,11 +477,35 @@ abstract class AppLocalizations {
   /// **'Save your progress and settings to a .qebackup file'**
   String get saveYourProgressAndSettingsToAQebackupFile;
 
-  /// No description provided for @backupSavedSuccessfully.
+  /// No description provided for @saveBackupToPhone.
   ///
   /// In en, this message translates to:
-  /// **'Backup saved successfully'**
-  String get backupSavedSuccessfully;
+  /// **'Save to this phone'**
+  String get saveBackupToPhone;
+
+  /// No description provided for @shareBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareBackup;
+
+  /// No description provided for @shareBackupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the backup with another app'**
+  String get shareBackupDescription;
+
+  /// No description provided for @backupShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup handed over'**
+  String get backupShared;
+
+  /// No description provided for @backupSavedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved in {folder}'**
+  String backupSavedIn(String folder);
 
   /// No description provided for @restoreBackup.
   ///

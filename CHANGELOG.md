@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Your pictures and videos", next to the explanation, adds your own to any
   question. They stay when the pack is updated.
 - Backups contain the pictures and videos.
+- "Create Backup" can save the file on the phone, in Download/QeEdu, or share
+  it. Automatic backups never delete a file saved this way.
 - A safety copy of all study data is made before a pack update, a pack
   deletion and a restore. The first two offer Undo right away; the last three
   copies are under Settings, Safety copies.
@@ -65,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `riverpod_lint` were dropped because they crash on Dart 3.14.
 
 ### Fixed
+- Automatic backups go to Download/QeEdu when the phone gives the app no
+  storage folder of its own, instead of a private folder that nothing else
+  can read.
 - Updating a pack keeps progress, notes, stars and certification links.
   Questions the new version removed are hidden instead of deleted.
 - An interrupted import leaves the installed pack as it was.

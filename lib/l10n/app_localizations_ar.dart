@@ -236,7 +236,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'احفظ تقدمك وإعداداتك في ملف بامتداد qebackup';
 
   @override
-  String get backupSavedSuccessfully => 'تم حفظ النسخة الاحتياطية بنجاح';
+  String get saveBackupToPhone => 'حفظ على هذا الهاتف';
+
+  @override
+  String get shareBackup => 'مشاركة';
+
+  @override
+  String get shareBackupDescription => 'إرسال النسخة الاحتياطية عبر تطبيق آخر';
+
+  @override
+  String get backupShared => 'تم تسليم النسخة الاحتياطية';
+
+  @override
+  String backupSavedIn(String folder) {
+    return 'تم حفظ النسخة الاحتياطية في $folder';
+  }
 
   @override
   String get restoreBackup => 'استعادة النسخة الاحتياطية';

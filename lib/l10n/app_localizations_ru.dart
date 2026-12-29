@@ -236,7 +236,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сохраните прогресс и настройки в файл .qebackup';
 
   @override
-  String get backupSavedSuccessfully => 'Резервная копия успешно сохранена';
+  String get saveBackupToPhone => 'Сохранить на этом телефоне';
+
+  @override
+  String get shareBackup => 'Поделиться';
+
+  @override
+  String get shareBackupDescription =>
+      'Отправить копию через другое приложение';
+
+  @override
+  String get backupShared => 'Резервная копия передана';
+
+  @override
+  String backupSavedIn(String folder) {
+    return 'Резервная копия сохранена в $folder';
+  }
 
   @override
   String get restoreBackup => 'Восстановить резервную копию';
