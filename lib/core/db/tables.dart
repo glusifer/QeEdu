@@ -14,6 +14,10 @@ class Packs extends Table {
   TextColumn get sourceFile => text().withDefault(const Constant(''))();
   IntColumn get questionCount => integer()();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
+  /// The learner left the pack out of daily study: no new cards, no due
+  /// reviews. It stays in the library and keeps its schedule.
+  BoolColumn get isPaused => boolean().withDefault(const Constant(false))();
   IntColumn get importedAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();
