@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/settings/settings_providers.dart';
+import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/features/backup/data/backup_service.dart';
 import 'package:qe_edu/features/backup/presentation/backup_providers.dart';
 import 'package:qe_edu/features/settings/presentation/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -61,6 +63,20 @@ void main() {
     ]);
     // Not left behind a second time in the temporary folder.
     expect(root.listSync().where((e) => e.path.endsWith('.qebackup')), isEmpty);
+    await closeApp(tester);
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('a failed auto-backup says why', (tester) async {
+    await tester.runAsync(
+      () => BackupService(
+        db,
+        const SystemClock(),
+      ).recordBackupResult(ok: false, error: 'No space left on device'),
+    );
+    await openSettings(tester, p.join(root.path, 'Download'));
+
+    expect(find.textContaining('No space left on device'), findsOneWidget);
     await closeApp(tester);
     await tester.runAsync(db.close);
   });

@@ -463,7 +463,10 @@ class SettingsScreen extends ConsumerWidget {
       return l10n.autoBackupNoBackupYet;
     }
     if (status.lastRunFailed) {
-      return l10n.autoBackupLastFailed(day(status.failedAt!));
+      return [
+        l10n.autoBackupLastFailed(day(status.failedAt!)),
+        ?status.error,
+      ].join('\n');
     }
     return l10n.lastBackupOn(day(status.lastOkAt!));
   }

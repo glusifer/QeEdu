@@ -70,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automatic backups go to Download/QeEdu when the phone gives the app no
   storage folder of its own, instead of a private folder that nothing else
   can read.
+- Settings says why the last automatic backup failed.
 - Updating a pack keeps progress, notes, stars and certification links.
   Questions the new version removed are hidden instead of deleted.
 - An interrupted import leaves the installed pack as it was.
