@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
@@ -366,6 +367,8 @@ class _QuestionReviewCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.question.stem,
+                  textDirection: contentDirection(item.question.stem),
+                  textAlign: contentAlign(context),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -436,7 +439,12 @@ class _QuestionReviewCard extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    Text(options[i], style: theme.textTheme.bodyMedium),
+                    Text(
+                      options[i],
+                      textDirection: contentDirection(options[i]),
+                      textAlign: contentAlign(context),
+                      style: theme.textTheme.bodyMedium,
+                    ),
                     ?trailingWidget,
                   ],
                 ),
@@ -475,6 +483,8 @@ class _QuestionReviewCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     item.question.explanation,
+                    textDirection: contentDirection(item.question.explanation),
+                    textAlign: contentAlign(context),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],

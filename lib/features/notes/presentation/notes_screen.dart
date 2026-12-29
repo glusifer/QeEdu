@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/question_uid_formatter.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
@@ -110,6 +111,8 @@ class _NoteCardState extends State<_NoteCard> {
             // Stem
             Text(
               q.stem,
+              textDirection: contentDirection(q.stem),
+              textAlign: contentAlign(context),
               style: theme.textTheme.bodyMedium,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
@@ -138,7 +141,12 @@ class _NoteCardState extends State<_NoteCard> {
                       ),
                       borderRadius: QeBorderRadius.lg,
                     ),
-                    child: Text(note.body, style: theme.textTheme.bodyMedium),
+                    child: Text(
+                      note.body,
+                      textDirection: contentDirection(note.body),
+                      textAlign: contentAlign(context),
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ),
                 ),
               ],
@@ -183,7 +191,12 @@ class _NoteCardState extends State<_NoteCard> {
                     color: theme.colorScheme.surfaceContainerHighest,
                     borderRadius: QeBorderRadius.lg,
                   ),
-                  child: Text(q.explanation, style: theme.textTheme.bodySmall),
+                  child: Text(
+                    q.explanation,
+                    textDirection: contentDirection(q.explanation),
+                    textAlign: contentAlign(context),
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
               ],
             ],

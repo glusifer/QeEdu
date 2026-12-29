@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
@@ -43,6 +44,7 @@ void main() {
     Size size = const Size(360, 780),
     double textScale = 1,
     String? stem,
+    Locale locale = const Locale('en'),
   }) async {
     final qt = await question(tester, stem);
     await pumpOnPhone(
@@ -59,6 +61,7 @@ void main() {
       ],
       size: size,
       textScale: textScale,
+      locale: locale,
     );
     await tester.tap(find.text('open'));
     await settleDb(tester);
@@ -133,6 +136,20 @@ void main() {
     await tester.tapAt(const Offset(10, 10));
     await settleDb(tester);
     expect(find.byIcon(Icons.bookmark), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('English text keeps its order with the app in Arabic', (
+    tester,
+  ) async {
+    await open(tester, stem: 'cat /kæt/', locale: const Locale('ar'));
+    for (final text in ['cat /kæt/', 'A.', 'Alpha']) {
+      expect(
+        tester.renderObject<RenderParagraph>(find.text(text)).textDirection,
+        TextDirection.ltr,
+        reason: text,
+      );
+    }
     await closeApp(tester);
   });
 
