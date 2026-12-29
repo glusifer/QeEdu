@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/gamification/domain/gamification_providers.dart';
@@ -110,6 +111,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     return ListTile(
                       title: Text.rich(
                         HighlightTextBuilder.build(result.snippetStem, context),
+                        textDirection: HighlightTextBuilder.direction(
+                          result.snippetStem,
+                        ),
+                        textAlign: contentAlign(context),
                       ),
                       subtitle: result.snippetExplanation.isEmpty
                           ? null
@@ -121,6 +126,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                   context,
                                 ).textTheme.bodySmall,
                               ),
+                              textDirection: HighlightTextBuilder.direction(
+                                result.snippetExplanation,
+                              ),
+                              textAlign: contentAlign(context),
                             ),
                       onTap: () async {
                         await QuestionPreviewSheet.show(

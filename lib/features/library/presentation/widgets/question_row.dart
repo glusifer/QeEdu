@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/daos/questions_dao.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/question_uid_formatter.dart';
 import 'package:qe_edu/features/collections/data/collections_repository.dart';
@@ -26,7 +27,13 @@ class QuestionRow extends ConsumerWidget {
 
     return ListTile(
       onTap: onTap,
-      title: Text(q.stem, maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Text(
+        q.stem,
+        textDirection: contentDirection(q.stem),
+        textAlign: contentAlign(context),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
       subtitle: Text(
         '${formatQuestionUid(context.l10n, q.questionUid)} • ${t.name}',
         maxLines: 1,

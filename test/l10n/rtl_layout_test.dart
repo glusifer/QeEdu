@@ -137,9 +137,11 @@ void main() {
       overview: '',
     );
     await tester.pumpWidget(_arabic(PackCard(pack: pack, onTap: () {})));
-    final height = tester.getSize(find.text(title)).height;
-    // More than the one line it was cut to.
-    expect(height, greaterThan(60));
+    // All of it, the last word too.
+    expect(
+      tester.renderObject<RenderParagraph>(find.text(title)).didExceedMaxLines,
+      isFalse,
+    );
     expect(tester.takeException(), isNull);
   });
 }

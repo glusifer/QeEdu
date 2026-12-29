@@ -8,6 +8,7 @@ import 'package:qe_edu/core/db/daos/questions_dao.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/own_question.dart';
 import 'package:qe_edu/core/utils/question_uid_formatter.dart';
@@ -147,7 +148,12 @@ class QuestionPreviewSheet extends ConsumerWidget {
               ),
             ),
           const SizedBox(height: 8),
-          Text(q.stem, style: theme.textTheme.bodyLarge),
+          Text(
+            q.stem,
+            textDirection: contentDirection(q.stem),
+            textAlign: contentAlign(context),
+            style: theme.textTheme.bodyLarge,
+          ),
           // The preview marks the right answer, so nothing is given away.
           WordSounds(
             packId: q.packId,
@@ -181,7 +187,11 @@ class QuestionPreviewSheet extends ConsumerWidget {
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            Text(q.explanation),
+            Text(
+              q.explanation,
+              textDirection: contentDirection(q.explanation),
+              textAlign: contentAlign(context),
+            ),
           ],
           QuestionMedia(
             questionId: q.id,
@@ -219,6 +229,7 @@ class QuestionPreviewSheet extends ConsumerWidget {
         children: [
           Text(
             '$letter.',
+            textDirection: TextDirection.ltr,
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: isCorrect ? success : null,
@@ -228,6 +239,8 @@ class QuestionPreviewSheet extends ConsumerWidget {
           Expanded(
             child: Text(
               text,
+              textDirection: contentDirection(text),
+              textAlign: contentAlign(context),
               style: TextStyle(color: isCorrect ? success : null),
             ),
           ),

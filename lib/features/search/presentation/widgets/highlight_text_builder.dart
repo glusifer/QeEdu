@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 
 class HighlightTextBuilder {
+  /// The reading direction of a snippet, whose marks aren't part of the text.
+  static TextDirection direction(String textWithB) =>
+      contentDirection(textWithB.replaceAll(RegExp('</?b>'), ''));
+
   static TextSpan build(
     String textWithB,
     BuildContext context, {
