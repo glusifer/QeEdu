@@ -102,6 +102,9 @@ class _QeAppState extends ConsumerState<QeApp> {
           publicFolder: ref.read(publicBackupFolderProvider),
         );
 
+    // Also between backups: earlier versions left the pictures unmarked.
+    await BackupService.keepOutOfGallery(folder);
+
     final lastAtRow = await (db.select(
       db.appMeta,
     )..where((t) => t.key.equals('backup_last_at'))).getSingleOrNull();

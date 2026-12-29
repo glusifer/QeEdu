@@ -49,8 +49,11 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  List<String> namesIn(Directory folder) =>
-      [for (final e in folder.listSync()) p.basename(e.path)]..sort();
+  /// Every file but the mark for the gallery, which has tests of its own.
+  List<String> namesIn(Directory folder) => [
+    for (final e in folder.listSync())
+      if (p.basename(e.path) != '.nomedia') p.basename(e.path),
+  ]..sort();
 
   /// Restores [backup] on a phone that has nothing yet, and returns the media
   /// folder there.
@@ -124,5 +127,37 @@ void main() {
       folder.listSync().whereType<File>().single,
     );
     expect(namesIn(restored).single, endsWith('.png'));
+  });
+
+  group('the phone gallery', () {
+    late Directory folder;
+    late File mark;
+
+    setUp(() {
+      folder = dir('auto');
+      mark = File(p.join(folder.path, BackupService.mediaFolder, '.nomedia'));
+    });
+
+    test('leaves out the files beside automatic backups', () async {
+      await service.runAutoBackup(folder: folder.path, keepN: 1);
+      expect(mark.existsSync(), isTrue);
+
+      // Still there when the backups need no pictures any more.
+      await db.delete(db.attachments).go();
+      await service.runAutoBackup(folder: folder.path, keepN: 1);
+      expect(mark.existsSync(), isTrue);
+    });
+
+    test('still shows what the learner keeps in that folder', () async {
+      File(p.join(mark.parent.path, 'holiday.jpg')).createSync(recursive: true);
+      await service.runAutoBackup(folder: folder.path, keepN: 1);
+      expect(mark.existsSync(), isFalse);
+      expect(namesIn(mark.parent), hasLength(3));
+    });
+
+    test('is not told about a folder without pictures', () async {
+      await BackupService.keepOutOfGallery(folder.path);
+      expect(folder.listSync(), isEmpty);
+    });
   });
 }

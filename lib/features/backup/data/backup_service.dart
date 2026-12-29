@@ -256,16 +256,40 @@ class BackupService {
   /// would fill the phone.
   static const mediaFolder = 'media';
 
+  /// Marks the pictures and videos beside the backups in [folder] as not meant
+  /// for the phone's gallery, which would show hundreds of them. A folder
+  /// where the learner keeps files of their own is left as it is.
+  static Future<void> keepOutOfGallery(String folder) async {
+    final dir = Directory(p.join(folder, mediaFolder));
+    final marker = File(p.join(dir.path, '.nomedia'));
+    try {
+      if (!await dir.exists() || await marker.exists()) return;
+      await for (final file in dir.list()) {
+        if (!_isOurs(file)) return;
+      }
+      await marker.create();
+    } on FileSystemException {
+      // A full gallery is no reason to go without a backup.
+    }
+  }
+
+  static String _mediaName(FileSystemEntity file) =>
+      p.basename(file.path).replaceFirst(RegExp(r'\.part$'), '');
+
+  static bool _isOurs(FileSystemEntity file) =>
+      MediaStore.fileName.hasMatch(_mediaName(file));
+
   Future<void> _saveMediaBeside(String zipPath, String folder) async {
     final names = await MediaStore.mediaOfBackup(File(zipPath));
     if (names.isEmpty) return;
     final from = await media.folder();
     final to = Directory(p.join(folder, mediaFolder));
+    await to.create(recursive: true);
+    await keepOutOfGallery(folder);
     for (final name in names) {
       final source = File(p.join(from.path, name));
       final dest = File(p.join(to.path, name));
       if (await dest.exists() || !await source.exists()) continue;
-      await to.create(recursive: true);
       final part = await source.copy('${dest.path}.part');
       await part.rename(dest.path);
     }
@@ -282,9 +306,8 @@ class BackupService {
       return; // An unreadable backup may need any of them.
     }
     await for (final file in dir.list()) {
-      final name = p.basename(file.path).replaceFirst(RegExp(r'\.part$'), '');
       // The learner picks this folder, so it can hold files of their own.
-      if (MediaStore.fileName.hasMatch(name) && !needed.contains(name)) {
+      if (_isOurs(file) && !needed.contains(_mediaName(file))) {
         await file.delete();
       }
     }
