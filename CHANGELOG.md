@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   storage folder of its own, instead of a private folder that nothing else
   can read.
 - Settings says why the last automatic backup failed.
+- The pictures beside automatic backups stay out of the phone's gallery.
 - Updating a pack keeps progress, notes, stars and certification links.
   Questions the new version removed are hidden instead of deleted.
 - An interrupted import leaves the installed pack as it was.
