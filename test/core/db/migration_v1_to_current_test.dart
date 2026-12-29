@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
@@ -257,4 +259,53 @@ void main() {
     await freshDb.close();
     await db.close();
   });
+
+  test(
+    'an upgrade that is cut off changes nothing and can start over',
+    () async {
+      final folder = Directory.systemTemp.createTempSync('upgrade_test');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final file = File('${folder.path}/qe_edu.sqlite');
+      T inFile<T>(T Function(Database raw) use) {
+        final raw = sqlite3.open(file.path);
+        try {
+          return use(raw);
+        } finally {
+          raw.dispose();
+        }
+      }
+
+      final old = v10.DatabaseAtV10(NativeDatabase(file));
+      await old.customSelect('SELECT 1').get();
+      await old.close();
+      inFile((raw) {
+        raw.execute(
+          "INSERT INTO app_meta (key, value) VALUES ('streak_best', '7')",
+        );
+        // Stops the upgrade at the last of its three new columns.
+        raw.execute('ALTER TABLE attachments ADD COLUMN height INTEGER');
+      });
+      final before = inFile(describe);
+
+      final cutOff = QeDatabase.forTesting(NativeDatabase(file));
+      await expectLater(
+        cutOff.customSelect('SELECT 1').get(),
+        throwsA(anything),
+      );
+      await cutOff.close();
+      expect(inFile((raw) => raw.userVersion), 10);
+      expect(inFile(describe), before);
+
+      inFile(
+        (raw) => raw.execute('ALTER TABLE attachments DROP COLUMN height'),
+      );
+      final db = QeDatabase.forTesting(NativeDatabase(file));
+      final streak = await (db.select(
+        db.appMeta,
+      )..where((t) => t.key.equals('streak_best'))).getSingle();
+      expect(streak.value, '7');
+      await db.close();
+      expect(inFile((raw) => raw.userVersion), db.schemaVersion);
+    },
+  );
 }

@@ -104,6 +104,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   several days, and a card is a day late only from 04:00.
 - With Standard steps, the 10-minute step waits its 10 minutes instead of
   coming back within seconds, and the longest overdue cards come first.
+- An app update that is cut off while it upgrades the study data leaves the
+  data as it was and tries again at the next start.
 - An interrupted session continues where it stopped.
 - Every achievement can be earned, and only when it is.
 - Profile, the session summary and the achievements share one XP total.

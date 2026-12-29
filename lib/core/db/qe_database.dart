@@ -66,7 +66,9 @@ class QeDatabase extends _$QeDatabase {
         );
         await _createParentIndexes();
       },
-      onUpgrade: (m, from, to) async {
+      // All or nothing: a phone that switches off halfway would otherwise leave
+      // a database that no later start can upgrade. The version belongs to it.
+      onUpgrade: (m, from, to) => transaction(() async {
         if (from < 2) {
           // Schema v2: M22 FTS5 migration
           await _createFtsObjects(m);
@@ -164,7 +166,8 @@ class QeDatabase extends _$QeDatabase {
           );
           await _createStagedRowIndex();
         }
-      },
+        await customStatement('PRAGMA user_version = $to');
+      }),
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
         await customStatement('PRAGMA journal_mode=WAL;');
