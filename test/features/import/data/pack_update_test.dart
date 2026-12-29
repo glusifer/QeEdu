@@ -148,6 +148,14 @@ void main() {
     expect(hits.map((h) => h.question.id), [after.id]);
   });
 
+  test('a paused pack stays paused after an update', () async {
+    await repository.writeNewPack(_pack([_q('q1')]));
+    await db.packsDao.setPaused((await pack()).id, true);
+    await repository.writeNewPack(_pack([_q('q1'), _q('q2')], version: 2));
+    expect((await pack()).version, 2);
+    expect((await pack()).isPaused, isTrue);
+  });
+
   test('a question removed from the pack is hidden, not lost', () async {
     await repository.writeNewPack(_pack([_q('q1'), _q('q2', topic: 'Old')]));
     await study('q2');

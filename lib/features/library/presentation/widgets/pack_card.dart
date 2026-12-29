@@ -127,6 +127,26 @@ class PackCard extends StatelessWidget {
                     context.l10n.importedOn(dateStr),
                     style: theme.textTheme.bodySmall,
                   ),
+                  if (pack.isPaused)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.pause_circle_outline,
+                          size: 16,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            context.l10n.paused,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ],

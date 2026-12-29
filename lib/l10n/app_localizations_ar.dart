@@ -1878,4 +1878,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get noVoiceForLanguage =>
       'لا يوجد على هذا الهاتف صوت لهذه اللغة يمكن استخدامه الآن.';
+
+  @override
+  String get packsYouStudy => 'الحزم التي تدرسها';
+
+  @override
+  String packsYouStudyCount(int studied, int total) {
+    return '$studied من $total';
+  }
+
+  @override
+  String get packsYouStudyHint =>
+      'أوقف تشغيل حزمة لإيقافها مؤقتًا. يبقى تقدمك محفوظًا، وتنتظر مراجعاتها حتى تشغّلها من جديد.';
+
+  @override
+  String get paused => 'متوقفة مؤقتًا';
+
+  @override
+  String get allPacksPaused => 'كل الحزم متوقفة مؤقتًا';
+
+  @override
+  String get choosePacks => 'اختيار الحزم';
+
+  @override
+  String get packSwitchNotSaved => 'تعذّر حفظ التغيير. حاول مرة أخرى.';
 }

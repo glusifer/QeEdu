@@ -1836,4 +1836,29 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get noVoiceForLanguage =>
       'Dieses Handy hat gerade keine nutzbare Stimme für diese Sprache.';
+
+  @override
+  String get packsYouStudy => 'Pakete, die du lernst';
+
+  @override
+  String packsYouStudyCount(int studied, int total) {
+    return '$studied von $total';
+  }
+
+  @override
+  String get packsYouStudyHint =>
+      'Schalte ein Paket aus, um es zu pausieren. Dein Fortschritt bleibt, und seine Wiederholungen warten, bis du es wieder einschaltest.';
+
+  @override
+  String get paused => 'Pausiert';
+
+  @override
+  String get allPacksPaused => 'Alle Pakete sind pausiert';
+
+  @override
+  String get choosePacks => 'Pakete auswählen';
+
+  @override
+  String get packSwitchNotSaved =>
+      'Die Änderung konnte nicht gespeichert werden. Versuch es noch einmal.';
 }

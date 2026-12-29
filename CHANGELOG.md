@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Packs can be paused: "Packs you study" on Home lists them with a switch each.
+  A paused pack gives no new cards and no reviews to daily study, and isn't
+  counted on Home, in reminders or in the forecast. Its progress and its review
+  dates stay, and it can still be practised from the Library.
 - Every question can be changed from its preview: text, answers, which of them
   are right, explanation and reference. A changed question keeps its schedule.
   A pack update leaves the changes alone and still brings news for the parts
@@ -38,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Android 13 and later offer the app's languages in the system settings.
 
 ### Changed
+- A switched-off switch is easy to see in dark mode.
+- New cards come from the packs in turn. Before, a pack gave none until every
+  pack imported earlier had run out.
 - Extra practice leaves the schedule alone when the answer is right. A wrong
   answer still brings the question back.
 - Weak questions fill up to 20 % of a session (was 15 %).

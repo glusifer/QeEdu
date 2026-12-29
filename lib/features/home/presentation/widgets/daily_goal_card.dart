@@ -4,6 +4,7 @@ import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
+import 'package:qe_edu/features/home/presentation/widgets/study_packs.dart';
 
 class DailyGoalCard extends StatelessWidget {
   final int reviewsDone;
@@ -11,12 +12,16 @@ class DailyGoalCard extends StatelessWidget {
   final int xpEarned;
   final int queueSize;
 
+  /// No session can start then, so the button leads to the switches.
+  final bool allPaused;
+
   const DailyGoalCard({
     super.key,
     required this.reviewsDone,
     required this.dailyGoal,
     required this.xpEarned,
     required this.queueSize,
+    this.allPaused = false,
   });
 
   @override
@@ -26,7 +31,9 @@ class DailyGoalCard extends StatelessWidget {
     final bool goalMet = reviewsDone >= dailyGoal;
 
     String ctaText;
-    if (queueSize > 0) {
+    if (allPaused) {
+      ctaText = context.l10n.choosePacks;
+    } else if (queueSize > 0) {
       ctaText = reviewsDone > 0
           ? context.l10n.continueSession
           : context.l10n.startDailySession;
@@ -82,11 +89,21 @@ class DailyGoalCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
+          if (allPaused) ...[
+            Text(
+              context.l10n.allPacksPaused,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+          ],
           SizedBox(
             width: double.infinity,
             child: FilledButton(
               onPressed: () {
-                if (queueSize > 0) {
+                if (allPaused) {
+                  StudyPacksSheet.show(context);
+                } else if (queueSize > 0) {
                   context.push('/session');
                 } else {
                   context.push(

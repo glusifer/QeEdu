@@ -1799,4 +1799,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noVoiceForLanguage =>
       'This phone has no voice for this language it can use now.';
+
+  @override
+  String get packsYouStudy => 'Packs you study';
+
+  @override
+  String packsYouStudyCount(int studied, int total) {
+    return '$studied of $total';
+  }
+
+  @override
+  String get packsYouStudyHint =>
+      'Switch a pack off to pause it. Your progress stays, and its reviews wait until you switch it on again.';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get allPacksPaused => 'All packs are paused';
+
+  @override
+  String get choosePacks => 'Choose packs';
+
+  @override
+  String get packSwitchNotSaved => 'The change couldn’t be saved. Try again.';
 }

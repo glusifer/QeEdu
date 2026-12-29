@@ -45,7 +45,7 @@ class QeDatabase extends _$QeDatabase {
   QeDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration {
@@ -165,6 +165,10 @@ class QeDatabase extends _$QeDatabase {
             'DROP INDEX IF EXISTS idx_staged_questions_batch_id',
           );
           await _createStagedRowIndex();
+        }
+        if (from < 13) {
+          // Schema v13: packs left out of daily study.
+          await m.addColumn(packs, packs.isPaused);
         }
         await customStatement('PRAGMA user_version = $to');
       }),

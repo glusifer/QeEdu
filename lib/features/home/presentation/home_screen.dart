@@ -12,7 +12,9 @@ import 'package:qe_edu/features/home/presentation/providers/home_state_provider.
 import 'package:qe_edu/features/home/presentation/widgets/continue_list.dart';
 import 'package:qe_edu/features/home/presentation/widgets/daily_goal_card.dart';
 import 'package:qe_edu/features/home/presentation/widgets/due_tiles.dart';
+import 'package:qe_edu/features/home/presentation/widgets/study_packs.dart';
 import 'package:qe_edu/features/learning/presentation/widgets/session_setup_sheet.dart';
+import 'package:qe_edu/features/library/data/library_repository.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -25,6 +27,7 @@ class HomeScreen extends ConsumerWidget {
       ref.watch(certificationsStreamProvider).valueOrNull ?? const [],
       now,
     );
+    final packs = ref.watch(packsStreamProvider).valueOrNull ?? const [];
     final theme = Theme.of(context);
 
     // Greeting based on time
@@ -162,8 +165,11 @@ class HomeScreen extends ConsumerWidget {
                       xpEarned: homeState.xpEarnedToday,
                       queueSize:
                           homeState.dueNowCount + homeState.newAvailableCount,
+                      allPaused:
+                          packs.isNotEmpty && packs.every((p) => p.isPaused),
                     ),
                     const SizedBox(height: 16),
+                    StudyPacksLine(packs: packs),
                     if (homeState.activeSessionId != null) ...[
                       QeNotice(
                         icon: Icons.play_circle_fill,

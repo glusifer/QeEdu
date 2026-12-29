@@ -1860,4 +1860,29 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get noVoiceForLanguage =>
       'На телефоне нет голоса для этого языка, который можно использовать сейчас.';
+
+  @override
+  String get packsYouStudy => 'Наборы для изучения';
+
+  @override
+  String packsYouStudyCount(int studied, int total) {
+    return '$studied из $total';
+  }
+
+  @override
+  String get packsYouStudyHint =>
+      'Выключите набор, чтобы приостановить его. Прогресс сохранится, а повторения подождут, пока вы не включите набор снова.';
+
+  @override
+  String get paused => 'Приостановлен';
+
+  @override
+  String get allPacksPaused => 'Все наборы приостановлены';
+
+  @override
+  String get choosePacks => 'Выбрать наборы';
+
+  @override
+  String get packSwitchNotSaved =>
+      'Не удалось сохранить изменение. Попробуйте ещё раз.';
 }

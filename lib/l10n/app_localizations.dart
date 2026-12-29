@@ -3075,6 +3075,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone has no voice for this language it can use now.'**
   String get noVoiceForLanguage;
+
+  /// No description provided for @packsYouStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Packs you study'**
+  String get packsYouStudy;
+
+  /// No description provided for @packsYouStudyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{studied} of {total}'**
+  String packsYouStudyCount(int studied, int total);
+
+  /// No description provided for @packsYouStudyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch a pack off to pause it. Your progress stays, and its reviews wait until you switch it on again.'**
+  String get packsYouStudyHint;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// No description provided for @allPacksPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'All packs are paused'**
+  String get allPacksPaused;
+
+  /// No description provided for @choosePacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose packs'**
+  String get choosePacks;
+
+  /// No description provided for @packSwitchNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The change couldn’t be saved. Try again.'**
+  String get packSwitchNotSaved;
 }
 
 class _AppLocalizationsDelegate

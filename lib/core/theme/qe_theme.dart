@@ -164,12 +164,30 @@ class QeTheme {
     );
   }
 
+  /// [color] for a control that is off; Material's own colours otherwise.
+  static WidgetStateProperty<Color?> _whenOff(Color color) =>
+      WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ||
+                states.contains(WidgetState.disabled)
+            ? null
+            : color,
+      );
+
   static ThemeData _build(ColorScheme colorScheme, QeColors qeColors) {
     return ThemeData(
       colorScheme: colorScheme,
       useMaterial3: true,
       fontFamily: QeFonts.sans,
       scaffoldBackgroundColor: colorScheme.surface,
+      // The dark outline colour suits dividers; a switched-off switch drawn
+      // in it all but disappears.
+      switchTheme: colorScheme.brightness == Brightness.dark
+          ? SwitchThemeData(
+              thumbColor: _whenOff(colorScheme.onSurfaceVariant),
+              trackOutlineColor: _whenOff(colorScheme.onSurfaceVariant),
+            )
+          : null,
       // v2: flat header, no colored bar, left-aligned title (plan §8.6).
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,

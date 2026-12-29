@@ -149,6 +149,21 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _isPausedMeta = const VerificationMeta(
+    'isPaused',
+  );
+  @override
+  late final GeneratedColumn<bool> isPaused = GeneratedColumn<bool>(
+    'is_paused',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_paused" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _importedAtMeta = const VerificationMeta(
     'importedAt',
   );
@@ -208,6 +223,7 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
     sourceFile,
     questionCount,
     isArchived,
+    isPaused,
     importedAt,
     updatedAt,
     deletedAt,
@@ -314,6 +330,12 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
         isArchived.isAcceptableOrUnknown(data['is_archived']!, _isArchivedMeta),
       );
     }
+    if (data.containsKey('is_paused')) {
+      context.handle(
+        _isPausedMeta,
+        isPaused.isAcceptableOrUnknown(data['is_paused']!, _isPausedMeta),
+      );
+    }
     if (data.containsKey('imported_at')) {
       context.handle(
         _importedAtMeta,
@@ -399,6 +421,10 @@ class $PacksTable extends Packs with TableInfo<$PacksTable, Pack> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_archived'],
       )!,
+      isPaused: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_paused'],
+      )!,
       importedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}imported_at'],
@@ -437,6 +463,10 @@ class Pack extends DataClass implements Insertable<Pack> {
   final String sourceFile;
   final int questionCount;
   final bool isArchived;
+
+  /// The learner left the pack out of daily study: no new cards, no due
+  /// reviews. It stays in the library and keeps its schedule.
+  final bool isPaused;
   final int importedAt;
   final int updatedAt;
   final int? deletedAt;
@@ -454,6 +484,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     required this.sourceFile,
     required this.questionCount,
     required this.isArchived,
+    required this.isPaused,
     required this.importedAt,
     required this.updatedAt,
     this.deletedAt,
@@ -474,6 +505,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     map['source_file'] = Variable<String>(sourceFile);
     map['question_count'] = Variable<int>(questionCount);
     map['is_archived'] = Variable<bool>(isArchived);
+    map['is_paused'] = Variable<bool>(isPaused);
     map['imported_at'] = Variable<int>(importedAt);
     map['updated_at'] = Variable<int>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -497,6 +529,7 @@ class Pack extends DataClass implements Insertable<Pack> {
       sourceFile: Value(sourceFile),
       questionCount: Value(questionCount),
       isArchived: Value(isArchived),
+      isPaused: Value(isPaused),
       importedAt: Value(importedAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -524,6 +557,7 @@ class Pack extends DataClass implements Insertable<Pack> {
       sourceFile: serializer.fromJson<String>(json['sourceFile']),
       questionCount: serializer.fromJson<int>(json['questionCount']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
+      isPaused: serializer.fromJson<bool>(json['isPaused']),
       importedAt: serializer.fromJson<int>(json['importedAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
@@ -546,6 +580,7 @@ class Pack extends DataClass implements Insertable<Pack> {
       'sourceFile': serializer.toJson<String>(sourceFile),
       'questionCount': serializer.toJson<int>(questionCount),
       'isArchived': serializer.toJson<bool>(isArchived),
+      'isPaused': serializer.toJson<bool>(isPaused),
       'importedAt': serializer.toJson<int>(importedAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'deletedAt': serializer.toJson<int?>(deletedAt),
@@ -566,6 +601,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     String? sourceFile,
     int? questionCount,
     bool? isArchived,
+    bool? isPaused,
     int? importedAt,
     int? updatedAt,
     Value<int?> deletedAt = const Value.absent(),
@@ -583,6 +619,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     sourceFile: sourceFile ?? this.sourceFile,
     questionCount: questionCount ?? this.questionCount,
     isArchived: isArchived ?? this.isArchived,
+    isPaused: isPaused ?? this.isPaused,
     importedAt: importedAt ?? this.importedAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -614,6 +651,7 @@ class Pack extends DataClass implements Insertable<Pack> {
       isArchived: data.isArchived.present
           ? data.isArchived.value
           : this.isArchived,
+      isPaused: data.isPaused.present ? data.isPaused.value : this.isPaused,
       importedAt: data.importedAt.present
           ? data.importedAt.value
           : this.importedAt,
@@ -638,6 +676,7 @@ class Pack extends DataClass implements Insertable<Pack> {
           ..write('sourceFile: $sourceFile, ')
           ..write('questionCount: $questionCount, ')
           ..write('isArchived: $isArchived, ')
+          ..write('isPaused: $isPaused, ')
           ..write('importedAt: $importedAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -660,6 +699,7 @@ class Pack extends DataClass implements Insertable<Pack> {
     sourceFile,
     questionCount,
     isArchived,
+    isPaused,
     importedAt,
     updatedAt,
     deletedAt,
@@ -681,6 +721,7 @@ class Pack extends DataClass implements Insertable<Pack> {
           other.sourceFile == this.sourceFile &&
           other.questionCount == this.questionCount &&
           other.isArchived == this.isArchived &&
+          other.isPaused == this.isPaused &&
           other.importedAt == this.importedAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
@@ -700,6 +741,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
   final Value<String> sourceFile;
   final Value<int> questionCount;
   final Value<bool> isArchived;
+  final Value<bool> isPaused;
   final Value<int> importedAt;
   final Value<int> updatedAt;
   final Value<int?> deletedAt;
@@ -717,6 +759,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     this.sourceFile = const Value.absent(),
     this.questionCount = const Value.absent(),
     this.isArchived = const Value.absent(),
+    this.isPaused = const Value.absent(),
     this.importedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -735,6 +778,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     this.sourceFile = const Value.absent(),
     required int questionCount,
     this.isArchived = const Value.absent(),
+    this.isPaused = const Value.absent(),
     required int importedAt,
     required int updatedAt,
     this.deletedAt = const Value.absent(),
@@ -758,6 +802,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     Expression<String>? sourceFile,
     Expression<int>? questionCount,
     Expression<bool>? isArchived,
+    Expression<bool>? isPaused,
     Expression<int>? importedAt,
     Expression<int>? updatedAt,
     Expression<int>? deletedAt,
@@ -776,6 +821,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
       if (sourceFile != null) 'source_file': sourceFile,
       if (questionCount != null) 'question_count': questionCount,
       if (isArchived != null) 'is_archived': isArchived,
+      if (isPaused != null) 'is_paused': isPaused,
       if (importedAt != null) 'imported_at': importedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -796,6 +842,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     Value<String>? sourceFile,
     Value<int>? questionCount,
     Value<bool>? isArchived,
+    Value<bool>? isPaused,
     Value<int>? importedAt,
     Value<int>? updatedAt,
     Value<int?>? deletedAt,
@@ -814,6 +861,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
       sourceFile: sourceFile ?? this.sourceFile,
       questionCount: questionCount ?? this.questionCount,
       isArchived: isArchived ?? this.isArchived,
+      isPaused: isPaused ?? this.isPaused,
       importedAt: importedAt ?? this.importedAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -860,6 +908,9 @@ class PacksCompanion extends UpdateCompanion<Pack> {
     if (isArchived.present) {
       map['is_archived'] = Variable<bool>(isArchived.value);
     }
+    if (isPaused.present) {
+      map['is_paused'] = Variable<bool>(isPaused.value);
+    }
     if (importedAt.present) {
       map['imported_at'] = Variable<int>(importedAt.value);
     }
@@ -890,6 +941,7 @@ class PacksCompanion extends UpdateCompanion<Pack> {
           ..write('sourceFile: $sourceFile, ')
           ..write('questionCount: $questionCount, ')
           ..write('isArchived: $isArchived, ')
+          ..write('isPaused: $isPaused, ')
           ..write('importedAt: $importedAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -9804,6 +9856,7 @@ typedef $$PacksTableCreateCompanionBuilder =
       Value<String> sourceFile,
       required int questionCount,
       Value<bool> isArchived,
+      Value<bool> isPaused,
       required int importedAt,
       required int updatedAt,
       Value<int?> deletedAt,
@@ -9823,6 +9876,7 @@ typedef $$PacksTableUpdateCompanionBuilder =
       Value<String> sourceFile,
       Value<int> questionCount,
       Value<bool> isArchived,
+      Value<bool> isPaused,
       Value<int> importedAt,
       Value<int> updatedAt,
       Value<int?> deletedAt,
@@ -9960,6 +10014,11 @@ class $$PacksTableFilterComposer extends Composer<_$QeDatabase, $PacksTable> {
 
   ColumnFilters<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPaused => $composableBuilder(
+    column: $table.isPaused,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10127,6 +10186,11 @@ class $$PacksTableOrderingComposer extends Composer<_$QeDatabase, $PacksTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isPaused => $composableBuilder(
+    column: $table.isPaused,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get importedAt => $composableBuilder(
     column: $table.importedAt,
     builder: (column) => ColumnOrderings(column),
@@ -10204,6 +10268,9 @@ class $$PacksTableAnnotationComposer
     column: $table.isArchived,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isPaused =>
+      $composableBuilder(column: $table.isPaused, builder: (column) => column);
 
   GeneratedColumn<int> get importedAt => $composableBuilder(
     column: $table.importedAt,
@@ -10340,6 +10407,7 @@ class $$PacksTableTableManager
                 Value<String> sourceFile = const Value.absent(),
                 Value<int> questionCount = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
+                Value<bool> isPaused = const Value.absent(),
                 Value<int> importedAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -10357,6 +10425,7 @@ class $$PacksTableTableManager
                 sourceFile: sourceFile,
                 questionCount: questionCount,
                 isArchived: isArchived,
+                isPaused: isPaused,
                 importedAt: importedAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -10376,6 +10445,7 @@ class $$PacksTableTableManager
                 Value<String> sourceFile = const Value.absent(),
                 required int questionCount,
                 Value<bool> isArchived = const Value.absent(),
+                Value<bool> isPaused = const Value.absent(),
                 required int importedAt,
                 required int updatedAt,
                 Value<int?> deletedAt = const Value.absent(),
@@ -10393,6 +10463,7 @@ class $$PacksTableTableManager
                 sourceFile: sourceFile,
                 questionCount: questionCount,
                 isArchived: isArchived,
+                isPaused: isPaused,
                 importedAt: importedAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
