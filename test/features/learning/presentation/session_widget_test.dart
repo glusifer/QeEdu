@@ -33,6 +33,10 @@ class MockNotificationEngine implements NotificationEngine {
 
   @override
   Future<bool> requestPermission() async => true;
+  @override
+  Future<bool> canBeOnTime() async => false;
+  @override
+  Future<bool> askToBeOnTime() async => false;
 
   @override
   Future<void> scheduleAllEnabled() async {}

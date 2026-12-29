@@ -417,6 +417,24 @@ abstract class AppLocalizations {
   /// **'Streak at Risk'**
   String get streakAtRisk;
 
+  /// No description provided for @remindersOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on time'**
+  String get remindersOnTime;
+
+  /// No description provided for @remindersOnTimeAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders come at the minute you set'**
+  String get remindersOnTimeAllowed;
+
+  /// No description provided for @remindersOnTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android may send reminders up to an hour late. Tap to allow QeEdu to be on time.'**
+  String get remindersOnTimeHint;
+
   /// No description provided for @alertWhenYouMightLoseYourStreak.
   ///
   /// In en, this message translates to:

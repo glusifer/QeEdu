@@ -22,3 +22,9 @@ final notificationEngineProvider = Provider<NotificationEngine>((ref) {
     ref.watch(clockProvider),
   );
 });
+
+/// Whether reminders come at the exact minute, see
+/// [NotificationEngine.canBeOnTime].
+final remindersOnTimeProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(notificationEngineProvider).canBeOnTime(),
+);

@@ -3,6 +3,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Reminders at the exact minute. Off until the learner allows it in the
+         system settings; without it they are inexact. Never USE_EXACT_ALARM:
+         Google Play keeps that for alarm clocks and calendars. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"

@@ -33,6 +33,7 @@ class _Scheduled {
     this.when,
     this.channelName,
     this.repeats,
+    this.mode,
   );
   final int id;
   final DateTime when;
@@ -40,10 +41,30 @@ class _Scheduled {
   final String? body;
   final String? channelName;
   final bool repeats;
+  final AndroidScheduleMode mode;
+}
+
+class _Android implements AndroidFlutterLocalNotificationsPlugin {
+  bool exactAllowed = false;
+
+  @override
+  Future<bool?> canScheduleExactNotifications() async => exactAllowed;
+
+  @override
+  Future<bool?> requestExactAlarmsPermission() async => exactAllowed = true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _RecordingPlugin implements FlutterLocalNotificationsPlugin {
   final scheduled = <_Scheduled>[];
+  final android = _Android();
+
+  @override
+  T? resolvePlatformSpecificImplementation<
+    T extends FlutterLocalNotificationsPlatform
+  >() => android as T;
 
   /// The payload of the notification whose tap started the app.
   String? launchedBy;
@@ -85,6 +106,8 @@ class _RecordingPlugin implements FlutterLocalNotificationsPlugin {
           args[3] as DateTime,
           details.android?.channelName,
           invocation.namedArguments[#matchDateTimeComponents] != null,
+          invocation.namedArguments[#androidScheduleMode]
+              as AndroidScheduleMode,
         ),
       );
       onSchedule?.call();
@@ -132,6 +155,22 @@ void main() {
     await notifications.scheduleAllEnabled();
     await second;
     expect(plugin.scheduled, isEmpty);
+  });
+
+  test('reminders are exact once the learner allows it, and inexact again '
+      'when that is taken back', () async {
+    final notifications = engine();
+    Future<Set<AndroidScheduleMode>> modes() async {
+      await notifications.scheduleAllEnabled();
+      return {for (final s in plugin.scheduled) s.mode};
+    }
+
+    // Android refuses an exact alarm without the access.
+    expect(await modes(), {AndroidScheduleMode.inexactAllowWhileIdle});
+    expect(await notifications.askToBeOnTime(), isTrue);
+    expect(await modes(), {AndroidScheduleMode.exactAllowWhileIdle});
+    plugin.android.exactAllowed = false;
+    expect(await modes(), {AndroidScheduleMode.inexactAllowWhileIdle});
   });
 
   Future<void> seedFresh(int count) async {

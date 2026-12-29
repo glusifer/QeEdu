@@ -203,6 +203,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get streakAtRisk => 'Серия под угрозой';
 
   @override
+  String get remindersOnTime => 'Напоминания вовремя';
+
+  @override
+  String get remindersOnTimeAllowed => 'Напоминания приходят в заданную минуту';
+
+  @override
+  String get remindersOnTimeHint =>
+      'Android может присылать напоминания с опозданием до часа. Нажмите, чтобы разрешить QeEdu присылать их вовремя.';
+
+  @override
   String get alertWhenYouMightLoseYourStreak =>
       'Предупреждение при риске потери серии';
 

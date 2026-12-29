@@ -198,6 +198,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get streakAtRisk => 'Racha en riesgo';
 
   @override
+  String get remindersOnTime => 'Recordatorios puntuales';
+
+  @override
+  String get remindersOnTimeAllowed =>
+      'Los recordatorios llegan en el minuto elegido';
+
+  @override
+  String get remindersOnTimeHint =>
+      'Android puede enviar los recordatorios hasta una hora tarde. Toca para permitir que QeEdu sea puntual.';
+
+  @override
   String get alertWhenYouMightLoseYourStreak =>
       'Alerta cuando puedas perder tu racha';
 

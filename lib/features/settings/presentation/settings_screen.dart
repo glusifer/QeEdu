@@ -39,6 +39,9 @@ class SettingsScreen extends ConsumerWidget {
     final dailyGoal = ref.watch(dailyGoalProvider);
     final notificationsEnabled = ref.watch(notificationsEnabledProvider);
     final notificationTime = ref.watch(notificationTimeProvider);
+    final remindersOnTime = notificationsEnabled
+        ? ref.watch(remindersOnTimeProvider).valueOrNull
+        : null;
     final streakAtRiskEnabled = ref.watch(streakAtRiskEnabledProvider);
     final weeklySummaryEnabled = ref.watch(weeklySummaryEnabledProvider);
     final autoBackupEnabled = settings.autoBackupEnabled;
@@ -200,6 +203,29 @@ class SettingsScreen extends ConsumerWidget {
                 }
               },
             ),
+            if (remindersOnTime != null)
+              ListTile(
+                leading: const Icon(Icons.alarm_on),
+                title: Text(context.l10n.remindersOnTime),
+                subtitle: Text(
+                  remindersOnTime
+                      ? context.l10n.remindersOnTimeAllowed
+                      : context.l10n.remindersOnTimeHint,
+                ),
+                trailing: Icon(
+                  remindersOnTime ? Icons.check : Icons.chevron_right,
+                ),
+                onTap: remindersOnTime
+                    ? null
+                    : () async {
+                        final engine = ref.read(notificationEngineProvider);
+                        if (!await engine.askToBeOnTime()) return;
+                        await engine.scheduleAllEnabled();
+                        if (context.mounted) {
+                          ref.invalidate(remindersOnTimeProvider);
+                        }
+                      },
+              ),
             SwitchListTile(
               secondary: const Icon(Icons.local_fire_department_outlined),
               title: Text(context.l10n.streakAtRisk),

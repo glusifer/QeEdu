@@ -205,6 +205,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get streakAtRisk => 'السلسلة في خطر';
 
   @override
+  String get remindersOnTime => 'تذكيرات في موعدها';
+
+  @override
+  String get remindersOnTimeAllowed => 'تصل التذكيرات في الدقيقة التي حددتها';
+
+  @override
+  String get remindersOnTimeHint =>
+      'قد يرسل Android التذكيرات متأخرة حتى ساعة. اضغط للسماح لتطبيق QeEdu بإرسالها في موعدها.';
+
+  @override
   String get alertWhenYouMightLoseYourStreak => 'تنبيه عند خطر فقدان سلسلتك';
 
   @override
