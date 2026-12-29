@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_theme.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/stats/data/stats_repository.dart';
@@ -88,11 +89,15 @@ class TopicsScreen extends ConsumerWidget {
                           children: [
                             Text(
                               topic.topicName,
+                              textDirection: contentDirection(topic.topicName),
+                              textAlign: contentAlign(context),
                               style: theme.textTheme.titleSmall,
                             ),
                             // Two packs can have a chapter of the same name.
                             Text(
                               topic.packTitle,
+                              textDirection: contentDirection(topic.packTitle),
+                              textAlign: contentAlign(context),
                               style: theme.textTheme.bodySmall,
                             ),
                             Text(

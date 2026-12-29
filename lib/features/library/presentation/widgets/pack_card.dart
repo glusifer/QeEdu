@@ -43,7 +43,8 @@ class PackCard extends StatelessWidget {
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
-                      maxLines: 1,
+                      // Large text leaves room for a word or two per line.
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

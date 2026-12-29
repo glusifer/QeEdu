@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/router/routes.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/utils/large_text.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
@@ -48,7 +49,11 @@ class PackDetailScreen extends ConsumerWidget {
           body: CustomScrollView(
             slivers: [
               SliverAppBar(
-                title: Text(pack.title),
+                title: Text(
+                  pack.title,
+                  textDirection: contentDirection(pack.title),
+                  textAlign: contentAlign(context),
+                ),
                 floating: true,
                 actions: [
                   PopupMenuButton<String>(
@@ -74,6 +79,8 @@ class PackDetailScreen extends ConsumerWidget {
                     children: [
                       Text(
                         pack.title,
+                        textDirection: contentDirection(pack.title),
+                        textAlign: contentAlign(context),
                         style: theme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),

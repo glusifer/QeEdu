@@ -846,7 +846,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String xpEarnedToday(int xp) {
-    return '+$xp XP اليوم';
+    return '‎+$xp XP اليوم';
   }
 
   @override
@@ -1324,12 +1324,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '+$count يوم',
-      many: '+$count يومًا',
-      few: '+$count أيام',
-      two: '+2 يومان',
-      one: '+1 يوم',
-      zero: '+0 يوم',
+      other: '‎+$count يوم',
+      many: '‎+$count يومًا',
+      few: '‎+$count أيام',
+      two: '‎+2 يومان',
+      one: '‎+1 يوم',
+      zero: '‎+0 يوم',
     );
     return '$_temp0';
   }
@@ -1351,7 +1351,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String xpGainedBadge(int xp) {
-    return '+$xp XP';
+    return '‎+$xp XP';
   }
 
   @override

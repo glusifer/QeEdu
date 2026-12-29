@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/theme/qe_tokens.dart';
 import 'package:qe_edu/core/utils/clock.dart';
+import 'package:qe_edu/core/utils/content_direction.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 import 'package:qe_edu/core/widgets/qe_widgets.dart';
 import 'package:qe_edu/features/certifications/data/certifications_repository.dart';
@@ -62,6 +63,7 @@ class CertificationsScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _createDialog(context, ref),
+        tooltip: context.l10n.newCertification,
         child: const Icon(Icons.add),
       ),
     );
@@ -262,7 +264,11 @@ class _ManageCertificationSheet extends ConsumerWidget {
                     final pack = packs[index];
                     final isLinked = linkedIds.contains(pack.id);
                     return CheckboxListTile(
-                      title: Text(pack.title),
+                      title: Text(
+                        pack.title,
+                        textDirection: contentDirection(pack.title),
+                        textAlign: contentAlign(context),
+                      ),
                       value: isLinked,
                       onChanged: (checked) async {
                         final repo = ref.read(certificationsRepositoryProvider);

@@ -37,6 +37,8 @@ void main() {
     );
     await settleDb(tester);
     expect(find.text('1 day to exam'), findsOneWidget);
+    // Screen readers read the name of the + button.
+    expect(find.byTooltip('New Certification'), findsOneWidget);
 
     await tester.tap(find.text('ISTQB'));
     await settleDb(tester);

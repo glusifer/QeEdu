@@ -67,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `riverpod_lint` were dropped because they crash on Dart 3.14.
 
 ### Fixed
+- In Arabic, "+484 XP" and English pack titles read in the right order. Russian
+  uses one word for packs. Long pack titles stay readable with large text, and
+  the + button for exams has a name for screen readers.
 - Reminders can come at the exact minute: "Reminders on time" in Settings asks
   Android for it. Without it they can be up to an hour late, as before.
 - `docs/pack_template.csv` can be imported, and a row with too few or too many

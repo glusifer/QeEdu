@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
@@ -87,5 +88,58 @@ void main() {
         expect(v, isNot(contains('.qebackup')), reason: entry.key);
       }
     }
+  });
+
+  testWidgets('gained XP and days keep their plus sign in front', (
+    tester,
+  ) async {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    for (final text in [
+      l10n.xpEarnedToday(484),
+      l10n.xpGainedBadge(484),
+      for (final days in [1, 2, 3, 11, 100]) l10n.inDaysShort(days),
+    ]) {
+      final plus = text.indexOf('+');
+      await tester.pumpWidget(_arabic(Text(text)));
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+      double left(int offset) => paragraph
+          .getBoxesForSelection(
+            TextSelection(baseOffset: offset, extentOffset: offset + 1),
+          )
+          .single
+          .left;
+      expect(left(plus), lessThan(left(plus + 1)), reason: text);
+    }
+  });
+
+  testWidgets('a long pack title stays readable at 200 % text', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 780);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const title = '2000 English words in pictures';
+    const pack = Pack(
+      id: 1,
+      packUid: 'p',
+      title: title,
+      certification: '',
+      version: 1,
+      schemaVersion: 2,
+      language: 'en',
+      author: '',
+      description: '',
+      sourceFile: '',
+      questionCount: 10,
+      isArchived: false,
+      importedAt: 0,
+      updatedAt: 0,
+      overview: '',
+    );
+    await tester.pumpWidget(_arabic(PackCard(pack: pack, onTap: () {})));
+    final height = tester.getSize(find.text(title)).height;
+    // More than the one line it was cut to.
+    expect(height, greaterThan(60));
+    expect(tester.takeException(), isNull);
   });
 }
