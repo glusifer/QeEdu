@@ -230,8 +230,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guarda tu progreso y configuración en un archivo .qebackup';
 
   @override
-  String get backupSavedSuccessfully =>
-      'Copia de seguridad guardada correctamente';
+  String get saveBackupToPhone => 'Guardar en este teléfono';
+
+  @override
+  String get shareBackup => 'Compartir';
+
+  @override
+  String get shareBackupDescription => 'Enviar la copia con otra aplicación';
+
+  @override
+  String get backupShared => 'Copia de seguridad entregada';
+
+  @override
+  String backupSavedIn(String folder) {
+    return 'Copia de seguridad guardada en $folder';
+  }
 
   @override
   String get restoreBackup => 'Restaurar copia de seguridad';

@@ -83,7 +83,18 @@
   "reduceMotion": "Reduce Motion",
   "createBackup": "Create Backup",
   "saveYourProgressAndSettingsToAQebackupFile": "Save your progress and settings to a .qebackup file",
-  "backupSavedSuccessfully": "Backup saved successfully",
+  "saveBackupToPhone": "Save to this phone",
+  "shareBackup": "Share",
+  "shareBackupDescription": "Send the backup with another app",
+  "backupShared": "Backup handed over",
+  "backupSavedIn": "Backup saved in {folder}",
+  "@backupSavedIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
   "restoreBackup": "Restore Backup",
   "restoreProgressFromAQebackupFileRequiresRestart": "Restore progress from a .qebackup file (requires restart)",
   "restoreBackup2": "Restore from Backup",

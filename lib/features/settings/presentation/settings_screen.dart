@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -40,7 +42,11 @@ class SettingsScreen extends ConsumerWidget {
     final streakAtRiskEnabled = ref.watch(streakAtRiskEnabledProvider);
     final weeklySummaryEnabled = ref.watch(weeklySummaryEnabledProvider);
     final autoBackupEnabled = settings.autoBackupEnabled;
-    final autoBackupFolder = ref.watch(autoBackupFolderProvider).valueOrNull;
+    // Looking for the default folder can create it, so only when it is used.
+    final autoBackupFolder = autoBackupEnabled
+        ? ref.watch(autoBackupFolderProvider).valueOrNull
+        : null;
+    final publicBackupFolder = ref.watch(publicBackupFolderProvider);
     final backupStatus = ref.watch(backupStatusProvider).valueOrNull;
     final autoBackupKeepN = settings.autoBackupKeepN;
 
@@ -263,31 +269,7 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: Text(
               context.l10n.saveYourProgressAndSettingsToAQebackupFile,
             ),
-            onTap: () async {
-              try {
-                final db = ref.read(dbProvider);
-                final backupService = BackupService(
-                  db,
-                  ref.read(clockProvider),
-                  media: ref.read(mediaStoreProvider),
-                );
-                final path = await backupService.createBackupArchive();
-                await backupService.saveBackup(path);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(context.l10n.backupSavedSuccessfully),
-                    ),
-                  );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.l10n.backupFailed('$e'))),
-                  );
-                }
-              }
-            },
+            onTap: () => _createBackup(context, ref),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.schedule),
@@ -309,9 +291,10 @@ class SettingsScreen extends ConsumerWidget {
               leading: const Icon(Icons.folder_open),
               title: Text(context.l10n.backupFolder),
               subtitle: Text(
-                settings.autoBackupFolder == null
+                settings.autoBackupFolder == null &&
+                        autoBackupFolder != publicBackupFolder
                     ? context.l10n.appStorageDefault
-                    : autoBackupFolder ?? '',
+                    : _shortPath(autoBackupFolder ?? ''),
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () async {
@@ -413,6 +396,64 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  /// Asks where the backup should go, then makes it.
+  Future<void> _createBackup(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final folder = ref.read(publicBackupFolderProvider);
+    final toPhone = folder == null
+        ? false
+        : await showModalBottomSheet<bool>(
+            context: context,
+            useSafeArea: true,
+            builder: (context) => SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.save_alt),
+                    title: Text(l10n.saveBackupToPhone),
+                    subtitle: Text(_shortPath(folder)),
+                    onTap: () => Navigator.of(context).pop(true),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.share),
+                    title: Text(l10n.shareBackup),
+                    subtitle: Text(l10n.shareBackupDescription),
+                    onTap: () => Navigator.of(context).pop(false),
+                  ),
+                ],
+              ),
+            ),
+          );
+    if (toPhone == null || !context.mounted) return;
+
+    final service = BackupService(
+      ref.read(dbProvider),
+      ref.read(clockProvider),
+      media: ref.read(mediaStoreProvider),
+    );
+    try {
+      final path = await service.createBackupArchive();
+      final String message;
+      if (toPhone) {
+        await service.saveToPhone(path, folder);
+        await File(path).delete();
+        message = l10n.backupSavedIn(_shortPath(folder));
+      } else {
+        if (!await service.shareBackup(path)) return;
+        message = l10n.backupShared;
+      }
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.backupFailed('$e'))));
+    }
+  }
+
+  /// As the phone's own file app shows it.
+  static String _shortPath(String path) =>
+      path.replaceFirst('/storage/emulated/0/', '');
+
   static String _backupStatusText(AppLocalizations l10n, BackupStatus? status) {
     String day(DateTime d) =>
         '${d.year}-${d.month.toString().padLeft(2, '0')}-'
@@ -422,7 +463,10 @@ class SettingsScreen extends ConsumerWidget {
       return l10n.autoBackupNoBackupYet;
     }
     if (status.lastRunFailed) {
-      return l10n.autoBackupLastFailed(day(status.failedAt!));
+      return [
+        l10n.autoBackupLastFailed(day(status.failedAt!)),
+        ?status.error,
+      ].join('\n');
     }
     return l10n.lastBackupOn(day(status.lastOkAt!));
   }

@@ -422,7 +422,7 @@ Summary (full spec Chapter 20): WCAG 2.1 AA contrast in both themes; full TalkBa
 | ID | Requirement |
 |---|---|
 | SEC-1 | No analytics, tracking, ads, or crash-reporting SDKs. |
-| SEC-2 | All data in app-private storage; backups only ever written where the user chooses. |
+| SEC-2 | All data in app-private storage; backups are written where the user chooses, or to Download/QeEdu when the phone gives the app no storage folder of its own. |
 | SEC-3 | CSV import treats content as untrusted data: no formula evaluation, no HTML rendering, size caps (§16.7), path traversal impossible (no archive extraction in v1). |
 | SEC-4 | No dynamic code loading; no eval of pack content. |
 | SEC-5 | Dependencies restricted to the approved list (§10.4); adding any dependency requires a plan update first. |

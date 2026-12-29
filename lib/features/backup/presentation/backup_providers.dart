@@ -43,9 +43,18 @@ final backupStatusProvider = StreamProvider<BackupStatus>((ref) {
   });
 });
 
-/// The folder auto-backups go to: the user's pick, else the app's own.
+/// A folder outside the app for backups, see [BackupService.publicFolder].
+final publicBackupFolderProvider = Provider<String?>(
+  (ref) => BackupService.publicFolder,
+);
+
+/// The folder auto-backups go to: the user's pick, else the first default
+/// that works on this phone.
 final autoBackupFolderProvider = FutureProvider<String>((ref) async {
   ref.watch(settingsRevisionProvider);
   final picked = ref.watch(settingsServiceProvider).autoBackupFolder;
-  return picked ?? await BackupService.defaultAutoBackupFolder();
+  return picked ??
+      await BackupService.defaultAutoBackupFolder(
+        publicFolder: ref.watch(publicBackupFolderProvider),
+      );
 });
