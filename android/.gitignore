@@ -15,3 +15,6 @@ key.properties
 
 # Kotlin Gradle plugin session files
 .kotlin/
+
+# Gradle build output
+build/

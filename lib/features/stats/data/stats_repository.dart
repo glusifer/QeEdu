@@ -443,7 +443,7 @@ class HeatmapDay {
     required this.reviewsDone,
   });
 
-  /// Returns intensity bucket 0-4 per §14.3 ST-13.
+  /// Returns intensity bucket 0-4 for the heatmap.
   int get intensityBucket {
     if (reviewsDone == 0) return 0;
     if (reviewsDone < 10) return 1;

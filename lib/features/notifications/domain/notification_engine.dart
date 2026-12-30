@@ -192,7 +192,7 @@ class NotificationEngine {
     );
 
     // The counts are only true for the next reminder, so it fires once
-    // (suppressed when nothing is due, §15.2). The following days, in case
+    // (suppressed when nothing is due). The following days, in case
     // the app isn't opened to reschedule, get copy that can't go stale.
     if (content != null) {
       await _scheduleDaily(l10n, 1001, content, first);

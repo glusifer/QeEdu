@@ -1,6 +1,6 @@
 # 12. CSV Learning Pack Specification — **QE-CSV/1**
 
-The open content standard. This section is reproduced verbatim into `docs/pack_format.md` at M30 for pack authors. The parser/validator (M5) implements exactly this — nothing more, nothing less.
+The open content standard. The importer implements exactly this.
 
 ## 12.1 Design principles
 
@@ -10,7 +10,7 @@ Authorable in Excel/Google Sheets/LibreOffice by non-programmers (P-TRA); self-d
 
 - Extension `.csv`; encoding **UTF-8** (BOM tolerated and stripped); RFC 4180 quoting (fields containing `,`, `"`, or newlines are double-quoted; `""` escapes a quote). Both `\r\n` and `\n` accepted.
 - Delimiter: comma. (Semicolon-delimited exports are detected — if the header line contains `;` and no `,`, the parser retries with `;` and emits warning W-001. Decision: Excel in many locales exports `;`; refusing would break P-TRA.)
-- Maximum size of the CSV 25 MB; maximum 50,000 data rows per file (§16.7).
+- Maximum size of the CSV 25 MB; maximum 50,000 data rows per file.
 - A pack with pictures or videos is a `.zip` with one CSV and the media files, see §12.8.
 
 ## 12.3 File anatomy
@@ -37,7 +37,7 @@ Lines beginning `#` before the header row are **metadata lines** (`# key: value`
 | `schema` | ✔ | `qe-csv/1`, `qe-csv/2` or `qe-csv/3` (E-001 if missing, E-002 if unknown). Version 3 is needed only for `explanation_image` and `explanation_video`. |
 | `pack_id` | ✔ | 3–64 chars, `[a-z0-9-]`, globally identifies the pack across versions (E-004) |
 | `title` | ✔ | 1–120 chars (E-005) |
-| `version` | ✔ | positive integer; higher = newer; drives re-import conflict logic §16.5 (E-006) |
+| `version` | ✔ | positive integer; higher = newer; drives re-import conflict logic (E-006) |
 | `language` | ✔ | BCP-47 tag, validated as `^[a-z]{2,3}(-[A-Za-z0-9-]+)?$` (E-007) |
 | `certification` | ✖ | ≤ 60 chars, default '' |
 | `author`, `description`, `license`, `source`, `created`, `updated` | ✖ | free text ≤ 500; unknown keys → W-002 (ignored, preserved on export? **No** — export writes only known keys; decision: round-trip of unknown keys adds storage complexity for no v1 value) |
@@ -71,7 +71,7 @@ Whitespace: all cells trimmed; internal newlines preserved in question/options/e
 **Errors (block import):** E-001 schema line missing · E-002 unsupported schema · E-003 comment after header · E-004..E-007 metadata invalid (per key) · E-008 header row missing/empty file · E-010 required column missing · E-011 duplicate id · E-012 invalid id chars · E-013 empty question · E-014 non-contiguous options · E-015 fewer than 2 options · E-016 correct references empty/unknown option · E-017 wrong number of correct answers for type · E-018 multi with zero/all correct · E-019 malformed media reference · E-020 row field count ≠ header count (malformed CSV row) · E-021 file exceeds size/row caps · E-022 unreadable file/encoding · E-023 the zip doesn't hold exactly one CSV.
 **Warnings (import proceeds):** W-001 semicolon delimiter assumed · W-002 unknown metadata key · W-003 unknown column · W-101 type defaulted to single · W-102 difficulty coerced · W-103 excess tags dropped · W-104 options ignored for truefalse · W-105 missing explanation · W-106 media file not found · W-107 audio isn't played yet · W-108 media file left out: type not supported, too large or damaged · W-109 web address, which the app never downloads.
 A question with a W-106, W-108 or W-109 is imported without that file.
-Each finding carries: severity, code, row number (1-based physical line), column name, offending value (truncated 80 chars), human message. Report UI: §6.5 step 2. A file with ≥ 1 error imports nothing (FR-1.4); per-row skipping was **rejected** (silent content holes are worse than a fix-and-retry loop for authors).
+Each finding carries: severity, code, row number (1-based physical line), column name, offending value (truncated 80 chars), human message. A file with ≥ 1 error imports nothing; per-row skipping was **rejected** (silent content holes are worse than a fix-and-retry loop for authors).
 
 ## Re-importing an installed pack
 
@@ -136,11 +136,11 @@ One pack = one language (metadata `language`). Translated packs are separate fil
 
 ## 12.10 Export format
 
-Pack export (FR-1.8) writes canonical QE-CSV/1: metadata block (known keys, current values), header in §12.3 order, rows sorted by topic then question_uid, UTF-8 no BOM, `\n`, comma delimiter, minimal quoting. Progress is never exported here (that's backup's job).
+Pack export writes canonical QE-CSV/1: metadata block (known keys, current values), header in §12.3 order, rows sorted by topic then question_uid, UTF-8 no BOM, `\n`, comma delimiter, minimal quoting. Progress is never exported here (that's backup's job).
 
 ## 12.11 Reference template
 
-`docs/pack_template.csv` (M30) ships the §12.3 example plus 10 documented example rows covering: all three types, multi-correct, tags, references, difficulty range, quoting edge cases (commas/quotes/newlines in text).
+`docs/pack_template.csv` ships the §12.3 example plus 10 documented example rows covering: all three types, multi-correct, tags, references, difficulty range, quoting edge cases (commas/quotes/newlines in text).
 
 ---
 

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The home-screen widget was removed (Rufat, 2026-10-14). These checks keep
+/// The home-screen widget was removed in version 1.1.0. These checks keep
 /// its Android pieces from coming back half-wired.
 void main() {
   const android = 'android/app/src/main';

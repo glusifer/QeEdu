@@ -580,7 +580,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Row + dropdown-dialog picker for an integer learning tunable (§6.10).
+/// Row + dropdown-dialog picker for an integer learning tunable.
 class _IntPickerTile extends StatelessWidget {
   final IconData icon;
   final String title;

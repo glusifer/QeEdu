@@ -1,4 +1,4 @@
-/// The static catalog of all achievements per §14.8.
+/// The static catalog of all achievements.
 class AchievementDef {
   final String code;
   final String name;

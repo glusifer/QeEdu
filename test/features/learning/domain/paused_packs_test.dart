@@ -18,7 +18,8 @@ class _FixedClock implements Clock {
   DateTime now() => _now;
 }
 
-/// docs/superpowers/specs/2026-12-29-pack-pause-design.md
+/// Paused packs stay out of daily study, and packs take turns giving new cards
+/// (docs/algorithm.md, 13.10).
 void main() {
   late QeDatabase db;
   final now = DateTime(2026, 3, 10, 12);
