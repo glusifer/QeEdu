@@ -1,19 +1,32 @@
-# Contributing to qeEdu
+# Contributing to QeEdu
 
-First off, thank you for considering contributing to qeEdu! It's people like you that make qeEdu a great tool for the engineering community.
+Bug reports, ideas and pull requests are welcome. For anything larger than a
+fix, please open an issue first, so nobody builds something that can't be
+merged.
 
-## Development Setup
-1. **Prerequisites:** Flutter 3.50.0 (Dart 3.14.0).
-2. **Clone the repo:** `git clone https://github.com/glusifer/QeEdu.git`
-3. **Install Dependencies:** `flutter pub get`
-4. **Code Generation:** `dart run build_runner build --delete-conflicting-outputs`
+## Setup
 
-## Pull Request Process
-1. Ensure your code passes all linting: `flutter analyze`
-2. Ensure you have added or updated tests, and run the test suite: `flutter test`
-3. Follow the strict architectural guidelines outlined in the `docs/qeEdu_initial_plan.md`.
-4. Update the `CHANGELOG.md` with details of changes to the interface.
-5. Create a Pull Request describing your changes.
+1. Install Flutter 3.50.0 (Dart 3.14.0) and the Android SDK.
+2. `git clone https://github.com/glusifer/QeEdu.git`
+3. `flutter pub get`
+4. `flutter run`
 
-## Performance Budgets
-If you are adding new features, please consult the Performance Strategy in the initial plan. All interactions must hit strict frame and memory limits to ensure the application continues running beautifully on lower-end devices.
+Generated code is committed. After changing the database, run
+`dart run build_runner build --delete-conflicting-outputs`.
+
+## Before you open a pull request
+
+1. Run `dart run tool/check.dart`. It checks the format, runs the analyzer and
+   the tests, and is the only gate: there is no hosted CI.
+2. Add a test that fails without your change.
+3. Describe the change in `CHANGELOG.md`, under Unreleased.
+4. Scheduling, XP and streaks follow [docs/algorithm.md](docs/algorithm.md),
+   and packs follow [docs/pack_format.md](docs/pack_format.md). If you change
+   one of these rules, change the document first.
+
+[AGENTS.md](AGENTS.md) has the full workflow, database changes and releases.
+
+## Study packs
+
+Don't add packs that copy exam questions, books or standards you have no right
+to publish.

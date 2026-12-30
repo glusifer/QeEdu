@@ -5,4 +5,4 @@ We as members, contributors, and leaders pledge to make participation in our com
 We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive, and healthy community.
 
 ## Enforcement
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at `[Insert Contact Here]`. All complaints will be reviewed and investigated promptly and fairly.
+Report abusive, harassing or otherwise unacceptable behavior to the maintainer, [glusifer](https://github.com/glusifer), or to GitHub with "Report content" next to the comment. All complaints will be reviewed and investigated promptly and fairly.

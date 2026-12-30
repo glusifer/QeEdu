@@ -1,73 +1,84 @@
 <div align="center">
-  <h1>🎓 QE Edu</h1>
-  <p><strong>An offline spaced-repetition app for engineering certification prep, for Android.</strong></p>
+  <img src="assets/images/logo.png" alt="QeEdu logo" width="96">
+  <h1>QeEdu</h1>
+  <p><strong>Remember what you study. An offline spaced-repetition app for Android.</strong></p>
 
-  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-  [![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=flat&logo=Flutter&logoColor=white)](https://flutter.dev/)
-  [![Dart](https://img.shields.io/badge/Dart-%230175C2.svg?style=flat&logo=dart&logoColor=white)](https://dart.dev/)
+  [![Latest release](https://img.shields.io/github/v/release/glusifer/QeEdu?label=download)](https://github.com/glusifer/QeEdu/releases/latest)
+  [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+  ![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)
 </div>
 
----
+QeEdu asks you multiple-choice questions and brings each one back just before
+you would forget it. It was made for engineering certification exams (welding,
+NDT, API, coating inspection), and it works for anything you can write as
+questions, such as vocabulary. No account, no ads, no internet connection.
 
-**QeEdu (QualityEdify Education)** is an Android app that helps engineers and
-inspectors retain large bodies of factual and procedural knowledge, such as
-API, CSWIP, NDT, civil engineering codes and AMPP/NACE material, with
-multiple-choice questions scheduled by a spaced-repetition algorithm (QE-SR).
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home: daily goal, due and new questions" width="23%">
+  <img src="docs/screenshots/answer.png" alt="An answered question with its explanation" width="23%">
+  <img src="docs/screenshots/stats.png" alt="Statistics: accuracy, streak and activity" width="23%">
+  <img src="docs/screenshots/home-dark.png" alt="Home in dark mode" width="23%">
+</p>
 
-## What it does
+## Install
 
-### Spaced repetition (QE-SR v1)
-- Each answer is graded automatically from the options you pick: right or
-  wrong. There is no self-assessment step.
-- QE-SR is an SM-2 derivative with learning steps, a stricter graduation
-  rule and lapse handling. The normative description is
+1. Download an APK from the
+   [latest release](https://github.com/glusifer/QeEdu/releases/latest) on your
+   phone. Android 7.0 or later is needed.
+2. Open it and allow the installation from your browser when Android asks.
+
+| File | For |
+| :--- | :--- |
+| `QeEdu-<version>.apk` | Every phone. Take this one if you aren't sure. |
+| `QeEdu-<version>-arm64-v8a.apk` | Phones from about 2017 on. Smaller. |
+| `QeEdu-<version>-armeabi-v7a.apk` | Older 32-bit phones. Smaller. |
+| `QeEdu-<version>.aab` | App bundle for app stores. It can't be installed directly. |
+
+To update, install the newer APK over the old one: your progress stays.
+Uninstalling deletes it, so save a backup first (Settings, Create Backup).
+
+## Add something to study
+
+The app comes with a short sample pack. For your own subject you can:
+
+- **Import a pack**: a CSV file you can write in Excel or Google Sheets, or a
+  zip with pictures and videos. See the [pack format](docs/pack_format.md) and
+  the [template](docs/pack_template.csv).
+- **Let an AI draft it**: give the [ready-made prompt](docs/ai_pack_prompt.md)
+  and your study material to ChatGPT, Claude or Gemini, check the result and
+  import it. The app itself never goes online.
+- **Type words by hand** in any pack.
+
+## Features
+
+- **Spaced repetition.** Answers are graded for you, and every question gets
+  its own schedule. The rules are written down in
   [docs/algorithm.md](docs/algorithm.md).
-- The daily session mixes due reviews and new questions up to your daily
-  goal. Wrong answers come back later in the same session.
-- New questions come from your packs in turn, and a pack can be paused to
-  leave it out of daily study.
+- **Daily sessions** of due and new questions. Wrong answers come back in the
+  same session. Packs can be paused.
+- **Extra practice** for one chapter, your weakest questions, starred questions
+  or your own collections. It doesn't disturb the schedule.
+- **Pictures, animations and videos** in questions, and a voice that reads
+  questions and English words aloud.
+- **Search** in all questions and explanations, notes, and editing of any
+  question.
+- **Statistics**: activity heatmap, forecast, retention and accuracy by topic.
+- **Streaks, XP and 19 achievements**, and reminders if you want them.
+- **Backups** in one file, by hand or automatic, and safety copies before
+  anything is replaced.
+- **English, Russian, Spanish, German and Arabic**, light and dark.
 
-### Library and the QE-CSV format
-- Study packs are plain CSV files in the open `QE-CSV` format, editable in
-  Excel or Google Sheets ([docs/pack_format.md](docs/pack_format.md)).
-- The app includes a ready-made prompt you can give ChatGPT or Claude,
-  together with your source material, to draft a pack
-  ([docs/ai_pack_prompt.md](docs/ai_pack_prompt.md)). The app itself makes no
-  network calls; you review and import the CSV yourself.
-- Questions can show pictures, animated pictures and videos: a zip brings them
-  together with the CSV, or you add your own to a question in the app.
-- Packs are organised by chapter (topic). You can practise one chapter, your
-  weakest questions, starred questions or your own collections.
-- Full-text search (SQLite FTS5) across question stems and explanations.
+## Privacy
 
-### Progress and motivation
-- Daily streak with streak freezes (one earned per 7-day streak).
-- XP and levels, and 19 achievements.
-- Statistics: activity heatmap, review forecast, retention, learning velocity,
-  per-topic accuracy (weakest topics are the ones with the lowest accuracy)
-  and session history.
+Everything stays on your phone. QeEdu has no account, no tracking and no
+server. Android's own system backup includes your progress if you have it
+switched on.
 
-### Offline and private
-- No account, no telemetry, no cloud. Everything is stored on the device in
-  SQLite.
-- Local notifications: a daily reminder at the time you choose, a
-  streak-at-risk reminder at 21:30 and a weekly summary.
-- Backup: one-tap `.qebackup` export, optional automatic backups to a folder,
-  and a restore that checks the file and rolls back if anything fails. A
-  safety copy is made before a pack update, a pack deletion or a restore, with
-  Undo. Android system backup also includes your progress, but not pictures and
-  videos: its limit is 25 MB.
-- Languages: English, Russian, Spanish, German and Arabic (right-to-left).
+## Build it yourself
 
----
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50.0 and the
+Android SDK.
 
-## Getting started
-
-### Prerequisites
-- Flutter 3.50.0 / Dart 3.14.0 (pinned in `.metadata`)
-- Android SDK and an Android phone or emulator
-
-### Run it
 ```bash
 git clone https://github.com/glusifer/QeEdu.git
 cd QeEdu
@@ -75,48 +86,28 @@ flutter pub get
 flutter run
 ```
 
-Generated code (Drift, localizations) is committed. After changing the
-database schema or Drift tables, regenerate it with
-`dart run build_runner build --delete-conflicting-outputs`.
+`dart run tool/check.dart` runs the format check, the analyzer and all tests.
 
-### Checks
-All checks run locally; there is no hosted CI.
-```bash
-dart run tool/check.dart           # format, analyze, tests, engine coverage
-dart run tool/check.dart --device  # also on-device Patrol tests
-```
-See [AGENTS.md](AGENTS.md) for the full workflow, schema changes and the Play
-release steps.
+| Folder | Contents |
+| :--- | :--- |
+| `lib/core` | Database, theme, navigation, shared widgets |
+| `lib/features` | One folder per feature: `data`, `domain`, `presentation` |
+| `lib/l10n` | Translations |
+| `test`, `patrol_test` | Unit and widget tests, tests on a phone |
+| `drift_schemas` | Snapshots of every database version, for upgrade tests |
+| `docs` | Algorithm, pack format, performance |
 
----
+Built with [Riverpod](https://riverpod.dev/),
+[Drift](https://drift.simonbinder.eu/) (SQLite with full-text search) and
+[go_router](https://pub.dev/packages/go_router).
 
-## Architecture
+## Contribute
 
-- **Framework:** Flutter, Android only.
-- **State:** [Riverpod](https://riverpod.dev/).
-- **Database:** [Drift (SQLite)](https://drift.simonbinder.eu/) with WAL and
-  FTS5.
-- **Routing:** [go_router](https://pub.dev/packages/go_router), including
-  `qeedu://` links from notifications.
-- **Design system:** a small Material 3 component kit in `lib/core/widgets`.
-
-Code is organised by feature (`lib/features/<feature>/{data,domain,presentation}`);
-domain code has no Flutter imports, which keeps the scheduling engine fully
-unit-tested.
-
----
-
-## Documentation
-
-- [QE-SR algorithm](docs/algorithm.md)
-- [QE-CSV pack format](docs/pack_format.md)
-- [AI pack prompt](docs/ai_pack_prompt.md)
-- [Performance notes](docs/performance.md)
-- [Original development plan](docs/qeEdu_initial_plan.md) (historical; parts no
-  longer apply, such as desktop and iOS support)
-
----
+Bug reports and ideas go to [Issues](https://github.com/glusifer/QeEdu/issues).
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to send a change, and the
+[changelog](CHANGELOG.md) lists what is new.
 
 ## License
 
-Distributed under the MIT License. See `LICENSE`.
+[MIT](LICENSE). The fonts Inter and JetBrains Mono are under the
+[SIL Open Font License](assets/fonts/OFL_Inter.txt).
