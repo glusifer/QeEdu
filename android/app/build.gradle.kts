@@ -49,6 +49,26 @@ android {
         // test a fresh install: onboarding, empty DB, default settings.
         testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+
+        // `flutter build apk --target-platform android-arm64` leaves the
+        // plugins' libraries for other processors in the APK, and a phone that
+        // picks one of those finds no Flutter library for it and can't start
+        // the app. Keep only the libraries for the platform asked for.
+        val abi =
+            when (providers.gradleProperty("target-platform").orNull) {
+                "android-arm64" -> "arm64-v8a"
+                "android-arm" -> "armeabi-v7a"
+                "android-x64" -> "x86_64"
+                else -> null
+            }
+        // Splits set their own filter; Gradle refuses both together.
+        if (abi != null && !providers.gradleProperty("split-per-abi").isPresent) {
+            ndk {
+                // Flutter's own list of all three is already in there.
+                abiFilters.clear()
+                abiFilters += abi
+            }
+        }
     }
 
     // Patrol builds its test APK for this build type. The performance check
