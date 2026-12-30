@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
 ### Added
 - Packs can be paused: "Packs you study" on Home lists them with a switch each.
   A paused pack gives no new cards and no reviews to daily study, and isn't

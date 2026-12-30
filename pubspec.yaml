@@ -1,7 +1,7 @@
 name: qe_edu
-description: 'Offline-first, cross-platform Flutter app for engineering-certification exam preparation using spaced repetition.'
+description: "An offline spaced-repetition app for exam preparation, for Android."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.12.1
@@ -66,10 +66,10 @@ flutter:
     - assets/packs/
     - assets/images/
 
-  # v2 "Deep Titanium" redesign (docs/qeEdu_initial_plan.md §8). Both are
+  # v2 "Deep Titanium" redesign. Both are
   # variable fonts (single file, multiple weight axes) — SIL Open Font
   # License, bundled locally so no runtime network fetch is ever needed
-  # (plan OFF-1). License text: assets/fonts/OFL_*.txt.
+  #. License text: assets/fonts/OFL_*.txt.
   fonts:
     - family: Inter
       fonts:
