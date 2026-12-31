@@ -14,7 +14,7 @@ void main() {
 
       final qeColors = theme.extension<QeColors>();
       expect(qeColors, isNotNull);
-      // v2 "Deep Titanium" light complement (docs/qeEdu_initial_plan.md §8).
+      // v2 "Deep Titanium" light complement.
       expect(qeColors!.qeSuccess, const Color(0xFF0A6B47));
     });
 

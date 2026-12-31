@@ -1,7 +1,5 @@
 # qeEdu - Exam Prep & Spaced Repetition
 
-**Version 1.0.0**
-
 Master your engineering certifications with qeEdu, the offline-first spaced repetition system designed for professionals. Whether you are studying for CSWIP, API, AWS, or AMPP/NACE, qeEdu systematically builds your long-term retention using advanced active recall.
 
 ## Features

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Semantic colors for qeEdu — v2 "Deep Titanium" redesign (plan §8.1.1).
+/// Semantic colors for qeEdu — v2 "Deep Titanium" redesign.
 /// Values are constructed in qe_theme.dart per brightness.
 class QeColors extends ThemeExtension<QeColors> {
   const QeColors({

@@ -1,9 +1,10 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
-Only the latest version of qeEdu (`1.0.0+`) is actively supported with security updates.
+Only the latest release gets fixes.
 
-## Reporting a Vulnerability
-Since qeEdu is an offline-first application, the primary attack surfaces are malicious CSV imports or local file access bypasses.
+QeEdu works offline, so the likely problems are in the files it opens: study
+packs (`.csv`, `.zip`) and backups (`.qebackup`).
 
-If you discover a security vulnerability within qeEdu, please do not open a public issue. Instead, send an email to `[Insert Contact Here]`. We will acknowledge receipt of your vulnerability report and strive to send you regular updates about our progress.
+Please don't report a security problem in a public issue. Use
+[Report a vulnerability](https://github.com/glusifer/QeEdu/security/advisories/new)
+instead: only the maintainer can read it.

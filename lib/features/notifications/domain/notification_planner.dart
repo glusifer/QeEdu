@@ -1,6 +1,6 @@
 import 'package:qe_edu/l10n/app_localizations.dart';
 
-/// Pure eligibility/copy logic for local notifications (plan §15.2, M20).
+/// Pure eligibility/copy logic for local notifications.
 /// No plugin, DB, or clock access — fully unit-testable. Copy comes from
 /// [AppLocalizations] so notifications follow the device language (F-27).
 class NotificationContent {
@@ -10,7 +10,7 @@ class NotificationContent {
 }
 
 abstract final class NotificationPlanner {
-  /// N-1 daily reminder. Returns null when suppressed (§15.2: nothing due,
+  /// N-1 daily reminder. Returns null when suppressed (nothing due,
   /// nothing new available).
   static NotificationContent? dailyReminder(
     AppLocalizations l10n, {
@@ -41,7 +41,7 @@ abstract final class NotificationPlanner {
         l10n.notifDailySessionWaitingBody,
       );
 
-  /// N-2 streak-at-risk. Returns null when ineligible (§15.2: streak < 3).
+  /// N-2 streak-at-risk. Returns null when ineligible (streak < 3).
   static NotificationContent? streakAtRisk(
     AppLocalizations l10n, {
     required int currentStreak,

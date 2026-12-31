@@ -4,7 +4,7 @@ import 'package:qe_edu/core/utils/clock.dart';
 import 'package:qe_edu/features/gamification/domain/achievement_catalog.dart';
 import 'package:qe_edu/features/learning/domain/mastery.dart';
 
-/// The engine that evaluates achievement triggers per §14.8.
+/// The engine that evaluates achievement triggers.
 class AchievementEngine {
   final QeDatabase db;
   final Clock clock;

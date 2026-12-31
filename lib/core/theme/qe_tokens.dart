@@ -13,7 +13,7 @@ class QeSpace {
   static const double xxxl = 32;
 }
 
-/// Corner radii tokens — v2 "Deep Titanium" airy/pill scale (plan §8.4).
+/// Corner radii tokens — v2 "Deep Titanium" airy/pill scale.
 class QeRadii {
   const QeRadii._();
 

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qe_edu/core/utils/l10n_extension.dart';
 
 /// The root application shell containing the bottom navigation bar / navigation rail.
-/// Implementation follows §8.12 (responsive navigation).
+/// Responsive navigation.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -54,7 +54,7 @@ class AppShell extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // §8.12 breakpoints: compact < 840 (for shell), expanded >= 840. A
+        // Breakpoints: compact < 840 (for shell), expanded >= 840. A
         // phone held sideways gets the rail too: the bar would take a fifth
         // of its height.
         final sideways =

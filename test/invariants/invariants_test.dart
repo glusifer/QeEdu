@@ -1,15 +1,9 @@
-// Derived from qeEdu_initial_plan.md §6.10, §13.6, §13.11.1 and the M19
-// achievement catalog — change the plan first.
-//
-// This is the anti-regression pack mandated by plan milestone M43 (Phase 10).
-// Every expectation below is transcribed from the plan's normative tables, NOT
-// observed from current output. Two Critical findings (FR-C1 inverted grading
-// thresholds, FR-C2 dropped SM-2 lapse penalty) were fixed once, silently
-// regressed, and shipped again undetected because every existing test injected
-// its own SrsConfig and never exercised the real defaults. If a change makes a
-// test here fail, the change is wrong until the plan says otherwise — amend the
-// plan (§22.6), then this file, then the code. Do not delete or relax these to
-// make a build pass.
+// The numbers docs/algorithm.md prescribes: section 13.1, 13.6 and 13.11, and
+// the achievement catalog. They are written out here from the document, not
+// copied from what the code does, because defaults have changed by accident
+// before without any other test noticing. If a change makes a test here fail,
+// change docs/algorithm.md first, then this file, then the code. Do not delete
+// or relax these to make a build pass.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qe_edu/core/db/qe_database.dart';
 import 'package:qe_edu/core/utils/date_utils.dart';
@@ -24,7 +18,7 @@ import 'package:qe_edu/features/learning/domain/xp_engine.dart';
 
 void main() {
   group('Invariants & Anti-Regression Pack (Phase 5.3)', () {
-    test('(a) SrsConfig defaults table (from plan §1.3 / §6.10)', () {
+    test('(a) SrsConfig defaults table (docs/algorithm.md 13.1)', () {
       const config = SrsConfig();
 
       expect(config.learningStepsStandard, [0, 10, 1440]);

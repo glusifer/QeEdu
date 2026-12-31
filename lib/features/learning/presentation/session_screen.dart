@@ -51,7 +51,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
-  /// D-01 (plan §6.12): confirm leaving; graded answers are already saved.
+  /// Confirm leaving; graded answers are already saved.
   Future<void> _confirmClose(BuildContext context) async {
     final state = ref.read(sessionStateProvider(args));
     if (state.answeredCount == 0) {

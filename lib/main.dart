@@ -12,7 +12,7 @@ import 'package:qe_edu/features/notifications/domain/notification_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  // Plan §10.6 / §18.6: last-resort zone guard; no upload (SEC-1).
+  // Last-resort zone guard; no upload.
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();

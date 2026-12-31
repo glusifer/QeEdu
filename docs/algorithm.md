@@ -1,8 +1,8 @@
 # 13. Learning Engine — **QE-SR v1** (normative algorithm)
 
-This chapter is the complete behavioral specification of scheduling, grading, weakness, mastery, queues, XP, and streaks. The implementation agent MUST implement these rules **exactly** — every constant, threshold, rounding rule, and tie-break is defined. Nothing here may be invented, tuned, or "improved". The engine lives in `features/learning/domain/` as pure Dart; its inputs are (ReviewState, Grade, SrsConfig, Clock) and its outputs are new state values (§10.5).
+This chapter is the complete behavioral specification of scheduling, grading, weakness, mastery, queues, XP, and streaks. The code implements these rules exactly; to change one, change this document first. The engine lives in `features/learning/domain/` as pure Dart; its inputs are (ReviewState, Grade, SrsConfig, Clock) and its outputs are new state values.
 
-## 13.1 Configuration (`SrsConfig` — defaults; user-tunable items marked ⚙ per §6.10)
+## 13.1 Configuration (`SrsConfig` — defaults; user-tunable items marked ⚙)
 
 | Constant | Default | Range | Meaning |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Derived flags on top of states: is_weak (§13.8), mastered (§13.9), is_suspende
 
 ## 13.3 State data
 
-Per-question persistent fields are exactly §11.4.4. Definitions: `interval_days` = current scheduled gap; `repetitions` = successful review-state answers since last lapse; `consecutive_correct` = correct answers in a row across all kinds; `due_at` = next scheduled moment (UTC ms).
+Per-question persistent fields are those of the `review_states` table. Definitions: `interval_days` = current scheduled gap; `repetitions` = successful review-state answers since last lapse; `consecutive_correct` = correct answers in a row across all kinds; `due_at` = next scheduled moment (UTC ms).
 
 ## 13.4 Presentation rules
 
@@ -81,7 +81,7 @@ There are **no manual grade buttons** (§13.5.6). Grade is computed:
 
 3. **13.5.3** Multi-answer questions use the same table (commit moment = Confirm tap).
 4. **13.5.4** The derived grade is shown subtly on the reveal ("Scheduled: 6 days") but never as judgment ("too slow!" is forbidden copy).
-5. **13.5.5** `review_log` records grade + inputs (§11.4.6) so future algorithm work has ground truth.
+5. **13.5.5** `review_log` records grade + inputs so future algorithm work has ground truth.
 6. **13.5.6 Decision — why auto-grading:** self-grading (Anki) is unreliable for MCQ (the act of choosing already externalizes recall) and adds a decision tax ×10,000 reviews. Response-time as hesitation proxy is coarse but honest, and both thresholds are user-tunable. Rejected: 4-button self grading; confidence sliders.
 
 ## 13.6 Transition rules (the algorithm core)
@@ -137,7 +137,7 @@ If answered `d` days late and correct, SM-2 credit for the extra elapsed time: e
 
 ## 13.9 Mastery
 
-`mastered(q)` ≡ `srs_state=review ∧ interval_days ≥ 30 ∧ consecutive_correct ≥ 4 ∧ ¬is_weak`. Derived on read (SQL predicate; no stored column — cannot desync). Losing it (lapse) is automatic by definition. "Pack completed" ≡ all active, non-suspended questions mastered (achievement trigger, §14.8).
+`mastered(q)` ≡ `srs_state=review ∧ interval_days ≥ 30 ∧ consecutive_correct ≥ 4 ∧ ¬is_weak`. Derived on read (SQL predicate; no stored column — cannot desync). Losing it (lapse) is automatic by definition. "Pack completed" ≡ all active, non-suspended questions mastered (achievement trigger).
 
 ## 13.10 Queues
 
@@ -155,7 +155,7 @@ The built list is then interleaved: consecutive same-topic runs longer than 3 ar
 Overdue-first protects retention; weak-desc puts fragile items where attention is freshest; new-last means a heavy backlog day naturally pauses intake.
 
 ### 13.10.4 Daily Session availability
-Home CTA enabled when queue size ≥ 1. "All caught up" state otherwise (§6.4).
+Home CTA enabled when queue size ≥ 1. "All caught up" state otherwise.
 
 ### 13.10.5 In-session dynamics
 Failed/stepped cards re-enter the live queue per §13.6.2 (gap rule). Cards becoming due mid-session (10-min steps) are appended when eligible. Planned count shown = initial queue size; the progress bar denominator grows with re-asks (counter shows `answered/total-current`).
@@ -206,7 +206,7 @@ Practice sessions (mode `custom`/`weak`) may serve items that are not due. An it
 
 ## 13.14 Reserved for future (not built)
 
-Mock-exam mode will bypass QE-SR (no schedule mutation, `review_kind='exam'` reserved value) — noted so the log enum is TEXT (§11.2) and nothing else assumes 3 kinds.
+Mock-exam mode will bypass QE-SR (no schedule mutation, `review_kind='exam'` reserved value) — noted so the log enum is TEXT and nothing else assumes 3 kinds.
 
 ## 13.15 Worked examples (normative test vectors — must appear in unit tests verbatim)
 

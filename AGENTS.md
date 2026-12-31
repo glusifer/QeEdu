@@ -38,15 +38,20 @@ only regression protection, so run it before every push to `master`.
 - Regenerate goldens (Windows only): `flutter test --update-goldens -t golden`.
 - Perf harnesses: `flutter test -t perf`; corpus: `dart run tool/generate_corpus.dart`.
 
-## Release (Play)
+## Release
 - Signing: copy `android/key.properties.example` to `android/key.properties`
   (git-ignored) and point it at the upload keystore. Release builds fail
   without it; they never fall back to the debug key.
 - Version: `version: X.Y.Z+N` in `pubspec.yaml`. `N` is the Play versionCode:
   raise it for every upload, never reuse one. Bump `X.Y.Z` for user-visible
   releases.
-- Build: `flutter build appbundle --release`, then upload
+- Google Play: `flutter build appbundle --release`, then upload
   `build/app/outputs/bundle/release/app-release.aab`.
+- GitHub: `flutter build apk --release` makes the APK for every phone. For a
+  smaller one, add `--target-platform android-arm64` (or `android-arm`).
+  Don't use `--split-per-abi`: it changes the versionCode, and a phone with
+  such an APK then refuses the normal one as a downgrade. Build files go up as
+  assets of the GitHub release, never into git.
 - Before uploading, install the release build over the previous release on
   the test phone (`adb install -r`) and check progress survived.
 - Never change `applicationId` or, once published, the app signing key: Android
@@ -56,4 +61,6 @@ only regression protection, so run it before every push to `master`.
 
 ## References
 - Algorithm (normative): `docs/algorithm.md`
-- Audit and phase plan: see the project thread outputs (`qeedu-audit.md`, `qeedu-phases.md`).
+- Pack format: `docs/pack_format.md`
+- Labels such as "audit C-07" in comments and tests name findings of earlier
+  code audits. The comment next to the label says what the finding was.

@@ -14,7 +14,7 @@ final _topicAccuracyProvider = FutureProvider.autoDispose<List<TopicAccuracy>>(
   (ref) => ref.watch(statsRepositoryProvider).getTopicAccuracy(),
 );
 
-/// S-42: Topic accuracy table per §14.6.
+/// S-42: Topic accuracy table.
 /// Sorted ascending by accuracy (weakest first); a tap opens the chapter.
 class TopicsScreen extends ConsumerWidget {
   const TopicsScreen({super.key});

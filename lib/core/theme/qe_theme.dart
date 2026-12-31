@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'qe_colors.dart';
 import 'qe_tokens.dart';
 
-/// App theme — v2 "Deep Titanium" Expressive redesign (plan §8, v1.3.0).
+/// App theme — v2 "Deep Titanium" Expressive redesign.
 ///
 /// Both ColorSchemes are hand-authored (not `ColorScheme.fromSeed`): the
 /// dark scheme's role values come directly from the design system's
@@ -188,7 +188,7 @@ class QeTheme {
               trackOutlineColor: _whenOff(colorScheme.onSurfaceVariant),
             )
           : null,
-      // v2: flat header, no colored bar, left-aligned title (plan §8.6).
+      // v2: flat header, no colored bar, left-aligned title.
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         foregroundColor: colorScheme.onSurface,

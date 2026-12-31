@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// v2 "Deep Titanium" flat header (plan §8.6): no colored bar, title sits
+/// v2 "Deep Titanium" flat header: no colored bar, title sits
 /// directly on the surface background, left-aligned — matches the design
 /// system's Home/Library/Stats screens (no traditional colored AppBar).
 class QeAppBar extends StatelessWidget implements PreferredSizeWidget {

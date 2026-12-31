@@ -1,4 +1,4 @@
-/// Route name constants per §9.3 of the architecture plan.
+/// Route name constants.
 class QeRoutes {
   const QeRoutes._();
 
