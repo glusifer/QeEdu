@@ -1,0 +1,4 @@
+# PDFs, questions and finished packs stay on this computer.
+/packs/
+/.venv/
+__pycache__/

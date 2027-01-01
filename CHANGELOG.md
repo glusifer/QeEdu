@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `pack_maker/`: a folder for the PC that turns any PDF into a pack. An AI agent
+  (Codex, Claude Code or Antigravity) writes the questions, and a script checks
+  each one against the PDF, makes a review page and builds the zip. The app
+  itself is unchanged.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
