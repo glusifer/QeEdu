@@ -1,0 +1,4 @@
+pypdfium2==5.16.1
+pdfminer.six==20260107
+pillow==13.0.0; python_version >= "3.11"
+pillow==12.3.0; python_version < "3.11"

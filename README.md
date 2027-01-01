@@ -47,6 +47,8 @@ The app comes with a short sample pack. For your own subject you can:
 - **Let an AI draft it**: give the [ready-made prompt](docs/ai_pack_prompt.md)
   and your study material to ChatGPT, Claude or Gemini, check the result and
   import it. The app itself never goes online.
+- **Turn a PDF into a pack** on your PC with Codex, Claude Code or Antigravity.
+  Every question is checked against the PDF: see [pack maker](pack_maker/README.md).
 - **Type words by hand** in any pack.
 
 ## Features
