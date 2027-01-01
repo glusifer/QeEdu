@@ -7,7 +7,7 @@ questions, and a script checks each one against the PDF.
 
 - Codex, Claude Code or Antigravity
 - Python 3.10 or later
-- About 200 MB of free space in this folder. Nothing is installed elsewhere.
+- About 100 MB of free space in this folder on Windows. Nothing is installed elsewhere.
 
 ## Make a pack
 
